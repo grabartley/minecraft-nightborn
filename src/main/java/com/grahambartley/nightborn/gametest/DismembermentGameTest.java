@@ -1,17 +1,24 @@
 package com.grahambartley.nightborn.gametest;
 
+import com.grahambartley.nightborn.blood.BloodAttachment;
 import com.grahambartley.nightborn.config.DismembermentSettings;
 import com.grahambartley.nightborn.dismember.BodyPart;
+import com.grahambartley.nightborn.dismember.BodyState;
 import com.grahambartley.nightborn.dismember.Dismemberment;
+import com.grahambartley.nightborn.dismember.LostPart;
+import com.grahambartley.nightborn.dismember.Regrow;
 import com.grahambartley.nightborn.dismember.WoundSearing;
 import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
+import com.grahambartley.nightborn.mob.NightbornMobs;
+import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.HealPower;
 import com.grahambartley.nightborn.skill.Mending;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.EquipmentSlot;
@@ -203,5 +210,30 @@ public class DismembermentGameTest implements FabricGameTest {
             hunter.getY() + hunter.getHeight() * ARM_HEIGHT_SHARE,
             hunter.getZ()));
     return player;
+  }
+
+  @GameTest(templateName = GoreGameTest.ARENA, tickLimit = 60)
+  public void aFedVampireGrowsALostArmBack(final TestContext context) {
+    final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, new BlockPos(3, 2, 3));
+    vampire.setAiDisabled(true);
+    context.waitAndRun(
+        5L,
+        () -> {
+          BloodAttachment.set(vampire, BloodAttachment.FULL);
+          vampire.setAttached(
+              Dismemberment.TYPE,
+              new BodyState(
+                  Map.of(
+                      BodyPart.LEFT_ARM, LostPart.missing(0L, 0).regrowing(new Regrow(1, 24_000))),
+                  BodyState.NEVER));
+        });
+    context.waitAndRun(
+        30L,
+        () -> {
+          context.assertFalse(
+              Dismemberment.missing(vampire, BodyPart.LEFT_ARM), "the arm has grown back");
+          context.assertTrue(Dismemberment.state(vampire).whole(), "nothing is left to regrow");
+          context.complete();
+        });
   }
 }

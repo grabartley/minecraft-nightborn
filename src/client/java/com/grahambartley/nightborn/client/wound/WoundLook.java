@@ -11,7 +11,8 @@ public enum WoundLook {
   FRESH,
   DRIED,
   CLOSED,
-  REGROWING,
+  BONE,
+  FLESH,
   WRAPPED;
 
   public Identifier texture() {
@@ -24,8 +25,9 @@ public enum WoundLook {
       return WRAPPED;
     }
     return switch (stage) {
-      case REGROWING -> REGROWING;
       case CLOSED -> CLOSED;
+      case BONE -> BONE;
+      case FLESH -> FLESH;
       case FRESH -> gore == GoreLevel.REDUCED ? DRIED : FRESH;
     };
   }

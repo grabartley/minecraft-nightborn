@@ -19,13 +19,16 @@ class WoundLookTest {
   @CsvSource({
     "FULL, FRESH, FRESH",
     "FULL, CLOSED, CLOSED",
-    "FULL, REGROWING, REGROWING",
+    "FULL, BONE, BONE",
+    "FULL, FLESH, FLESH",
     "REDUCED, FRESH, DRIED",
     "REDUCED, CLOSED, CLOSED",
-    "REDUCED, REGROWING, REGROWING",
+    "REDUCED, BONE, BONE",
+    "REDUCED, FLESH, FLESH",
     "OFF, FRESH, WRAPPED",
     "OFF, CLOSED, WRAPPED",
-    "OFF, REGROWING, WRAPPED"
+    "OFF, BONE, WRAPPED",
+    "OFF, FLESH, WRAPPED"
   })
   @DisplayName("gore picks wet or dried blood, and Off always shows a wrapped stump")
   void look(final GoreLevel gore, final WoundStage stage, final WoundLook expected) {

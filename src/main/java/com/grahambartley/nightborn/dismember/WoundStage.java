@@ -3,11 +3,13 @@ package com.grahambartley.nightborn.dismember;
 public enum WoundStage {
   FRESH,
   CLOSED,
-  REGROWING;
+  BONE,
+  FLESH;
 
-  public static WoundStage of(final LostPart lost, final long now, final boolean vampire) {
-    if (lost.regrowTicks().isPresent()) {
-      return REGROWING;
+  public static WoundStage of(
+      final LostPart lost, final long now, final boolean vampire, final RegrowStages stages) {
+    if (lost.regrow().isPresent()) {
+      return stages.stage(lost.regrow().get());
     }
     if (vampire || lost.bleeding(now)) {
       return FRESH;

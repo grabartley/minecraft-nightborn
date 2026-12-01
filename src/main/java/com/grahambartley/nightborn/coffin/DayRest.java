@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.challenge.Deed;
 import com.grahambartley.nightborn.challenge.DeedKinds;
 import com.grahambartley.nightborn.challenge.Deeds;
 import com.grahambartley.nightborn.core.NightTime;
+import com.grahambartley.nightborn.dismember.Regrowth;
 import com.grahambartley.nightborn.house.Houses;
 import com.grahambartley.nightborn.vampire.Vampires;
 import net.minecraft.entity.LivingEntity;
@@ -41,6 +42,7 @@ public final class DayRest {
             Houses.get(world.getServer()).of(player.getUuid()),
             player.getSleepingPosition().flatMap(pos -> CoffinOwnership.owner(world, pos)));
     player.setHealth(player.getMaxHealth());
+    Regrowth.rested(player);
     player.addStatusEffect(
         new StatusEffectInstance(
             RestedEffect.ENTRY,

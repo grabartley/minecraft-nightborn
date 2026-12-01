@@ -20,13 +20,13 @@ public final class BloodMetabolism {
       float health,
       float maxHealth,
       Difficulty difficulty,
-      boolean naturalRegeneration,
+      boolean mayHeal,
       int flightDrainSeconds,
       int age,
       double healingSpeed,
       boolean asleep) {}
 
-  public record Outcome(int blood, float exhaustion, boolean heals) {}
+  public record Outcome(int blood, float exhaustion, boolean mends, boolean heals) {}
 
   public static final int GROUNDED = 0;
 
@@ -46,12 +46,12 @@ public final class BloodMetabolism {
         blood = Math.max(0, blood - 1);
       }
     }
+    final boolean mends = state.mayHeal() && blood > HEAL_ABOVE;
     final boolean heals =
-        state.age() % pulseTicks(state.healingSpeed()) == 0
-            && state.naturalRegeneration()
-            && blood > HEAL_ABOVE
+        mends
+            && state.age() % pulseTicks(state.healingSpeed()) == 0
             && state.health() < state.maxHealth();
-    return new Outcome(blood, Math.min(exhaustion, MAX_EXHAUSTION), heals);
+    return new Outcome(blood, Math.min(exhaustion, MAX_EXHAUSTION), mends, heals);
   }
 
   public static int pulseTicks(final double healingSpeed) {

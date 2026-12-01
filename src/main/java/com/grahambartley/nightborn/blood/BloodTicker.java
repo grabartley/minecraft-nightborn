@@ -8,10 +8,12 @@ import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.clothing.WornAttributes;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.config.NightbornConfig;
+import com.grahambartley.nightborn.dismember.Regrowth;
 import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.levitation.Levitation;
+import com.grahambartley.nightborn.sun.SunFire;
 import com.grahambartley.nightborn.vampire.VampireAttributes;
 import com.grahambartley.nightborn.weakened.Weakened;
 import net.minecraft.entity.LivingEntity;
@@ -50,6 +52,7 @@ public final class BloodTicker {
       final NightbornConfig config) {
     final DownedState downed = Downed.state(vampire);
     final double drainRate = WornAttributes.value(vampire, WornAttributes.BLOOD_DRAIN);
+    final double healingSpeed = VampireAttributes.value(vampire, VampireAttributes.HEALING_SPEED);
     final BloodMetabolism.Outcome outcome =
         BloodMetabolism.tick(
             new BloodMetabolism.State(
@@ -60,7 +63,8 @@ public final class BloodTicker {
                 vampire.getWorld().getDifficulty(),
                 vampire.getWorld().getGameRules().getBoolean(GameRules.NATURAL_REGENERATION)
                     && (downed == null || !downed.isDowned())
-                    && !Wounds.bleeding(vampire),
+                    && !Wounds.bleeding(vampire)
+                    && !SunFire.burning(vampire),
                 BloodMetabolism.atRate(
                     BloodMetabolism.flightDrainSeconds(
                         BatForm.effort(vampire), Levitation.isLevitating(vampire), config.core()),
@@ -70,13 +74,14 @@ public final class BloodTicker {
                         drainRate,
                         GiftAttributes.value(vampire, GiftAttributes.LEVITATION_DRAIN))),
                 vampire.age,
-                VampireAttributes.value(vampire, VampireAttributes.HEALING_SPEED),
+                healingSpeed,
                 CoffinSleepers.inCoffin(vampire)),
             BloodMetabolism.atRate(drainSeconds, drainRate));
     BloodAttachment.set(vampire, outcome.blood());
     if (outcome.heals()) {
       vampire.heal(1.0F);
     }
+    Regrowth.tick(vampire, outcome.mends(), healingSpeed);
     starve(vampire, outcome.blood(), config);
     return outcome.exhaustion();
   }

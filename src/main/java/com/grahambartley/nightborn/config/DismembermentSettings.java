@@ -11,7 +11,9 @@ public record DismembermentSettings(
     int badlyHurt,
     int humanBleedSeconds,
     int vampireBleedSeconds,
-    int bleedPulseSeconds) {
+    int bleedPulseSeconds,
+    int vampireRegrowMinutes,
+    int drainRegrowPercent) {
 
   static final String SECTION = "dismemberment";
 
@@ -38,6 +40,18 @@ public record DismembermentSettings(
       new IntSetting(
           SECTION, "bleedPulseSeconds", 3, 1, 60, c -> c.dismemberment().bleedPulseSeconds());
 
+  public static final IntSetting VAMPIRE_REGROW_MINUTES =
+      new IntSetting(
+          SECTION,
+          "vampireRegrowMinutes",
+          20,
+          1,
+          240,
+          c -> c.dismemberment().vampireRegrowMinutes());
+  public static final IntSetting DRAIN_REGROW_PERCENT =
+      new IntSetting(
+          SECTION, "drainRegrowPercent", 10, 0, 100, c -> c.dismemberment().drainRegrowPercent());
+
   public static final List<Setting<?>> SETTINGS =
       List.of(
           ENABLED,
@@ -48,7 +62,9 @@ public record DismembermentSettings(
           BADLY_HURT,
           HUMAN_BLEED_SECONDS,
           VAMPIRE_BLEED_SECONDS,
-          BLEED_PULSE_SECONDS);
+          BLEED_PULSE_SECONDS,
+          VAMPIRE_REGROW_MINUTES,
+          DRAIN_REGROW_PERCENT);
 
   public DismembermentSettings {
     severChance = SEVER_CHANCE.clamp(severChance);
@@ -58,6 +74,8 @@ public record DismembermentSettings(
     humanBleedSeconds = HUMAN_BLEED_SECONDS.clamp(humanBleedSeconds);
     vampireBleedSeconds = VAMPIRE_BLEED_SECONDS.clamp(vampireBleedSeconds);
     bleedPulseSeconds = BLEED_PULSE_SECONDS.clamp(bleedPulseSeconds);
+    vampireRegrowMinutes = VAMPIRE_REGROW_MINUTES.clamp(vampireRegrowMinutes);
+    drainRegrowPercent = DRAIN_REGROW_PERCENT.clamp(drainRegrowPercent);
   }
 
   static DismembermentSettings from(final SettingValues values) {
@@ -70,6 +88,8 @@ public record DismembermentSettings(
         values.get(BADLY_HURT),
         values.get(HUMAN_BLEED_SECONDS),
         values.get(VAMPIRE_BLEED_SECONDS),
-        values.get(BLEED_PULSE_SECONDS));
+        values.get(BLEED_PULSE_SECONDS),
+        values.get(VAMPIRE_REGROW_MINUTES),
+        values.get(DRAIN_REGROW_PERCENT));
   }
 }

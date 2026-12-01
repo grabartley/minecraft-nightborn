@@ -43,6 +43,7 @@ public final class Dismemberment {
     BodyRuleData.register();
     WoundSearing.register();
     LimbCostData.register();
+    RegrowStageData.register();
     HandLimits.register();
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
         (entity, source, base, taken, blocked) -> {
@@ -132,7 +133,7 @@ public final class Dismemberment {
     }
   }
 
-  private static void keep(final LivingEntity entity, final BodyState body) {
+  static void keep(final LivingEntity entity, final BodyState body) {
     if (body.whole()) {
       entity.removeAttached(TYPE);
     } else {
