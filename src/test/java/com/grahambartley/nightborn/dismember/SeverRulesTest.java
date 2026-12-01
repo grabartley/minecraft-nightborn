@@ -100,7 +100,7 @@ class SeverRulesTest {
       final boolean pvp,
       final boolean severs) {
     final DismembermentSettings settings =
-        new DismembermentSettings(true, playersMaimed, 25, 20, 50, 35, 60, 20, 3, 20, 10);
+        new DismembermentSettings(true, playersMaimed, 25, 20, 50, 35, 60, 20, 3, 20, 10, 200, 8);
     final SeverRules.Victim victim =
         new SeverRules.Victim(
             new BodyRule(maimable, false, 1.0F, Cutting.WEAPON, false),
@@ -117,7 +117,7 @@ class SeverRulesTest {
   @DisplayName("the switch and the cooldown both stop a cut")
   void switchAndCooldown(final boolean enabled, final boolean recent, final boolean severs) {
     final DismembermentSettings settings =
-        new DismembermentSettings(enabled, true, 25, 20, 50, 35, 60, 20, 3, 20, 10);
+        new DismembermentSettings(enabled, true, 25, 20, 50, 35, 60, 20, 3, 20, 10, 200, 8);
     final SeverRules.Victim victim =
         new SeverRules.Victim(PLAIN, false, 40.0F, 5.0F, false, recent);
     assertEquals(severs, SeverRules.severs(settings, victim, SWORD, true, true, 10.0F, 0.0));
@@ -138,5 +138,60 @@ class SeverRulesTest {
     assertEquals(
         Optional.ofNullable(expected),
         SeverRules.part(Optional.ofNullable(aimed), body, BodyZones.DEFAULT));
+  }
+
+  @ParameterizedTest(name = "health after {0}, staggered {1}, dealt {2}, roll {3}: {4}")
+  @CsvSource({
+    "0, false, 10, 0.1, true",
+    "-4, false, 10, 0.1, true",
+    "0, false, 5.9, 0.1, false",
+    "0, false, 10, 0.15, false",
+    "1, false, 10, 0.0, false",
+    "10, true, 10, 0.0, false"
+  })
+  @DisplayName("a head comes off only on the blow that would have killed or downed anyway")
+  void beheads(
+      final float health,
+      final boolean staggered,
+      final float taken,
+      final double roll,
+      final boolean beheads) {
+    assertEquals(
+        beheads,
+        SeverRules.beheads(DEFAULTS, hunter(health, staggered), SWORD, true, true, taken, roll));
+  }
+
+  @ParameterizedTest(name = "dealt {0}: {1}")
+  @CsvSource({"8", "20", "39"})
+  @DisplayName("a stake never takes a head, however hard it lands")
+  void stakeNeverBeheads(final float taken) {
+    assertEquals(
+        false, SeverRules.beheads(DEFAULTS, hunter(0.0F, true), STAKE, true, true, taken, 0.0));
+  }
+
+  @ParameterizedTest(name = "staggered {0}, roll {1}: {2}")
+  @CsvSource({"false, 0.0, false", "true, 0.07, true", "true, 0.075, false"})
+  @DisplayName("a lord loses his head only while staggered, and half as often")
+  void leaderBeheads(final boolean staggered, final double roll, final boolean beheads) {
+    final SeverRules.Victim lord =
+        new SeverRules.Victim(LEADER, false, 40.0F, 0.0F, staggered, false);
+    assertEquals(beheads, SeverRules.beheads(DEFAULTS, lord, SWORD, true, true, 10.0F, roll));
+  }
+
+  @ParameterizedTest(name = "aimed {0}, already lost {1}, undying {2}: {3}")
+  @CsvSource({
+    "HEAD, , false, true",
+    "HEAD, LEFT_ARM, false, true",
+    "HEAD, HEAD, false, false",
+    "HEAD, , true, false",
+    "LEFT_ARM, , false, false",
+    ", , false, false"
+  })
+  @DisplayName(
+      "only a blow aimed at a head still on its shoulders takes it, and never past a totem")
+  void headOff(
+      final BodyPart aimed, final BodyPart lost, final boolean undying, final boolean off) {
+    final BodyState body = lost == null ? BodyState.WHOLE : BodyState.WHOLE.cut(lost, 0L, 0);
+    assertEquals(off, SeverRules.headOff(Optional.ofNullable(aimed), body, undying));
   }
 }

@@ -58,7 +58,7 @@ public final class HandRules {
   }
 
   public static boolean strikes(final BodyState body, final boolean bitesWithoutArms) {
-    return anyArm(body) || bitesWithoutArms;
+    return anyArm(body) || bitesWithoutArms && !body.missing(BodyPart.HEAD);
   }
 
   public static boolean dropsLostItem(final boolean player, final float dropChance) {

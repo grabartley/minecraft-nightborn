@@ -15,7 +15,9 @@ public record FormView(
     Optional<FormViewEcho> echo,
     Optional<FormViewTint> tint,
     Optional<FormViewTremble> tremble,
-    Optional<FormViewWash> wash) {
+    Optional<FormViewWash> wash,
+    Optional<FormViewReach> reach,
+    Optional<FormViewKept> keptAtOff) {
 
   private static final Codec<Integer> FADE = Codec.intRange(1, 200);
 
@@ -36,7 +38,11 @@ public record FormView(
                           FormViewTremble.CODEC
                               .optionalFieldOf("tremble")
                               .forGetter(FormView::tremble),
-                          FormViewWash.CODEC.optionalFieldOf("wash").forGetter(FormView::wash))
+                          FormViewWash.CODEC.optionalFieldOf("wash").forGetter(FormView::wash),
+                          FormViewReach.CODEC.optionalFieldOf("reach").forGetter(FormView::reach),
+                          FormViewKept.CODEC
+                              .optionalFieldOf("kept_at_off")
+                              .forGetter(FormView::keptAtOff))
                       .apply(instance, FormView::new))
           .validate(FormView::check);
 
@@ -49,6 +55,7 @@ public record FormView(
         && view.tint.isEmpty()
         && view.tremble.isEmpty()
         && view.wash.isEmpty()
+        && view.reach.isEmpty()
         && view.darkness == 0.0F) {
       return DataResult.error(
           () -> "the view for form " + view.form + " changes nothing: give it at least one part");

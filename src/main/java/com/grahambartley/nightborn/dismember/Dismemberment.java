@@ -45,11 +45,19 @@ public final class Dismemberment {
     LimbCostData.register();
     RegrowStageData.register();
     HandLimits.register();
+    Headless.register();
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
         (entity, source, base, taken, blocked) -> {
           if (!blocked && taken > 0.0F) {
             onHit(entity, source, BlowReading.read(source), taken);
           }
+        });
+    ServerLivingEntityEvents.ALLOW_DEATH.register(
+        (entity, source, amount) -> {
+          if (!Vampires.isVampire(entity)) {
+            Beheading.onFatalBlow(entity, source, amount);
+          }
+          return true;
         });
     ServerPlayerEvents.COPY_FROM.register(
         (oldPlayer, newPlayer, alive) -> {
@@ -103,7 +111,7 @@ public final class Dismemberment {
     sever(victim, part, Float.NaN);
   }
 
-  private static void sever(final LivingEntity victim, final BodyPart part, final float yaw) {
+  static void sever(final LivingEntity victim, final BodyPart part, final float yaw) {
     final BodyState before = state(victim);
     victim.setAttached(
         TYPE,

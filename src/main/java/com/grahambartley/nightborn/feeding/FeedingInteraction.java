@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.feeding;
 
 import com.grahambartley.nightborn.blood.BloodQuality;
 import com.grahambartley.nightborn.dismember.HandLimits;
+import com.grahambartley.nightborn.dismember.Headless;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.enchant.EnchantedValues;
 import com.grahambartley.nightborn.hold.Holds;
@@ -43,7 +44,8 @@ final class FeedingInteraction {
                 Vampires.isVampire(player),
                 player.isSneaking(),
                 player.getMainHandStack().isEmpty() || HandLimits.armless(player),
-                Downed.helpless(player) || Moments.locked(player)),
+                Downed.helpless(player) || Moments.locked(player),
+                Headless.on(player)),
             new BiteRules.Target(
                 quality.isPresent(),
                 Vampires.isVampire(victim),
@@ -75,6 +77,8 @@ final class FeedingInteraction {
         vampire.sendMessage(Text.translatable("nightborn.feeding.warded"), true);
       } else if (decision == BiteRules.Decision.STEADFAST) {
         vampire.sendMessage(Text.translatable("nightborn.feeding.steadfast"), true);
+      } else if (decision == BiteRules.Decision.HEADLESS) {
+        vampire.sendMessage(Text.translatable("nightborn.feeding.headless"), true);
       } else if (decision == BiteRules.Decision.GUARDED) {
         vampire.sendMessage(Text.translatable("nightborn.feeding.guarded"), true);
       }

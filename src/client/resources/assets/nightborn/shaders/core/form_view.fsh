@@ -19,6 +19,7 @@ uniform vec2 Tint;
 uniform vec3 Tremble;
 uniform vec3 WashColor;
 uniform vec4 Wash;
+uniform vec2 Reach;
 
 in vec2 texCoord;
 
@@ -144,6 +145,10 @@ void main() {
         color = color * (1.0 - Darkness) + echo(uv);
     } else {
         color *= 1.0 - Darkness;
+    }
+
+    if (Reach.y > 0.0) {
+        color *= 1.0 - smoothstep(Reach.x, Reach.y, distanceAt(uv));
     }
 
     float tint = mix(Tint.x, Tint.y, smoothstep(0.2, 1.0, rim));

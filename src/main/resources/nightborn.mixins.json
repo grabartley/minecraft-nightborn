@@ -12,6 +12,7 @@
 		"CobwebBlockMixin",
 		"CreeperEntityMixin",
 		"CrossbowItemMixin",
+		"DamageTrackerMixin",
 		"EnchantmentHelperMixin",
 		"EnderDragonEntityMixin",
 		"EntityMixin",

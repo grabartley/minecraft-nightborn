@@ -5,6 +5,9 @@ import com.grahambartley.nightborn.challenge.Deed;
 import com.grahambartley.nightborn.challenge.DeedKinds;
 import com.grahambartley.nightborn.challenge.Deeds;
 import com.grahambartley.nightborn.config.DownedSettings;
+import com.grahambartley.nightborn.config.NightbornConfig;
+import com.grahambartley.nightborn.dismember.Beheading;
+import com.grahambartley.nightborn.dismember.HeadlessRules;
 import com.grahambartley.nightborn.feeding.FeedingSessions;
 import com.grahambartley.nightborn.gear.Staking;
 import com.grahambartley.nightborn.nemesis.Nemeses;
@@ -85,11 +88,21 @@ public final class Downed {
 
   public static void down(
       final LivingEntity vampire, final DownedSettings settings, final Optional<UUID> hunter) {
+    down(vampire, settings, hunter, 1.0);
+  }
+
+  private static void down(
+      final LivingEntity vampire,
+      final DownedSettings settings,
+      final Optional<UUID> hunter,
+      final double timeShare) {
     vampire.setHealth(LAST_HEALTH);
     vampire.setAttached(
         TYPE,
         DownedRules.downed(
-            settings, hunter, VampireAttributes.value(vampire, VampireAttributes.DOWNED_TIME)));
+            settings,
+            hunter,
+            VampireAttributes.value(vampire, VampireAttributes.DOWNED_TIME) * timeShare));
     FeedingSessions.end(vampire);
     Deeds.record(vampire, Deed.of(DeedKinds.DOWNED));
     vampire
@@ -173,7 +186,14 @@ public final class Downed {
         || !DownedRules.downsInsteadOfDying(Staking.finishesVampire(source))) {
       return true;
     }
-    down(entity, ServerConfigService.current().downed(), hunter(source));
+    final NightbornConfig config = ServerConfigService.current();
+    down(
+        entity,
+        config.downed(),
+        hunter(source),
+        HeadlessRules.downedShare(
+            Beheading.onFatalBlow(entity, source, amount),
+            config.dismemberment().beheadedDownedPercent()));
     return false;
   }
 

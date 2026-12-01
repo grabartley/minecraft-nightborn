@@ -27,7 +27,12 @@ class FormViewTest {
 
   @BeforeAll
   static void registerForms() {
-    Stream.of("nightborn:bat_form", "nightborn:winged_form", "nightborn:mist_form", "nightborn:x")
+    Stream.of(
+            "nightborn:bat_form",
+            "nightborn:winged_form",
+            "nightborn:mist_form",
+            "nightborn:headless",
+            "nightborn:x")
         .map(Identifier::of)
         .filter(id -> !Forms.known(id))
         .forEach(id -> Forms.register(id, entity -> false));
@@ -42,7 +47,7 @@ class FormViewTest {
   }
 
   @ParameterizedTest(name = "{0}")
-  @ValueSource(strings = {"bat_form", "night_terror", "mist_form"})
+  @ValueSource(strings = {"bat_form", "night_terror", "mist_form", "headless"})
   @DisplayName("every shipped view loads")
   void shippedLoads(final String name) throws IOException {
     assertTrue(shipped(name).fadeInTicks() > 0);
@@ -52,7 +57,8 @@ class FormViewTest {
   @CsvSource({
     "bat_form, nightborn:bat_form",
     "night_terror, nightborn:winged_form",
-    "mist_form, nightborn:mist_form"
+    "mist_form, nightborn:mist_form",
+    "headless, nightborn:headless"
   })
   @DisplayName("each shipped view names the form it is drawn for")
   void namesItsForm(final String name, final String form) throws IOException {
@@ -63,6 +69,33 @@ class FormViewTest {
   @DisplayName("the Night Terror view wins over bat form, since a Night Terror is also a bat")
   void nightTerrorOutranksBat() throws IOException {
     assertTrue(shipped("night_terror").priority() > shipped("bat_form").priority());
+  }
+
+  @ParameterizedTest(name = "{0} gives way to {1}")
+  @ValueSource(strings = {"bat_form", "night_terror", "mist_form"})
+  @DisplayName("every other shape's view wins over the headless view while the shape lasts")
+  void shapesOutrankHeadless(final String name) throws IOException {
+    assertTrue(shipped(name).priority() > shipped("headless").priority());
+  }
+
+  @Test
+  @DisplayName("the headless view hears less far and less brightly than a bat")
+  void headlessHearsLessThanABat() throws IOException {
+    final FormViewEcho bat = shipped("bat_form").echo().orElseThrow();
+    final FormViewEcho headless = shipped("headless").echo().orElseThrow();
+    assertTrue(headless.nearRange() < bat.nearRange());
+    assertTrue(headless.maxRange() < bat.maxRange());
+    assertTrue(headless.rippleSeconds() < bat.rippleSeconds());
+    assertTrue(headless.nearBrightness() < bat.nearBrightness());
+  }
+
+  @Test
+  @DisplayName("the headless view keeps a dim, grey, short world when form views are off")
+  void headlessKeepsAWorldAtOff() throws IOException {
+    final FormViewKept kept = shipped("headless").keptAtOff().orElseThrow();
+    assertTrue(kept.darkness() > 0.0F);
+    assertEquals(0.0F, kept.wash().orElseThrow().saturation());
+    assertTrue(kept.reach().orElseThrow().far() < 32.0F);
   }
 
   @ParameterizedTest(name = "{0}")

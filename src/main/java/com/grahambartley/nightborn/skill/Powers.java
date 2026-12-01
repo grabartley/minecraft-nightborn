@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.accessory.GiftAttributes;
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.batform.WingedForm;
 import com.grahambartley.nightborn.blood.BloodAttachment;
+import com.grahambartley.nightborn.dismember.Headless;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.faction.GuildMembership;
 import com.grahambartley.nightborn.faith.Kindling;
@@ -188,7 +189,8 @@ public final class Powers {
                             && QuickShots.loaded(caster).isEmpty())
                 .orElse(false),
             id != null && power.isPresent() && Revelations.bars(caster, id),
-            power.map(owned -> SeekCasts.sceneless(caster, owned.seek())).orElse(false)));
+            power.map(owned -> SeekCasts.sceneless(caster, owned.seek())).orElse(false),
+            power.map(owned -> owned.body().needsAHead() && Headless.on(caster)).orElse(false)));
   }
 
   public static PowerUse.Verdict cast(final LivingEntity caster, @Nullable final Identifier id) {

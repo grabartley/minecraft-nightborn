@@ -7,6 +7,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.formview.FormView;
 import com.grahambartley.nightborn.formview.FormViewEcho;
+import com.grahambartley.nightborn.formview.FormViewKept;
+import com.grahambartley.nightborn.formview.FormViewReach;
 import com.grahambartley.nightborn.formview.FormViewTint;
 import com.grahambartley.nightborn.formview.FormViewTremble;
 import com.grahambartley.nightborn.formview.FormViewWash;
@@ -38,7 +40,29 @@ class FormViewLevelTest {
           Optional.of(ECHO),
           Optional.of(new FormViewTint(0x9E1418, 0.2F, 0.6F)),
           Optional.of(new FormViewTremble(0.006F, 0.45F, 9.0F)),
-          Optional.of(new FormViewWash(0xC9CED3, 0.4F, 0.3F, 2.0F, 0.004F)));
+          Optional.of(new FormViewWash(0xC9CED3, 0.4F, 0.3F, 2.0F, 0.004F)),
+          Optional.of(new FormViewReach(6.0F, 20.0F)),
+          Optional.empty());
+
+  private static final FormViewKept KEPT =
+      new FormViewKept(
+          0.5F,
+          Optional.of(new FormViewWash(0x808080, 0.1F, 0.0F, 0.0F, 0.0F)),
+          Optional.of(new FormViewReach(4.0F, 14.0F)));
+
+  private static final FormView SIGHTLESS =
+      new FormView(
+          Identifier.of("nightborn", "sightless"),
+          -1,
+          20,
+          20,
+          1.0F,
+          Optional.of(ECHO),
+          Optional.empty(),
+          Optional.empty(),
+          Optional.empty(),
+          Optional.empty(),
+          Optional.of(KEPT));
 
   @ParameterizedTest(name = "{0} is {1}")
   @CsvSource({"FULL, full", "REDUCED, reduced", "OFF, off"})
@@ -75,9 +99,34 @@ class FormViewLevelTest {
   }
 
   @Test
-  @DisplayName("off draws no view at all")
+  @DisplayName("off draws no view at all for a view that keeps nothing")
   void offDrawsNothing() {
     assertEquals(Optional.empty(), FormViewLevel.OFF.look(VIEW));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"darkness, 0.5", "saturation, 0", "near, 4", "far, 14", "priority, -1"})
+  @DisplayName("off draws only what a sightless view keeps, so it never gives sight back")
+  void offKeepsWhatTheViewKeeps(final String part, final float expected) {
+    final FormView off = FormViewLevel.OFF.look(SIGHTLESS).orElseThrow();
+    final float actual =
+        switch (part) {
+          case "darkness" -> off.darkness();
+          case "saturation" -> off.wash().orElseThrow().saturation();
+          case "near" -> off.reach().orElseThrow().near();
+          case "far" -> off.reach().orElseThrow().far();
+          case "priority" -> off.priority();
+          default -> throw new IllegalArgumentException(part);
+        };
+    assertEquals(expected, actual, 1.0E-6F);
+  }
+
+  @Test
+  @DisplayName("off drops the echo and the kept look itself")
+  void offDropsTheEcho() {
+    final FormView off = FormViewLevel.OFF.look(SIGHTLESS).orElseThrow();
+    assertEquals(Optional.empty(), off.echo());
+    assertEquals(Optional.empty(), off.keptAtOff());
   }
 
   @Test
@@ -111,5 +160,13 @@ class FormViewLevelTest {
     assertEquals(VIEW.fadeInTicks(), reduced.fadeInTicks());
     assertEquals(VIEW.fadeOutTicks(), reduced.fadeOutTicks());
     assertEquals(0x9E1418, reduced.tint().orElseThrow().color());
+    assertEquals(VIEW.reach(), reduced.reach());
+  }
+
+  @Test
+  @DisplayName("reduced keeps the look a sightless view falls back to at off")
+  void reducedKeepsTheFallback() {
+    assertEquals(
+        SIGHTLESS.keptAtOff(), FormViewLevel.REDUCED.look(SIGHTLESS).orElseThrow().keptAtOff());
   }
 }
