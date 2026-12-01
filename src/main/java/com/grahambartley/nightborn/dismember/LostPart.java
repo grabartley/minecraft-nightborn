@@ -8,7 +8,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 
 public record LostPart(
-    LimbCondition condition, long lostAt, int bleedTicks, Optional<Integer> regrowTicks) {
+    LimbCondition condition, long lostAt, int bleedTicks, Optional<Regrow> regrow) {
 
   public static final Codec<LostPart> CODEC =
       RecordCodecBuilder.create(
@@ -20,9 +20,7 @@ public record LostPart(
                       Codec.intRange(0, Integer.MAX_VALUE)
                           .optionalFieldOf("bleed_ticks", 0)
                           .forGetter(LostPart::bleedTicks),
-                      Codec.intRange(0, Integer.MAX_VALUE)
-                          .optionalFieldOf("regrow_ticks")
-                          .forGetter(LostPart::regrowTicks))
+                      Regrow.CODEC.optionalFieldOf("regrow").forGetter(LostPart::regrow))
                   .apply(instance, LostPart::new));
 
   public static final PacketCodec<ByteBuf, LostPart> PACKET_CODEC =
@@ -33,8 +31,8 @@ public record LostPart(
           LostPart::lostAt,
           PacketCodecs.VAR_INT,
           LostPart::bleedTicks,
-          PacketCodecs.optional(PacketCodecs.VAR_INT),
-          LostPart::regrowTicks,
+          PacketCodecs.optional(Regrow.PACKET_CODEC),
+          LostPart::regrow,
           LostPart::new);
 
   public static LostPart missing(final long now, final int bleedTicks) {
@@ -46,8 +44,10 @@ public record LostPart(
   }
 
   public LostPart closed(final long now) {
-    return bleeding(now)
-        ? new LostPart(condition, lostAt, (int) (now - lostAt), regrowTicks)
-        : this;
+    return bleeding(now) ? new LostPart(condition, lostAt, (int) (now - lostAt), regrow) : this;
+  }
+
+  public LostPart regrowing(final Regrow next) {
+    return new LostPart(condition, lostAt, bleedTicks, Optional.of(next));
   }
 }

@@ -100,7 +100,7 @@ class SeverRulesTest {
       final boolean pvp,
       final boolean severs) {
     final DismembermentSettings settings =
-        new DismembermentSettings(true, playersMaimed, 25, 20, 50, 35, 60, 20, 3);
+        new DismembermentSettings(true, playersMaimed, 25, 20, 50, 35, 60, 20, 3, 20, 10);
     final SeverRules.Victim victim =
         new SeverRules.Victim(
             new BodyRule(maimable, false, 1.0F, Cutting.WEAPON, false),
@@ -117,7 +117,7 @@ class SeverRulesTest {
   @DisplayName("the switch and the cooldown both stop a cut")
   void switchAndCooldown(final boolean enabled, final boolean recent, final boolean severs) {
     final DismembermentSettings settings =
-        new DismembermentSettings(enabled, true, 25, 20, 50, 35, 60, 20, 3);
+        new DismembermentSettings(enabled, true, 25, 20, 50, 35, 60, 20, 3, 20, 10);
     final SeverRules.Victim victim =
         new SeverRules.Victim(PLAIN, false, 40.0F, 5.0F, false, recent);
     assertEquals(severs, SeverRules.severs(settings, victim, SWORD, true, true, 10.0F, 0.0));

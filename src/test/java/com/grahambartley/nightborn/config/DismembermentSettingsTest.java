@@ -39,7 +39,7 @@ class DismembermentSettingsTest {
       final int keptMassive,
       final int keptHurt) {
     final DismembermentSettings settings =
-        new DismembermentSettings(true, true, chance, strong, massive, hurt, 60, 20, 3);
+        new DismembermentSettings(true, true, chance, strong, massive, hurt, 60, 20, 3, 20, 10);
     assertEquals(keptChance, settings.severChance());
     assertEquals(keptStrong, settings.strongBlow());
     assertEquals(keptMassive, settings.massiveBlow());
@@ -57,9 +57,20 @@ class DismembermentSettingsTest {
       final int keptVampire,
       final int keptPulse) {
     final DismembermentSettings settings =
-        new DismembermentSettings(true, true, 15, 15, 50, 35, human, vampire, pulse);
+        new DismembermentSettings(true, true, 15, 15, 50, 35, human, vampire, pulse, 20, 10);
     assertEquals(keptHuman, settings.humanBleedSeconds());
     assertEquals(keptVampire, settings.vampireBleedSeconds());
     assertEquals(keptPulse, settings.bleedPulseSeconds());
+  }
+
+  @ParameterizedTest(name = "regrow {0} minutes, drain {1}% kept as {2}/{3}")
+  @CsvSource({"20, 10, 20, 10", "0, -5, 1, 0", "999, 150, 240, 100"})
+  @DisplayName("the constructor clamps the regrow time and the drain share to their bounds")
+  void clampsRegrowth(
+      final int minutes, final int drain, final int keptMinutes, final int keptDrain) {
+    final DismembermentSettings settings =
+        new DismembermentSettings(true, true, 15, 15, 50, 35, 60, 20, 3, minutes, drain);
+    assertEquals(keptMinutes, settings.vampireRegrowMinutes());
+    assertEquals(keptDrain, settings.drainRegrowPercent());
   }
 }

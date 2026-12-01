@@ -20,7 +20,7 @@ class LostPartTest {
   static Stream<LostPart> parts() {
     return Stream.of(
         LostPart.missing(0L, 0),
-        new LostPart(LimbCondition.MISSING, 48_000L, 200, Optional.of(24_000)),
+        new LostPart(LimbCondition.MISSING, 48_000L, 200, Optional.of(new Regrow(6_000, 24_000))),
         new LostPart(LimbCondition.REPLACED, 9L, 0, Optional.empty()));
   }
 
@@ -72,9 +72,11 @@ class LostPartTest {
   @CsvSource({"100, 0", "250, 150", "499, 399"})
   @DisplayName("closing a bleeding wound ends its bleed at that tick and keeps the rest")
   void closed(final long now, final int left) {
-    final LostPart open = new LostPart(LimbCondition.MISSING, 100L, 400, Optional.of(9));
+    final LostPart open =
+        new LostPart(LimbCondition.MISSING, 100L, 400, Optional.of(new Regrow(9, 10)));
     final LostPart shut = open.closed(now);
-    assertEquals(new LostPart(LimbCondition.MISSING, 100L, left, Optional.of(9)), shut);
+    assertEquals(
+        new LostPart(LimbCondition.MISSING, 100L, left, Optional.of(new Regrow(9, 10))), shut);
     assertFalse(shut.bleeding(now));
   }
 
@@ -84,5 +86,15 @@ class LostPartTest {
   void closedAlready(final long now) {
     final LostPart done = LostPart.missing(100L, 400);
     assertSame(done, done.closed(now));
+  }
+
+  @ParameterizedTest(name = "left {0} of {1}")
+  @CsvSource({"24000, 24000", "100, 24000", "0, 1"})
+  @DisplayName("a part set regrowing keeps its cut and bleed and carries its regrow time")
+  void regrowing(final int left, final int total) {
+    final Regrow regrow = new Regrow(left, total);
+    assertEquals(
+        new LostPart(LimbCondition.MISSING, 100L, 400, Optional.of(regrow)),
+        LostPart.missing(100L, 400).regrowing(regrow));
   }
 }

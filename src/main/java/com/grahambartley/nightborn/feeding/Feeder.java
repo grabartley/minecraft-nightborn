@@ -16,6 +16,7 @@ import com.grahambartley.nightborn.challenge.Deed;
 import com.grahambartley.nightborn.challenge.DeedKinds;
 import com.grahambartley.nightborn.challenge.Deeds;
 import com.grahambartley.nightborn.config.NightbornConfig;
+import com.grahambartley.nightborn.dismember.Regrowth;
 import com.grahambartley.nightborn.hunter.HunterAttributes;
 import com.grahambartley.nightborn.mind.MindTies;
 import com.grahambartley.nightborn.network.PlayerCue;
@@ -118,6 +119,7 @@ final class Feeder {
         VillageVictims.bitten(world, victim);
         SkillEarning.fromDrain(vampire, config.skills());
         AgeDeeds.drained(vampire, victim);
+        Regrowth.drained(vampire);
         PlayerCues.send(vampire, PlayerCue.DRAIN);
       }
       return Result.DRAINED;
@@ -172,6 +174,7 @@ final class Feeder {
       vampire.heal(config.feeding().finisherHeal());
       SkillEarning.fromDrain(vampire, config.skills());
       AgeDeeds.drained(vampire, victim);
+      Regrowth.drained(vampire);
       Deeds.record(vampire, Deed.of(DeedKinds.FINISHER_KILL));
     }
   }

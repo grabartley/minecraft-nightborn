@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.client.state.ClientStateService;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.BodyState;
 import com.grahambartley.nightborn.dismember.Dismemberment;
+import com.grahambartley.nightborn.dismember.RegrowStageData;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.Map;
 import java.util.Set;
@@ -43,6 +44,7 @@ public final class WoundedRigs {
         body,
         entity.getWorld().getTime(),
         Vampires.isVampire(entity),
+        RegrowStageData.stages(entity.getWorld().getRegistryManager()),
         ClientStateService.current().gore());
   }
 

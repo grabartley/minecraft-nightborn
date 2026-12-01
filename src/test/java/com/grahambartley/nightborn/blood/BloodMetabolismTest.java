@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.blood;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.nightborn.batform.BatEffort;
@@ -111,24 +110,60 @@ class BloodMetabolismTest {
     assertEquals(idle.exhaustion(), healing.exhaustion(), 0.0001F);
   }
 
-  @Test
-  @DisplayName("natural regeneration off stops blood healing")
-  void noRegenNoHeal() {
+  @ParameterizedTest(name = "regen {0}, downed {1}, bleeding {2}, burning {3}: {4}")
+  @CsvSource({
+    "true, false, false, false, true",
+    "false, false, false, false, false",
+    "true, true, false, false, false",
+    "true, false, true, false, false",
+    "true, false, false, true, false",
+    "false, true, true, true, false"
+  })
+  @DisplayName(
+      "a vampire may heal only with natural regeneration on, not downed, not bleeding and"
+          + " not burning in the sun")
+  void mayHeal(
+      final boolean regeneration,
+      final boolean downed,
+      final boolean bleeding,
+      final boolean burning,
+      final boolean mayHeal) {
+    assertEquals(mayHeal, BloodMetabolism.mayHeal(regeneration, downed, bleeding, burning));
+  }
+
+  @ParameterizedTest(name = "may heal {0}, blood {1}, health {2}: mends {3}, heals {4}")
+  @CsvSource({
+    "true, 20, 30, true, true",
+    "true, 11, 40, true, false",
+    "true, 10, 30, false, false",
+    "false, 20, 30, false, false",
+    "false, 20, 40, false, false"
+  })
+  @DisplayName(
+      "a body that may heal mends while its blood bar is above half, whole or hurt, and"
+          + " otherwise never heals")
+  void mends(
+      final boolean mayHeal,
+      final int blood,
+      final float health,
+      final boolean mends,
+      final boolean heals) {
     final BloodMetabolism.Outcome outcome =
         BloodMetabolism.tick(
             new BloodMetabolism.State(
-                20,
+                blood,
                 0.0F,
-                30.0F,
+                health,
                 40.0F,
                 Difficulty.NORMAL,
-                false,
+                mayHeal,
                 BloodMetabolism.GROUNDED,
                 200,
                 0.0,
                 false),
             600);
-    assertFalse(outcome.heals());
+    assertEquals(mends, outcome.mends());
+    assertEquals(heals, outcome.heals());
   }
 
   @ParameterizedTest(name = "flight drain every {0} s")

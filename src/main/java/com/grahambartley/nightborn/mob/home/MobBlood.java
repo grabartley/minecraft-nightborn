@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.blood.BloodQuality;
 import com.grahambartley.nightborn.blood.BloodTicker;
 import com.grahambartley.nightborn.blood.BloodValue;
 import com.grahambartley.nightborn.config.NightbornConfig;
+import com.grahambartley.nightborn.dismember.Regrowth;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 
@@ -49,6 +50,9 @@ public final class MobBlood {
             BloodQuality.of(victim.getType()).map(q -> q.worthPercent(config)).orElse(0));
     pending = split.remainder();
     BloodAttachment.set(vampire, BloodAttachment.get(vampire) + split.whole());
+    if (!victim.isAlive()) {
+      Regrowth.drained(vampire);
+    }
   }
 
   public void write(final NbtCompound nbt) {
