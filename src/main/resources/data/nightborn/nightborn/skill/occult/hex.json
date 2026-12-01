@@ -15,6 +15,9 @@
     "blood": 2,
     "cooldown_ticks": 600,
     "clip": "power_hex",
+    "needs": [
+      "voice"
+    ],
     "hex": {
       "range": 16.0,
       "duration_ticks": 400,

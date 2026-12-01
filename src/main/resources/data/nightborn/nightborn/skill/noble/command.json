@@ -15,6 +15,9 @@
     "blood": 2,
     "cooldown_ticks": 600,
     "clip": "power_gaze",
+    "needs": [
+      "voice"
+    ],
     "command": {
       "range": 12.0,
       "duration_ticks": 600

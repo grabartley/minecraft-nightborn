@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.client.formview;
 
 import com.grahambartley.nightborn.formview.FormView;
 import com.grahambartley.nightborn.formview.FormViewEcho;
+import com.grahambartley.nightborn.formview.FormViewReach;
 import com.grahambartley.nightborn.formview.FormViewTint;
 import com.grahambartley.nightborn.formview.FormViewTremble;
 import com.grahambartley.nightborn.formview.FormViewWash;
@@ -36,6 +37,8 @@ public final class FormViewUniforms {
     final FormViewWash wash = view.wash().orElse(FormViewWash.NONE);
     values.put("WashColor", rgb(wash.color()));
     values.put("Wash", new float[] {wash.amount(), wash.saturation(), wash.blur(), wash.drift()});
+    final FormViewReach reach = view.reach().orElse(FormViewReach.NONE);
+    values.put("Reach", new float[] {reach.near(), reach.far()});
     return values;
   }
 

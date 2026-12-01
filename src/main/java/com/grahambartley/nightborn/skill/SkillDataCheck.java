@@ -40,6 +40,11 @@ public final class SkillDataCheck {
         problems.add(id + " is in unknown branch " + skill.branch());
         continue;
       }
+      if (branch.tree() != SkillTree.VAMPIRE
+          && skill.power().map(power -> power.body().needsAHead()).orElse(false)) {
+        problems.add(
+            id + " says what its power needs a head for, but only a vampire lives on without one");
+      }
       int deepest = -1;
       boolean resolved = true;
       for (final Identifier need : skill.requires()) {

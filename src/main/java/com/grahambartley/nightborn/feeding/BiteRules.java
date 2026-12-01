@@ -13,6 +13,7 @@ public final class BiteRules {
     NOT_A_VAMPIRE,
     NOT_A_BITE,
     HELPLESS,
+    HEADLESS,
     GUARDED,
     NO_WARM_BLOOD,
     WARDED,
@@ -32,13 +33,15 @@ public final class BiteRules {
           || this == FINISH
           || this == PVP_OFF
           || this == HELPLESS
+          || this == HEADLESS
           || this == GUARDED
           || this == WARDED
           || this == STEADFAST;
     }
   }
 
-  public record Biter(boolean vampire, boolean sneaking, boolean emptyHand, boolean downed) {}
+  public record Biter(
+      boolean vampire, boolean sneaking, boolean emptyHand, boolean downed, boolean headless) {}
 
   public record Target(
       boolean warmBlood,
@@ -103,6 +106,9 @@ public final class BiteRules {
     }
     if (biter.downed()) {
       return Decision.HELPLESS;
+    }
+    if (biter.headless()) {
+      return Decision.HEADLESS;
     }
     if (target.guarded()) {
       return Decision.GUARDED;

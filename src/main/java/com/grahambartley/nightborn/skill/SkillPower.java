@@ -47,7 +47,7 @@ public record SkillPower(
     PowerSeek seek,
     Optional<MobPowerUse> mob,
     boolean mobsNeverUse,
-    Optional<String> clip) {
+    PowerBody body) {
 
   public static final Codec<SkillPower> CODEC =
       RecordCodecBuilder.<SkillPower>create(
@@ -78,12 +78,16 @@ public record SkillPower(
                           Codec.BOOL
                               .optionalFieldOf("mobs_never_use", false)
                               .forGetter(SkillPower::mobsNeverUse),
-                          Codec.STRING.optionalFieldOf("clip").forGetter(SkillPower::clip))
+                          PowerBody.CODEC.forGetter(SkillPower::body))
                       .apply(instance, SkillPower::new))
           .validate(SkillPower::oneMove);
 
   public SkillPower {
     effects = List.copyOf(effects);
+  }
+
+  public Optional<String> clip() {
+    return body.clip();
   }
 
   public Optional<BatFormPower> batForm() {

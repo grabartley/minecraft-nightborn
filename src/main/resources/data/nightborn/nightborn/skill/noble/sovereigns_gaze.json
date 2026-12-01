@@ -17,6 +17,9 @@
     "blood": 6,
     "cooldown_ticks": 6000,
     "clip": "power_gaze",
+    "needs": [
+      "eyes"
+    ],
     "mass_gaze": {
       "radius": 12.0,
       "duration_ticks": 200,

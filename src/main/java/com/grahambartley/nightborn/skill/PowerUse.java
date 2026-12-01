@@ -9,6 +9,7 @@ public final class PowerUse {
     NO_POWER,
     HELPLESS,
     HELD,
+    HEADLESS,
     BARRED,
     REVEALED,
     GROUNDED,
@@ -62,7 +63,8 @@ public final class PowerUse {
       boolean stakeless,
       boolean unloaded,
       boolean revealed,
-      boolean sceneless) {}
+      boolean sceneless,
+      boolean headless) {}
 
   private PowerUse() {}
 
@@ -75,6 +77,9 @@ public final class PowerUse {
     }
     if (situation.held()) {
       return Verdict.HELD;
+    }
+    if (situation.headless()) {
+      return Verdict.HEADLESS;
     }
     if (situation.rebuked()) {
       return Verdict.REBUKED;

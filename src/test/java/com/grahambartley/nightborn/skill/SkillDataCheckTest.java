@@ -2,6 +2,8 @@ package com.grahambartley.nightborn.skill;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +32,25 @@ class SkillDataCheckTest {
         Optional.empty(),
         List.of(SkillRank.costing(1)),
         Optional.empty());
+  }
+
+  static Skill power(final String branch, final String needs) {
+    return new Skill(
+        id(branch),
+        List.of(),
+        id("icon"),
+        0,
+        0,
+        Optional.empty(),
+        Optional.empty(),
+        List.of(SkillRank.costing(1)),
+        Optional.of(
+            SkillPower.CODEC
+                .parse(
+                    JsonOps.INSTANCE,
+                    JsonParser.parseString(
+                        "{\"blood\":0,\"cooldown_ticks\":0,\"needs\":" + needs + "}"))
+                .getOrThrow()));
   }
 
   static final Map<Identifier, SkillBranch> BRANCHES =
@@ -154,7 +175,21 @@ class SkillDataCheckTest {
                 id("core/e"), skill("core", 0, 2, "core/a", "core/c"),
                 id("tracking/m"), skill("tracking", 1, 0),
                 id("tracking/x"), skill("tracking", 0, 1, "tracking/m")),
-            List.of()));
+            List.of()),
+        Arguments.of(
+            "a vampire power that works through the eyes",
+            Map.of(id("core/gaze"), power("core", "[\"eyes\"]")),
+            List.of()),
+        Arguments.of(
+            "a hunter power that needs nothing of the head",
+            Map.of(id("tracking/shot"), power("tracking", "[]")),
+            List.of()),
+        Arguments.of(
+            "a hunter power that claims to need the voice",
+            Map.of(id("tracking/shout"), power("tracking", "[\"voice\"]")),
+            List.of(
+                "nightborn:tracking/shout says what its power needs a head for, but only a"
+                    + " vampire lives on without one")));
   }
 
   @ParameterizedTest(name = "{0}")

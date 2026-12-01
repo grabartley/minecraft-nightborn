@@ -7,6 +7,7 @@ import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.core.VampireCore;
 import com.grahambartley.nightborn.decor.SeatEntity;
+import com.grahambartley.nightborn.dismember.Headless;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedRules;
 import com.grahambartley.nightborn.downed.DownedState;
@@ -239,7 +240,10 @@ public class VampireEntity extends HostileEntity
   }
 
   public void speak(final VampireVoice voice) {
-    playSound(MobSounds.vampire(rig(), voice), getSoundVolume(), getSoundPitch());
+    final SoundEvent sound = Headless.voiced(this, MobSounds.vampire(rig(), voice));
+    if (sound != null) {
+      playSound(sound, getSoundVolume(), getSoundPitch());
+    }
   }
 
   @Override
@@ -254,7 +258,7 @@ public class VampireEntity extends HostileEntity
 
   @Override
   public boolean tryAttack(final Entity target) {
-    return hunt.bite(this, target);
+    return Headless.on(this) ? super.tryAttack(target) : hunt.bite(this, target);
   }
 
   @Override
@@ -419,6 +423,7 @@ public class VampireEntity extends HostileEntity
   public boolean canTarget(final LivingEntity target) {
     return fights(target)
         && (target == getAttacker() || !Unsticking.forgoes(this, target))
+        && Headless.finds(this, target)
         && super.canTarget(target);
   }
 
@@ -631,7 +636,7 @@ public class VampireEntity extends HostileEntity
 
   @Override
   protected SoundEvent getAmbientSound() {
-    return MobSounds.vampire(rig(), VampireVoice.AMBIENT);
+    return Headless.voiced(this, MobSounds.vampire(rig(), VampireVoice.AMBIENT));
   }
 
   @Override
@@ -646,12 +651,12 @@ public class VampireEntity extends HostileEntity
 
   @Override
   protected SoundEvent getHurtSound(final DamageSource source) {
-    return MobSounds.vampire(rig(), VampireVoice.HURT);
+    return Headless.voiced(this, MobSounds.vampire(rig(), VampireVoice.HURT));
   }
 
   @Override
   protected SoundEvent getDeathSound() {
-    return MobSounds.vampire(rig(), VampireVoice.DEATH);
+    return Headless.voiced(this, MobSounds.vampire(rig(), VampireVoice.DEATH));
   }
 
   @Override
