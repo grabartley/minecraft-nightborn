@@ -85,7 +85,10 @@
               "radius": 16
             }
           ],
-          "weight": 1.2
+          "weight": 1.2,
+          "needs": [
+            "arm"
+          ]
         },
         {
           "intent": "close_in",
@@ -113,7 +116,10 @@
               "radius": 16
             }
           ],
-          "weight": 1.2
+          "weight": 1.2,
+          "needs": [
+            "arm"
+          ]
         }
       ]
     }

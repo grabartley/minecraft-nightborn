@@ -58,7 +58,11 @@ final class VampireGoals {
     goals.add(3, new AvoidSunlightGoal(vampire));
     goals.add(3, new SleepInCoffinGoal(vampire));
     final RetreatGoal retreat =
-        new RetreatGoal(vampire, () -> vampire.stage().combat().retreatHealth());
+        new RetreatGoal(
+            vampire,
+            () -> vampire.stage().combat().retreatHealth(),
+            () -> vampire.stage().combat().maimedFleeChance(),
+            () -> vampire.homeLife().coffin().or(() -> vampire.homeLife().home()));
     goals.add(3, retreat);
     goals.add(4, new MeleeAttackGoal(vampire, 1.15, false));
     final MemberStance memberStance = new MemberStance(vampire);

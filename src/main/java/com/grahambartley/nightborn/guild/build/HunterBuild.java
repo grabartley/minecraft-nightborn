@@ -28,7 +28,8 @@ public record HunterBuild(
     int trickleExperience,
     int trickleTicks,
     int stakeExperience,
-    Map<Identifier, Integer> masterKits) {
+    Map<Identifier, Integer> masterKits,
+    Map<Identifier, Integer> maimedFleeChance) {
 
   public static final int MOST_THINK_TICKS = 400;
   public static final int MOST_SPREAD = 100;
@@ -36,6 +37,7 @@ public record HunterBuild(
   public static final int MOST_TRICKLE_TICKS = 72_000;
   public static final int PLAIN_THINK_TICKS = 60;
   public static final int PLAIN_TRICKLE_TICKS = 1200;
+  public static final int PLAIN_MAIMED_FLEE_CHANCE = 80;
 
   public static final HunterBuild NONE =
       new HunterBuild(
@@ -51,6 +53,7 @@ public record HunterBuild(
           0,
           PLAIN_TRICKLE_TICKS,
           0,
+          Map.of(),
           Map.of());
 
   private static final Codec<Integer> WEIGHT = Codec.intRange(0, Weighted.MAX_WEIGHT);
@@ -98,7 +101,10 @@ public record HunterBuild(
                           .forGetter(HunterBuild::stakeExperience),
                       Codec.unboundedMap(Identifier.CODEC, WEIGHT)
                           .optionalFieldOf("master_kits", Map.of())
-                          .forGetter(HunterBuild::masterKits))
+                          .forGetter(HunterBuild::masterKits),
+                      Codec.unboundedMap(Identifier.CODEC, Codec.intRange(0, 100))
+                          .optionalFieldOf("maimed_flee_chance", Map.of())
+                          .forGetter(HunterBuild::maimedFleeChance))
                   .apply(instance, HunterBuild::new));
 
   public HunterBuild {
@@ -114,6 +120,43 @@ public record HunterBuild(
                     entry -> entry.getValue().stream().map(Map::copyOf).toList()));
     kitDispositions = Map.copyOf(kitDispositions);
     masterKits = Map.copyOf(masterKits);
+    maimedFleeChance = Map.copyOf(maimedFleeChance);
+  }
+
+  public HunterBuild(
+      final Map<Identifier, Integer> rankWeights,
+      final Map<Identifier, Integer> thinkTicks,
+      final Map<Identifier, Sharpness> sharpness,
+      final int topRankSpread,
+      final int coreWeight,
+      final int pathWeight,
+      final Map<Identifier, Map<Identifier, Integer>> kitLeanings,
+      final Map<Identifier, List<Map<Identifier, Integer>>> kitPaths,
+      final Map<Identifier, Disposition> kitDispositions,
+      final int trickleExperience,
+      final int trickleTicks,
+      final int stakeExperience,
+      final Map<Identifier, Integer> masterKits) {
+    this(
+        rankWeights,
+        thinkTicks,
+        sharpness,
+        topRankSpread,
+        coreWeight,
+        pathWeight,
+        kitLeanings,
+        kitPaths,
+        kitDispositions,
+        trickleExperience,
+        trickleTicks,
+        stakeExperience,
+        masterKits,
+        Map.of());
+  }
+
+  public int maimedFleeChance(final Optional<Identifier> rank) {
+    return rank.map(id -> maimedFleeChance.getOrDefault(id, PLAIN_MAIMED_FLEE_CHANCE))
+        .orElse(PLAIN_MAIMED_FLEE_CHANCE);
   }
 
   public Mind mind(final Optional<Identifier> rank, final Optional<Identifier> kit) {

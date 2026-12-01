@@ -172,6 +172,23 @@
             }
           ],
           "weight": 3.0
+        },
+        {
+          "intent": "retreat",
+          "aim": "spot",
+          "considerations": [
+            {
+              "fact": "limbs_missing",
+              "low": 1,
+              "high": 4
+            },
+            {
+              "fact": "spot_distance",
+              "low": 2,
+              "high": 32
+            }
+          ],
+          "weight": 3.0
         }
       ]
     },

@@ -14,12 +14,15 @@ import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
+import com.grahambartley.nightborn.mob.VampireLordEntity;
+import com.grahambartley.nightborn.mob.goal.RetreatGoal;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.HealPower;
 import com.grahambartley.nightborn.skill.Mending;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.EquipmentSlot;
@@ -263,5 +266,37 @@ public class DismembermentGameTest implements FabricGameTest {
     Regrowth.rested(vampire);
     context.assertTrue(Dismemberment.state(vampire).whole(), "every part is back after rest");
     context.complete();
+  }
+
+  @GameTest(templateName = GoreGameTest.ARENA)
+  public void aMaimedVampireFleesAtFullHealthAndALordStands(final TestContext context) {
+    final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, new BlockPos(2, 2, 2));
+    final VampireLordEntity lord =
+        context.spawnEntity(NightbornMobs.VAMPIRE_LORD, new BlockPos(4, 2, 4));
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(3, 2, 3));
+    vampire.setAiDisabled(true);
+    lord.setAiDisabled(true);
+    hunter.setAiDisabled(true);
+    final RetreatGoal vampireFlight = sureFlight(vampire);
+    final RetreatGoal lordFlight = sureFlight(lord);
+    context.waitAndRun(
+        5L,
+        () -> {
+          vampire.setTarget(hunter);
+          lord.setTarget(hunter);
+          context.assertFalse(vampireFlight.wants(), "a whole vampire at full health fights on");
+          Dismemberment.sever(vampire, BodyPart.LEFT_ARM);
+          Dismemberment.sever(lord, BodyPart.LEFT_ARM);
+          vampire.setHealth(vampire.getMaxHealth());
+          context.assertTrue(vampireFlight.wants(), "a maimed vampire flees at full health");
+          context.assertTrue(
+              vampire.mobFighting().flight().fleeing(), "its flight is kept for its bat form");
+          context.assertFalse(lordFlight.wants(), "a lord fights on with a limb gone");
+          context.complete();
+        });
+  }
+
+  private static RetreatGoal sureFlight(final VampireEntity vampire) {
+    return new RetreatGoal(vampire, () -> 0, () -> 100, Optional::empty);
   }
 }

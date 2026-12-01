@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.boss.BossWard;
 import com.grahambartley.nightborn.boss.SwornAlly;
 import com.grahambartley.nightborn.guild.build.GrowingHunter;
 import com.grahambartley.nightborn.guild.build.HunterBuildTicker;
+import com.grahambartley.nightborn.guild.build.HunterBuilds;
 import com.grahambartley.nightborn.guild.build.HunterSkills;
 import com.grahambartley.nightborn.guild.party.PartyMember;
 import com.grahambartley.nightborn.guild.raiding.RaidConduct;
@@ -16,6 +17,7 @@ import com.grahambartley.nightborn.mob.combat.JoinedMoves;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.mob.combat.PowerCasting;
+import com.grahambartley.nightborn.mob.goal.RetreatGoal;
 import com.grahambartley.nightborn.mob.goal.WalkHomeGoal;
 import com.grahambartley.nightborn.mob.look.BustNbt;
 import com.grahambartley.nightborn.mob.look.Figure;
@@ -158,6 +160,13 @@ public class HunterEntity extends PathAwareEntity
   @Override
   protected void initGoals() {
     goalSelector.add(0, new SwimGoal(this));
+    goalSelector.add(
+        0,
+        new RetreatGoal(
+            this,
+            () -> 0,
+            () -> HunterBuilds.build(getRegistryManager()).maimedFleeChance(shownRank()),
+            () -> hasPositionTarget() ? Optional.of(getPositionTarget()) : Optional.empty()));
     goalSelector.add(1, new CrossbowGoal(this, this::standsOff));
     goalSelector.add(2, new MeleeAttackGoal(this, 1.15, true));
     goalSelector.add(3, new RaidDoorGoal(this, () -> raid != null));

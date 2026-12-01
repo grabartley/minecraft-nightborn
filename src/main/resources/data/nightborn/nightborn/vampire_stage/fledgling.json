@@ -10,6 +10,7 @@
     "dodge_chance": 5,
     "power_dodge_chance": 10,
     "retreat_health": 6,
+    "maimed_flee_chance": 90,
     "stuck": { "ticks": 30 }
   },
   "look": { "idle": "idle_fledgling", "name_color": "gray" },

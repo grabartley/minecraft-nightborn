@@ -5,6 +5,12 @@
     "nightborn:veteran": 18,
     "nightborn:master": 7
   },
+  "maimed_flee_chance": {
+    "nightborn:initiate": 90,
+    "nightborn:hunter": 80,
+    "nightborn:veteran": 70,
+    "nightborn:master": 60
+  },
   "think_ticks": {
     "nightborn:initiate": 100,
     "nightborn:hunter": 70,

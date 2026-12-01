@@ -35,7 +35,9 @@ class BodyRuleTest {
         "{\"maimable\":true,\"chance_scale\":-0.1} | false",
         "{\"maimable\":true,\"cutting\":\"teeth\"} | false",
         "{\"maimable\":false,\"only_when_staggered\":true} | false",
-        "{\"maimable\":false,\"chance_scale\":0.5} | false"
+        "{\"maimable\":false,\"chance_scale\":0.5} | false",
+        "{\"maimable\":true,\"stands_when_maimed\":true} | true",
+        "{\"maimable\":false,\"stands_when_maimed\":true} | false"
       })
   @DisplayName("a body rule says whether it can be maimed, and only a maimable body takes limits")
   void parses(final String json, final boolean expected) {
@@ -44,27 +46,29 @@ class BodyRuleTest {
 
   @ParameterizedTest(name = "{0}")
   @CsvSource({
-    "vampire, true, false, 1.0, WEAPON, true",
-    "hunter, true, false, 1.0, WEAPON, false",
-    "guild_master, true, true, 0.5, WEAPON, false",
-    "vampire_lord, true, true, 0.5, ALL, true",
-    "veteran_hunter, true, true, 0.5, ALL, false",
-    "eldest, false, false, 1.0, MARKED, false",
-    "grand_inquisitor, false, false, 1.0, MARKED, false"
+    "vampire, true, false, 1.0, WEAPON, true, false",
+    "hunter, true, false, 1.0, WEAPON, false, false",
+    "guild_master, true, true, 0.5, WEAPON, false, false",
+    "vampire_lord, true, true, 0.5, ALL, true, true",
+    "veteran_hunter, true, true, 0.5, ALL, false, true",
+    "eldest, false, false, 1.0, MARKED, false, false",
+    "grand_inquisitor, false, false, 1.0, MARKED, false, false"
   })
   @DisplayName(
       "the great bosses keep their bodies, leaders are maimed only staggered and half as often,"
-          + " and an armless vampire still bites")
+          + " an armless vampire still bites, and the lords and veterans stand when maimed")
   void shipped(
       final String id,
       final boolean maimable,
       final boolean onlyWhenStaggered,
       final float chanceScale,
       final Cutting cutting,
-      final boolean bitesWithoutArms)
+      final boolean bitesWithoutArms,
+      final boolean standsWhenMaimed)
       throws IOException {
     assertEquals(
-        new BodyRule(maimable, onlyWhenStaggered, chanceScale, cutting, bitesWithoutArms),
+        new BodyRule(
+            maimable, onlyWhenStaggered, chanceScale, cutting, bitesWithoutArms, standsWhenMaimed),
         BodyRule.CODEC
             .parse(
                 JsonOps.INSTANCE,

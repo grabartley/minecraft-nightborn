@@ -74,6 +74,22 @@
             }
           ],
           "weight": 3.0
+        },
+        {
+          "intent": "retreat",
+          "aim": "self",
+          "considerations": [
+            {
+              "fact": "limbs_missing",
+              "low": 1,
+              "high": 4
+            },
+            {
+              "fact": "target_distance",
+              "high": 8
+            }
+          ],
+          "weight": 4.0
         }
       ]
     },

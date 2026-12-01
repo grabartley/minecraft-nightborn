@@ -45,7 +45,10 @@
               "high": 1
             }
           ],
-          "weight": 1.2
+          "weight": 1.2,
+          "needs": [
+            "legs"
+          ]
         },
         {
           "intent": "close_in",
@@ -61,7 +64,10 @@
               "high": 1
             }
           ],
-          "weight": 1.2
+          "weight": 1.2,
+          "needs": [
+            "legs"
+          ]
         },
         {
           "intent": "retreat",
@@ -73,7 +79,10 @@
               "high": 11
             }
           ],
-          "weight": 1.5
+          "weight": 1.5,
+          "needs": [
+            "legs"
+          ]
         },
         {
           "intent": "retreat",
@@ -90,7 +99,10 @@
               "high": 11
             }
           ],
-          "weight": 2.25
+          "weight": 2.25,
+          "needs": [
+            "legs"
+          ]
         },
         {
           "intent": "fight",
@@ -105,7 +117,10 @@
               "high": 11
             }
           ],
-          "weight": 3.0
+          "weight": 3.0,
+          "needs": [
+            "legs"
+          ]
         },
         {
           "intent": "close_in",
@@ -120,7 +135,10 @@
               "high": 11
             }
           ],
-          "weight": 3.0
+          "weight": 3.0,
+          "needs": [
+            "legs"
+          ]
         },
         {
           "intent": "travel",
@@ -147,7 +165,10 @@
               "high": 64
             }
           ],
-          "weight": 1.2
+          "weight": 1.2,
+          "needs": [
+            "legs"
+          ]
         },
         {
           "intent": "travel",
@@ -175,7 +196,10 @@
               "high": 0
             }
           ],
-          "weight": 1.5
+          "weight": 1.5,
+          "needs": [
+            "legs"
+          ]
         },
         {
           "intent": "fight",
@@ -196,7 +220,10 @@
               "high": 1
             }
           ],
-          "weight": 2.2
+          "weight": 2.2,
+          "needs": [
+            "legs"
+          ]
         },
         {
           "intent": "close_in",
@@ -217,7 +244,30 @@
               "high": 1
             }
           ],
-          "weight": 2.2
+          "weight": 2.2,
+          "needs": [
+            "legs"
+          ]
+        },
+        {
+          "intent": "retreat",
+          "aim": "spot",
+          "considerations": [
+            {
+              "fact": "limbs_missing",
+              "low": 1,
+              "high": 4
+            },
+            {
+              "fact": "spot_distance",
+              "low": 4,
+              "high": 11
+            }
+          ],
+          "weight": 3.0,
+          "needs": [
+            "legs"
+          ]
         }
       ]
     }

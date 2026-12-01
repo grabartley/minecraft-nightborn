@@ -5,7 +5,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
-public record MobUse(String intent, String aim, List<Consideration> considerations, float weight) {
+public record MobUse(
+    String intent,
+    String aim,
+    List<Consideration> considerations,
+    float weight,
+    List<String> needs) {
 
   public static final float MAX_WEIGHT = 100.0F;
 
@@ -22,7 +27,11 @@ public record MobUse(String intent, String aim, List<Consideration> consideratio
                           .forGetter(MobUse::considerations),
                       Codec.floatRange(0.0F, MAX_WEIGHT)
                           .optionalFieldOf("weight", 1.0F)
-                          .forGetter(MobUse::weight))
+                          .forGetter(MobUse::weight),
+                      Codec.STRING
+                          .listOf()
+                          .optionalFieldOf("needs", List.of())
+                          .forGetter(MobUse::needs))
                   .apply(instance, MobUse::new));
 
   public record Scoring(double score, @Nullable Situation.Member ally) {
@@ -32,6 +41,15 @@ public record MobUse(String intent, String aim, List<Consideration> consideratio
 
   public MobUse {
     considerations = List.copyOf(considerations);
+    needs = List.copyOf(needs);
+  }
+
+  public MobUse(
+      final String intent,
+      final String aim,
+      final List<Consideration> considerations,
+      final float weight) {
+    this(intent, aim, considerations, weight, List.of());
   }
 
   public static MobUse inRange(final Intent intent, final float minRange, final float maxRange) {
@@ -55,7 +73,9 @@ public record MobUse(String intent, String aim, List<Consideration> consideratio
   }
 
   public Scoring scoring(final Situation situation) {
-    if (!intent.equals(situation.intent().key()) || Aim.byKey(aim).isEmpty()) {
+    if (!intent.equals(situation.intent().key())
+        || Aim.byKey(aim).isEmpty()
+        || !BodyNeed.allMet(needs, situation.self().body().missing())) {
       return Scoring.NONE;
     }
     if (!helpsAnAlly()) {

@@ -3,5 +3,6 @@
   "only_when_staggered": true,
   "chance_scale": 0.5,
   "cutting": "all",
-  "bites_without_arms": true
+  "bites_without_arms": true,
+  "stands_when_maimed": true
 }

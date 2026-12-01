@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.mob.brain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
@@ -55,6 +56,42 @@ class MobUseTest {
       final float health,
       final double score) {
     assertEquals(score, use(intent, aim, weight).score(situation(now, health)), 1.0E-6);
+  }
+
+  @ParameterizedTest(name = "needs [{0}], missing [{1}]: {2}")
+  @CsvSource({
+    "'', '', 1",
+    "legs, '', 1",
+    "legs, LEFT_LEG, 0",
+    "arm, RIGHT_ARM, 1",
+    "arms, RIGHT_ARM, 0",
+    "arm;legs, RIGHT_ARM;LEFT_ARM, 0",
+    "head, HEAD, 0",
+    "tail, '', 0"
+  })
+  @DisplayName("a use whose body is missing a part it needs is ruled out")
+  void needs(final String needs, final String missing, final double score) {
+    final MobUse use =
+        new MobUse(
+            "fight",
+            "self",
+            List.of(),
+            1.0F,
+            needs.isEmpty() ? List.of() : List.of(needs.split(";")));
+    final Situation situation =
+        new Situation(
+            Intent.FIGHT,
+            new Situation.Self(
+                1.0F,
+                20,
+                false,
+                false,
+                false,
+                false,
+                false,
+                new Situation.Body(BodyNeedTest.missing(missing), false)),
+            null);
+    assertEquals(score, use.score(situation), 1.0E-6);
   }
 
   @Test
@@ -160,5 +197,63 @@ class MobUseTest {
                         .toList(),
                 1.0F)
             .helpsAnAlly());
+  }
+
+  private static final java.nio.file.Path SKILLS =
+      java.nio.file.Path.of("src/main/resources/data/nightborn/nightborn/skill");
+
+  private static double bestRetreat(final String skill, final String missing)
+      throws java.io.IOException {
+    final Situation situation =
+        new Situation(
+            Intent.RETREAT,
+            new Situation.Self(
+                0.9F,
+                20,
+                false,
+                false,
+                false,
+                false,
+                false,
+                new Situation.Body(BodyNeedTest.missing(missing), true)),
+            new Situation.Target(5.0, true, 1.0F),
+            new Situation.Place(6.0, Route.UNKNOWN, Double.NaN, Double.NaN, Double.NaN, 4.0));
+    double best = 0.0;
+    for (final com.google.gson.JsonElement use :
+        JsonParser.parseString(java.nio.file.Files.readString(SKILLS.resolve(skill + ".json")))
+            .getAsJsonObject()
+            .getAsJsonObject("power")
+            .getAsJsonObject("mob")
+            .getAsJsonArray("uses")) {
+      best =
+          Math.max(best, MobUse.CODEC.parse(JsonOps.INSTANCE, use).getOrThrow().score(situation));
+    }
+    return best;
+  }
+
+  @ParameterizedTest(name = "missing {0}: {1} over {2}")
+  @CsvSource({
+    "RIGHT_ARM, beast/bat_form, occult/mist_form",
+    "RIGHT_ARM, occult/mist_form, beast/long_leap",
+    "RIGHT_ARM, occult/mist_form, occult/shadow_step",
+    "RIGHT_ARM, occult/mist_form, core/vanish",
+    "RIGHT_ARM, beast/long_leap, core/blood_rush",
+    "RIGHT_ARM, core/vanish, core/blood_rush",
+    "LEFT_LEG, beast/bat_form, occult/mist_form",
+    "LEFT_LEG, occult/shadow_step, beast/long_leap"
+  })
+  @DisplayName(
+      "a maimed vampire flees by bat form first, then mist, then leaps and steps, then speed, and"
+          + " never leaps on one leg")
+  void shippedWaysOut(final String missing, final String better, final String worse)
+      throws java.io.IOException {
+    assertTrue(bestRetreat(better, missing) > bestRetreat(worse, missing));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"beast/bat_form", "occult/mist_form", "core/vanish", "occult/shadow_step"})
+  @DisplayName("a whole vampire weighs no way out for a lost limb")
+  void shippedWholeBodyIgnoresFlight(final String skill) throws java.io.IOException {
+    assertTrue(bestRetreat(skill, "") < bestRetreat(skill, "RIGHT_ARM"));
   }
 }

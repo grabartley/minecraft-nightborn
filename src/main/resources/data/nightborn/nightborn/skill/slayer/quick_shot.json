@@ -44,6 +44,9 @@
               "low": 1,
               "high": 1
             }
+          ],
+          "needs": [
+            "arms"
           ]
         },
         {
@@ -59,6 +62,9 @@
               "low": 1,
               "high": 1
             }
+          ],
+          "needs": [
+            "arms"
           ]
         },
         {
@@ -80,7 +86,10 @@
               "high": 1
             }
           ],
-          "weight": 1.5
+          "weight": 1.5,
+          "needs": [
+            "arms"
+          ]
         },
         {
           "intent": "close_in",
@@ -101,7 +110,10 @@
               "high": 1
             }
           ],
-          "weight": 1.5
+          "weight": 1.5,
+          "needs": [
+            "arms"
+          ]
         }
       ]
     }

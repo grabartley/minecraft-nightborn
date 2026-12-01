@@ -56,7 +56,10 @@
               "high": 1
             }
           ],
-          "weight": 0.6
+          "weight": 0.6,
+          "needs": [
+            "arms"
+          ]
         },
         {
           "intent": "close_in",
@@ -77,7 +80,10 @@
               "high": 1
             }
           ],
-          "weight": 0.6
+          "weight": 0.6,
+          "needs": [
+            "arms"
+          ]
         },
         {
           "intent": "fight",
@@ -102,7 +108,10 @@
               "high": 0
             }
           ],
-          "weight": 1.2
+          "weight": 1.2,
+          "needs": [
+            "arms"
+          ]
         }
       ]
     }
