@@ -3,21 +3,21 @@ package com.grahambartley.nightborn.mob.court;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.household.Countdown;
 import com.grahambartley.nightborn.mob.household.HouseholdTask;
+import com.grahambartley.nightborn.mob.stage.CourtBow;
 
 public final class BowTask implements HouseholdTask {
-
-  static final int BOW_TICKS = 50;
 
   private final VampireEntity vampire;
   private final VampireEntity head;
   private final String clip;
-  private final Countdown bowing = new Countdown(BOW_TICKS);
+  private final Countdown bowing;
   private boolean shown;
 
-  public BowTask(final VampireEntity vampire, final VampireEntity head, final String clip) {
+  public BowTask(final VampireEntity vampire, final VampireEntity head, final CourtBow bow) {
     this.vampire = vampire;
     this.head = head;
-    this.clip = clip;
+    this.clip = bow.clip();
+    this.bowing = new Countdown(bow.ticks());
   }
 
   @Override

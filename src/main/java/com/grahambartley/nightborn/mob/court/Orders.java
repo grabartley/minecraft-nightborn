@@ -13,7 +13,7 @@ public final class Orders {
   private Orders() {}
 
   public static List<UUID> sendOut(final List<Member> home, final int keepHome) {
-    final int spare = Math.max(0, home.size() - keepHome);
+    final int spare = home.isEmpty() ? 0 : Math.max(1, home.size() - keepHome);
     return home.stream()
         .filter(Member::hungry)
         .sorted(Comparator.comparingInt(Member::blood).thenComparing(Member::id))

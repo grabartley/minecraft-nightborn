@@ -35,9 +35,25 @@ class GuardingTest {
       final double z) {
     final Vec3d spot =
         Guarding.spot(
-            new Vec3d(headX, 64, headZ), new Vec3d(strangerX, strangerY, strangerZ), reach);
+            new Vec3d(headX, 64, headZ), new Vec3d(strangerX, strangerY, strangerZ), reach, 0);
     assertEquals(x, spot.x, 1.0E-9);
     assertEquals(64.0, spot.y, 1.0E-9);
     assertEquals(z, spot.z, 1.0E-9);
+  }
+
+  @ParameterizedTest(name = "seed {0}: flank {1}")
+  @CsvSource({"0, -1", "1, 0", "2, 1", "3, -1", "-1, 1"})
+  @DisplayName("guards spread over three flanks instead of crowding one spot")
+  void flank(final int seed, final int flank) {
+    assertEquals(flank, Guarding.flank(seed));
+  }
+
+  @ParameterizedTest(name = "flank {0}: {1},{2}")
+  @CsvSource({"-1, 1.532, 1.286", "0, 2.0, 0.0", "1, 1.532, -1.286"})
+  @DisplayName("a flanking guard stands at the same reach from the head, turned to one side")
+  void flanked(final int flank, final double x, final double z) {
+    final Vec3d spot = Guarding.spot(Vec3d.ZERO, new Vec3d(10, 0, 0), 2.0, flank);
+    assertEquals(x, spot.x, 1.0E-3);
+    assertEquals(z, spot.z, 1.0E-3);
   }
 }

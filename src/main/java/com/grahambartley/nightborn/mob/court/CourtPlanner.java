@@ -5,7 +5,6 @@ import com.grahambartley.nightborn.mob.household.Conversation;
 import com.grahambartley.nightborn.mob.household.FurnitureKind;
 import com.grahambartley.nightborn.mob.household.FurniturePick;
 import com.grahambartley.nightborn.mob.household.FurnitureUse;
-import com.grahambartley.nightborn.mob.household.HouseholdPlanner;
 import com.grahambartley.nightborn.mob.household.HouseholdTask;
 import com.grahambartley.nightborn.mob.household.NightPhase;
 import com.grahambartley.nightborn.mob.household.SitTask;
@@ -14,9 +13,9 @@ import com.grahambartley.nightborn.mob.stage.StageCourt;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public final class CourtPlanner {
 
@@ -34,7 +33,7 @@ public final class CourtPlanner {
     return Optional.of(
         FurniturePick.nearest(
                 furniture.getOrDefault(FurnitureKind.SEAT, List.of()),
-                vampire.getPos(),
+                Vec3d.ofBottomCenter(vampire.homeLife().home().orElse(vampire.getBlockPos())),
                 spot -> FurnitureUse.seatFree(world, spot))
             .<HouseholdTask>map(seat -> new SitTask(vampire, world, seat, ticks))
             .orElseGet(() -> new StandTask(vampire, ticks)));
@@ -45,39 +44,13 @@ public final class CourtPlanner {
     if (!phase.awake()) {
       return Optional.empty();
     }
-    return CourtHead.over(vampire)
-        .flatMap(
-            court -> {
-              final StageCourt rules = court.court();
-              if (phase == NightPhase.GATHER) {
-                return Optional.of(
-                    new CourtTask(vampire, court.head(), rules.gatherReach(), ticks));
-              }
-              final List<UUID> attendants =
-                  court.housemates().stream()
-                      .filter(HouseholdPlanner::calm)
-                      .map(VampireEntity::getUuid)
-                      .toList();
-              return Attendance.attends(
-                      vampire.getUuid(), attendants, Attendance.turn(now, rules.attendTicks()))
-                  ? Optional.of(
-                      new CourtTask(
-                          vampire,
-                          court.head(),
-                          rules.attendReach(),
-                          Attendance.ticksLeft(now, rules.attendTicks())))
-                  : Optional.empty();
-            });
+    return CourtHead.over(vampire).flatMap(court -> attend(vampire, court, phase, now, ticks));
   }
 
   public static Conversation.Standing standing(
       final VampireEntity opener, final VampireEntity partner) {
-    if (CourtHead.own(opener).isPresent()) {
-      return Conversation.Standing.OPENER_LEADS;
-    }
-    return CourtHead.own(partner).isPresent()
-        ? Conversation.Standing.PARTNER_LEADS
-        : Conversation.Standing.EQUALS;
+    return Conversation.Standing.of(
+        CourtHead.own(opener).isPresent(), CourtHead.own(partner).isPresent());
   }
 
   public static int rebukeChance(final VampireEntity opener, final VampireEntity partner) {
@@ -85,5 +58,31 @@ public final class CourtPlanner {
         .or(() -> CourtHead.own(partner))
         .map(StageCourt::rebukeChance)
         .orElse(0);
+  }
+
+  private static Optional<HouseholdTask> attend(
+      final VampireEntity vampire,
+      final CourtHead court,
+      final NightPhase phase,
+      final long now,
+      final int ticks) {
+    final StageCourt rules = court.court();
+    if (phase == NightPhase.GATHER) {
+      return Optional.of(
+          new CourtTask(vampire, court.head(), rules.gatherReach(), ticks, rules.approachTicks()));
+    }
+    if (!Attendance.attends(
+        vampire.getUuid(),
+        CourtHead.record(vampire).courtiers(),
+        Attendance.turn(now, rules.attendTicks()))) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        new CourtTask(
+            vampire,
+            court.head(),
+            rules.attendReach(),
+            Attendance.ticksLeft(now, rules.attendTicks()),
+            rules.approachTicks()));
   }
 }

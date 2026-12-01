@@ -97,6 +97,31 @@ class HouseholdLifeTest {
     assertEquals(escorts ? Optional.of(leader) : Optional.empty(), life.escorting(asked));
   }
 
+  @ParameterizedTest(name = "ordered out on {0}, carrying on {1}, asked on {2}, delivered {3}")
+  @CsvSource({
+    "4, 4, 4, false, true, true",
+    "4, 4, 5, false, false, false",
+    "4, 4, 4, true, true, false",
+    "4, 3, 4, false, true, false"
+  })
+  @DisplayName("a housemate sent out by its head carries blood home for that night only")
+  void tribute(
+      final long ordered,
+      final long carrying,
+      final long asked,
+      final boolean delivered,
+      final boolean orderedOn,
+      final boolean carries) {
+    final HouseholdLife life = new HouseholdLife();
+    life.orderedOut(ordered);
+    life.carryTribute(carrying);
+    if (delivered) {
+      life.deliveredTribute();
+    }
+    assertEquals(orderedOn, life.orderedOutOn(asked));
+    assertEquals(carries, life.carriesTribute(asked));
+  }
+
   private static HouseholdLife reloaded(final HouseholdLife life) {
     final NbtCompound nbt = new NbtCompound();
     life.write(nbt, NONE);

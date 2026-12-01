@@ -16,6 +16,11 @@ public final class Leadership {
     return sameHome && !sworn && distanceSquared <= (double) homeRadius * homeRadius;
   }
 
+  public static boolean awaitsOrders(
+      final boolean courtHouse, final boolean checkTick, final boolean awakeHeadHere) {
+    return courtHouse && (!checkTick || awakeHeadHere);
+  }
+
   public static int outingChance(final boolean leads, final int courtChance, final int chance) {
     return leads ? courtChance : chance;
   }

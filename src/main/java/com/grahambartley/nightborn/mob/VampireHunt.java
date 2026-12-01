@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.mob;
 
 import com.grahambartley.nightborn.batform.BatForm;
-import com.grahambartley.nightborn.blood.BloodQuality;
 import com.grahambartley.nightborn.blood.BloodValue;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.downed.Downed;
@@ -14,6 +13,7 @@ import com.grahambartley.nightborn.mob.court.Tribute;
 import com.grahambartley.nightborn.mob.home.HomeLife;
 import com.grahambartley.nightborn.mob.home.Housemates;
 import com.grahambartley.nightborn.mob.home.MobBlood;
+import com.grahambartley.nightborn.mob.home.NightRoutine;
 import com.grahambartley.nightborn.mob.stage.StageCourt;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.thrall.ThrallEntity;
@@ -101,7 +101,11 @@ public final class VampireHunt {
             court.isPresent(),
             court.map(StageCourt::outingChance).orElse(0),
             config.mobs().vampireOutingChance()),
-        () -> court.isEmpty() && CourtHead.over(vampire).isPresent(),
+        () ->
+            Leadership.awaitsOrders(
+                court.isEmpty() && CourtHead.courtOf(vampire).isPresent(),
+                vampire.age % CourtOrders.ORDER_TICKS == 0,
+                CourtHead.over(vampire).filter(found -> !found.head().isSleeping()).isPresent()),
         () -> {
           setOutToFeed.run();
           CourtOrders.escort(vampire);
@@ -138,9 +142,9 @@ public final class VampireHunt {
       if (Prey.hasDrinkableBlood(victim)) {
         blood.drink(vampire, victim, BloodValue.taken(before, victim.getHealth()), config);
         MemberLife.fed(vampire, victim, out);
-        if (Tribute.carries(
-            vampire.householdTie().lord().isPresent(), out, CourtHead.own(vampire).isPresent())) {
-          BloodQuality.of(victim.getType()).ifPresent(vampire.householdTie()::carry);
+        final long night = NightRoutine.night(vampire.getWorld().getTimeOfDay());
+        if (Tribute.carries(vampire.householdLife().orderedOutOn(night), out)) {
+          vampire.householdLife().carryTribute(night);
         }
       }
     }

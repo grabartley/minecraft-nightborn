@@ -6,13 +6,12 @@ public final class Tribute {
 
   private Tribute() {}
 
-  public static boolean carries(final boolean sworn, final boolean out, final boolean leads) {
-    return !sworn && out && !leads;
+  public static boolean carries(final boolean orderedOut, final boolean out) {
+    return orderedOut && out;
   }
 
-  public static boolean drops(
-      final boolean atHome, final boolean leaderHere, final boolean leaderHungry) {
-    return atHome && !(leaderHere && leaderHungry);
+  public static boolean brings(final boolean carrying, final boolean out, final boolean atHome) {
+    return carrying && !out && atHome;
   }
 
   public static Split split(final int giver, final int leader, final int gift, final int full) {

@@ -8,30 +8,29 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class TributeTest {
 
-  @ParameterizedTest(name = "sworn {0}, out {1}, leads {2}: carries {3}")
+  @ParameterizedTest(name = "ordered out {0}, out {1}: carries {2}")
   @CsvSource({
-    "false, true, false, true",
-    "false, false, false, false",
-    "true, true, false, false",
-    "false, true, true, false"
+    "true, true, true",
+    "true, false, false",
+    "false, true, false",
+    "false, false, false"
   })
-  @DisplayName(
-      "a housemate that feeds while out brings some home, unless it serves a player or is the head")
-  void carries(final boolean sworn, final boolean out, final boolean leads, final boolean carries) {
-    assertEquals(carries, Tribute.carries(sworn, out, leads));
+  @DisplayName("only a housemate its head sent out brings blood home, and only from that outing")
+  void carries(final boolean ordered, final boolean out, final boolean carries) {
+    assertEquals(carries, Tribute.carries(ordered, out));
   }
 
-  @ParameterizedTest(name = "at home {0}, head here {1}, head hungry {2}: drops {3}")
+  @ParameterizedTest(name = "carrying {0}, out {1}, at home {2}: brings {3}")
   @CsvSource({
-    "false, false, false, false",
+    "true, false, true, true",
     "true, true, true, false",
-    "true, true, false, true",
-    "true, false, false, true",
-    "false, true, true, false"
+    "true, false, false, false",
+    "false, false, true, false"
   })
-  @DisplayName("blood is kept for a hungry head and let go once home finds none")
-  void drops(final boolean atHome, final boolean here, final boolean hungry, final boolean drops) {
-    assertEquals(drops, Tribute.drops(atHome, here, hungry));
+  @DisplayName("a housemate brings its blood to the head once it is back home")
+  void brings(
+      final boolean carrying, final boolean out, final boolean atHome, final boolean brings) {
+    assertEquals(brings, Tribute.brings(carrying, out, atHome));
   }
 
   @ParameterizedTest(name = "giver {0}, head {1}, gift {2}, full {3}: {4} and {5}")

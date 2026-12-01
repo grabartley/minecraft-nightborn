@@ -65,6 +65,19 @@ class ConversationTest {
             .collect(Collectors.joining(" ")));
   }
 
+  @ParameterizedTest(name = "opener leads {0}, partner leads {1}: {2}")
+  @CsvSource({
+    "false, false, EQUALS",
+    "true, false, OPENER_LEADS",
+    "false, true, PARTNER_LEADS",
+    "true, true, OPENER_LEADS"
+  })
+  @DisplayName("a conversation knows which side, if either, heads the house")
+  void standing(
+      final boolean openerLeads, final boolean partnerLeads, final Conversation.Standing standing) {
+    assertEquals(standing, Conversation.Standing.of(openerLeads, partnerLeads));
+  }
+
   @ParameterizedTest(name = "{0} plays {1}")
   @CsvSource({"TALK, talk", "ARGUE, argue"})
   @DisplayName("each tone plays its own rig clip, shipped in the animation file")

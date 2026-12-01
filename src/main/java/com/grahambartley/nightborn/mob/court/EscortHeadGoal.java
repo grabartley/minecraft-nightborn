@@ -9,7 +9,6 @@ import net.minecraft.server.world.ServerWorld;
 
 public class EscortHeadGoal extends Goal {
 
-  static final double KEEP_WITHIN = 6.0;
   static final double SPEED = 1.0;
   static final int REPATH_TICKS = 20;
 
@@ -26,7 +25,14 @@ public class EscortHeadGoal extends Goal {
     return escort.getTarget() == null
         && !escort.isSleeping()
         && head()
-            .filter(head -> Escort.closesUp(escort.squaredDistanceTo(head), KEEP_WITHIN))
+            .filter(
+                head ->
+                    CourtHead.own(head)
+                        .filter(
+                            court ->
+                                Escort.closesUp(
+                                    escort.squaredDistanceTo(head), court.escortWithin()))
+                        .isPresent())
             .isPresent();
   }
 

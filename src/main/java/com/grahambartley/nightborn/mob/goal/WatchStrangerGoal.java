@@ -114,7 +114,11 @@ public class WatchStrangerGoal extends Goal {
           if (--repath <= 0) {
             repath = REPATH_TICKS;
             final Vec3d spot =
-                Guarding.spot(found.head().getPos(), near.getPos(), found.court().guardReach());
+                Guarding.spot(
+                    found.head().getPos(),
+                    near.getPos(),
+                    found.court().guardReach(),
+                    Guarding.flank(vampire.getUuid().hashCode()));
             vampire.getNavigation().startMovingTo(spot.x, spot.y, spot.z, FOLLOW_SPEED);
           }
         });

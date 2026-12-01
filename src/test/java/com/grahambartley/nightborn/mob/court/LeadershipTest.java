@@ -47,4 +47,19 @@ class LeadershipTest {
   void outingChance(final boolean leads, final int court, final int config, final int chance) {
     assertEquals(chance, Leadership.outingChance(leads, court, config));
   }
+
+  @ParameterizedTest(name = "court house {0}, check tick {1}, awake head here {2}: waits {3}")
+  @CsvSource({
+    "false, true, true, false",
+    "false, false, false, false",
+    "true, false, false, true",
+    "true, true, true, true",
+    "true, true, false, false"
+  })
+  @DisplayName(
+      "a housemate waits for its head's orders, but rolls its own outing when he is asleep or away")
+  void awaitsOrders(
+      final boolean court, final boolean check, final boolean head, final boolean waits) {
+    assertEquals(waits, Leadership.awaitsOrders(court, check, head));
+  }
 }

@@ -2,21 +2,24 @@ package com.grahambartley.nightborn.mob.court;
 
 import com.grahambartley.nightborn.blood.BloodAttachment;
 import com.grahambartley.nightborn.core.NightTime;
+import com.grahambartley.nightborn.mob.BatEscort;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.home.NightRoutine;
 import com.grahambartley.nightborn.mob.household.HouseholdPlanner;
 import com.grahambartley.nightborn.mob.stage.StageCourt;
+import com.grahambartley.nightborn.server.ServerConfigService;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 
 public final class CourtOrders {
 
-  static final int ORDER_TICKS = 20;
+  public static final int ORDER_TICKS = 20;
 
   private CourtOrders() {}
 
@@ -72,6 +75,10 @@ public final class CourtOrders {
       if (sent.contains(mate.getUuid())) {
         if (!mate.homeLife().sentOutOn(night)) {
           mate.homeLife().sendOut(night);
+          mate.householdLife().orderedOut(night);
+          if (head.getWorld() instanceof ServerWorld world) {
+            BatEscort.gather(world, mate, ServerConfigService.current().mobs().batEscortChance());
+          }
         }
       } else {
         mate.homeLife().stayIn(night);

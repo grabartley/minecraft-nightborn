@@ -52,4 +52,18 @@ class AttendanceTest {
   void stranger(final long turn) {
     assertEquals(false, Attendance.attends(new UUID(9L, 9L), COURT, turn));
   }
+
+  @ParameterizedTest(name = "head there {0}, arrived {1}, still approaching {2}: stays {3}")
+  @CsvSource({
+    "true, true, false, true",
+    "true, false, true, true",
+    "true, false, false, false",
+    "false, true, true, false"
+  })
+  @DisplayName(
+      "an attendant waits on the head once it arrives, and gives up if it cannot reach him")
+  void stays(
+      final boolean there, final boolean arrived, final boolean approaching, final boolean stays) {
+    assertEquals(stays, Attendance.stays(there, arrived, approaching));
+  }
 }

@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.mob.household;
 
+import com.grahambartley.nightborn.mob.home.NightRoutine;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -27,6 +28,8 @@ public final class HouseholdLife {
   private long bowedUntil;
   @Nullable private UUID escorting;
   private long escortNight;
+  private long orderedNight = NightRoutine.NO_NIGHT;
+  private long tributeNight = NightRoutine.NO_NIGHT;
 
   public record Engagement(int partnerId, long until) {}
 
@@ -109,6 +112,26 @@ public final class HouseholdLife {
 
   public void stopEscorting() {
     escorting = null;
+  }
+
+  public void orderedOut(final long night) {
+    orderedNight = night;
+  }
+
+  public boolean orderedOutOn(final long night) {
+    return orderedNight == night;
+  }
+
+  public void carryTribute(final long night) {
+    tributeNight = night;
+  }
+
+  public boolean carriesTribute(final long night) {
+    return tributeNight == night;
+  }
+
+  public void deliveredTribute() {
+    tributeNight = NightRoutine.NO_NIGHT;
   }
 
   public HandLoan handLoan() {

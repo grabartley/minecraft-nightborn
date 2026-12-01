@@ -8,8 +8,8 @@ public final class Deference {
       final double distanceSquared,
       final double reach,
       final boolean cooledDown,
-      final boolean settled,
+      final boolean occupied,
       final boolean leaderBusy) {
-    return cooledDown && !settled && !leaderBusy && distanceSquared <= reach * reach;
+    return cooledDown && !occupied && !leaderBusy && distanceSquared <= reach * reach;
   }
 }

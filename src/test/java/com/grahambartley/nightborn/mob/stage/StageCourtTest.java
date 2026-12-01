@@ -24,8 +24,10 @@ class StageCourtTest {
       value = {
         "{} | true",
         "{\"gather_reach\": 0.5} | false",
-        "{\"bow_reach\": 9.0} | false",
-        "{\"bow_cooldown_seconds\": 0} | false",
+        "{\"bow\": {\"reach\": 9.0}} | false",
+        "{\"approach_ticks\": 10} | false",
+        "{\"escort_within\": 1.0} | false",
+        "{\"tribute_reach\": 5.0} | false",
         "{\"rebuke_chance\": 101} | false",
         "{\"attend_seconds\": 5} | false",
         "{\"guard_reach\": 1.0} | true",
@@ -42,19 +44,16 @@ class StageCourtTest {
         loads, StageCourt.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).isSuccess());
   }
 
-  @ParameterizedTest(name = "{0}: bow cooldown {1} ticks, turn {2} ticks")
+  @ParameterizedTest(name = "{0}: turn {1} ticks, bow {2} ticks")
   @CsvSource(
       delimiter = '|',
-      value = {
-        "{} | 1800 | 2400",
-        "{\"bow_cooldown_seconds\": 3, \"attend_seconds\": 10} | 60 | 200"
-      })
-  @DisplayName("court timings are read in seconds and used in ticks")
-  void ticks(final String json, final int bowTicks, final int attendTicks) {
+      value = {"{} | 2400 | 50", "{\"attend_seconds\": 10, \"bow\": {\"ticks\": 30}} | 200 | 30"})
+  @DisplayName("the attendance turn is read in seconds and the bow is read as its own block")
+  void ticks(final String json, final int attendTicks, final int bowTicks) {
     final StageCourt court =
         StageCourt.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow();
-    assertEquals(bowTicks, court.bowCooldownTicks());
     assertEquals(attendTicks, court.attendTicks());
+    assertEquals(bowTicks, court.bow().ticks());
   }
 
   @ParameterizedTest(name = "{0} holds court: {1}")
@@ -70,7 +69,7 @@ class StageCourtTest {
     assertEquals(court, parsed.court().isPresent());
     parsed
         .court()
-        .map(StageCourt::bowClip)
+        .map(found -> found.bow().clip())
         .ifPresent(clip -> assertTrue(ShippedClips.vampire().contains(clip)));
   }
 }

@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.mob.goal;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.court.BowTask;
 import com.grahambartley.nightborn.mob.court.CourtHead;
+import com.grahambartley.nightborn.mob.court.CourtTask;
 import com.grahambartley.nightborn.mob.court.Deference;
 import com.grahambartley.nightborn.mob.household.HouseholdPlanner;
 import com.grahambartley.nightborn.mob.household.HouseholdTask;
@@ -61,7 +62,9 @@ public class HouseholdLifeGoal extends Goal {
     if (vampire.householdLife().grieving(now) && task != null && !(task instanceof StandTask)) {
       endTask();
     }
-    if (vampire.age % BOW_CHECK_TICKS == 0 && !(task instanceof BowTask)) {
+    if (vampire.age % BOW_CHECK_TICKS == 0
+        && vampire.householdLife().mayBow(now)
+        && !(task instanceof BowTask)) {
       bowToHead(now);
     }
     if (task == null || !task.tick()) {
@@ -88,15 +91,17 @@ public class HouseholdLifeGoal extends Goal {
             court ->
                 Deference.bows(
                     vampire.squaredDistanceTo(court.head()),
-                    court.court().bowReach(),
+                    court.court().bow().reach(),
                     vampire.householdLife().mayBow(now),
-                    HouseholdPlanner.settled(vampire),
+                    HouseholdPlanner.settled(vampire)
+                        || vampire.householdLife().grieving(now)
+                        || task instanceof CourtTask,
                     court.head().getTarget() != null || court.head().isSleeping()))
         .ifPresent(
             court -> {
               endTask();
-              vampire.householdLife().bowed(now + court.court().bowCooldownTicks());
-              task = new BowTask(vampire, court.head(), court.court().bowClip());
+              vampire.householdLife().bowed(now + court.court().bow().cooldownTicks());
+              task = new BowTask(vampire, court.head(), court.court().bow());
             });
   }
 

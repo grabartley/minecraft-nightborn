@@ -20,12 +20,14 @@ class OrdersTest {
       value = {
         "1:5:true 2:15:false 3:2:true 4:18:false | 2 | 3 1",
         "1:5:true 2:15:false 3:2:true 4:18:false | 3 | 3",
-        "1:5:true 2:15:false | 2 | ''",
+        "1:5:true 2:15:false | 2 | 1",
         "1:9:false 2:15:false 3:12:false | 0 | ''",
         "1:4:true 2:4:true 3:4:true | 0 | 1 2 3",
-        "1:4:true | 5 | ''"
+        "1:4:true | 5 | 1",
+        "1:4:false | 5 | ''"
       })
-  @DisplayName("the head sends the hungriest out first and always keeps some of his house at home")
+  @DisplayName(
+      "the head sends the hungriest out first, keeps some at home, and lets one hunt from a small house")
   void sendOut(final String home, final int keepHome, final String sent) {
     final List<Orders.Member> members =
         Arrays.stream(home.split(" "))

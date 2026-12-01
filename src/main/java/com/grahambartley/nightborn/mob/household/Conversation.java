@@ -28,6 +28,13 @@ public final class Conversation {
     OPENER_LEADS,
     PARTNER_LEADS;
 
+    public static Standing of(final boolean openerLeads, final boolean partnerLeads) {
+      if (openerLeads) {
+        return OPENER_LEADS;
+      }
+      return partnerLeads ? PARTNER_LEADS : EQUALS;
+    }
+
     boolean leads(final boolean opener) {
       return this == (opener ? OPENER_LEADS : PARTNER_LEADS);
     }

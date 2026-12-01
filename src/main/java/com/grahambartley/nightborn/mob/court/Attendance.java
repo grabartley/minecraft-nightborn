@@ -16,6 +16,11 @@ public final class Attendance {
     return attendTicks - (int) Math.floorMod(time, attendTicks);
   }
 
+  public static boolean stays(
+      final boolean headThere, final boolean arrived, final boolean stillApproaching) {
+    return headThere && (arrived || stillApproaching);
+  }
+
   public static boolean attends(final UUID member, final Collection<UUID> court, final long turn) {
     return Lots.drawn(court, turn).filter(member::equals).isPresent();
   }

@@ -7,37 +7,35 @@ import com.grahambartley.nightborn.mob.household.Walk;
 
 public final class CourtTask implements HouseholdTask {
 
-  static final int GIVE_UP_TICKS = 400;
-
   private final VampireEntity vampire;
   private final VampireEntity head;
   private final double reach;
   private final Walk walk;
   private final Countdown waiting;
-  private final Countdown approach = new Countdown(GIVE_UP_TICKS);
+  private final Countdown approach;
   private boolean arrived;
 
   public CourtTask(
-      final VampireEntity vampire, final VampireEntity head, final double reach, final int ticks) {
+      final VampireEntity vampire,
+      final VampireEntity head,
+      final double reach,
+      final int ticks,
+      final int approachTicks) {
     this.vampire = vampire;
     this.head = head;
     this.reach = reach;
     this.walk = new Walk(vampire);
     this.waiting = new Countdown(ticks);
+    this.approach = new Countdown(approachTicks);
   }
 
   @Override
   public boolean tick() {
-    if (!head.isAlive() || head.isRemoved()) {
-      return false;
-    }
     vampire.getLookControl().lookAt(head);
-    final boolean near = walk.toward(head.getPos(), reach);
-    arrived |= near;
-    if (!arrived && !approach.running()) {
-      return false;
-    }
-    return waiting.running();
+    arrived |= walk.toward(head.getPos(), reach);
+    return Attendance.stays(
+            head.isAlive() && !head.isRemoved(), arrived, arrived || approach.running())
+        && waiting.running();
   }
 
   @Override

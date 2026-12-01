@@ -95,12 +95,6 @@ public final class HouseholdTie {
     return Optional.ofNullable(carried);
   }
 
-  public void carry(final BloodQuality quality) {
-    if (carried == null) {
-      carried = quality;
-    }
-  }
-
   public void delivered() {
     carried = null;
   }

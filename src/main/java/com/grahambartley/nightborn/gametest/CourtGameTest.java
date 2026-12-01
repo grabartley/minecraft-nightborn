@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.blood.BloodAttachment;
-import com.grahambartley.nightborn.blood.BloodQuality;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.VampireLordEntity;
@@ -9,15 +8,19 @@ import com.grahambartley.nightborn.mob.court.BringBloodToHeadGoal;
 import com.grahambartley.nightborn.mob.court.CourtHead;
 import com.grahambartley.nightborn.mob.court.CourtPlanner;
 import com.grahambartley.nightborn.mob.court.CourtTask;
+import com.grahambartley.nightborn.mob.home.NightRoutine;
 import com.grahambartley.nightborn.mob.household.HouseholdBonds;
 import com.grahambartley.nightborn.mob.household.NightPhase;
 import com.grahambartley.nightborn.structure.HouseholdArrival;
+import com.grahambartley.nightborn.structure.HouseholdRoll;
 import java.util.Map;
+import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.GlobalPos;
 
 public class CourtGameTest implements FabricGameTest {
 
@@ -37,13 +40,30 @@ public class CourtGameTest implements FabricGameTest {
         SpawnReason.STRUCTURE,
         new HouseholdArrival(Map.of(), head));
     lord.settleAt(context.getAbsolutePos(THRONE));
+    enlist(context, lord);
+    if (head) {
+      roll(context).courtHeldBy(home(context), Optional.of(lord.getUuid()));
+    }
     return lord;
   }
 
   private static VampireEntity housemate(final TestContext context) {
     final VampireEntity mate = VampireMobGameTest.still(context, HOUSEMATE);
     mate.settleAt(context.getAbsolutePos(THRONE));
+    enlist(context, mate);
     return mate;
+  }
+
+  private static HouseholdRoll roll(final TestContext context) {
+    return HouseholdRoll.get(context.getWorld().getServer());
+  }
+
+  private static GlobalPos home(final TestContext context) {
+    return GlobalPos.create(context.getWorld().getRegistryKey(), context.getAbsolutePos(THRONE));
+  }
+
+  private static void enlist(final TestContext context, final VampireEntity vampire) {
+    roll(context).enlist(home(context), vampire.getUuid());
   }
 
   @GameTest(templateName = ARENA, tickLimit = 20)
@@ -66,6 +86,7 @@ public class CourtGameTest implements FabricGameTest {
     final VampireEntity head = VampireMobGameTest.still(context, THRONE);
     head.householdTie().becomeHead();
     head.settleAt(context.getAbsolutePos(THRONE));
+    enlist(context, head);
     final VampireEntity mate = housemate(context);
     context.assertTrue(CourtHead.over(mate).isEmpty(), "a head with no court leads nobody");
     context.assertTrue(
@@ -80,7 +101,7 @@ public class CourtGameTest implements FabricGameTest {
     final VampireEntity mate = housemate(context);
     BloodAttachment.set(lord, HUNGRY);
     BloodAttachment.set(mate, WELL_FED);
-    mate.householdTie().carry(BloodQuality.VILLAGER);
+    mate.householdLife().carryTribute(NightRoutine.night(context.getWorld().getTimeOfDay()));
     final BringBloodToHeadGoal goal = new BringBloodToHeadGoal(mate);
     context.assertTrue(goal.canStart(), "a housemate carrying blood seeks out its hungry lord");
     goal.start();
@@ -88,7 +109,9 @@ public class CourtGameTest implements FabricGameTest {
     context.assertTrue(
         BloodAttachment.get(lord) > HUNGRY, "the lord drinks the blood his housemate brought");
     context.assertTrue(BloodAttachment.get(mate) < WELL_FED, "the housemate gave of its own blood");
-    context.assertTrue(mate.householdTie().carried().isEmpty(), "and carries none now");
+    context.assertFalse(
+        mate.householdLife().carriesTribute(NightRoutine.night(context.getWorld().getTimeOfDay())),
+        "and carries none now");
     context.complete();
   }
 
