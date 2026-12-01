@@ -60,7 +60,7 @@ A stage gives a vampire player and a vampire mob the same body, and a rank gives
 | A stage's health, damage and speed | `vampire_stage/<stage>.json`, `body` | That stage for players and mobs alike, against every rank, at every team size |
 | A rank's health and damage against vampires | `guild_rank/<rank>.json`, `gifts` | That rank for players and mobs alike, against every stage, at every team size |
 | A mob's own base health and arm | `VampireMobAttributes`, `HunterEntity` and `GuildMasterEntity` attributes, and `health_scale` in `veteran/veteran.json` | Every stage or rank of that mob at once, and how long fights last. Players are not touched |
-| A kit's damage, and its step for each rank | `hunter_kit/<kit>.json`, `damage` and `rank_damage` | One kit against the others. A crossbow needs the step, since a bolt does not grow with its hunter's skills as a stake does |
+| A kit's damage | `hunter_kit/<kit>.json`, `damage` | One kit against the others, at every rank alike. A crossbow hunter gains less from rank than a stake hunter, since most rank skills are for a stake, so it is weaker in duels at Veteran and Master |
 | A stage's retreat point | `vampire_stage/<stage>.json`, `combat.retreat_health` | Team fights against duels. A vampire that falls back heals while its housemates fight on, so a higher point helps teams and hurts a lone vampire. It also makes fights longer |
 | How often a rank thinks | `hunter_build/hunter.json`, `think_ticks` | How many powers a rank uses. It matters most in 3 v 3 |
 | When a mob uses a power | The `mob.uses` of a skill in `skill/` | Powers that hit a crowd, such as a flash trap inside a Killing Ground, matter far more in 5 v 5 than in a duel |
