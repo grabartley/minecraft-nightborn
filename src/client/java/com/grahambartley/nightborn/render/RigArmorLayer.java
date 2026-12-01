@@ -123,7 +123,7 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
         gecko || !span.split() ? whole : models.half(piece.slot(), piece.part(), span);
     poseStack.push();
     poseStack.scale(-1.0F, -1.0F, 1.0F);
-    fit(poseStack, bone, part, full, gecko ? span : RigArmorSpan.WHOLE);
+    fit(poseStack, bone, part, full, span, gecko);
     if (gecko
         && GeoRenderProvider.of(stack).getGeoArmorRenderer(wearing, stack, piece.slot(), model)
             instanceof GeoArmorRenderer<?> geo) {
@@ -191,17 +191,16 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
       final GeoBone bone,
       final ModelPart part,
       final ModelPart.Cuboid full,
-      final RigArmorSpan wholePieceOn) {
+      final RigArmorSpan span,
+      final boolean wholePiece) {
     final GeoCube cube = bone.getCubes().getFirst();
-    final ModelPart.Cuboid armor =
-        part.getRandomCuboid(net.minecraft.util.math.random.Random.create());
-    final float scaleX = (float) (cube.size().x / Math.abs(armor.maxX - armor.minX));
-    final float scaleY =
-        wholePieceOn.split() ? 1.0F : (float) (cube.size().y / Math.abs(armor.maxY - armor.minY));
-    final float scaleZ = (float) (cube.size().z / Math.abs(armor.maxZ - armor.minZ));
+    final float fullHeight = Math.abs(full.maxY - full.minY);
+    final float scaleX = (float) (cube.size().x / Math.abs(full.maxX - full.minX));
+    final float scaleY = span.split() ? 1.0F : (float) (cube.size().y / fullHeight);
+    final float scaleZ = (float) (cube.size().z / Math.abs(full.maxZ - full.minZ));
     final float top =
-        wholePieceOn == RigArmorSpan.LOWER
-            ? bone.getPivotY() + Math.abs(full.maxY - full.minY) - (float) cube.size().y
+        wholePiece && span == RigArmorSpan.LOWER
+            ? bone.getPivotY() + fullHeight - (float) cube.size().y
             : bone.getPivotY();
     part.setPivot(
         -(bone.getPivotX() - ((bone.getPivotX() * scaleX) - bone.getPivotX()) / scaleX),

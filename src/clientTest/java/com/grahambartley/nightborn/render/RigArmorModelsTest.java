@@ -2,9 +2,11 @@ package com.grahambartley.nightborn.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.util.math.random.Random;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -21,11 +23,15 @@ class RigArmorModelsTest {
   @DisplayName("half a leg piece is half as tall as vanilla's leg, hung from its own joint")
   void half(final EquipmentSlot slot, final String leg, final RigArmorSpan span) {
     final ModelPart part = new RigArmorModels(empty(), empty()).half(slot, leg, span);
-    final ModelPart.Cuboid first = part.getRandomCuboid(Random.create(0L));
+    final List<ModelPart.Cuboid> cuboids = new ArrayList<>();
+    part.forEachCuboid(new MatrixStack(), (matrix, path, index, cuboid) -> cuboids.add(cuboid));
+    final ModelPart.Cuboid first = cuboids.getFirst();
     assertEquals(0.0F, first.minY, 1.0E-4F);
     assertEquals(6.0F, first.maxY, 1.0E-4F);
     assertEquals(4.0F, first.maxX - first.minX, 1.0E-4F);
     assertEquals(4.0F, first.maxZ - first.minZ, 1.0E-4F);
+    assertEquals(span == RigArmorSpan.LOWER ? 2 : 1, cuboids.size());
+    assertEquals(6.0F, cuboids.getLast().maxY, 1.0E-4F);
   }
 
   private static ModelPart empty() {
