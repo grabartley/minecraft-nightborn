@@ -1,9 +1,9 @@
 {
   "rank_weights": {
-    "nightborn:initiate": 40,
+    "nightborn:initiate": 50,
     "nightborn:hunter": 35,
-    "nightborn:veteran": 18,
-    "nightborn:master": 7
+    "nightborn:veteran": 12,
+    "nightborn:master": 3
   },
   "maimed_flee_chance": {
     "nightborn:initiate": 90,

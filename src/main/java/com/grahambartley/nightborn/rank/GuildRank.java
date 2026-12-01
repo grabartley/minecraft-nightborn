@@ -6,8 +6,7 @@ import java.util.Optional;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 
-public record GuildRank(
-    int order, Text name, RankMark mark, Optional<RankDeed> deed, RankGifts gifts) {
+public record GuildRank(int order, Text name, RankMark mark, Optional<RankDeed> deed) {
 
   public static final Codec<GuildRank> CODEC =
       RecordCodecBuilder.create(
@@ -19,9 +18,6 @@ public record GuildRank(
                           .forGetter(GuildRank::order),
                       TextCodecs.CODEC.fieldOf("name").forGetter(GuildRank::name),
                       RankMark.CODEC.fieldOf("mark").forGetter(GuildRank::mark),
-                      RankDeed.CODEC.optionalFieldOf("deed").forGetter(GuildRank::deed),
-                      RankGifts.CODEC
-                          .optionalFieldOf("gifts", RankGifts.NONE)
-                          .forGetter(GuildRank::gifts))
+                      RankDeed.CODEC.optionalFieldOf("deed").forGetter(GuildRank::deed))
                   .apply(instance, GuildRank::new));
 }

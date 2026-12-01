@@ -11,6 +11,7 @@ import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.ward.Wards;
+import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -34,12 +35,18 @@ public class HunterTacticsGameTest implements FabricGameTest {
   static final String CROSSBOW_KIT = "nightborn:crossbow";
   static final String SILVER_KIT = "nightborn:silver_stake";
   static final int DRAWN_FOR = 100;
-  static final int MASTER = 3;
 
   private static HunterEntity hunter(final TestContext context, final BlockPos pos) {
+    return hunter(context, pos, TestHunters::unskilled);
+  }
+
+  private static HunterEntity hunter(
+      final TestContext context,
+      final BlockPos pos,
+      final BiConsumer<TestContext, LivingEntity> swear) {
     final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, pos);
     hunter.setAiDisabled(true);
-    TestHunters.unskilled(context, hunter);
+    swear.accept(context, hunter);
     return hunter;
   }
 
@@ -87,7 +94,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
               1,
               "one bolt leaves at the release");
           fight(hunter, HunterAction.CROSSBOW_SHOT.lengthTicks());
-          context.assertTrue(hunter.action() != HunterAction.CROSSBOW_SHOT, "and the shot ends");
+          context.assertEquals(hunter.action(), HunterAction.NONE, "and the shot ends");
           context.complete();
         });
   }
@@ -196,8 +203,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
 
   @GameTest(templateName = ARENA, tickLimit = START + 20)
   public void aHunterThrowsHolyWaterAtAVampireOutOfReach(final TestContext context) {
-    final HunterEntity hunter = hunter(context, new BlockPos(1, 2, 4));
-    TestHunters.unskilled(context, hunter, MASTER);
+    final HunterEntity hunter = hunter(context, new BlockPos(1, 2, 4), TestHunters::master);
     final VampireEntity vampire = vampire(context, new BlockPos(7, 2, 4));
     context.runAtTick(
         START,

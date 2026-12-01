@@ -1,7 +1,6 @@
 {
   "rank": 1,
   "weight": 35,
-  "body": { "health": 8, "speed": 0.0, "damage": 1 },
   "skills": { "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 } },
   "combat": {
     "blood_floor": 6,
@@ -11,7 +10,7 @@
     "dash_chance": 15,
     "dodge_chance": 15,
     "power_dodge_chance": 35,
-    "retreat_health": 9,
+    "retreat_health": 25,
     "maimed_flee_chance": 80,
     "stuck": { "ticks": 25 }
   },

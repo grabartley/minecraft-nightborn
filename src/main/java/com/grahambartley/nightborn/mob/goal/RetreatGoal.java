@@ -20,7 +20,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.NoPenaltyTargeting;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
@@ -73,11 +72,7 @@ public class RetreatGoal extends Goal implements IntentGoal {
     }
     final boolean resting = mob.getWorld().getTime() < restUntil;
     return flight().fleeing() && !resting
-        || Retreat.starts(
-            health(),
-            retreatHealth.getAsInt(),
-            resting,
-            target.isHolding(stack -> stack.getItem() instanceof RangedWeaponItem));
+        || Retreat.starts(health(), retreatHealth.getAsInt(), resting);
   }
 
   @Override

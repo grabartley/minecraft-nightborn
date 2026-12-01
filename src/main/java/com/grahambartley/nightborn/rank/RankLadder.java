@@ -43,10 +43,6 @@ public record RankLadder(List<Rung> rungs) {
     return rank >= 0 && rank < rungs.size() ? Optional.of(rungs.get(rank)) : Optional.empty();
   }
 
-  public Optional<Rung> capped(final int rank) {
-    return rung(Math.min(rank, rungs.size() - 1));
-  }
-
   public OptionalInt rankOf(final Identifier id) {
     for (int rank = 0; rank < rungs.size(); rank++) {
       if (rungs.get(rank).id().equals(id)) {

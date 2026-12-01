@@ -2,7 +2,6 @@ package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.age.AgeAttachment;
 import com.grahambartley.nightborn.age.AgeDeeds;
-import com.grahambartley.nightborn.age.AgeLadder;
 import com.grahambartley.nightborn.age.AgeProgress;
 import com.grahambartley.nightborn.age.Ageing;
 import com.grahambartley.nightborn.age.StageRanks;
@@ -53,9 +52,7 @@ public class AgeGameTest implements FabricGameTest {
           AgeDeeds.drained(vampire, villager);
           context.assertEquals(AgeAttachment.get(vampire).rank(), ADULT, "reaches adult");
           context.assertEquals(
-              vampire.getMaxHealth(),
-              FLEDGLING_HEALTH + stageHealth(vampire, ADULT),
-              "an adult has its stage's health");
+              vampire.getMaxHealth(), FLEDGLING_HEALTH + 4.0F, "an adult has 4 more health");
           context.assertEquals(BloodCapacity.of(vampire), 22, "an adult has a larger blood bar");
           context.assertEquals(StageRanks.of(vampire), ADULT, "an adult pays hunters as an adult");
           TestPlayers.finish(context, vampire);
@@ -129,9 +126,7 @@ public class AgeGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(Ageing.setRank(vampire, ELDER), "the stage is set");
           context.assertEquals(
-              vampire.getMaxHealth(),
-              FLEDGLING_HEALTH + stageHealth(vampire, ELDER),
-              "an elder has its stage's health");
+              vampire.getMaxHealth(), FLEDGLING_HEALTH + 8.0F, "an elder has 8 more health");
           BloodAttachment.set(vampire, 24);
           context.assertEquals(BloodAttachment.get(vampire), 24, "an elder holds 24 blood");
           VampireTransitions.makeHuman(vampire);
@@ -140,9 +135,5 @@ public class AgeGameTest implements FabricGameTest {
           context.assertEquals(vampire.getMaxHealth(), 20.0F, "a human's health");
           TestPlayers.finish(context, vampire);
         });
-  }
-
-  private static float stageHealth(final ServerPlayerEntity vampire, final int rank) {
-    return (float) AgeLadder.of(vampire.getRegistryManager()).body(rank).health();
   }
 }

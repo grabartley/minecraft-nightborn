@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.age;
 
 import com.grahambartley.nightborn.mob.stage.StageAge;
-import com.grahambartley.nightborn.mob.stage.StageBody;
 import com.grahambartley.nightborn.mob.stage.VampireStage;
 import com.grahambartley.nightborn.mob.stage.VampireStages;
 import java.util.Comparator;
@@ -46,10 +45,6 @@ public record AgeLadder(List<Rung> rungs) {
     return rank >= 0 && rank < rungs.size() ? Optional.of(rungs.get(rank)) : Optional.empty();
   }
 
-  private Optional<Rung> capped(final int rank) {
-    return rung(Math.min(rank, rungs.size() - 1));
-  }
-
   public Optional<Integer> rankOf(final Identifier id) {
     for (int rank = 0; rank < rungs.size(); rank++) {
       if (rungs.get(rank).id().equals(id)) {
@@ -60,14 +55,12 @@ public record AgeLadder(List<Rung> rungs) {
   }
 
   public double notoriety(final int rank) {
-    return capped(rank).map(rung -> rung.age().notoriety()).orElse(StageAge.PLAIN_NOTORIETY);
-  }
-
-  public StageBody body(final int rank) {
-    return capped(rank).map(rung -> rung.stage().body()).orElse(StageBody.SAME);
+    return rung(Math.min(rank, rungs.size() - 1))
+        .map(rung -> rung.age().notoriety())
+        .orElse(StageAge.PLAIN_NOTORIETY);
   }
 
   public int stageRank(final int rank) {
-    return capped(rank).map(rung -> rung.stage().rank()).orElse(0);
+    return rung(Math.min(rank, rungs.size() - 1)).map(rung -> rung.stage().rank()).orElse(0);
   }
 }
