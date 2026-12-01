@@ -12,8 +12,8 @@ public final class Flight {
     return fleeing;
   }
 
-  public void judge(final long lastCutAt, final BooleanSupplier flees) {
-    if (MaimedFlight.judges(lastCutAt, judgedCut)) {
+  public void judge(final long lastCutAt, final long now, final BooleanSupplier flees) {
+    if (MaimedFlight.judges(lastCutAt, judgedCut, now)) {
       judgedCut = lastCutAt;
       fleeing |= flees.getAsBoolean();
     }

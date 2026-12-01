@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.batform.WingedForm;
 import com.grahambartley.nightborn.blood.BloodAttachment;
 import com.grahambartley.nightborn.dismember.BodyState;
 import com.grahambartley.nightborn.dismember.Dismemberment;
+import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.mob.Unsticking;
 import com.grahambartley.nightborn.sun.DirectSun;
@@ -74,7 +75,7 @@ public final class Situations {
     final BodyState state = Dismemberment.state(entity);
     return state.whole()
         ? Situation.Body.WHOLE
-        : new Situation.Body(state.missingParts(), state.bleeding(entity.getWorld().getTime()));
+        : new Situation.Body(state, Wounds.bleeding(entity));
   }
 
   static boolean readsGroup(final Set<Fact> needed) {

@@ -40,15 +40,6 @@ public record BodyRule(
                       .apply(instance, BodyRule::new))
           .validate(BodyRule::check);
 
-  public BodyRule(
-      final boolean maimable,
-      final boolean onlyWhenStaggered,
-      final float chanceScale,
-      final Cutting cutting,
-      final boolean bitesWithoutArms) {
-    this(maimable, onlyWhenStaggered, chanceScale, cutting, bitesWithoutArms, false);
-  }
-
   static DataResult<BodyRule> check(final BodyRule rule) {
     if (!rule.maimable
         && (rule.onlyWhenStaggered || rule.chanceScale != 1.0F || rule.standsWhenMaimed)) {

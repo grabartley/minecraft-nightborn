@@ -75,7 +75,7 @@ public record MobUse(
   public Scoring scoring(final Situation situation) {
     if (!intent.equals(situation.intent().key())
         || Aim.byKey(aim).isEmpty()
-        || !BodyNeed.allMet(needs, situation.self().body().missing())) {
+        || !BodyNeed.allMet(needs, situation.self().body().state())) {
       return Scoring.NONE;
     }
     if (!helpsAnAlly()) {

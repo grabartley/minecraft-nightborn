@@ -4,12 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import com.grahambartley.nightborn.dismember.BodyPart;
-import java.util.Arrays;
-import java.util.EnumSet;
+import com.grahambartley.nightborn.dismember.BodyState;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,12 +16,14 @@ import org.junit.jupiter.params.provider.EnumSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class BodyNeedTest {
 
-  static Set<BodyPart> missing(final String parts) {
-    return parts.isEmpty()
-        ? EnumSet.noneOf(BodyPart.class)
-        : Arrays.stream(parts.split(";"))
-            .map(BodyPart::valueOf)
-            .collect(Collectors.toCollection(() -> EnumSet.noneOf(BodyPart.class)));
+  static BodyState missing(final String parts) {
+    BodyState body = BodyState.WHOLE;
+    if (!parts.isEmpty()) {
+      for (final String name : parts.split(";")) {
+        body = body.cut(BodyPart.valueOf(name), 0L, 0);
+      }
+    }
+    return body;
   }
 
   @ParameterizedTest(name = "{0} with [{1}] missing: {2}")

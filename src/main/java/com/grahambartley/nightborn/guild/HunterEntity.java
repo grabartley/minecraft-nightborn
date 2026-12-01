@@ -166,7 +166,7 @@ public class HunterEntity extends PathAwareEntity
             this,
             () -> 0,
             () -> HunterBuilds.build(getRegistryManager()).maimedFleeChance(shownRank()),
-            () -> hasPositionTarget() ? Optional.of(getPositionTarget()) : Optional.empty()));
+            this::refuge));
     goalSelector.add(1, new CrossbowGoal(this, this::standsOff));
     goalSelector.add(2, new MeleeAttackGoal(this, 1.15, true));
     goalSelector.add(3, new RaidDoorGoal(this, () -> raid != null));
@@ -428,6 +428,16 @@ public class HunterEntity extends PathAwareEntity
 
   public Optional<UUID> partyLeader() {
     return Optional.ofNullable(partyLeader);
+  }
+
+  private Optional<BlockPos> refuge() {
+    return HunterRefuge.pick(
+        raid != null,
+        partyLeader != null,
+        getWorld() instanceof ServerWorld world && partyLeader != null
+            ? Optional.ofNullable(world.getEntity(partyLeader)).map(Entity::getBlockPos)
+            : Optional.empty(),
+        hasPositionTarget() ? Optional.of(getPositionTarget()) : Optional.empty());
   }
 
   @Override

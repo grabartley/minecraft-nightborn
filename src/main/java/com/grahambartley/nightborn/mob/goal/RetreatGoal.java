@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.mob.goal;
 import com.grahambartley.nightborn.config.CombatSettings;
 import com.grahambartley.nightborn.dismember.BodyRuleData;
 import com.grahambartley.nightborn.dismember.Dismemberment;
+import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.mob.brain.Intent;
 import com.grahambartley.nightborn.mob.brain.IntentGoal;
@@ -28,22 +29,26 @@ public class RetreatGoal extends Goal implements IntentGoal {
 
   static final int SEARCH_HEIGHT = 6;
   static final double HOMEWARD_ANGLE = Math.PI / 2.0;
+  static final int SEARCHES = 3;
+  static final double ARRIVED = 2.0;
 
   private final PathAwareEntity mob;
+  private final MobFighter fighter;
   private final IntSupplier retreatHealth;
   private final IntSupplier maimedFleeChance;
   private final Supplier<Optional<BlockPos>> refuge;
-  private final Flight ownFlight = new Flight();
   @Nullable private LivingEntity threat;
   private int ticks;
   private long restUntil;
+  private boolean wayOut;
 
-  public RetreatGoal(
-      final PathAwareEntity mob,
+  public <T extends PathAwareEntity & MobFighter> RetreatGoal(
+      final T mob,
       final IntSupplier retreatHealth,
       final IntSupplier maimedFleeChance,
       final Supplier<Optional<BlockPos>> refuge) {
     this.mob = mob;
+    this.fighter = mob;
     this.retreatHealth = retreatHealth;
     this.maimedFleeChance = maimedFleeChance;
     this.refuge = refuge;
@@ -66,11 +71,12 @@ public class RetreatGoal extends Goal implements IntentGoal {
       }
       return false;
     }
-    return flight().fleeing()
+    final boolean resting = mob.getWorld().getTime() < restUntil;
+    return flight().fleeing() && !resting
         || Retreat.starts(
             health(),
             retreatHealth.getAsInt(),
-            mob.getWorld().getTime() < restUntil,
+            resting,
             target.isHolding(stack -> stack.getItem() instanceof RangedWeaponItem));
   }
 
@@ -88,14 +94,18 @@ public class RetreatGoal extends Goal implements IntentGoal {
     if (!flight().fleeing()) {
       return !Retreat.ends(health(), retreatHealth.getAsInt(), ticks, settings());
     }
-    if (MaimedFlight.ends(
+    return switch (MaimedFlight.course(
         bleeding(),
         MaimedFlight.threatNear(
-            threat.isAlive(), mob.distanceTo(threat), settings().retreatDistance()))) {
-      flight().end();
-      return false;
-    }
-    return true;
+            threat.isAlive(), mob.distanceTo(threat), settings().retreatDistance()),
+        wayOut)) {
+      case RUN -> true;
+      case TURN_AT_BAY -> false;
+      case SAFE -> {
+        flight().end();
+        yield false;
+      }
+    };
   }
 
   @Override
@@ -124,6 +134,7 @@ public class RetreatGoal extends Goal implements IntentGoal {
     flight()
         .judge(
             Dismemberment.state(mob).lastCutAt(),
+            mob.getWorld().getTime(),
             () ->
                 MaimedFlight.flees(
                     BodyRuleData.rule(mob.getRegistryManager(), mob.getType()).standsWhenMaimed(),
@@ -134,7 +145,8 @@ public class RetreatGoal extends Goal implements IntentGoal {
   private void move() {
     if (threat != null) {
       final Vec3d to = waypoint(threat);
-      if (to != null) {
+      wayOut = to != null;
+      if (wayOut) {
         mob.getNavigation().startMovingTo(to.x, to.y, to.z, Retreat.speed(settings()));
       }
     }
@@ -145,7 +157,9 @@ public class RetreatGoal extends Goal implements IntentGoal {
     final int range = settings().retreatDistance();
     if (flight().fleeing()) {
       final Optional<Vec3d> home = refuge.get().map(Vec3d::ofBottomCenter);
-      if (home.isPresent() && MaimedFlight.headsHome(mob.getPos(), from.getPos(), home.get())) {
+      if (home.isPresent()
+          && !mob.getPos().isInRange(home.get(), ARRIVED)
+          && MaimedFlight.headsHome(mob.getPos(), from.getPos(), home.get())) {
         if (mob.getPos().isInRange(home.get(), range)) {
           return home.get();
         }
@@ -156,17 +170,19 @@ public class RetreatGoal extends Goal implements IntentGoal {
         }
       }
     }
-    return NoPenaltyTargeting.findFrom(mob, range, SEARCH_HEIGHT, from.getPos());
+    Vec3d away = null;
+    for (int search = 0; away == null && search < SEARCHES; search++) {
+      away = NoPenaltyTargeting.findFrom(mob, range, SEARCH_HEIGHT, from.getPos());
+    }
+    return away;
   }
 
   private Flight flight() {
-    return mob instanceof MobFighter fighter && fighter.mobFighting() != null
-        ? fighter.mobFighting().flight()
-        : ownFlight;
+    return fighter.mobFighting().flight();
   }
 
   private boolean bleeding() {
-    return Dismemberment.state(mob).bleeding(mob.getWorld().getTime());
+    return Wounds.bleeding(mob);
   }
 
   private int health() {

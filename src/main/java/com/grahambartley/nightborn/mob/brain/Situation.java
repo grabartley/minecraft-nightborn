@@ -1,9 +1,9 @@
 package com.grahambartley.nightborn.mob.brain;
 
 import com.grahambartley.nightborn.dismember.BodyPart;
-import java.util.EnumSet;
+import com.grahambartley.nightborn.dismember.BodyState;
+import com.grahambartley.nightborn.dismember.HandRules;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
 
@@ -64,28 +64,24 @@ public record Situation(
     }
   }
 
-  public record Body(Set<BodyPart> missing, boolean bleeding) {
+  public record Body(BodyState state, boolean bleeding) {
 
-    public static final Body WHOLE = new Body(Set.of(), false);
-
-    public Body {
-      missing = missing.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(missing));
-    }
+    public static final Body WHOLE = new Body(BodyState.WHOLE, false);
 
     public int limbsMissing() {
-      return (int) missing.stream().filter(BodyPart::limb).count();
+      return state.limbsLost();
     }
 
     public boolean armMissing() {
-      return missing.contains(BodyPart.LEFT_ARM) || missing.contains(BodyPart.RIGHT_ARM);
+      return !HandRules.bothArms(state);
     }
 
     public boolean legMissing() {
-      return missing.contains(BodyPart.LEFT_LEG) || missing.contains(BodyPart.RIGHT_LEG);
+      return state.legLost();
     }
 
     public boolean headMissing() {
-      return missing.contains(BodyPart.HEAD);
+      return state.missing(BodyPart.HEAD);
     }
   }
 

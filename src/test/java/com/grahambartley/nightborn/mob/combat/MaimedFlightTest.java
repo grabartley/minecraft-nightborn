@@ -13,18 +13,24 @@ import org.junit.jupiter.params.provider.CsvSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class MaimedFlightTest {
 
-  @ParameterizedTest(name = "cut at {0}, judged {1}: {2}")
-  @CsvSource({"100, -1, true", "100, 100, false", "200, 100, true"})
-  @DisplayName("each new cut is judged once")
-  void judges(final long cutAt, final long judged, final boolean judges) {
-    assertEquals(judges, MaimedFlight.judges(cutAt, judged));
+  @ParameterizedTest(name = "cut at {0}, judged {1}, now {2}: {3}")
+  @CsvSource({
+    "100, -1, 100, true",
+    "100, -1, 200, true",
+    "100, -1, 201, false",
+    "100, 100, 120, false",
+    "200, 100, 220, true"
+  })
+  @DisplayName("each new cut is judged once, while it is still fresh")
+  void judges(final long cutAt, final long judged, final long now, final boolean judges) {
+    assertEquals(judges, MaimedFlight.judges(cutAt, judged, now));
   }
 
   @ParameterizedTest(name = "judged {0}")
   @CsvSource({"-1", "100"})
   @DisplayName("a body never cut has nothing to judge")
   void neverCut(final long judged) {
-    assertEquals(false, MaimedFlight.judges(BodyState.NEVER, judged));
+    assertEquals(false, MaimedFlight.judges(BodyState.NEVER, judged, 0L));
   }
 
   @ParameterizedTest(name = "stands {0}, chance {1}, roll {2}: {3}")
@@ -57,16 +63,26 @@ class MaimedFlightTest {
     assertEquals(near, MaimedFlight.threatNear(alive, distance, wellAway));
   }
 
-  @ParameterizedTest(name = "bleeding {0}, threat near {1}: ends {2}")
+  @ParameterizedTest(name = "bleeding {0}, threat near {1}, way out {2}: {3}")
   @CsvSource({
-    "false, false, true",
-    "true, false, false",
-    "false, true, false",
-    "true, true, false"
+    "false, false, true, SAFE",
+    "false, false, false, SAFE",
+    "true, false, true, RUN",
+    "false, true, true, RUN",
+    "true, true, true, RUN",
+    "true, false, false, TURN_AT_BAY",
+    "false, true, false, TURN_AT_BAY",
+    "true, true, false, TURN_AT_BAY"
   })
-  @DisplayName("a flight ends only once the wound has closed and the threat is well away")
-  void ends(final boolean bleeding, final boolean threatNear, final boolean ends) {
-    assertEquals(ends, MaimedFlight.ends(bleeding, threatNear));
+  @DisplayName(
+      "a flight runs until the wound has closed and the threat is well away, and a cornered mob"
+          + " turns at bay")
+  void course(
+      final boolean bleeding,
+      final boolean threatNear,
+      final boolean wayOut,
+      final MaimedFlight.Course course) {
+    assertEquals(course, MaimedFlight.course(bleeding, threatNear, wayOut));
   }
 
   @ParameterizedTest(name = "self {0}, threat {1}, home {2}: {3}")

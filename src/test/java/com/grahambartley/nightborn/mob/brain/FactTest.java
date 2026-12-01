@@ -72,11 +72,7 @@ class FactTest {
               false,
               false,
               false,
-              new Situation.Body(
-                  java.util.EnumSet.of(
-                      com.grahambartley.nightborn.dismember.BodyPart.RIGHT_ARM,
-                      com.grahambartley.nightborn.dismember.BodyPart.LEFT_LEG),
-                  true)),
+              new Situation.Body(BodyNeedTest.missing("RIGHT_ARM;LEFT_LEG"), true)),
           null);
 
   @ParameterizedTest(name = "{0}: maimed {1}, whole {2}")

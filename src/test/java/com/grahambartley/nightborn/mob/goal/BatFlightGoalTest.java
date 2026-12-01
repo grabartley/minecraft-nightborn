@@ -40,7 +40,7 @@ class BatFlightGoalTest {
   void reportsAFlight(final boolean hasTarget, final boolean fleeing, final Intent intent) {
     final MobEntity mob = mock(MobEntity.class, withSettings().extraInterfaces(MobFighter.class));
     final MobFighting fighting = new MobFighting(new PowerCasting(), MobFighting.Moves.NONE);
-    fighting.flight().judge(100L, () -> fleeing);
+    fighting.flight().judge(100L, 100L, () -> fleeing);
     when(((MobFighter) mob).mobFighting()).thenReturn(fighting);
     when(mob.getTarget()).thenReturn(hasTarget ? mock(LivingEntity.class) : null);
     assertEquals(intent, new BatFlightGoal(mob).intent());

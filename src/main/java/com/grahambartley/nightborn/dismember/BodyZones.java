@@ -70,7 +70,7 @@ public record BodyZones(
     }
     return loseBothLegs
         || (part != BodyPart.RIGHT_LEG && part != BodyPart.LEFT_LEG)
-        || !(body.missing(BodyPart.RIGHT_LEG) || body.missing(BodyPart.LEFT_LEG));
+        || !body.legLost();
   }
 
   public int weight(final BodyPart part) {

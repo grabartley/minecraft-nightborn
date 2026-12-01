@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.mob.stage;
 import com.grahambartley.nightborn.mob.brain.Disposition;
 import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.brain.Sharpness;
+import com.grahambartley.nightborn.mob.combat.MaimedFlight;
 import com.grahambartley.nightborn.mob.combat.Presence;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -25,7 +26,6 @@ public record StageCombat(
 
   static final int PLAIN_FLOOR = 20;
   static final int PLAIN_THINK = 40;
-  public static final int PLAIN_MAIMED_FLEE_CHANCE = 80;
 
   public static final StageCombat PLAIN =
       new StageCombat(
@@ -40,7 +40,7 @@ public record StageCombat(
           0,
           StageStuck.PLAIN,
           Optional.empty(),
-          PLAIN_MAIMED_FLEE_CHANCE);
+          MaimedFlight.PLAIN_FLEE_CHANCE);
 
   public static final Codec<StageCombat> CODEC =
       RecordCodecBuilder.create(
@@ -77,36 +77,9 @@ public record StageCombat(
                           .forGetter(StageCombat::stuck),
                       Presence.CODEC.optionalFieldOf("presence").forGetter(StageCombat::presence),
                       Codec.intRange(0, 100)
-                          .optionalFieldOf("maimed_flee_chance", PLAIN_MAIMED_FLEE_CHANCE)
+                          .optionalFieldOf("maimed_flee_chance", MaimedFlight.PLAIN_FLEE_CHANCE)
                           .forGetter(StageCombat::maimedFleeChance))
                   .apply(instance, StageCombat::new));
-
-  public StageCombat(
-      final int bloodFloor,
-      final int thinkTicks,
-      final Sharpness sharpness,
-      final boolean tempered,
-      final int leapChance,
-      final int dashChance,
-      final int dodgeChance,
-      final int powerDodgeChance,
-      final int retreatHealth,
-      final StageStuck stuck,
-      final Optional<Presence> presence) {
-    this(
-        bloodFloor,
-        thinkTicks,
-        sharpness,
-        tempered,
-        leapChance,
-        dashChance,
-        dodgeChance,
-        powerDodgeChance,
-        retreatHealth,
-        stuck,
-        presence,
-        PLAIN_MAIMED_FLEE_CHANCE);
-  }
 
   public Mind mind(final Supplier<Disposition> disposition) {
     return new Mind(thinkTicks, sharpness, tempered ? disposition.get() : Disposition.EVEN);

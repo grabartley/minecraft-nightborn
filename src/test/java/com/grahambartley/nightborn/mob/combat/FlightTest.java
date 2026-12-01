@@ -20,6 +20,7 @@ class FlightTest {
     for (int look = 0; look < 5; look++) {
       flight.judge(
           100L,
+          100L + look,
           () -> {
             rolls.incrementAndGet();
             return flees;
@@ -34,8 +35,8 @@ class FlightTest {
   @DisplayName("a new cut is judged again, and a mob already fleeing keeps fleeing")
   void newCut(final boolean first, final boolean second, final boolean fleeing) {
     final Flight flight = new Flight();
-    flight.judge(100L, () -> first);
-    flight.judge(200L, () -> second);
+    flight.judge(100L, 110L, () -> first);
+    flight.judge(200L, 210L, () -> second);
     assertEquals(fleeing, flight.fleeing());
   }
 
@@ -44,11 +45,20 @@ class FlightTest {
   @DisplayName("an ended flight stays ended until another cut is judged")
   void ends(final long cutAt) {
     final Flight flight = new Flight();
-    flight.judge(cutAt, () -> true);
+    flight.judge(cutAt, cutAt, () -> true);
     flight.end();
-    flight.judge(cutAt, () -> true);
+    flight.judge(cutAt, cutAt + 1, () -> true);
     assertEquals(false, flight.fleeing());
-    flight.judge(BodyState.NEVER, () -> true);
+    flight.judge(BodyState.NEVER, cutAt + 2, () -> true);
+    assertEquals(false, flight.fleeing());
+  }
+
+  @ParameterizedTest(name = "cut {0} ticks ago")
+  @ValueSource(longs = {101L, 6000L})
+  @DisplayName("an old cut found after a reload is not judged again")
+  void oldCutsAreNotRejudged(final long ago) {
+    final Flight flight = new Flight();
+    flight.judge(1000L, 1000L + ago, () -> true);
     assertEquals(false, flight.fleeing());
   }
 }

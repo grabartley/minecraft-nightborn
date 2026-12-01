@@ -40,7 +40,7 @@ class BodyRuleDataTest {
     Registry.register(
         registry,
         Identifier.ofVanilla("zombie"),
-        new BodyRule(true, true, 0.5F, Cutting.ALL, false));
+        new BodyRule(true, true, 0.5F, Cutting.ALL, false, false));
     registry.freeze();
     assertEquals(
         maimable,
