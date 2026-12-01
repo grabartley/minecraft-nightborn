@@ -29,6 +29,7 @@ public final class CourtOrders {
         || head.age % ORDER_TICKS != 0
         || head.isSleeping()
         || head.homeLife().bedtime(head)
+        || head.homeLife().out(head, head.hungry())
         || !NightTime.isNight(world.getDimension().hasFixedTime(), world.getTimeOfDay())) {
       return;
     }
@@ -59,25 +60,24 @@ public final class CourtOrders {
     final List<VampireEntity> home =
         new CourtHead(head, court)
             .housemates().stream()
-                .filter(
-                    mate ->
-                        !mate.homeLife().sentOutOn(night)
-                            && !mate.homeLife().out(mate, mate.hungry()))
+                .filter(mate -> !mate.homeLife().out(mate, mate.hungry()))
                 .toList();
+    final List<VampireEntity> free = home.stream().filter(HouseholdPlanner::calm).toList();
+    final int household = CourtHead.record(head).courtiers().size();
     final Set<UUID> sent =
         Set.copyOf(
             Orders.sendOut(
-                home.stream()
+                free.stream()
                     .map(
                         mate ->
                             new Orders.Member(
                                 mate.getUuid(), BloodAttachment.get(mate), mate.hungry()))
                     .toList(),
-                head.householdLife().sentCount(night),
+                household,
+                household - home.size(),
                 court.keepHome()));
-    for (final VampireEntity mate : home) {
+    for (final VampireEntity mate : free) {
       if (sent.contains(mate.getUuid())) {
-        head.householdLife().sent(night, mate.getUuid());
         mate.homeLife().sendOut(night);
         mate.householdLife().orderedOut(night);
         if (head.getWorld() instanceof ServerWorld world) {

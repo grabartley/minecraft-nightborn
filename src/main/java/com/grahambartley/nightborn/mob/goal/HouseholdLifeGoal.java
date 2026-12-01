@@ -92,7 +92,6 @@ public class HouseholdLifeGoal extends Goal {
                 Deference.bows(
                     vampire.squaredDistanceTo(court.head()),
                     court.court().bow().reach(),
-                    vampire.householdLife().mayBow(now),
                     HouseholdPlanner.settled(vampire)
                         || vampire.householdLife().grieving(now)
                         || task instanceof CourtTask,

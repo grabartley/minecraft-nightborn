@@ -7,9 +7,8 @@ public final class Deference {
   public static boolean bows(
       final double distanceSquared,
       final double reach,
-      final boolean cooledDown,
       final boolean occupied,
       final boolean leaderBusy) {
-    return cooledDown && !occupied && !leaderBusy && distanceSquared <= reach * reach;
+    return !occupied && !leaderBusy && distanceSquared <= reach * reach;
   }
 }

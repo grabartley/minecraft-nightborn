@@ -122,17 +122,6 @@ class HouseholdLifeTest {
     assertEquals(carries, life.carriesTribute(asked));
   }
 
-  @ParameterizedTest(name = "sent {0} on night 4, asked on {1}: {2}")
-  @CsvSource({"'1 2', 4, 2", "'1 1 2', 4, 2", "'1 2', 5, 0", "'', 4, 0"})
-  @DisplayName("a head counts each housemate it sends out once a night, and starts afresh the next")
-  void sent(final String sent, final long asked, final int count) {
-    final HouseholdLife life = new HouseholdLife();
-    for (final String id : sent.isBlank() ? new String[0] : sent.split(" ")) {
-      life.sent(4L, new UUID(0L, Long.parseLong(id)));
-    }
-    assertEquals(count, life.sentCount(asked));
-  }
-
   private static HouseholdLife reloaded(final HouseholdLife life) {
     final NbtCompound nbt = new NbtCompound();
     life.write(nbt, NONE);

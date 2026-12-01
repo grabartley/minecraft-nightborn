@@ -13,11 +13,10 @@ public final class Orders {
   private Orders() {}
 
   public static List<UUID> sendOut(
-      final List<Member> home, final int alreadyOut, final int keepHome) {
-    final int household = home.size() + alreadyOut;
+      final List<Member> free, final int household, final int away, final int keepHome) {
     final int mayGo = household == 0 ? 0 : Math.max(1, household - keepHome);
-    final int spare = Math.max(0, mayGo - alreadyOut);
-    return home.stream()
+    final int spare = Math.max(0, mayGo - away);
+    return free.stream()
         .filter(Member::hungry)
         .sorted(Comparator.comparingInt(Member::blood).thenComparing(Member::id))
         .limit(spare)
