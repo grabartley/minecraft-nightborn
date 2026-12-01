@@ -14,7 +14,8 @@ class BleedRulesTest {
   @DisplayName("a wound bleeds for the human or the vampire bleed time")
   void bleedTicks(final int human, final int vampire, final boolean isVampire, final int ticks) {
     final DismembermentSettings settings =
-        new DismembermentSettings(true, true, 15, 15, 50, 35, human, vampire, 3, 20, 10, 200, 8);
+        new DismembermentSettings(
+            true, true, 15, 15, 50, 35, human, vampire, 3, 20, 10, 200, 8, 32);
     assertEquals(ticks, BleedRules.bleedTicks(settings, isVampire));
   }
 

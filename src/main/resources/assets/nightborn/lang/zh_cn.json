@@ -214,6 +214,8 @@
   "nightborn.setting.dismemberment.beheadedDownedPercent.tooltip": "被斩首的吸血鬼倒地多久，按通常倒地时间的比例",
   "nightborn.setting.dismemberment.headlessHearing": "无头听觉（格）",
   "nightborn.setting.dismemberment.headlessHearing.tooltip": "无头吸血鬼要离多近才能听见看不见的人。潜行者对它无声",
+  "nightborn.setting.dismemberment.headlessVoiceRange": "无头声音范围（格）",
+  "nightborn.setting.dismemberment.headlessVoiceRange.tooltip": "无头玩家聊天中无字的声音能传多远",
   "nightborn.setting.core.bareHandDamage": "徒手伤害",
   "nightborn.setting.core.bareHandDamage.tooltip": "吸血鬼空手时造成的额外伤害",
   "nightborn.setting.core.nightSpeed": "夜间速度（%）",

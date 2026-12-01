@@ -214,6 +214,8 @@
   "nightborn.setting.dismemberment.beheadedDownedPercent.tooltip": "Wie lange ein enthaupteter Vampir am Boden bleibt, als Anteil der üblichen Zeit am Boden",
   "nightborn.setting.dismemberment.headlessHearing": "Gehör ohne Kopf (Blöcke)",
   "nightborn.setting.dismemberment.headlessHearing.tooltip": "Wie nah ein kopfloser Vampir sein muss, um jemanden zu hören, den er nicht sieht. Wer schleicht, macht für ihn kein Geräusch",
+  "nightborn.setting.dismemberment.headlessVoiceRange": "Stimme ohne Kopf (Blöcke)",
+  "nightborn.setting.dismemberment.headlessVoiceRange.tooltip": "Wie weit die wortlosen Laute im Chat eines kopflosen Spielers reichen",
   "nightborn.setting.core.bareHandDamage": "Schaden mit bloßen Händen",
   "nightborn.setting.core.bareHandDamage.tooltip": "Zusätzlicher Schaden, den ein Vampir mit leerer Hand verursacht",
   "nightborn.setting.core.nightSpeed": "Nachttempo (%)",

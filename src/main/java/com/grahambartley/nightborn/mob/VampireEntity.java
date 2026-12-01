@@ -240,7 +240,7 @@ public class VampireEntity extends HostileEntity
   }
 
   public void speak(final VampireVoice voice) {
-    final SoundEvent sound = MobSounds.vampire(this, rig(), voice);
+    final SoundEvent sound = Headless.voiced(this, MobSounds.vampire(rig(), voice));
     if (sound != null) {
       playSound(sound, getSoundVolume(), getSoundPitch());
     }
@@ -636,7 +636,7 @@ public class VampireEntity extends HostileEntity
 
   @Override
   protected SoundEvent getAmbientSound() {
-    return MobSounds.vampire(this, rig(), VampireVoice.AMBIENT);
+    return Headless.voiced(this, MobSounds.vampire(rig(), VampireVoice.AMBIENT));
   }
 
   @Override
@@ -651,12 +651,12 @@ public class VampireEntity extends HostileEntity
 
   @Override
   protected SoundEvent getHurtSound(final DamageSource source) {
-    return MobSounds.vampire(this, rig(), VampireVoice.HURT);
+    return Headless.voiced(this, MobSounds.vampire(rig(), VampireVoice.HURT));
   }
 
   @Override
   protected SoundEvent getDeathSound() {
-    return MobSounds.vampire(this, rig(), VampireVoice.DEATH);
+    return Headless.voiced(this, MobSounds.vampire(rig(), VampireVoice.DEATH));
   }
 
   @Override

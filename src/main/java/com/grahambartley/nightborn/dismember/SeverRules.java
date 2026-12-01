@@ -41,8 +41,11 @@ public final class SeverRules {
   }
 
   public static boolean headOff(
-      final Optional<BodyPart> aimed, final BodyState body, final boolean undying) {
-    return !undying
+      final Optional<BodyPart> aimed,
+      final BodyState body,
+      final boolean vampire,
+      final boolean holdsTotem) {
+    return (vampire || !holdsTotem)
         && aimed.filter(BodyPart.HEAD::equals).isPresent()
         && !body.missing(BodyPart.HEAD);
   }

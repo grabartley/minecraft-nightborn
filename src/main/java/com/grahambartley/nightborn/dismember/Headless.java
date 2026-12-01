@@ -7,6 +7,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 public final class Headless {
 
@@ -30,6 +31,11 @@ public final class Headless {
             ServerConfigService.current().dismemberment().headlessHearing(),
             target.isSneaking(),
             target == mob.getAttacker());
+  }
+
+  @Nullable
+  public static <T> T voiced(final LivingEntity speaker, final T voice) {
+    return on(speaker) ? null : voice;
   }
 
   private static boolean seen(final Entity entity) {

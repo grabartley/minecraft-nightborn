@@ -1,6 +1,5 @@
 package com.grahambartley.nightborn.mob;
 
-import com.grahambartley.nightborn.dismember.Headless;
 import com.grahambartley.nightborn.guild.HunterVoice;
 import com.grahambartley.nightborn.mob.look.VampireRig;
 import com.grahambartley.nightborn.mob.look.VampireVoice;
@@ -12,9 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.sound.SoundEvent;
-import org.jetbrains.annotations.Nullable;
 
 public final class MobSounds {
 
@@ -52,12 +49,6 @@ public final class MobSounds {
 
   public static SoundEvent vampire(final VampireRig rig, final VampireVoice voice) {
     return VOICES.get(rig).get(voice);
-  }
-
-  @Nullable
-  public static SoundEvent vampire(
-      final LivingEntity speaker, final VampireRig rig, final VampireVoice voice) {
-    return Headless.on(speaker) ? null : vampire(rig, voice);
   }
 
   public static SoundEvent hunter(final VampireRig rig, final HunterVoice voice) {

@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.gore.GoreEvents;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerReach;
+import com.grahambartley.nightborn.vampire.Vampires;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -37,19 +38,20 @@ public final class Beheading {
             BlowReading.read(source),
             source.getAttacker() instanceof PlayerEntity,
             PowerReach.pvp(victim),
-            amount,
+            LastBlow.taken(victim, source, amount),
             victim.getRandom().nextDouble())
         || !SeverRules.headOff(
             BlowAim.aimed(victim, source, BodyZoneData.zones(registries), victim.getRandom()),
             body,
-            undying(victim))) {
+            Vampires.isVampire(victim),
+            holdsTotem(victim))) {
       return false;
     }
     Dismemberment.sever(victim, BodyPart.HEAD, GoreEvents.sprayYaw(victim, source));
     return true;
   }
 
-  static boolean undying(final LivingEntity victim) {
+  static boolean holdsTotem(final LivingEntity victim) {
     for (final Hand hand : Hand.values()) {
       if (victim.getStackInHand(hand).isOf(Items.TOTEM_OF_UNDYING)) {
         return true;

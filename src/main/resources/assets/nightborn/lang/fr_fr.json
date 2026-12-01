@@ -214,6 +214,8 @@
   "nightborn.setting.dismemberment.beheadedDownedPercent.tooltip": "Combien de temps un vampire décapité reste à terre, en part du temps à terre habituel",
   "nightborn.setting.dismemberment.headlessHearing": "Ouïe sans tête (blocs)",
   "nightborn.setting.dismemberment.headlessHearing.tooltip": "À quelle distance un vampire sans tête doit se trouver pour entendre quelqu'un qu'il ne voit pas. Qui se faufile ne fait aucun bruit pour lui",
+  "nightborn.setting.dismemberment.headlessVoiceRange": "Voix sans tête (blocs)",
+  "nightborn.setting.dismemberment.headlessVoiceRange.tooltip": "Jusqu'où portent les sons sans mots du chat d'un joueur sans tête",
   "nightborn.setting.core.bareHandDamage": "Dégâts à mains nues",
   "nightborn.setting.core.bareHandDamage.tooltip": "Dégâts supplémentaires qu'inflige un vampire la main vide",
   "nightborn.setting.core.nightSpeed": "Vitesse nocturne (%)",

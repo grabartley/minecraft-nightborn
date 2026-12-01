@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.dismember;
 
+import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.text.Text;
@@ -13,7 +14,11 @@ public final class BeheadingMessage {
 
   public static Text of(final LivingEntity victim, final Text original) {
     final LivingEntity by = victim.getPrimeAdversary();
-    return key(Dismemberment.state(victim), victim.getWorld().getTime(), by != null)
+    return key(
+            Dismemberment.state(victim),
+            victim.getWorld().getTime(),
+            Vampires.isVampire(victim),
+            by != null)
         .<Text>map(
             key ->
                 by == null
@@ -22,9 +27,11 @@ public final class BeheadingMessage {
         .orElse(original);
   }
 
-  static Optional<String> key(final BodyState body, final long now, final boolean byAnyone) {
+  static Optional<String> key(
+      final BodyState body, final long now, final boolean vampire, final boolean byAnyone) {
     final boolean freshHead =
-        body.newestCut().filter(BodyPart.HEAD::equals).isPresent()
+        !vampire
+            && body.newestCut().filter(BodyPart.HEAD::equals).isPresent()
             && now - body.lastCutAt() <= FRESH_TICKS;
     return freshHead ? Optional.of(byAnyone ? KEY + ".player" : KEY) : Optional.empty();
   }

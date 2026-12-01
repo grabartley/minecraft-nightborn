@@ -100,7 +100,8 @@ class SeverRulesTest {
       final boolean pvp,
       final boolean severs) {
     final DismembermentSettings settings =
-        new DismembermentSettings(true, playersMaimed, 25, 20, 50, 35, 60, 20, 3, 20, 10, 200, 8);
+        new DismembermentSettings(
+            true, playersMaimed, 25, 20, 50, 35, 60, 20, 3, 20, 10, 200, 8, 32);
     final SeverRules.Victim victim =
         new SeverRules.Victim(
             new BodyRule(maimable, false, 1.0F, Cutting.WEAPON, false),
@@ -117,7 +118,7 @@ class SeverRulesTest {
   @DisplayName("the switch and the cooldown both stop a cut")
   void switchAndCooldown(final boolean enabled, final boolean recent, final boolean severs) {
     final DismembermentSettings settings =
-        new DismembermentSettings(enabled, true, 25, 20, 50, 35, 60, 20, 3, 20, 10, 200, 8);
+        new DismembermentSettings(enabled, true, 25, 20, 50, 35, 60, 20, 3, 20, 10, 200, 8, 32);
     final SeverRules.Victim victim =
         new SeverRules.Victim(PLAIN, false, 40.0F, 5.0F, false, recent);
     assertEquals(severs, SeverRules.severs(settings, victim, SWORD, true, true, 10.0F, 0.0));
@@ -178,20 +179,26 @@ class SeverRulesTest {
     assertEquals(beheads, SeverRules.beheads(DEFAULTS, lord, SWORD, true, true, 10.0F, roll));
   }
 
-  @ParameterizedTest(name = "aimed {0}, already lost {1}, undying {2}: {3}")
+  @ParameterizedTest(name = "aimed {0}, already lost {1}, vampire {2}, totem {3}: {4}")
   @CsvSource({
-    "HEAD, , false, true",
-    "HEAD, LEFT_ARM, false, true",
-    "HEAD, HEAD, false, false",
-    "HEAD, , true, false",
-    "LEFT_ARM, , false, false",
-    ", , false, false"
+    "HEAD, , false, false, true",
+    "HEAD, LEFT_ARM, false, false, true",
+    "HEAD, HEAD, false, false, false",
+    "HEAD, , false, true, false",
+    "HEAD, , true, true, true",
+    "HEAD, , true, false, true",
+    "LEFT_ARM, , false, false, false",
+    ", , false, false, false"
   })
   @DisplayName(
-      "only a blow aimed at a head still on its shoulders takes it, and never past a totem")
+      "only a blow aimed at a head still on its shoulders takes it, and a totem saves only a human")
   void headOff(
-      final BodyPart aimed, final BodyPart lost, final boolean undying, final boolean off) {
+      final BodyPart aimed,
+      final BodyPart lost,
+      final boolean vampire,
+      final boolean totem,
+      final boolean off) {
     final BodyState body = lost == null ? BodyState.WHOLE : BodyState.WHOLE.cut(lost, 0L, 0);
-    assertEquals(off, SeverRules.headOff(Optional.ofNullable(aimed), body, undying));
+    assertEquals(off, SeverRules.headOff(Optional.ofNullable(aimed), body, vampire, totem));
   }
 }

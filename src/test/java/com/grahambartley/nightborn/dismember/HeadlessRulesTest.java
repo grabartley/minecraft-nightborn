@@ -42,10 +42,10 @@ class HeadlessRulesTest {
     assertEquals(hears, HeadlessRules.hears(distance * distance, range, quiet, struck));
   }
 
-  @ParameterizedTest(name = "{0} blocks away: overhears {1}")
-  @CsvSource({"0, true", "32, true", "32.5, false", "200, false"})
+  @ParameterizedTest(name = "{0} blocks away, range {1}: overhears {2}")
+  @CsvSource({"0, 32, true", "32, 32, true", "32.5, 32, false", "200, 32, false", "5, 4, false"})
   @DisplayName("a headless player's muffled chat carries only to those nearby")
-  void overhears(final double distance, final boolean overhears) {
-    assertEquals(overhears, HeadlessRules.overhears(distance * distance));
+  void overhears(final double distance, final int range, final boolean overhears) {
+    assertEquals(overhears, HeadlessRules.overhears(distance * distance, range));
   }
 }

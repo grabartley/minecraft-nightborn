@@ -5,7 +5,6 @@ import com.grahambartley.nightborn.coffin.Rested;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.core.EyeGlow;
 import com.grahambartley.nightborn.core.VampireCore;
-import com.grahambartley.nightborn.dismember.Headless;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.feeding.FeedingSessions;
@@ -37,8 +36,7 @@ public final class VampireTicker {
     Rested.tick(vampire, config.coffins());
     final DownedState downed = Downed.state(vampire);
     Wards.tick(vampire, config.wards());
-    final int weakened =
-        Weakened.tick(vampire, downed != null || Headless.on(vampire), config.weakened());
+    final int weakened = Weakened.tick(vampire, Weakened.capped(vampire), config.weakened());
     Levitation.tick(vampire, weakened, downed != null);
     BatForm.tick(vampire, downed != null && downed.isDowned());
     Grounding.tick(vampire);

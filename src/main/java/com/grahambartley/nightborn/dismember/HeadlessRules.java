@@ -2,8 +2,6 @@ package com.grahambartley.nightborn.dismember;
 
 public final class HeadlessRules {
 
-  public static final double VOICE_RANGE = 32.0;
-
   private HeadlessRules() {}
 
   public static boolean headless(final BodyState body) {
@@ -19,7 +17,7 @@ public final class HeadlessRules {
     return distanceSquared <= (double) range * range && (struckBy || !quiet);
   }
 
-  public static boolean overhears(final double distanceSquared) {
-    return distanceSquared <= VOICE_RANGE * VOICE_RANGE;
+  public static boolean overhears(final double distanceSquared, final int range) {
+    return distanceSquared <= (double) range * range;
   }
 }

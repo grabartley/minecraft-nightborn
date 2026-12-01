@@ -180,6 +180,6 @@ public final class Levitation {
   }
 
   private static int weakness(final LivingEntity vampire) {
-    return Weakened.sources(vampire).level(Downed.state(vampire) != null);
+    return Weakened.sources(vampire).level(Weakened.capped(vampire));
   }
 }

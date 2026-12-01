@@ -214,6 +214,8 @@
   "nightborn.setting.dismemberment.beheadedDownedPercent.tooltip": "How long a beheaded vampire stays down, as a share of the usual downed time",
   "nightborn.setting.dismemberment.headlessHearing": "Headless Hearing (blocks)",
   "nightborn.setting.dismemberment.headlessHearing.tooltip": "How close a headless vampire must be to hear someone it cannot see. A sneaking foe makes no sound to it",
+  "nightborn.setting.dismemberment.headlessVoiceRange": "Headless Voice Range (blocks)",
+  "nightborn.setting.dismemberment.headlessVoiceRange.tooltip": "How far the wordless sounds of a headless player's chat carry",
   "nightborn.setting.core.bareHandDamage": "Bare Hand Damage",
   "nightborn.setting.core.bareHandDamage.tooltip": "Extra damage a vampire deals with an empty hand",
   "nightborn.setting.core.nightSpeed": "Night Speed (%)",

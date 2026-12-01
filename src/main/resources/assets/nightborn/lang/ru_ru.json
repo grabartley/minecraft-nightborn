@@ -214,6 +214,8 @@
   "nightborn.setting.dismemberment.beheadedDownedPercent.tooltip": "Как долго обезглавленный вампир остаётся повержен, в долях обычного времени",
   "nightborn.setting.dismemberment.headlessHearing": "Слух без головы (блоки)",
   "nightborn.setting.dismemberment.headlessHearing.tooltip": "Как близко должен быть безголовый вампир, чтобы услышать того, кого не видит. Крадущийся для него беззвучен",
+  "nightborn.setting.dismemberment.headlessVoiceRange": "Голос без головы (блоки)",
+  "nightborn.setting.dismemberment.headlessVoiceRange.tooltip": "Как далеко слышны бессловесные звуки из чата безголового игрока",
   "nightborn.setting.core.bareHandDamage": "Урон голыми руками",
   "nightborn.setting.core.bareHandDamage.tooltip": "Дополнительный урон вампира с пустой рукой",
   "nightborn.setting.core.nightSpeed": "Ночная скорость (%)",

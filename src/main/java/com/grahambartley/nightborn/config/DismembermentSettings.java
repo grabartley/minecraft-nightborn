@@ -15,7 +15,8 @@ public record DismembermentSettings(
     int vampireRegrowMinutes,
     int drainRegrowPercent,
     int beheadedDownedPercent,
-    int headlessHearing) {
+    int headlessHearing,
+    int headlessVoiceRange) {
 
   static final String SECTION = "dismemberment";
 
@@ -65,6 +66,9 @@ public record DismembermentSettings(
   public static final IntSetting HEADLESS_HEARING =
       new IntSetting(
           SECTION, "headlessHearing", 8, 1, 32, c -> c.dismemberment().headlessHearing());
+  public static final IntSetting HEADLESS_VOICE_RANGE =
+      new IntSetting(
+          SECTION, "headlessVoiceRange", 32, 1, 128, c -> c.dismemberment().headlessVoiceRange());
 
   public static final List<Setting<?>> SETTINGS =
       List.of(
@@ -80,7 +84,8 @@ public record DismembermentSettings(
           VAMPIRE_REGROW_MINUTES,
           DRAIN_REGROW_PERCENT,
           BEHEADED_DOWNED_PERCENT,
-          HEADLESS_HEARING);
+          HEADLESS_HEARING,
+          HEADLESS_VOICE_RANGE);
 
   public DismembermentSettings {
     severChance = SEVER_CHANCE.clamp(severChance);
@@ -94,6 +99,7 @@ public record DismembermentSettings(
     drainRegrowPercent = DRAIN_REGROW_PERCENT.clamp(drainRegrowPercent);
     beheadedDownedPercent = BEHEADED_DOWNED_PERCENT.clamp(beheadedDownedPercent);
     headlessHearing = HEADLESS_HEARING.clamp(headlessHearing);
+    headlessVoiceRange = HEADLESS_VOICE_RANGE.clamp(headlessVoiceRange);
   }
 
   static DismembermentSettings from(final SettingValues values) {
@@ -110,6 +116,7 @@ public record DismembermentSettings(
         values.get(VAMPIRE_REGROW_MINUTES),
         values.get(DRAIN_REGROW_PERCENT),
         values.get(BEHEADED_DOWNED_PERCENT),
-        values.get(HEADLESS_HEARING));
+        values.get(HEADLESS_HEARING),
+        values.get(HEADLESS_VOICE_RANGE));
   }
 }
