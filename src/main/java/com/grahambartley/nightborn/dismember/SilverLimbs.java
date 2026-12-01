@@ -34,11 +34,19 @@ public final class SilverLimbs {
         TakeOffLimbPayload.ID, (payload, context) -> takeOff(context.player()));
   }
 
+  public static Optional<BodyPart> fits(final LivingEntity entity, final LimbKind kind) {
+    return SilverFit.fits(
+        Dismemberment.state(entity),
+        kind,
+        Handedness.natural(entity),
+        entity.getWorld().getTime(),
+        Vampires.isVampire(entity));
+  }
+
   public static Optional<BodyPart> fit(final LivingEntity entity, final LimbKind kind) {
     final BodyState body = Dismemberment.state(entity);
     final long now = entity.getWorld().getTime();
-    final Optional<BodyPart> part =
-        SilverFit.fits(body, kind, Handedness.natural(entity), now, Vampires.isVampire(entity));
+    final Optional<BodyPart> part = fits(entity, kind);
     part.ifPresent(
         fitted -> {
           Dismemberment.keep(entity, body.fit(fitted, now));
@@ -76,7 +84,8 @@ public final class SilverLimbs {
   public static void atCamp(
       final LivingEntity mob, final Supplier<Optional<BlockPos>> camp, final int reach) {
     final BodyState body = Dismemberment.state(mob);
-    if (body.missingParts().isEmpty()) {
+    if (body.missingParts().isEmpty()
+        || camp.get().filter(home -> home.isWithinDistance(mob.getPos(), reach)).isEmpty()) {
       return;
     }
     final long now = mob.getWorld().getTime();
@@ -86,8 +95,7 @@ public final class SilverLimbs {
             now,
             SilverLimbData.terms(mob.getWorld().getRegistryManager()).campFitChance(),
             mob.getUuid().getLeastSignificantBits());
-    if (fitted.isEmpty()
-        || camp.get().filter(home -> home.isWithinDistance(mob.getPos(), reach)).isEmpty()) {
+    if (fitted.isEmpty()) {
       return;
     }
     BodyState next = body;

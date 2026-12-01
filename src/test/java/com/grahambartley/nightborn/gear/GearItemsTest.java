@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.dismember.LimbKind;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
@@ -38,7 +39,23 @@ class GearItemsTest {
         Arguments.of("raw_silver", GearItems.RAW_SILVER, Item.class),
         Arguments.of("garlic", GearItems.GARLIC, AliasedBlockItem.class),
         Arguments.of("gold_crucifix", GearItems.GOLD_CRUCIFIX, CrucifixItem.class),
-        Arguments.of("silver_crucifix", GearItems.SILVER_CRUCIFIX, CrucifixItem.class));
+        Arguments.of("silver_crucifix", GearItems.SILVER_CRUCIFIX, CrucifixItem.class),
+        Arguments.of("silver_arm", GearItems.SILVER_ARM, SilverLimbItem.class),
+        Arguments.of("silver_leg", GearItems.SILVER_LEG, SilverLimbItem.class));
+  }
+
+  static Stream<Arguments> limbs() {
+    return Stream.of(
+        Arguments.of(GearItems.SILVER_ARM, LimbKind.ARM),
+        Arguments.of(GearItems.SILVER_LEG, LimbKind.LEG));
+  }
+
+  @ParameterizedTest(name = "{1}")
+  @MethodSource("limbs")
+  @DisplayName("each silver limb fits its own kind and is carried one at a time")
+  void silverLimb(final Item item, final LimbKind kind) {
+    assertEquals(kind, assertInstanceOf(SilverLimbItem.class, item).kind());
+    assertEquals(1, item.getMaxCount());
   }
 
   static Stream<Arguments> crucifixes() {

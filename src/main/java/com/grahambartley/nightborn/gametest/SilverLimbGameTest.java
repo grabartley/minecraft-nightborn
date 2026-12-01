@@ -108,7 +108,7 @@ public class SilverLimbGameTest implements FabricGameTest {
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.GOLDEN_APPLE, 2));
     ClericMending.onUse(player, context.getWorld(), Hand.MAIN_HAND, cleric, null);
     ClericMending.onUse(player, context.getWorld(), Hand.MAIN_HAND, cleric, null);
-    context.assertEquals(1, count(player, Items.GOLDEN_APPLE), "apples left once the rite begins");
+    context.assertEquals(2, count(player, Items.GOLDEN_APPLE), "apples kept while the rite runs");
     context.runAtTick(
         RITE_WAIT,
         () -> {

@@ -14,7 +14,6 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -54,34 +53,37 @@ public final class ClericMending {
       final Hand hand,
       final Entity entity,
       @Nullable final EntityHitResult hit) {
-    final ItemStack held = player.getStackInHand(hand);
-    if (world.isClient
-        || !(entity instanceof VillagerEntity cleric)
-        || cleric.isBaby()
-        || cleric.getVillagerData().getProfession() != VillagerProfession.CLERIC
-        || !held.isOf(Items.GOLDEN_APPLE)) {
+    if (world.isClient || !(entity instanceof VillagerEntity cleric)) {
       return ActionResult.PASS;
-    }
-    if (Vampires.isVampire(player)) {
-      player.sendMessage(Text.translatable(REFUSED), true);
-      return ActionResult.FAIL;
-    }
-    if (RITES.stream().anyMatch(rite -> rite.player().equals(player.getUuid()))) {
-      return ActionResult.SUCCESS;
     }
     final long now = world.getTime();
     final Optional<BodyPart> part =
         SilverFit.mends(Dismemberment.state(player), Handedness.natural(player), now, false);
-    if (part.isEmpty()) {
-      return ActionResult.PASS;
-    }
-    held.decrementUnlessCreative(1, player);
-    RITES.add(
-        new MendingRite(player.getUuid(), cleric.getUuid(), part.get(), now + MendingRite.TICKS));
-    world.playSound(
-        null, cleric.getBlockPos(), SoundEvents.ENTITY_VILLAGER_WORK_CLERIC, SoundCategory.NEUTRAL);
-    player.sendMessage(Text.translatable(BEGUN), true);
-    return ActionResult.SUCCESS;
+    return switch (MendingRite.offer(
+        !cleric.isBaby() && cleric.getVillagerData().getProfession() == VillagerProfession.CLERIC,
+        player.getStackInHand(hand).isOf(Items.GOLDEN_APPLE),
+        Vampires.isVampire(player),
+        RITES.stream().anyMatch(rite -> rite.player().equals(player.getUuid())),
+        part.isPresent())) {
+      case PASS -> ActionResult.PASS;
+      case BUSY -> ActionResult.SUCCESS;
+      case REFUSE -> {
+        player.sendMessage(Text.translatable(REFUSED), true);
+        yield ActionResult.FAIL;
+      }
+      case BEGIN -> {
+        RITES.add(
+            new MendingRite(
+                player.getUuid(), cleric.getUuid(), part.orElseThrow(), now + MendingRite.TICKS));
+        world.playSound(
+            null,
+            cleric.getBlockPos(),
+            SoundEvents.ENTITY_VILLAGER_WORK_CLERIC,
+            SoundCategory.NEUTRAL);
+        player.sendMessage(Text.translatable(BEGUN), true);
+        yield ActionResult.SUCCESS;
+      }
+    };
   }
 
   private static void tick(final MinecraftServer server) {
@@ -100,6 +102,8 @@ public final class ClericMending {
             clericHere ? cleric.distanceTo(player) : Double.MAX_VALUE,
             player != null && Dismemberment.missing(player, rite.part()),
             player != null && Vampires.isVampire(player),
+            player != null
+                && (player.isCreative() || player.getInventory().count(Items.GOLDEN_APPLE) > 0),
             world == null ? 0L : world.getTime());
     return switch (step) {
       case DROP -> true;
@@ -108,6 +112,14 @@ public final class ClericMending {
         yield false;
       }
       case MEND -> {
+        if (!player.isCreative()) {
+          player
+              .getInventory()
+              .remove(
+                  stack -> stack.isOf(Items.GOLDEN_APPLE),
+                  1,
+                  player.playerScreenHandler.getCraftingInput());
+        }
         Dismemberment.heal(player, rite.part());
         world.playSound(
             null, player.getBlockPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS);
@@ -115,7 +127,6 @@ public final class ClericMending {
         yield true;
       }
       case BREAK -> {
-        player.getInventory().offerOrDrop(new ItemStack(Items.GOLDEN_APPLE));
         player.sendMessage(Text.translatable(BROKEN), true);
         yield true;
       }

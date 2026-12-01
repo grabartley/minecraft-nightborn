@@ -1,15 +1,11 @@
 package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.Nightborn;
-import com.grahambartley.nightborn.dismember.Dismemberment;
-import com.grahambartley.nightborn.dismember.Handedness;
 import com.grahambartley.nightborn.dismember.LimbKind;
-import com.grahambartley.nightborn.dismember.SilverFit;
 import com.grahambartley.nightborn.dismember.SilverLimbData;
 import com.grahambartley.nightborn.dismember.SilverLimbs;
 import com.grahambartley.nightborn.faction.GuildMembership;
 import com.grahambartley.nightborn.guild.rite.RiteTithe;
-import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.wheel.WheelAction;
 import com.grahambartley.nightborn.wheel.WheelEntry;
 import java.util.Arrays;
@@ -57,12 +53,16 @@ public final class GuildLimbOrder implements WheelAction<GuildMasterEntity> {
       return;
     }
     final int price = price(player);
-    if (!RiteTithe.pay(player, price)) {
+    if (!RiteTithe.affords(RiteTithe.held(player), price)) {
       player.sendMessage(Text.translatable(TOO_POOR, price), true);
       return;
     }
-    SilverLimbs.fit(player, kind);
-    player.sendMessage(Text.translatable(FITTED), true);
+    SilverLimbs.fit(player, kind)
+        .ifPresent(
+            fitted -> {
+              RiteTithe.pay(player, price);
+              player.sendMessage(Text.translatable(FITTED), true);
+            });
   }
 
   private static int price(final ServerPlayerEntity player) {
@@ -72,15 +72,7 @@ public final class GuildLimbOrder implements WheelAction<GuildMasterEntity> {
 
   private static List<LimbKind> fittable(final ServerPlayerEntity player) {
     return Arrays.stream(LimbKind.values())
-        .filter(
-            kind ->
-                SilverFit.fits(
-                        Dismemberment.state(player),
-                        kind,
-                        Handedness.natural(player),
-                        player.getWorld().getTime(),
-                        Vampires.isVampire(player))
-                    .isPresent())
+        .filter(kind -> SilverLimbs.fits(player, kind).isPresent())
         .toList();
   }
 }

@@ -43,13 +43,4 @@ public final class SilverLimbModel {
     GeoCubes.draw(stack, silver, buffer, light, overlay, -1);
     stack.pop();
   }
-
-  public static void draw(
-      final MatrixStack stack,
-      final GeoBone silver,
-      final VertexConsumer buffer,
-      final int light,
-      final int overlay) {
-    GeoCubes.draw(stack, silver, buffer, light, overlay, -1);
-  }
 }

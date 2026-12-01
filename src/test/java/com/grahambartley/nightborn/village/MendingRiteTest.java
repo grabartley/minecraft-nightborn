@@ -14,27 +14,57 @@ class MendingRiteTest {
       new MendingRite(UUID.randomUUID(), UUID.randomUUID(), BodyPart.RIGHT_ARM, 160L);
 
   @ParameterizedTest(
-      name = "player {0}, cleric {1}, {2} away, missing {3}, vampire {4}, at {5}: {6}")
+      name = "player {0}, cleric {1}, {2} away, missing {3}, vampire {4}, apple {5}, at {6}: {7}")
   @CsvSource({
-    "true, true, 2.0, true, false, 100, PRAY",
-    "true, true, 2.0, true, false, 159, PRAY",
-    "true, true, 2.0, true, false, 160, MEND",
-    "true, true, 6.0, true, false, 160, MEND",
-    "true, true, 6.5, true, false, 120, BREAK",
-    "true, false, 0.0, true, false, 120, BREAK",
-    "true, true, 2.0, false, false, 120, BREAK",
-    "true, true, 2.0, true, true, 120, BREAK",
-    "false, true, 2.0, true, false, 160, DROP"
+    "true, true, 2.0, true, false, true, 100, PRAY",
+    "true, true, 2.0, true, false, false, 100, PRAY",
+    "true, true, 2.0, true, false, true, 159, PRAY",
+    "true, true, 2.0, true, false, true, 160, MEND",
+    "true, true, 6.0, true, false, true, 160, MEND",
+    "true, true, 2.0, true, false, false, 160, BREAK",
+    "true, true, 6.5, true, false, true, 120, BREAK",
+    "true, false, 0.0, true, false, true, 120, BREAK",
+    "true, true, 2.0, false, false, true, 120, BREAK",
+    "true, true, 2.0, true, true, true, 120, BREAK",
+    "false, true, 2.0, true, false, true, 160, DROP"
   })
-  @DisplayName("the rite prays until its time, then mends, and breaks if anything goes wrong")
+  @DisplayName(
+      "the rite prays until its time and mends for the apple, and a rite broken before then,"
+          + " by logging out or dying too, ends before any apple is taken")
   void step(
       final boolean playerHere,
       final boolean clericHere,
       final double distance,
       final boolean stillMissing,
       final boolean vampire,
+      final boolean hasApple,
       final long now,
       final MendingRite.Step expected) {
-    assertEquals(expected, RITE.step(playerHere, clericHere, distance, stillMissing, vampire, now));
+    assertEquals(
+        expected,
+        RITE.step(playerHere, clericHere, distance, stillMissing, vampire, hasApple, now));
+  }
+
+  @ParameterizedTest(name = "adult cleric {0}, apple {1}, vampire {2}, busy {3}, mendable {4}: {5}")
+  @CsvSource({
+    "true, true, false, false, true, BEGIN",
+    "true, true, false, false, false, PASS",
+    "true, true, false, true, true, BUSY",
+    "true, true, true, false, true, REFUSE",
+    "true, false, true, false, true, PASS",
+    "false, true, false, false, true, PASS",
+    "false, true, true, false, true, PASS"
+  })
+  @DisplayName(
+      "an adult cleric begins the rite for a human holding a golden apple with a closed limb"
+          + " wound, refuses a vampire and runs one rite at a time")
+  void offer(
+      final boolean adultCleric,
+      final boolean holdsApple,
+      final boolean vampire,
+      final boolean busy,
+      final boolean mendable,
+      final MendingRite.Offer expected) {
+    assertEquals(expected, MendingRite.offer(adultCleric, holdsApple, vampire, busy, mendable));
   }
 }

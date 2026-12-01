@@ -66,4 +66,23 @@ class VampireBaneTest {
   void seeksTheHeart(final boolean stake, final boolean vampire, final boolean seeks) {
     assertEquals(seeks, VampireBane.seeksTheHeart(stake, vampire));
   }
+
+  @ParameterizedTest(name = "silver weapon {0}, silver ammo {1}, melee {2}, silver arm {3}: {4}")
+  @CsvSource({
+    "true, false, true, false, true",
+    "false, true, false, false, true",
+    "false, false, true, true, true",
+    "false, false, false, true, false",
+    "false, false, true, false, false",
+    "false, false, false, false, false"
+  })
+  @DisplayName("a blow is silver from a silver weapon, silver ammo, or a silver sword arm in melee")
+  void silverBlow(
+      final boolean weapon,
+      final boolean ammo,
+      final boolean melee,
+      final boolean arm,
+      final boolean silver) {
+    assertEquals(silver, VampireBane.silverBlow(weapon, ammo, melee, arm));
+  }
 }

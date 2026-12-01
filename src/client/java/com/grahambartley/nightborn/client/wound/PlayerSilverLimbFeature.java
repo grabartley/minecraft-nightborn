@@ -64,7 +64,7 @@ public final class PlayerSilverLimbFeature
             silver -> {
               matrices.push();
               VanillaRigSpace.onPart(matrices, limb);
-              SilverLimbModel.draw(matrices, silver, buffer, light, overlay);
+              GeoCubes.draw(matrices, silver, buffer, light, overlay, -1);
               matrices.pop();
             });
   }

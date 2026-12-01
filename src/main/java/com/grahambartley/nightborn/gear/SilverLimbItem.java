@@ -32,7 +32,9 @@ public final class SilverLimbItem extends Item {
       final World world, final PlayerEntity user, final Hand hand) {
     final ItemStack stack = user.getStackInHand(hand);
     if (world.isClient()) {
-      return TypedActionResult.consume(stack);
+      return SilverLimbs.fits(user, kind).isPresent()
+          ? TypedActionResult.success(stack)
+          : TypedActionResult.fail(stack);
     }
     if (SilverLimbs.fit(user, kind).isEmpty()) {
       user.sendMessage(
