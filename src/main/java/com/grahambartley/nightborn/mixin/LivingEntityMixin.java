@@ -11,6 +11,8 @@ import com.grahambartley.nightborn.coffin.CoffinSleeperHold;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.coffin.DaySleep;
 import com.grahambartley.nightborn.config.NightbornConfig;
+import com.grahambartley.nightborn.dismember.Dismemberment;
+import com.grahambartley.nightborn.dismember.LimbPenalties;
 import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.downed.DownedTargeting;
 import com.grahambartley.nightborn.faith.Kindling;
@@ -75,6 +77,7 @@ abstract class LivingEntityMixin {
     Vanish.tick(self);
     Mending.tick(self);
     Wounds.tick(self);
+    Dismemberment.tick(self);
     ParasolShade.tick(self, ServerConfigService.current().sun());
     PowerTicks.tick(self);
     if (Vampires.isVampire(self)) {
@@ -109,6 +112,11 @@ abstract class LivingEntityMixin {
     if (DownedTargeting.spares((LivingEntity) (Object) this, target)) {
       cir.setReturnValue(false);
     }
+  }
+
+  @ModifyVariable(method = "setSprinting", at = @At("HEAD"), argsOnly = true)
+  private boolean nightborn$noSprintOnOneLeg(final boolean sprinting) {
+    return sprinting && !LimbPenalties.sprintBarred((LivingEntity) (Object) this);
   }
 
   @Inject(method = "getAttackDistanceScalingFactor", at = @At("RETURN"), cancellable = true)

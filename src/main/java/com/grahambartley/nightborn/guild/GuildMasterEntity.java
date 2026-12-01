@@ -251,7 +251,7 @@ public class GuildMasterEntity extends MerchantEntity
   }
 
   public boolean standsOff() {
-    return kit != null && kit.ranged();
+    return tactics.shoots();
   }
 
   @Override

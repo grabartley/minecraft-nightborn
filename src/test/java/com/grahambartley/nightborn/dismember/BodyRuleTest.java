@@ -44,25 +44,27 @@ class BodyRuleTest {
 
   @ParameterizedTest(name = "{0}")
   @CsvSource({
-    "vampire, true, false, 1.0, WEAPON",
-    "hunter, true, false, 1.0, WEAPON",
-    "guild_master, true, true, 0.5, WEAPON",
-    "vampire_lord, true, true, 0.5, ALL",
-    "veteran_hunter, true, true, 0.5, ALL",
-    "eldest, false, false, 1.0, MARKED",
-    "grand_inquisitor, false, false, 1.0, MARKED"
+    "vampire, true, false, 1.0, WEAPON, true",
+    "hunter, true, false, 1.0, WEAPON, false",
+    "guild_master, true, true, 0.5, WEAPON, false",
+    "vampire_lord, true, true, 0.5, ALL, true",
+    "veteran_hunter, true, true, 0.5, ALL, false",
+    "eldest, false, false, 1.0, MARKED, false",
+    "grand_inquisitor, false, false, 1.0, MARKED, false"
   })
   @DisplayName(
-      "the great bosses keep their bodies, leaders are maimed only staggered and half as often")
+      "the great bosses keep their bodies, leaders are maimed only staggered and half as often,"
+          + " and an armless vampire still bites")
   void shipped(
       final String id,
       final boolean maimable,
       final boolean onlyWhenStaggered,
       final float chanceScale,
-      final Cutting cutting)
+      final Cutting cutting,
+      final boolean bitesWithoutArms)
       throws IOException {
     assertEquals(
-        new BodyRule(maimable, onlyWhenStaggered, chanceScale, cutting),
+        new BodyRule(maimable, onlyWhenStaggered, chanceScale, cutting, bitesWithoutArms),
         BodyRule.CODEC
             .parse(
                 JsonOps.INSTANCE,

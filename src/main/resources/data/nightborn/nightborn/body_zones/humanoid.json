@@ -8,5 +8,6 @@
     "left_arm": 5,
     "right_leg": 4,
     "left_leg": 4
-  }
+  },
+  "lose_both_legs": false
 }

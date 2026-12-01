@@ -17,8 +17,8 @@ class SeverRulesTest {
   private static final Blow SWORD = new Blow(false, false, false, true, false);
   private static final Blow CLUB = new Blow(false, false, false, false, false);
   private static final Blow STAKE = new Blow(false, true, false, false, true);
-  private static final BodyRule PLAIN = new BodyRule(true, false, 1.0F, Cutting.WEAPON);
-  private static final BodyRule LEADER = new BodyRule(true, true, 0.5F, Cutting.ALL);
+  private static final BodyRule PLAIN = new BodyRule(true, false, 1.0F, Cutting.WEAPON, false);
+  private static final BodyRule LEADER = new BodyRule(true, true, 0.5F, Cutting.ALL, false);
 
   private static SeverRules.Victim hunter(final float health, final boolean staggered) {
     return new SeverRules.Victim(PLAIN, false, 40.0F, health, staggered, false);
@@ -103,7 +103,12 @@ class SeverRulesTest {
         new DismembermentSettings(true, playersMaimed, 25, 20, 50, 35, 60, 20, 3);
     final SeverRules.Victim victim =
         new SeverRules.Victim(
-            new BodyRule(maimable, false, 1.0F, Cutting.WEAPON), player, 20.0F, 2.0F, false, false);
+            new BodyRule(maimable, false, 1.0F, Cutting.WEAPON, false),
+            player,
+            20.0F,
+            2.0F,
+            false,
+            false);
     assertEquals(severs, SeverRules.severs(settings, victim, SWORD, byPlayer, pvp, 10.0F, 0.0));
   }
 
@@ -123,12 +128,15 @@ class SeverRulesTest {
     "LEFT_ARM, , LEFT_ARM",
     "LEFT_ARM, LEFT_ARM, ",
     "RIGHT_LEG, LEFT_ARM, RIGHT_LEG",
+    "RIGHT_LEG, LEFT_LEG, ",
     "HEAD, , ",
     ", , "
   })
-  @DisplayName("the trunk, the head and a part already gone sever nothing")
+  @DisplayName("the trunk, the head, a part already gone and a second leg sever nothing")
   void part(final BodyPart aimed, final BodyPart lost, final BodyPart expected) {
     final BodyState body = lost == null ? BodyState.WHOLE : BodyState.WHOLE.cut(lost, 0L, 0);
-    assertEquals(Optional.ofNullable(expected), SeverRules.part(Optional.ofNullable(aimed), body));
+    assertEquals(
+        Optional.ofNullable(expected),
+        SeverRules.part(Optional.ofNullable(aimed), body, BodyZones.DEFAULT));
   }
 }

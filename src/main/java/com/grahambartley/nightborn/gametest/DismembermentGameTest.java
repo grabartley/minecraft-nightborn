@@ -11,9 +11,12 @@ import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.HealPower;
 import com.grahambartley.nightborn.skill.Mending;
 import java.util.Arrays;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -22,6 +25,7 @@ import net.minecraft.test.AfterBatch;
 import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -117,6 +121,73 @@ public class DismembermentGameTest implements FabricGameTest {
           context.assertEquals(flint.getDamage(), 1, "flint and steel wear");
           context.complete();
         });
+  }
+
+  @GameTest(templateName = GoreGameTest.ARENA, tickLimit = TestPlayers.READY + 20)
+  public void aLostSwordArmDropsTheBladeOnceAndTheOtherHandFights(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.human(context, new BlockPos(3, 2, 3));
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+    player.setStackInHand(Hand.OFF_HAND, new ItemStack(Items.TORCH, 3));
+    context.waitAndRun(
+        TestPlayers.READY,
+        () -> {
+          final double pace = player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED);
+          Dismemberment.sever(player, BodyPart.RIGHT_ARM);
+          final List<ItemEntity> dropped =
+              context
+                  .getWorld()
+                  .getEntitiesByClass(
+                      ItemEntity.class,
+                      context.getTestBox(),
+                      item -> item.getStack().isOf(Items.IRON_SWORD));
+          context.assertEquals(1, dropped.size(), "swords on the ground");
+          context.assertEquals(1, dropped.get(0).getStack().getCount(), "swords dropped");
+          context.assertEquals(Arm.LEFT, player.getMainArm(), "the fighting arm");
+          context.assertTrue(
+              player.getMainHandStack().isOf(Items.TORCH), "the left hand keeps its torch");
+          context.assertTrue(player.getOffHandStack().isEmpty(), "the lost hand holds nothing");
+          context.assertTrue(
+              player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) < pace,
+              "blows with the off hand are slower");
+          Dismemberment.restore(player);
+          context.assertEquals(
+              pace,
+              player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED),
+              "attack speed once the arm is back");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = GoreGameTest.ARENA)
+  public void aLostLegSlowsAndBarsSprintingUntilItReturns(final TestContext context) {
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(3, 2, 3));
+    hunter.setAiDisabled(true);
+    final double pace = hunter.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+    Dismemberment.sever(hunter, BodyPart.LEFT_LEG);
+    context.assertTrue(
+        hunter.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) < pace * 0.61,
+        "a one-legged hunter is much slower");
+    hunter.setSprinting(true);
+    context.assertFalse(hunter.isSprinting(), "a one-legged hunter cannot sprint");
+    Dismemberment.restore(hunter);
+    context.assertEquals(
+        pace,
+        hunter.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED),
+        "speed once the leg is back");
+    hunter.setSprinting(true);
+    context.assertTrue(hunter.isSprinting(), "a whole hunter can sprint");
+    context.complete();
+  }
+
+  @GameTest(templateName = GoreGameTest.ARENA)
+  public void aOneArmedCrossbowHunterNoLongerStandsOffToShoot(final TestContext context) {
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(3, 2, 3));
+    hunter.setAiDisabled(true);
+    hunter.arm("nightborn:crossbow");
+    context.assertTrue(hunter.standsOff(), "a whole crossbow hunter stands off to shoot");
+    Dismemberment.sever(hunter, BodyPart.LEFT_ARM);
+    context.assertFalse(hunter.standsOff(), "a one-armed crossbow hunter closes to fight");
+    context.complete();
   }
 
   private static ServerPlayerEntity swordAt(

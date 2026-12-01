@@ -42,6 +42,8 @@ public final class Dismemberment {
     BodyZoneData.register();
     BodyRuleData.register();
     WoundSearing.register();
+    LimbCostData.register();
+    HandLimits.register();
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
         (entity, source, base, taken, blocked) -> {
           if (!blocked && taken > 0.0F) {
@@ -91,8 +93,8 @@ public final class Dismemberment {
         victim.getRandom().nextDouble())) {
       return;
     }
-    SeverRules.part(
-            BlowAim.aimed(victim, source, BodyZoneData.zones(registries), victim.getRandom()), body)
+    final BodyZones zones = BodyZoneData.zones(registries);
+    SeverRules.part(BlowAim.aimed(victim, source, zones, victim.getRandom()), body, zones)
         .ifPresent(part -> sever(victim, part, GoreEvents.sprayYaw(victim, source)));
   }
 
@@ -101,14 +103,16 @@ public final class Dismemberment {
   }
 
   private static void sever(final LivingEntity victim, final BodyPart part, final float yaw) {
+    final BodyState before = state(victim);
     victim.setAttached(
         TYPE,
-        state(victim)
-            .cut(
-                part,
-                victim.getWorld().getTime(),
-                BleedRules.bleedTicks(
-                    ServerConfigService.current().dismemberment(), Vampires.isVampire(victim))));
+        before.cut(
+            part,
+            victim.getWorld().getTime(),
+            BleedRules.bleedTicks(
+                ServerConfigService.current().dismemberment(), Vampires.isVampire(victim))));
+    LostHands.onCut(victim, before, part);
+    LimbPenalties.apply(victim);
     GoreEvents.spray(victim, Gore.SEVER, yaw);
     victim
         .getWorld()
@@ -118,6 +122,14 @@ public final class Dismemberment {
 
   public static void restore(final LivingEntity entity) {
     entity.removeAttached(TYPE);
+    LimbPenalties.apply(entity);
+  }
+
+  public static void tick(final LivingEntity entity) {
+    if (entity.hasAttached(TYPE)) {
+      LostHands.tick(entity);
+      LimbPenalties.apply(entity);
+    }
   }
 
   private static void keep(final LivingEntity entity, final BodyState body) {
@@ -126,5 +138,6 @@ public final class Dismemberment {
     } else {
       entity.setAttached(TYPE, body);
     }
+    LimbPenalties.apply(entity);
   }
 }

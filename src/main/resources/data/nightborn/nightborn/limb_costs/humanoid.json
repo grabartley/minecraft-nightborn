@@ -1,0 +1,10 @@
+{
+  "one_leg": {
+    "movement_speed": -0.4,
+    "jump_strength": -0.1,
+    "sprint": false
+  },
+  "main_arm": {
+    "attack_speed": -0.25
+  }
+}

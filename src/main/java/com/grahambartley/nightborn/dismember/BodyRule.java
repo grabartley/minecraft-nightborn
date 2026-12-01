@@ -6,9 +6,13 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public record BodyRule(
-    boolean maimable, boolean onlyWhenStaggered, float chanceScale, Cutting cutting) {
+    boolean maimable,
+    boolean onlyWhenStaggered,
+    float chanceScale,
+    Cutting cutting,
+    boolean bitesWithoutArms) {
 
-  public static final BodyRule DEFAULT = new BodyRule(false, false, 1.0F, Cutting.WEAPON);
+  public static final BodyRule DEFAULT = new BodyRule(false, false, 1.0F, Cutting.WEAPON, false);
 
   public static final Codec<BodyRule> CODEC =
       RecordCodecBuilder.<BodyRule>create(
@@ -24,7 +28,10 @@ public record BodyRule(
                               .forGetter(BodyRule::chanceScale),
                           Cutting.CODEC
                               .optionalFieldOf("cutting", Cutting.WEAPON)
-                              .forGetter(BodyRule::cutting))
+                              .forGetter(BodyRule::cutting),
+                          Codec.BOOL
+                              .optionalFieldOf("bites_without_arms", false)
+                              .forGetter(BodyRule::bitesWithoutArms))
                       .apply(instance, BodyRule::new))
           .validate(BodyRule::check);
 

@@ -38,7 +38,9 @@ class BodyRuleDataTest {
     final SimpleRegistry<BodyRule> registry =
         new SimpleRegistry<>(BodyRuleData.RULES, Lifecycle.stable());
     Registry.register(
-        registry, Identifier.ofVanilla("zombie"), new BodyRule(true, true, 0.5F, Cutting.ALL));
+        registry,
+        Identifier.ofVanilla("zombie"),
+        new BodyRule(true, true, 0.5F, Cutting.ALL, false));
     registry.freeze();
     assertEquals(
         maimable,

@@ -242,7 +242,7 @@ public class HunterEntity extends PathAwareEntity
   }
 
   public boolean standsOff() {
-    return kit != null && kit.ranged();
+    return tactics.shoots();
   }
 
   @Override
