@@ -43,6 +43,10 @@ public final class HouseholdRoll extends PersistentState {
     dirtyIf(ledger.change(home, record -> record.headSleepsAt(coffin)));
   }
 
+  public void courtHeldBy(final GlobalPos home, final Optional<UUID> head) {
+    dirtyIf(ledger.known(home) && ledger.change(home, record -> record.courtHeldBy(head)));
+  }
+
   public void refillAt(final GlobalPos home, final long time) {
     dirtyIf(ledger.known(home) && ledger.change(home, record -> record.refillingAt(time)));
   }

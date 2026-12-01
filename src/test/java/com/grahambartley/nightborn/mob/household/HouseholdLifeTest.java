@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.mob.household;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.util.math.BlockPos;
@@ -72,6 +73,53 @@ class HouseholdLifeTest {
     life.skip(spot, until);
     assertEquals(skips, life.skips(spot, now));
     assertEquals(false, life.skips(spot.up(), now));
+  }
+
+  @ParameterizedTest(name = "bowed until {0}, asked at {1}: {2}")
+  @CsvSource({"0, 0, true", "500, 499, false", "500, 500, true", "500, 900, true"})
+  @DisplayName("a housemate that has bowed to the head does not bow again until it has cooled down")
+  void bows(final long until, final long now, final boolean mayBow) {
+    final HouseholdLife life = new HouseholdLife();
+    life.bowed(until);
+    assertEquals(mayBow, life.mayBow(now));
+  }
+
+  @ParameterizedTest(name = "escorting on night {0}, asked on night {1}, stopped {2}: {3}")
+  @CsvSource({"4, 4, false, true", "4, 5, false, false", "4, 4, true, false"})
+  @DisplayName("an escort walks with the head only on the night it was chosen, until it is let go")
+  void escorts(final long night, final long asked, final boolean stopped, final boolean escorts) {
+    final HouseholdLife life = new HouseholdLife();
+    final UUID leader = new UUID(3L, 9L);
+    life.escort(leader, night);
+    if (stopped) {
+      life.stopEscorting();
+    }
+    assertEquals(escorts ? Optional.of(leader) : Optional.empty(), life.escorting(asked));
+  }
+
+  @ParameterizedTest(name = "ordered out on {0}, carrying on {1}, asked on {2}, delivered {3}")
+  @CsvSource({
+    "4, 4, 4, false, true, true",
+    "4, 4, 5, false, false, false",
+    "4, 4, 4, true, true, false",
+    "4, 3, 4, false, true, false"
+  })
+  @DisplayName("a housemate sent out by its head carries blood home for that night only")
+  void tribute(
+      final long ordered,
+      final long carrying,
+      final long asked,
+      final boolean delivered,
+      final boolean orderedOn,
+      final boolean carries) {
+    final HouseholdLife life = new HouseholdLife();
+    life.orderedOut(ordered);
+    life.carryTribute(carrying);
+    if (delivered) {
+      life.deliveredTribute();
+    }
+    assertEquals(orderedOn, life.orderedOutOn(asked));
+    assertEquals(carries, life.carriesTribute(asked));
   }
 
   private static HouseholdLife reloaded(final HouseholdLife life) {
