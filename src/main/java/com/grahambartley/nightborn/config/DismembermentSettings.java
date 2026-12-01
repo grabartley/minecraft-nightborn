@@ -13,7 +13,10 @@ public record DismembermentSettings(
     int vampireBleedSeconds,
     int bleedPulseSeconds,
     int vampireRegrowMinutes,
-    int drainRegrowPercent) {
+    int drainRegrowPercent,
+    int beheadedDownedPercent,
+    int headlessHearing,
+    int headlessVoiceRange) {
 
   static final String SECTION = "dismemberment";
 
@@ -52,6 +55,21 @@ public record DismembermentSettings(
       new IntSetting(
           SECTION, "drainRegrowPercent", 10, 0, 100, c -> c.dismemberment().drainRegrowPercent());
 
+  public static final IntSetting BEHEADED_DOWNED_PERCENT =
+      new IntSetting(
+          SECTION,
+          "beheadedDownedPercent",
+          200,
+          100,
+          1000,
+          c -> c.dismemberment().beheadedDownedPercent());
+  public static final IntSetting HEADLESS_HEARING =
+      new IntSetting(
+          SECTION, "headlessHearing", 8, 1, 32, c -> c.dismemberment().headlessHearing());
+  public static final IntSetting HEADLESS_VOICE_RANGE =
+      new IntSetting(
+          SECTION, "headlessVoiceRange", 32, 1, 128, c -> c.dismemberment().headlessVoiceRange());
+
   public static final List<Setting<?>> SETTINGS =
       List.of(
           ENABLED,
@@ -64,7 +82,10 @@ public record DismembermentSettings(
           VAMPIRE_BLEED_SECONDS,
           BLEED_PULSE_SECONDS,
           VAMPIRE_REGROW_MINUTES,
-          DRAIN_REGROW_PERCENT);
+          DRAIN_REGROW_PERCENT,
+          BEHEADED_DOWNED_PERCENT,
+          HEADLESS_HEARING,
+          HEADLESS_VOICE_RANGE);
 
   public DismembermentSettings {
     severChance = SEVER_CHANCE.clamp(severChance);
@@ -76,6 +97,9 @@ public record DismembermentSettings(
     bleedPulseSeconds = BLEED_PULSE_SECONDS.clamp(bleedPulseSeconds);
     vampireRegrowMinutes = VAMPIRE_REGROW_MINUTES.clamp(vampireRegrowMinutes);
     drainRegrowPercent = DRAIN_REGROW_PERCENT.clamp(drainRegrowPercent);
+    beheadedDownedPercent = BEHEADED_DOWNED_PERCENT.clamp(beheadedDownedPercent);
+    headlessHearing = HEADLESS_HEARING.clamp(headlessHearing);
+    headlessVoiceRange = HEADLESS_VOICE_RANGE.clamp(headlessVoiceRange);
   }
 
   static DismembermentSettings from(final SettingValues values) {
@@ -90,6 +114,9 @@ public record DismembermentSettings(
         values.get(VAMPIRE_BLEED_SECONDS),
         values.get(BLEED_PULSE_SECONDS),
         values.get(VAMPIRE_REGROW_MINUTES),
-        values.get(DRAIN_REGROW_PERCENT));
+        values.get(DRAIN_REGROW_PERCENT),
+        values.get(BEHEADED_DOWNED_PERCENT),
+        values.get(HEADLESS_HEARING),
+        values.get(HEADLESS_VOICE_RANGE));
   }
 }

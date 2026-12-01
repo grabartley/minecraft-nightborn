@@ -16,6 +16,9 @@
     "blood": 5,
     "cooldown_ticks": 3600,
     "clip": "power_gaze",
+    "needs": [
+      "eyes"
+    ],
     "glamour": {
       "duration_ticks": 600
     },

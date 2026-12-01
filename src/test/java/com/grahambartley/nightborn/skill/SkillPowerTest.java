@@ -373,4 +373,41 @@ class SkillPowerTest {
       throw new UncheckedIOException(e);
     }
   }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "{\"blood\":0,\"cooldown_ticks\":0} | | false",
+        "{\"blood\":0,\"cooldown_ticks\":0,\"clip\":\"gaze\"} | gaze | false",
+        "{\"blood\":0,\"cooldown_ticks\":0,\"clip\":\"gaze\",\"needs\":[\"eyes\"]} | gaze | true",
+        "{\"blood\":0,\"cooldown_ticks\":0,\"needs\":[\"voice\"]} | | true"
+      })
+  @DisplayName("a power keeps its clip beside the senses it works through")
+  void clipAndNeeds(final String json, final String clip, final boolean needsAHead) {
+    final SkillPower power =
+        SkillPower.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow();
+    assertEquals(Optional.ofNullable(clip), power.clip());
+    assertEquals(power.body().clip(), power.clip());
+    assertEquals(needsAHead, power.body().needsAHead());
+  }
+
+  @ParameterizedTest(name = "{0} needs {1}")
+  @CsvSource({
+    "noble/mesmerise, EYES",
+    "noble/sovereigns_gaze, EYES",
+    "noble/glamour, EYES",
+    "noble/command, VOICE",
+    "lord/rally, VOICE",
+    "occult/hex, VOICE",
+    "occult/black_mass, VOICE"
+  })
+  @DisplayName("each shipped power that works through the eyes or the voice says so")
+  void shippedNeeds(final String skill, final PowerSense sense) throws IOException {
+    final JsonObject json =
+        JsonParser.parseString(Files.readString(SKILLS.resolve(skill + ".json"))).getAsJsonObject();
+    final SkillPower power =
+        SkillPower.CODEC.parse(JsonOps.INSTANCE, json.get("power")).getOrThrow();
+    assertEquals(List.of(sense), power.body().needs());
+  }
 }

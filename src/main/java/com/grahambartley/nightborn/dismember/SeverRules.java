@@ -26,8 +26,39 @@ public final class SeverRules {
       final boolean pvp,
       final float taken,
       final double roll) {
+    return victim.health() > 0.0F && lands(settings, victim, blow, byPlayer, pvp, taken, roll);
+  }
+
+  public static boolean beheads(
+      final DismembermentSettings settings,
+      final Victim victim,
+      final Blow blow,
+      final boolean byPlayer,
+      final boolean pvp,
+      final float taken,
+      final double roll) {
+    return victim.health() <= 0.0F && lands(settings, victim, blow, byPlayer, pvp, taken, roll);
+  }
+
+  public static boolean headOff(
+      final Optional<BodyPart> aimed,
+      final BodyState body,
+      final boolean vampire,
+      final boolean holdsTotem) {
+    return (vampire || !holdsTotem)
+        && aimed.filter(BodyPart.HEAD::equals).isPresent()
+        && !body.missing(BodyPart.HEAD);
+  }
+
+  static boolean lands(
+      final DismembermentSettings settings,
+      final Victim victim,
+      final Blow blow,
+      final boolean byPlayer,
+      final boolean pvp,
+      final float taken,
+      final double roll) {
     return settings.enabled()
-        && victim.health() > 0.0F
         && maimable(settings, victim, byPlayer, pvp)
         && cuts(blow, taken, share(settings.massiveBlow(), victim.maxHealth()))
         && taken >= share(settings.strongBlow(), victim.maxHealth())

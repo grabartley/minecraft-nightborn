@@ -39,7 +39,8 @@ class DismembermentSettingsTest {
       final int keptMassive,
       final int keptHurt) {
     final DismembermentSettings settings =
-        new DismembermentSettings(true, true, chance, strong, massive, hurt, 60, 20, 3, 20, 10);
+        new DismembermentSettings(
+            true, true, chance, strong, massive, hurt, 60, 20, 3, 20, 10, 200, 8, 32);
     assertEquals(keptChance, settings.severChance());
     assertEquals(keptStrong, settings.strongBlow());
     assertEquals(keptMassive, settings.massiveBlow());
@@ -57,7 +58,8 @@ class DismembermentSettingsTest {
       final int keptVampire,
       final int keptPulse) {
     final DismembermentSettings settings =
-        new DismembermentSettings(true, true, 15, 15, 50, 35, human, vampire, pulse, 20, 10);
+        new DismembermentSettings(
+            true, true, 15, 15, 50, 35, human, vampire, pulse, 20, 10, 200, 8, 32);
     assertEquals(keptHuman, settings.humanBleedSeconds());
     assertEquals(keptVampire, settings.vampireBleedSeconds());
     assertEquals(keptPulse, settings.bleedPulseSeconds());
@@ -69,8 +71,27 @@ class DismembermentSettingsTest {
   void clampsRegrowth(
       final int minutes, final int drain, final int keptMinutes, final int keptDrain) {
     final DismembermentSettings settings =
-        new DismembermentSettings(true, true, 15, 15, 50, 35, 60, 20, 3, minutes, drain);
+        new DismembermentSettings(
+            true, true, 15, 15, 50, 35, 60, 20, 3, minutes, drain, 200, 8, 32);
     assertEquals(keptMinutes, settings.vampireRegrowMinutes());
     assertEquals(keptDrain, settings.drainRegrowPercent());
+  }
+
+  @ParameterizedTest(name = "downed {0}%, hearing {1}, voice {2} kept as {3}/{4}/{5}")
+  @CsvSource({"200, 8, 32, 200, 8, 32", "50, 0, 0, 100, 1, 1", "5000, 99, 500, 1000, 32, 128"})
+  @DisplayName("the constructor clamps the beheaded downed time, the headless hearing and voice")
+  void clampsBeheading(
+      final int downed,
+      final int hearing,
+      final int voice,
+      final int keptDowned,
+      final int keptHearing,
+      final int keptVoice) {
+    final DismembermentSettings settings =
+        new DismembermentSettings(
+            true, true, 15, 15, 50, 35, 60, 20, 3, 20, 10, downed, hearing, voice);
+    assertEquals(keptDowned, settings.beheadedDownedPercent());
+    assertEquals(keptHearing, settings.headlessHearing());
+    assertEquals(keptVoice, settings.headlessVoiceRange());
   }
 }

@@ -29,7 +29,7 @@ public enum FormViewLevel {
   public Optional<FormView> look(final FormView view) {
     return switch (this) {
       case FULL -> Optional.of(view);
-      case OFF -> Optional.empty();
+      case OFF -> view.keptAtOff().map(kept -> kept.on(view));
       case REDUCED ->
           Optional.of(
               new FormView(
@@ -53,7 +53,9 @@ public enum FormViewLevel {
                                   wash.amount() * SOFTEN,
                                   wash.saturation() + (1.0F - wash.saturation()) * SOFTEN,
                                   wash.blur() * SOFTEN,
-                                  wash.drift() * SOFTEN))));
+                                  wash.drift() * SOFTEN)),
+                  view.reach(),
+                  view.keptAtOff()));
     };
   }
 }

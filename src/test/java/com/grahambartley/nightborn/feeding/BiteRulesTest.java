@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class BiteRulesTest {
 
-  private static final Biter READY = new Biter(true, true, true, false);
+  private static final Biter READY = new Biter(true, true, true, false, false);
   private static final Target COW =
       new Target(true, false, false, true, false, false, false, false, false);
   private static final Target HUMAN =
@@ -25,31 +25,31 @@ class BiteRulesTest {
         Arguments.of("a ready vampire bites a cow", READY, COW, false, Decision.BITE),
         Arguments.of(
             "a pinned cow is bitten without sneaking",
-            new Biter(true, false, true, false),
+            new Biter(true, false, true, false, false),
             new Target(true, false, false, true, false, false, false, true, false),
             false,
             Decision.BITE),
         Arguments.of(
             "a cow that is not pinned needs a sneak",
-            new Biter(true, false, true, false),
+            new Biter(true, false, true, false, false),
             COW,
             false,
             Decision.NOT_A_BITE),
         Arguments.of(
             "a human cannot bite",
-            new Biter(false, true, true, false),
+            new Biter(false, true, true, false, false),
             COW,
             true,
             Decision.NOT_A_VAMPIRE),
         Arguments.of(
             "standing up is not a bite",
-            new Biter(true, false, true, false),
+            new Biter(true, false, true, false, false),
             COW,
             true,
             Decision.NOT_A_BITE),
         Arguments.of(
             "a held item is not a bite",
-            new Biter(true, true, false, false),
+            new Biter(true, true, false, false, false),
             COW,
             true,
             Decision.NOT_A_BITE),
@@ -61,13 +61,13 @@ class BiteRulesTest {
             Decision.GUARDED),
         Arguments.of(
             "a downed vampire cannot feed even on a guarded boss",
-            new Biter(true, true, true, true),
+            new Biter(true, true, true, true, false),
             new Target(true, false, false, true, false, false, true, false, false),
             true,
             Decision.HELPLESS),
         Arguments.of(
             "a downed vampire cannot feed",
-            new Biter(true, true, true, true),
+            new Biter(true, true, true, true, false),
             COW,
             true,
             Decision.HELPLESS),
@@ -111,13 +111,13 @@ class BiteRulesTest {
             Decision.WARDED),
         Arguments.of(
             "a downed vampire is helpless before the crucifix matters",
-            new Biter(true, true, true, true),
+            new Biter(true, true, true, true, false),
             new Target(true, false, true, true, true, false, false, false, false),
             true,
             Decision.HELPLESS),
         Arguments.of(
             "standing over a badly hurt cow is a finisher bite",
-            new Biter(true, false, true, false),
+            new Biter(true, false, true, false, false),
             new Target(true, false, false, true, false, true, false, false, false),
             false,
             Decision.FINISH),
@@ -129,31 +129,49 @@ class BiteRulesTest {
             Decision.BITE),
         Arguments.of(
             "a held item is never a finisher",
-            new Biter(true, false, false, false),
+            new Biter(true, false, false, false, false),
             new Target(true, false, false, true, false, true, false, false, false),
             true,
             Decision.NOT_A_BITE),
         Arguments.of(
             "a finisher on a player needs PvP",
-            new Biter(true, false, true, false),
+            new Biter(true, false, true, false, false),
             new Target(true, false, true, true, false, true, false, false, false),
             false,
             Decision.PVP_OFF),
         Arguments.of(
             "a finisher on a player with PvP on",
-            new Biter(true, false, true, false),
+            new Biter(true, false, true, false, false),
             new Target(true, false, true, true, false, true, false, false, false),
             true,
             Decision.FINISH),
         Arguments.of(
             "no finisher on a creature with no blood",
-            new Biter(true, false, true, false),
+            new Biter(true, false, true, false, false),
             new Target(false, false, false, true, false, true, false, false, false),
             true,
             Decision.NO_WARM_BLOOD),
         Arguments.of(
+            "a headless vampire has no mouth to bite with",
+            new Biter(true, true, true, false, true),
+            COW,
+            false,
+            Decision.HEADLESS),
+        Arguments.of(
+            "a headless vampire cannot finish either",
+            new Biter(true, false, true, false, true),
+            new Target(true, false, false, true, false, true, false, false, false),
+            true,
+            Decision.HEADLESS),
+        Arguments.of(
+            "a headless vampire still has nothing to say to a creature with no blood",
+            new Biter(true, true, true, false, true),
+            new Target(false, false, false, true, false, false, false, false, false),
+            false,
+            Decision.NO_WARM_BLOOD),
+        Arguments.of(
             "a downed vampire cannot finish",
-            new Biter(true, false, true, true),
+            new Biter(true, false, true, true, false),
             new Target(true, false, false, true, false, true, false, false, false),
             true,
             Decision.HELPLESS));
@@ -178,6 +196,7 @@ class BiteRulesTest {
     "NOT_A_VAMPIRE, false, false, false",
     "NOT_A_BITE, false, false, false",
     "HELPLESS, false, false, true",
+    "HEADLESS, false, false, true",
     "GUARDED, false, false, true",
     "NO_WARM_BLOOD, false, false, false",
     "WARDED, false, false, true",

@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.blood.BloodQuality;
 import com.grahambartley.nightborn.challenge.Deed;
 import com.grahambartley.nightborn.challenge.DeedKinds;
 import com.grahambartley.nightborn.challenge.Deeds;
+import com.grahambartley.nightborn.dismember.Headless;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
@@ -44,7 +45,7 @@ public final class ChaliceUse {
         held == ChalicePour.Held.BLOOD_BOTTLE
             ? Optional.of(BloodBottleItem.qualityOf(stack))
             : Optional.empty(),
-        Vampires.isVampire(player));
+        Vampires.isVampire(player) && !Headless.on(player));
   }
 
   public static ChaliceContents apply(

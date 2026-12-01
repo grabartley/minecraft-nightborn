@@ -12,6 +12,9 @@
     "blood": 3,
     "cooldown_ticks": 400,
     "clip": "power_summon",
+    "needs": [
+      "voice"
+    ],
     "rally": {
       "range": 32
     },

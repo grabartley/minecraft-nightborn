@@ -1,0 +1,35 @@
+{
+  "form": "nightborn:headless",
+  "priority": -1,
+  "fade_in_ticks": 20,
+  "fade_out_ticks": 20,
+  "darkness": 1.0,
+  "echo": {
+    "near_range": 3.5,
+    "near_brightness": 0.7,
+    "ripple_speed": 20.0,
+    "ripple_seconds": 1.6,
+    "range_per_volume": 10.0,
+    "max_range": 24.0,
+    "ripple_width": 1.5,
+    "outline": 1.6,
+    "fill": 0.15,
+    "creature_boost": 0.6,
+    "self_pulse_ticks": 0,
+    "self_pulse_volume": 0.0
+  },
+  "kept_at_off": {
+    "darkness": 0.5,
+    "wash": {
+      "color": "#808080",
+      "amount": 0.1,
+      "saturation": 0.0,
+      "blur": 0.0,
+      "drift": 0.0
+    },
+    "reach": {
+      "near": 4.0,
+      "far": 14.0
+    }
+  }
+}

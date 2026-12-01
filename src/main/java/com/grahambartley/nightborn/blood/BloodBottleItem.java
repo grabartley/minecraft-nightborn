@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.blood;
 import com.grahambartley.nightborn.accessory.GiftAttributes;
 import com.grahambartley.nightborn.age.Ageing;
 import com.grahambartley.nightborn.config.NightbornConfig;
+import com.grahambartley.nightborn.dismember.Headless;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.List;
@@ -85,6 +86,10 @@ public class BloodBottleItem extends Item {
   public TypedActionResult<ItemStack> use(
       final World world, final PlayerEntity user, final Hand hand) {
     if (!Vampires.isVampire(user)) {
+      return TypedActionResult.fail(user.getStackInHand(hand));
+    }
+    if (Headless.on(user)) {
+      user.sendMessage(Text.translatable(Headless.NO_MOUTH), true);
       return TypedActionResult.fail(user.getStackInHand(hand));
     }
     return ItemUsage.consumeHeldItem(world, user, hand);

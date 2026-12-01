@@ -10,6 +10,8 @@ import com.grahambartley.nightborn.dismember.Regrow;
 import com.grahambartley.nightborn.dismember.Regrowth;
 import com.grahambartley.nightborn.dismember.WoundSearing;
 import com.grahambartley.nightborn.dismember.Wounds;
+import com.grahambartley.nightborn.downed.Downed;
+import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.mob.NightbornMobs;
@@ -24,7 +26,9 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -43,6 +47,7 @@ public class DismembermentGameTest implements FabricGameTest {
   static final String SURE_CUT_BATCH = "dismemberment-sure-cut";
   static final double ARM_OFFSET = 0.25;
   static final double ARM_HEIGHT_SHARE = 0.56;
+  static final double HEAD_HEIGHT_SHARE = 0.9;
 
   private static int chanceBefore;
 
@@ -198,18 +203,65 @@ public class DismembermentGameTest implements FabricGameTest {
     context.complete();
   }
 
+  @GameTest(templateName = GoreGameTest.ARENA, batchId = SURE_CUT_BATCH)
+  public void aKillingBlowToTheHeadBeheadsAHunter(final TestContext context) {
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(3, 2, 3));
+    bare(hunter);
+    hunter.setHealth(2.0F);
+    final ServerPlayerEntity player = swordAt(context, hunter, 0.0, HEAD_HEIGHT_SHARE);
+    hunter.damage(
+        context.getWorld().getDamageSources().playerAttack(player), hunter.getMaxHealth() * 0.5F);
+    context.assertFalse(hunter.isAlive(), "a beheaded hunter dies");
+    context.assertTrue(Dismemberment.missing(hunter, BodyPart.HEAD), "the head is gone");
+    context.complete();
+  }
+
+  @GameTest(templateName = GoreGameTest.ARENA, batchId = SURE_CUT_BATCH)
+  public void aBeheadedVampireIsDownedTwiceAsLong(final TestContext context) {
+    final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, new BlockPos(3, 2, 3));
+    bare(vampire);
+    vampire.setHealth(2.0F);
+    final ServerPlayerEntity player = swordAt(context, vampire, 0.0, HEAD_HEIGHT_SHARE);
+    vampire.damage(
+        context.getWorld().getDamageSources().playerAttack(player), vampire.getMaxHealth() * 0.5F);
+    final DownedState downed = Downed.state(vampire);
+    context.assertTrue(vampire.isAlive(), "a beheaded vampire lives");
+    context.assertTrue(Dismemberment.missing(vampire, BodyPart.HEAD), "the head is gone");
+    context.assertTrue(downed != null && downed.isDowned(), "a beheaded vampire is downed");
+    context.assertEquals(
+        ServerConfigService.current().downed().downedSeconds() * 20 * 2,
+        downed.ticksLeft(),
+        "downed ticks after a beheading");
+    context.complete();
+  }
+
+  private static void bare(final MobEntity mob) {
+    mob.setAiDisabled(true);
+    for (final EquipmentSlot slot : EquipmentSlot.values()) {
+      mob.equipStack(slot, ItemStack.EMPTY);
+    }
+    mob.setYaw(0.0F);
+    mob.setBodyYaw(0.0F);
+  }
+
   private static ServerPlayerEntity swordAt(
       final TestContext context, final HunterEntity hunter, final double side) {
+    return swordAt(context, hunter, side, ARM_HEIGHT_SHARE);
+  }
+
+  private static ServerPlayerEntity swordAt(
+      final TestContext context,
+      final LivingEntity target,
+      final double side,
+      final double height) {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
     player.refreshPositionAndAngles(
-        hunter.getX() + side, hunter.getY(), hunter.getZ() + 2.0, 180.0F, 0.0F);
+        target.getX() + side, target.getY(), target.getZ() + 2.0, 180.0F, 0.0F);
     player.lookAt(
         EntityAnchorArgumentType.EntityAnchor.EYES,
         new Vec3d(
-            hunter.getX() + side,
-            hunter.getY() + hunter.getHeight() * ARM_HEIGHT_SHARE,
-            hunter.getZ()));
+            target.getX() + side, target.getY() + target.getHeight() * height, target.getZ()));
     return player;
   }
 

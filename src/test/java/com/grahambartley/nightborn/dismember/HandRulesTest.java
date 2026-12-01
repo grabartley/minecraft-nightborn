@@ -80,9 +80,12 @@ class HandRulesTest {
     "'', false, true",
     "RIGHT_ARM, false, true",
     "RIGHT_ARM LEFT_ARM, false, false",
-    "RIGHT_ARM LEFT_ARM, true, true"
+    "RIGHT_ARM LEFT_ARM, true, true",
+    "HEAD, false, true",
+    "HEAD RIGHT_ARM, true, true",
+    "HEAD RIGHT_ARM LEFT_ARM, true, false"
   })
-  @DisplayName("a body with no arms strikes only if it bites")
+  @DisplayName("a body with no arms strikes only if it bites, and biting needs a head")
   void strikes(final String lost, final boolean bites, final boolean strikes) {
     assertEquals(strikes, HandRules.strikes(LimbLossesTest.body(lost), bites));
   }

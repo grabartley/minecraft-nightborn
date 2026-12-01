@@ -27,9 +27,10 @@ class LostPartSignsTest {
     "RIGHT_ARM, hud/lost_right_arm",
     "LEFT_ARM, hud/lost_left_arm",
     "RIGHT_LEG, hud/lost_right_leg",
-    "LEFT_LEG, hud/lost_left_leg"
+    "LEFT_LEG, hud/lost_left_leg",
+    "HEAD, hud/lost_head"
   })
-  @DisplayName("each lost limb has its own shipped icon and a sign in every language")
+  @DisplayName("each lost part has its own shipped icon and a sign in every language")
   void lostPartSign(final BodyPart part, final String sprite) throws IOException {
     assertEquals("nightborn", LostPartSigns.sprite(part).getNamespace());
     assertEquals(sprite, LostPartSigns.sprite(part).getPath());

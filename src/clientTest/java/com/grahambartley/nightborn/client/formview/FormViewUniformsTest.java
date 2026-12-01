@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.formview.FormView;
 import com.grahambartley.nightborn.formview.FormViewEcho;
+import com.grahambartley.nightborn.formview.FormViewReach;
 import com.grahambartley.nightborn.formview.FormViewTint;
 import com.grahambartley.nightborn.formview.FormViewTremble;
 import com.grahambartley.nightborn.formview.FormViewWash;
@@ -34,7 +35,17 @@ class FormViewUniformsTest {
       final Optional<FormViewTremble> tremble,
       final Optional<FormViewWash> wash) {
     return new FormView(
-        Identifier.of("nightborn", "test"), 0, 5, 5, 0.7F, echo, tint, tremble, wash);
+        Identifier.of("nightborn", "test"),
+        0,
+        5,
+        5,
+        0.7F,
+        echo,
+        tint,
+        tremble,
+        wash,
+        Optional.empty(),
+        Optional.empty());
   }
 
   private static Map<String, float[]> values(final FormView view, final List<Ripple> ripples) {
@@ -45,7 +56,8 @@ class FormViewUniformsTest {
   @ValueSource(
       strings = {
         "Strength", "Time", "Darkness", "EchoNear", "EchoLook", "Ripples", "RippleWaves",
-        "CreatureRects", "CreatureDepths", "TintColor", "Tint", "Tremble", "WashColor", "Wash"
+        "CreatureRects", "CreatureDepths", "TintColor", "Tint", "Tremble", "WashColor", "Wash",
+        "Reach"
       })
   @DisplayName("every uniform the shader reads is filled, with or without each part")
   void fillsEveryUniform(final String name) {
@@ -134,5 +146,35 @@ class FormViewUniformsTest {
             List.of());
     assertEquals(0.0F, values.get("Tremble")[0]);
     assertArrayEquals(new float[] {0.0F, 1.0F, 0.0F, 0.0F}, values.get("Wash"));
+  }
+
+  @Test
+  @DisplayName("a view with no reach sends zeros, so the shader leaves the distance alone")
+  void noReach() {
+    assertArrayEquals(
+        new float[] {0.0F, 0.0F},
+        values(
+                view(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()),
+                List.of())
+            .get("Reach"));
+  }
+
+  @Test
+  @DisplayName("a reach reaches the shader as near then far, in blocks")
+  void reach() {
+    final FormView reaching =
+        new FormView(
+            Identifier.of("nightborn", "test"),
+            0,
+            5,
+            5,
+            0.5F,
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.of(new FormViewReach(4.0F, 14.0F)),
+            Optional.empty());
+    assertArrayEquals(new float[] {4.0F, 14.0F}, values(reaching, List.of()).get("Reach"));
   }
 }
