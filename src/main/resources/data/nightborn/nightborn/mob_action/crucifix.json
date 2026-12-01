@@ -10,7 +10,10 @@
           "high": 1
         }
       ],
-      "weight": 1.2
+      "weight": 1.2,
+      "needs": [
+        "arms"
+      ]
     }
   ]
 }

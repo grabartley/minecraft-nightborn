@@ -192,4 +192,31 @@ class BodyStateTest {
     }
     assertEquals(expected, body.missingParts());
   }
+
+  static BodyState lost(final String parts) {
+    BodyState body = BodyState.WHOLE;
+    if (!parts.isEmpty()) {
+      for (final String name : parts.split(";")) {
+        body = body.cut(BodyPart.valueOf(name), 0L, 0);
+      }
+    }
+    return body;
+  }
+
+  @ParameterizedTest(name = "[{0}] lost: leg lost {1}, limbs lost {2}")
+  @CsvSource({
+    "'', false, 0",
+    "HEAD, false, 0",
+    "RIGHT_LEG, true, 1",
+    "LEFT_LEG, true, 1",
+    "RIGHT_ARM;LEFT_ARM, false, 2",
+    "RIGHT_ARM;LEFT_LEG;HEAD, true, 2",
+    "RIGHT_ARM;LEFT_ARM;RIGHT_LEG;LEFT_LEG, true, 4"
+  })
+  @DisplayName("a body tells whether a leg is gone and how many limbs it has lost, head aside")
+  void legsAndLimbs(final String parts, final boolean legLost, final int limbsLost) {
+    final BodyState body = lost(parts);
+    assertEquals(legLost, body.legLost());
+    assertEquals(limbsLost, body.limbsLost());
+  }
 }

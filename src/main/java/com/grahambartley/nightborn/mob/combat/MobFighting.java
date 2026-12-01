@@ -51,6 +51,7 @@ public final class MobFighting {
 
   private final PowerCasting casting;
   private final Moves moves;
+  private final Flight flight = new Flight();
 
   public MobFighting(final PowerCasting casting, final Moves moves) {
     this.casting = casting;
@@ -110,5 +111,9 @@ public final class MobFighting {
 
   public FormHold hold() {
     return casting.hold();
+  }
+
+  public Flight flight() {
+    return flight;
   }
 }

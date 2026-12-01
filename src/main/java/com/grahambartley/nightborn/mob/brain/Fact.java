@@ -33,6 +33,11 @@ public enum Fact {
   DOWNED(situation -> flag(situation.self().downed())),
   STUCK(situation -> flag(situation.self().stuck())),
   OWN_HELD(situation -> flag(situation.self().held())),
+  LIMBS_MISSING(situation -> situation.self().body().limbsMissing()),
+  ARM_MISSING(situation -> flag(situation.self().body().armMissing())),
+  LEG_MISSING(situation -> flag(situation.self().body().legMissing())),
+  HEAD_MISSING(situation -> flag(situation.self().body().headMissing())),
+  BLEEDING(situation -> flag(situation.self().body().bleeding())),
   SPOT_DISTANCE(situation -> situation.place().spotDistance()),
   GAP_AHEAD(situation -> situation.place().route().gapAhead()),
   DETOUR(situation -> situation.place().route().detour()),
@@ -46,6 +51,7 @@ public enum Fact {
   ALLY_UNDER_ATTACK(situation -> ally(situation, ally -> flag(ally.underAttack()))),
   ALLY_HEALING(situation -> ally(situation, ally -> flag(ally.healing()))),
   ALLY_HELD(situation -> ally(situation, ally -> flag(ally.held()))),
+  ALLY_BLEEDING(situation -> ally(situation, ally -> flag(ally.bleeding()))),
   ALLIES_IN_RADIUS((situation, radius) -> situation.group().alliesWithin(radius)),
   IDLE_ALLIES_IN_RADIUS((situation, radius) -> situation.group().idleAlliesWithin(radius)),
   FOES_IN_RADIUS((situation, radius) -> situation.group().foesWithin(radius));
@@ -57,7 +63,13 @@ public enum Fact {
 
   public static final Set<Fact> ALLY =
       Collections.unmodifiableSet(
-          EnumSet.of(ALLY_DISTANCE, ALLY_HEALTH, ALLY_UNDER_ATTACK, ALLY_HEALING, ALLY_HELD));
+          EnumSet.of(
+              ALLY_DISTANCE,
+              ALLY_HEALTH,
+              ALLY_UNDER_ATTACK,
+              ALLY_HEALING,
+              ALLY_HELD,
+              ALLY_BLEEDING));
 
   public static final Set<Fact> RADIUS =
       Collections.unmodifiableSet(

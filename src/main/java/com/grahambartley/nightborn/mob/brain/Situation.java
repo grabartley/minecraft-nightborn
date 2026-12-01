@@ -1,5 +1,8 @@
 package com.grahambartley.nightborn.mob.brain;
 
+import com.grahambartley.nightborn.dismember.BodyPart;
+import com.grahambartley.nightborn.dismember.BodyState;
+import com.grahambartley.nightborn.dismember.HandRules;
 import java.util.List;
 import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
@@ -32,7 +35,19 @@ public record Situation(
       boolean sunlit,
       boolean downed,
       boolean stuck,
-      boolean held) {
+      boolean held,
+      Body body) {
+
+    public Self(
+        final float health,
+        final int blood,
+        final boolean inForm,
+        final boolean sunlit,
+        final boolean downed,
+        final boolean stuck,
+        final boolean held) {
+      this(health, blood, inForm, sunlit, downed, stuck, held, Body.WHOLE);
+    }
 
     public Self(
         final float health,
@@ -46,6 +61,27 @@ public record Situation(
 
     public static Self of(final float health, final int blood) {
       return new Self(health, blood, false, false, false, false);
+    }
+  }
+
+  public record Body(BodyState state, boolean bleeding) {
+
+    public static final Body WHOLE = new Body(BodyState.WHOLE, false);
+
+    public int limbsMissing() {
+      return state.limbsLost();
+    }
+
+    public boolean armMissing() {
+      return !HandRules.bothArms(state);
+    }
+
+    public boolean legMissing() {
+      return state.legLost();
+    }
+
+    public boolean headMissing() {
+      return state.missing(BodyPart.HEAD);
     }
   }
 
@@ -151,7 +187,20 @@ public record Situation(
       boolean healing,
       boolean fighting,
       boolean claimed,
-      boolean held) {
+      boolean held,
+      boolean bleeding) {
+
+    public Member(
+        final UUID id,
+        final double distance,
+        final float health,
+        final boolean underAttack,
+        final boolean healing,
+        final boolean fighting,
+        final boolean claimed,
+        final boolean held) {
+      this(id, distance, health, underAttack, healing, fighting, claimed, held, false);
+    }
 
     public Member(
         final UUID id,

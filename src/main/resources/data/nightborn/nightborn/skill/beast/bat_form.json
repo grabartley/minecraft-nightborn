@@ -215,6 +215,48 @@
             }
           ],
           "weight": 2.8
+        },
+        {
+          "intent": "retreat",
+          "aim": "self",
+          "considerations": [
+            {
+              "fact": "limbs_missing",
+              "low": 1,
+              "high": 4
+            },
+            {
+              "fact": "in_form",
+              "high": 0
+            },
+            {
+              "fact": "room_to_fly",
+              "low": 2,
+              "high": 4
+            }
+          ],
+          "weight": 5.0
+        },
+        {
+          "intent": "retreat",
+          "aim": "self",
+          "considerations": [
+            {
+              "fact": "leg_missing",
+              "low": 1,
+              "high": 1
+            },
+            {
+              "fact": "in_form",
+              "high": 0
+            },
+            {
+              "fact": "room_to_fly",
+              "low": 2,
+              "high": 4
+            }
+          ],
+          "weight": 8.0
         }
       ],
       "hold_ticks": 40

@@ -55,14 +55,14 @@ public class BatFlightGoal extends Goal implements IntentGoal {
   public void tick() {
     final LivingEntity target = mob.getTarget();
     final Optional<BatFormPower> form = Powers.ownedBatForm(mob);
-    final boolean chasing =
-        target != null && BatFormPower.chases(form, target.isAlive(), mob.distanceTo(target));
+    final boolean hunting = BatCourse.hunts(target != null && target.isAlive(), fleeing());
+    final boolean chasing = hunting && BatFormPower.chases(form, true, mob.distanceTo(target));
     final FormHold hold = hold();
     final Vec3d course = hold == null ? null : hold.course().orElse(null);
     final BatCourse next =
         BatCourse.decide(
             chasing,
-            target != null && target.isAlive(),
+            hunting,
             course == null ? Double.NaN : mob.getPos().distanceTo(course),
             form.map(BatFormPower::landRange).orElse(0.0F),
             hold != null && hold.holds(mob.getWorld().getTime()),
@@ -115,8 +115,15 @@ public class BatFlightGoal extends Goal implements IntentGoal {
     return mob instanceof MobFighter fighter ? fighter.mobFighting().hold() : null;
   }
 
+  private boolean fleeing() {
+    return mob instanceof MobFighter fighter && fighter.mobFighting().flight().fleeing();
+  }
+
   @Override
   public Intent intent() {
+    if (fleeing()) {
+      return Intent.RETREAT;
+    }
     return mob.getTarget() == null ? Intent.TRAVEL : Intent.CLOSE_IN;
   }
 }

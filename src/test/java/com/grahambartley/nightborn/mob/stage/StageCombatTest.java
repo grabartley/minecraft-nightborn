@@ -226,4 +226,28 @@ class StageCombatTest {
             IntentBudget.FREE,
             ChoiceFixtures.rolls(first, second)));
   }
+
+  @ParameterizedTest(name = "{0} flees a lost limb {1} times in 100")
+  @CsvSource({"fledgling, 90", "adult, 80", "elder, 70", "ancient, 60", "lord, 80"})
+  @DisplayName(
+      "an older vampire flees a lost limb less often, and a stage with no chance set flees as most"
+          + " do")
+  void maimedFleeChance(final String stage, final int chance) throws IOException {
+    assertEquals(chance, shippedCombat(stage).maimedFleeChance());
+  }
+
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "{\"maimed_flee_chance\": 0} | true",
+        "{\"maimed_flee_chance\": 100} | true",
+        "{\"maimed_flee_chance\": 101} | false",
+        "{\"maimed_flee_chance\": -1} | false"
+      })
+  @DisplayName("a stage's chance to flee a lost limb is a share out of 100")
+  void maimedFleeChanceBounds(final String json, final boolean loads) {
+    assertEquals(
+        loads, StageCombat.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).isSuccess());
+  }
 }

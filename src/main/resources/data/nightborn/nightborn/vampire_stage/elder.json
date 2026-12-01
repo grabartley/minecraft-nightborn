@@ -15,6 +15,7 @@
     "dodge_chance": 30,
     "power_dodge_chance": 50,
     "retreat_health": 35,
+    "maimed_flee_chance": 70,
     "stuck": { "ticks": 20 }
   },
   "look": {

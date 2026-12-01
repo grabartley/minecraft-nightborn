@@ -85,7 +85,8 @@ public final class GroupViews {
               fighting(
                   ally instanceof MobEntity fighter && fighter.getTarget() != null, underAttack),
               claims.claimedByOther(ally.getUuid(), mob.getUuid(), now),
-              TargetSigns.held(ally)));
+              TargetSigns.held(ally),
+              Situations.body(ally).bleeding()));
     }
     return Situation.Group.of(
         members, foes.stream().map(foe -> (double) mob.distanceTo(foe)).toList());

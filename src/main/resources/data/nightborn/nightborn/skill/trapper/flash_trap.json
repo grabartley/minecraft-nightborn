@@ -78,7 +78,10 @@
               "high": 0
             }
           ],
-          "weight": 1.2
+          "weight": 1.2,
+          "needs": [
+            "arm"
+          ]
         },
         {
           "intent": "close_in",
@@ -99,7 +102,10 @@
               "high": 0
             }
           ],
-          "weight": 1.2
+          "weight": 1.2,
+          "needs": [
+            "arm"
+          ]
         }
       ]
     }

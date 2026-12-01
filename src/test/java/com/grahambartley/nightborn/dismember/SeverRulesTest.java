@@ -17,8 +17,9 @@ class SeverRulesTest {
   private static final Blow SWORD = new Blow(false, false, false, true, false);
   private static final Blow CLUB = new Blow(false, false, false, false, false);
   private static final Blow STAKE = new Blow(false, true, false, false, true);
-  private static final BodyRule PLAIN = new BodyRule(true, false, 1.0F, Cutting.WEAPON, false);
-  private static final BodyRule LEADER = new BodyRule(true, true, 0.5F, Cutting.ALL, false);
+  private static final BodyRule PLAIN =
+      new BodyRule(true, false, 1.0F, Cutting.WEAPON, false, false);
+  private static final BodyRule LEADER = new BodyRule(true, true, 0.5F, Cutting.ALL, false, false);
 
   private static SeverRules.Victim hunter(final float health, final boolean staggered) {
     return new SeverRules.Victim(PLAIN, false, 40.0F, health, staggered, false);
@@ -104,7 +105,7 @@ class SeverRulesTest {
             true, playersMaimed, 25, 20, 50, 35, 60, 20, 3, 20, 10, 200, 8, 32);
     final SeverRules.Victim victim =
         new SeverRules.Victim(
-            new BodyRule(maimable, false, 1.0F, Cutting.WEAPON, false),
+            new BodyRule(maimable, false, 1.0F, Cutting.WEAPON, false, false),
             player,
             20.0F,
             2.0F,

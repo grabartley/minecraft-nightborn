@@ -103,6 +103,9 @@ class MobUseCheckTest {
         "{\"uses\":[{\"intent\":\"fight\",\"considerations\":[{\"fact\":\"moon_phase\","
             + "\"high\":1}]}]} | action nightborn:test/action has a use with unknown fact"
             + " moon_phase",
+        "{\"uses\":[{\"intent\":\"fight\",\"needs\":[\"tail\"]}]} | action"
+            + " nightborn:test/action has a use that needs unknown part tail",
+        "{\"uses\":[{\"intent\":\"fight\",\"needs\":[\"arm\",\"legs\"]}]} | ''",
         "{\"uses\":[{\"intent\":\"fight\",\"aim\":\"spot\"}]} | action"
             + " nightborn:test/action has a use aimed at a spot that does not weigh spot_distance"
       })

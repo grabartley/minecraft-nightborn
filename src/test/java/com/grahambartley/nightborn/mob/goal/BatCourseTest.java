@@ -8,6 +8,18 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class BatCourseTest {
 
+  @ParameterizedTest(name = "target alive {0}, fleeing {1}: hunts {2}")
+  @CsvSource({
+    "true, false, true",
+    "true, true, false",
+    "false, false, false",
+    "false, true, false"
+  })
+  @DisplayName("a bat hunts a living target only while it is not fleeing")
+  void hunts(final boolean targetAlive, final boolean fleeing, final boolean hunts) {
+    assertEquals(hunts, BatCourse.hunts(targetAlive, fleeing));
+  }
+
   @ParameterizedTest(name = "chasing {0}, target {1}, course {2}, held {3}, ground {4}: {5}")
   @CsvSource({
     "true, true, NaN, false, false, CHASE",

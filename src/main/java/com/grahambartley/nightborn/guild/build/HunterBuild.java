@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.guild.build;
 import com.grahambartley.nightborn.mob.brain.Disposition;
 import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.brain.Sharpness;
+import com.grahambartley.nightborn.mob.combat.MaimedFlight;
 import com.grahambartley.nightborn.mob.look.Weighted;
 import com.grahambartley.nightborn.skill.SkillPurchase;
 import com.mojang.serialization.Codec;
@@ -28,7 +29,8 @@ public record HunterBuild(
     int trickleExperience,
     int trickleTicks,
     int stakeExperience,
-    Map<Identifier, Integer> masterKits) {
+    Map<Identifier, Integer> masterKits,
+    Map<Identifier, Integer> maimedFleeChance) {
 
   public static final int MOST_THINK_TICKS = 400;
   public static final int MOST_SPREAD = 100;
@@ -51,6 +53,7 @@ public record HunterBuild(
           0,
           PLAIN_TRICKLE_TICKS,
           0,
+          Map.of(),
           Map.of());
 
   private static final Codec<Integer> WEIGHT = Codec.intRange(0, Weighted.MAX_WEIGHT);
@@ -98,7 +101,10 @@ public record HunterBuild(
                           .forGetter(HunterBuild::stakeExperience),
                       Codec.unboundedMap(Identifier.CODEC, WEIGHT)
                           .optionalFieldOf("master_kits", Map.of())
-                          .forGetter(HunterBuild::masterKits))
+                          .forGetter(HunterBuild::masterKits),
+                      Codec.unboundedMap(Identifier.CODEC, Codec.intRange(0, 100))
+                          .optionalFieldOf("maimed_flee_chance", Map.of())
+                          .forGetter(HunterBuild::maimedFleeChance))
                   .apply(instance, HunterBuild::new));
 
   public HunterBuild {
@@ -114,6 +120,12 @@ public record HunterBuild(
                     entry -> entry.getValue().stream().map(Map::copyOf).toList()));
     kitDispositions = Map.copyOf(kitDispositions);
     masterKits = Map.copyOf(masterKits);
+    maimedFleeChance = Map.copyOf(maimedFleeChance);
+  }
+
+  public int maimedFleeChance(final Optional<Identifier> rank) {
+    return rank.map(id -> maimedFleeChance.getOrDefault(id, MaimedFlight.PLAIN_FLEE_CHANCE))
+        .orElse(MaimedFlight.PLAIN_FLEE_CHANCE);
   }
 
   public Mind mind(final Optional<Identifier> rank, final Optional<Identifier> kit) {

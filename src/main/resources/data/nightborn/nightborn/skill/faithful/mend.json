@@ -41,7 +41,10 @@
               "high": 0.8
             }
           ],
-          "weight": 1.5
+          "weight": 1.5,
+          "needs": [
+            "arm"
+          ]
         },
         {
           "intent": "close_in",
@@ -54,7 +57,10 @@
               "high": 0.8
             }
           ],
-          "weight": 1.5
+          "weight": 1.5,
+          "needs": [
+            "arm"
+          ]
         },
         {
           "intent": "fight",
@@ -77,7 +83,10 @@
               "high": 0.8
             }
           ],
-          "weight": 1.4
+          "weight": 1.4,
+          "needs": [
+            "arm"
+          ]
         },
         {
           "intent": "close_in",
@@ -100,7 +109,10 @@
               "high": 0.8
             }
           ],
-          "weight": 1.4
+          "weight": 1.4,
+          "needs": [
+            "arm"
+          ]
         },
         {
           "intent": "travel",
@@ -113,7 +125,10 @@
               "high": 0.8
             }
           ],
-          "weight": 1.5
+          "weight": 1.5,
+          "needs": [
+            "arm"
+          ]
         },
         {
           "intent": "travel",
@@ -136,7 +151,10 @@
               "high": 0.8
             }
           ],
-          "weight": 1.4
+          "weight": 1.4,
+          "needs": [
+            "arm"
+          ]
         },
         {
           "intent": "rest",
@@ -149,7 +167,10 @@
               "high": 0.8
             }
           ],
-          "weight": 1.5
+          "weight": 1.5,
+          "needs": [
+            "arm"
+          ]
         },
         {
           "intent": "rest",
@@ -172,7 +193,161 @@
               "high": 0.8
             }
           ],
-          "weight": 1.4
+          "weight": 1.4,
+          "needs": [
+            "arm"
+          ]
+        },
+        {
+          "intent": "fight",
+          "aim": "allies",
+          "considerations": [
+            {
+              "fact": "ally_distance",
+              "high": 6
+            },
+            {
+              "fact": "ally_bleeding",
+              "low": 1,
+              "high": 1
+            }
+          ],
+          "weight": 2.8,
+          "needs": [
+            "arm"
+          ]
+        },
+        {
+          "intent": "close_in",
+          "aim": "allies",
+          "considerations": [
+            {
+              "fact": "ally_distance",
+              "high": 6
+            },
+            {
+              "fact": "ally_bleeding",
+              "low": 1,
+              "high": 1
+            }
+          ],
+          "weight": 2.8,
+          "needs": [
+            "arm"
+          ]
+        },
+        {
+          "intent": "travel",
+          "aim": "allies",
+          "considerations": [
+            {
+              "fact": "ally_distance",
+              "high": 6
+            },
+            {
+              "fact": "ally_bleeding",
+              "low": 1,
+              "high": 1
+            }
+          ],
+          "weight": 2.8,
+          "needs": [
+            "arm"
+          ]
+        },
+        {
+          "intent": "rest",
+          "aim": "allies",
+          "considerations": [
+            {
+              "fact": "ally_distance",
+              "high": 6
+            },
+            {
+              "fact": "ally_bleeding",
+              "low": 1,
+              "high": 1
+            }
+          ],
+          "weight": 2.8,
+          "needs": [
+            "arm"
+          ]
+        },
+        {
+          "intent": "fight",
+          "aim": "self",
+          "considerations": [
+            {
+              "fact": "bleeding",
+              "low": 1,
+              "high": 1
+            }
+          ],
+          "weight": 2.2,
+          "needs": [
+            "arm"
+          ]
+        },
+        {
+          "intent": "close_in",
+          "aim": "self",
+          "considerations": [
+            {
+              "fact": "bleeding",
+              "low": 1,
+              "high": 1
+            }
+          ],
+          "weight": 2.2,
+          "needs": [
+            "arm"
+          ]
+        },
+        {
+          "intent": "retreat",
+          "aim": "self",
+          "considerations": [
+            {
+              "fact": "bleeding",
+              "low": 1,
+              "high": 1
+            }
+          ],
+          "weight": 2.2,
+          "needs": [
+            "arm"
+          ]
+        },
+        {
+          "intent": "travel",
+          "aim": "self",
+          "considerations": [
+            {
+              "fact": "bleeding",
+              "low": 1,
+              "high": 1
+            }
+          ],
+          "weight": 2.2,
+          "needs": [
+            "arm"
+          ]
+        },
+        {
+          "intent": "rest",
+          "aim": "self",
+          "considerations": [
+            {
+              "fact": "bleeding",
+              "low": 1,
+              "high": 1
+            }
+          ],
+          "weight": 2.2,
+          "needs": [
+            "arm"
+          ]
         }
       ]
     }

@@ -3,6 +3,9 @@ package com.grahambartley.nightborn.mob.brain;
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.batform.WingedForm;
 import com.grahambartley.nightborn.blood.BloodAttachment;
+import com.grahambartley.nightborn.dismember.BodyState;
+import com.grahambartley.nightborn.dismember.Dismemberment;
+import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.mob.Unsticking;
 import com.grahambartley.nightborn.sun.DirectSun;
@@ -51,7 +54,8 @@ public final class Situations {
             needed.contains(Fact.SUN_ON_ME) && DirectSun.reaches(mob),
             Downed.state(mob) != null,
             Unsticking.stuck(mob),
-            needed.contains(Fact.OWN_HELD) && TargetSigns.held(mob)),
+            needed.contains(Fact.OWN_HELD) && TargetSigns.held(mob),
+            body(mob)),
         target == null
             ? null
             : TargetSigns.read(
@@ -65,6 +69,13 @@ public final class Situations {
         PlaceViews.read(mob, needed),
         group == null ? Situation.Group.UNKNOWN : group,
         null);
+  }
+
+  public static Situation.Body body(final LivingEntity entity) {
+    final BodyState state = Dismemberment.state(entity);
+    return state.whole()
+        ? Situation.Body.WHOLE
+        : new Situation.Body(state, Wounds.bleeding(entity));
   }
 
   static boolean readsGroup(final Set<Fact> needed) {

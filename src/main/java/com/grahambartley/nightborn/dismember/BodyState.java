@@ -108,6 +108,14 @@ public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt) {
         .collect(Collectors.toCollection(() -> EnumSet.noneOf(BodyPart.class)));
   }
 
+  public boolean legLost() {
+    return missing(BodyPart.RIGHT_LEG) || missing(BodyPart.LEFT_LEG);
+  }
+
+  public int limbsLost() {
+    return (int) BodyPart.limbs().stream().filter(this::missing).count();
+  }
+
   public boolean whole() {
     return parts.isEmpty();
   }

@@ -6,6 +6,10 @@ public enum BatCourse {
   HOVER,
   LAND;
 
+  public static boolean hunts(final boolean targetAlive, final boolean fleeing) {
+    return targetAlive && !fleeing;
+  }
+
   public static BatCourse decide(
       final boolean chasing,
       final boolean hasTarget,

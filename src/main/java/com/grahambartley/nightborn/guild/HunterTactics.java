@@ -141,7 +141,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   public List<ActionReadiness> actions() {
     final HunterKit kit = hunter.carriedKit();
     final LivingEntity target = hunter.getTarget();
-    if (kit == null || target == null || !target.isAlive() || !HandLimits.bothArms(hunter)) {
+    if (kit == null || target == null || !target.isAlive()) {
       return List.of();
     }
     return HunterSupport.actions(

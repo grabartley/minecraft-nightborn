@@ -61,6 +61,34 @@ class FactTest {
     assertEquals(value, fact.read(SEEN), 1.0E-6);
   }
 
+  private static final Situation MAIMED =
+      new Situation(
+          Intent.RETREAT,
+          new Situation.Self(
+              0.5F,
+              10,
+              false,
+              false,
+              false,
+              false,
+              false,
+              new Situation.Body(BodyNeedTest.missing("RIGHT_ARM;LEFT_LEG"), true)),
+          null);
+
+  @ParameterizedTest(name = "{0}: maimed {1}, whole {2}")
+  @CsvSource({
+    "LIMBS_MISSING, 2, 0",
+    "ARM_MISSING, 1, 0",
+    "LEG_MISSING, 1, 0",
+    "HEAD_MISSING, 0, 0",
+    "BLEEDING, 1, 0"
+  })
+  @DisplayName("each body fact reads what the mob has lost and whether it bleeds")
+  void readsTheBody(final Fact fact, final double maimed, final double whole) {
+    assertEquals(maimed, fact.read(MAIMED), 1.0E-6);
+    assertEquals(whole, fact.read(SEEN), 1.0E-6);
+  }
+
   @ParameterizedTest(name = "{0} = {1}")
   @CsvSource({
     "TARGET_WINDING_UP, 0",
@@ -136,7 +164,7 @@ class FactTest {
   }
 
   private static final Situation.Member WARD =
-      new Situation.Member(new UUID(0, 9), 4.5, 0.35F, true, true, true, false, true);
+      new Situation.Member(new UUID(0, 9), 4.5, 0.35F, true, true, true, false, true, true);
 
   private static final Situation HELPING =
       new Situation(
@@ -161,6 +189,7 @@ class FactTest {
     "ALLIES_IN_RADIUS, 5, 1",
     "ALLIES_IN_RADIUS, 12, 2",
     "ALLY_HELD, 0, 1",
+    "ALLY_BLEEDING, 0, 1",
     "IDLE_ALLIES_IN_RADIUS, 12, 1",
     "IDLE_ALLIES_IN_RADIUS, 5, 0",
     "FOES_IN_RADIUS, 6, 2",
@@ -180,6 +209,7 @@ class FactTest {
         "ALLY_UNDER_ATTACK",
         "ALLY_HEALING",
         "ALLY_HELD",
+        "ALLY_BLEEDING",
         "ALLIES_IN_RADIUS",
         "IDLE_ALLIES_IN_RADIUS",
         "FOES_IN_RADIUS"

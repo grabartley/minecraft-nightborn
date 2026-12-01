@@ -77,6 +77,9 @@ public final class MobUseCheck {
               consideration ->
                   problems.add(
                       id + " has a use that counts " + consideration.fact() + " with no radius"));
+      use.needs().stream()
+          .filter(need -> BodyNeed.byKey(need).isEmpty())
+          .forEach(need -> problems.add(id + " has a use that needs unknown part " + need));
       use.considerations().stream()
           .filter(consideration -> Fact.byKey(consideration.fact()).isEmpty())
           .forEach(

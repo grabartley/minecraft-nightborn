@@ -10,9 +10,11 @@ public record BodyRule(
     boolean onlyWhenStaggered,
     float chanceScale,
     Cutting cutting,
-    boolean bitesWithoutArms) {
+    boolean bitesWithoutArms,
+    boolean standsWhenMaimed) {
 
-  public static final BodyRule DEFAULT = new BodyRule(false, false, 1.0F, Cutting.WEAPON, false);
+  public static final BodyRule DEFAULT =
+      new BodyRule(false, false, 1.0F, Cutting.WEAPON, false, false);
 
   public static final Codec<BodyRule> CODEC =
       RecordCodecBuilder.<BodyRule>create(
@@ -31,15 +33,20 @@ public record BodyRule(
                               .forGetter(BodyRule::cutting),
                           Codec.BOOL
                               .optionalFieldOf("bites_without_arms", false)
-                              .forGetter(BodyRule::bitesWithoutArms))
+                              .forGetter(BodyRule::bitesWithoutArms),
+                          Codec.BOOL
+                              .optionalFieldOf("stands_when_maimed", false)
+                              .forGetter(BodyRule::standsWhenMaimed))
                       .apply(instance, BodyRule::new))
           .validate(BodyRule::check);
 
   static DataResult<BodyRule> check(final BodyRule rule) {
-    if (!rule.maimable && (rule.onlyWhenStaggered || rule.chanceScale != 1.0F)) {
+    if (!rule.maimable
+        && (rule.onlyWhenStaggered || rule.chanceScale != 1.0F || rule.standsWhenMaimed)) {
       return DataResult.error(
           () ->
-              "a body that cannot be maimed takes no only_when_staggered or chance_scale, got "
+              "a body that cannot be maimed takes no only_when_staggered, chance_scale or"
+                  + " stands_when_maimed, got "
                   + rule);
     }
     return DataResult.success(rule);

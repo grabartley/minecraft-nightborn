@@ -134,7 +134,8 @@ class HunterBuildTest {
             0,
             1200,
             0,
-            Map.of(id("plain"), 1, id("silver"), 3));
+            Map.of(id("plain"), 1, id("silver"), 3),
+            Map.of());
     final Set<Identifier> known =
         Arrays.stream(carried.split(";")).map(HunterBuildFixtures::id).collect(Collectors.toSet());
     assertEquals(
@@ -237,5 +238,15 @@ class HunterBuildTest {
   @DisplayName("the Guild Master's kit makes Faithful and Slayer certain")
   void masterKitPathsAreCertain(final int slot, final String path) {
     assertEquals(Map.of(id(path), 1), SHIPPED.paths(Optional.of(id("master_silver"))).get(slot));
+  }
+
+  @ParameterizedTest(name = "{0} flees a lost limb {1} times in 100")
+  @CsvSource({"initiate, 90", "hunter, 80", "veteran, 70", "master, 60", "unknown, 80", "none, 80"})
+  @DisplayName(
+      "an older rank flees a lost limb less often, and a rank with no chance set flees as most do")
+  void maimedFleeChance(final String rank, final int chance) {
+    assertEquals(
+        chance,
+        SHIPPED.maimedFleeChance(rank.equals("none") ? Optional.empty() : Optional.of(id(rank))));
   }
 }
