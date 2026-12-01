@@ -37,7 +37,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     this.hunter = hunter;
   }
 
-  private void draw(final HunterKit kit) {
+  private static ItemStack weapon(final HunterKit kit) {
     final ItemStack weapon = stack(Optional.of(kit.weapon()));
     kit.bolt()
         .ifPresent(
@@ -45,10 +45,26 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
                 weapon.set(
                     DataComponentTypes.CHARGED_PROJECTILES,
                     ChargedProjectilesComponent.of(stack(Optional.of(bolt)))));
-    hunter.equipStack(
-        EquipmentSlot.MAINHAND, HandLimits.wields(hunter, weapon) ? weapon : ItemStack.EMPTY);
+    return weapon;
+  }
+
+  boolean shoots() {
+    final HunterKit kit = hunter.carriedKit();
+    return kit != null && kit.ranged() && HandLimits.wields(hunter, weapon(kit));
+  }
+
+  private void draw(final HunterKit kit) {
+    grip(kit);
     hunter.playSound(SoundEvents.ITEM_ARMOR_EQUIP_LEATHER.value(), 1.0F, 1.0F);
     hunter.speak(HunterVoice.ALERT);
+  }
+
+  private void grip(final HunterKit kit) {
+    final ItemStack weapon = weapon(kit);
+    final ItemStack held = HandLimits.wields(hunter, weapon) ? weapon : ItemStack.EMPTY;
+    if (!ItemStack.areEqual(hunter.getMainHandStack(), held)) {
+      hunter.equipStack(EquipmentSlot.MAINHAND, held);
+    }
   }
 
   void sheathe() {
@@ -87,9 +103,10 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     final LivingEntity target = hunter.getTarget();
     final boolean hunting = target != null && target.isAlive();
     ready(kit, hunting);
-    if (!hunter.getMainHandStack().isEmpty()
-        && !HandLimits.wields(hunter, hunter.getMainHandStack())) {
-      hunter.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+    if (hunter.armed()
+        && (hunter.getMainHandStack().isEmpty()
+            || !HandLimits.wields(hunter, hunter.getMainHandStack()))) {
+      grip(kit);
     }
     if (timer.tick() == HunterActionTimer.Step.RELEASE && hunting) {
       release(kit, target);

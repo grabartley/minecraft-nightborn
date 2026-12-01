@@ -20,9 +20,11 @@ class LimbLossesTest {
     "LEFT_LEG, LEFT, false, ONE_LEG",
     "RIGHT_LEG, RIGHT, true, ''",
     "RIGHT_ARM, RIGHT, false, MAIN_ARM",
-    "LEFT_ARM, RIGHT, false, ''",
+    "LEFT_ARM, RIGHT, false, OFF_ARM",
     "LEFT_ARM, LEFT, false, MAIN_ARM",
-    "RIGHT_ARM LEFT_ARM, RIGHT, false, ''",
+    "RIGHT_ARM, LEFT, false, OFF_ARM",
+    "RIGHT_ARM LEFT_ARM, RIGHT, false, BOTH_ARMS",
+    "RIGHT_ARM LEFT_ARM LEFT_LEG, RIGHT, true, BOTH_ARMS",
     "RIGHT_ARM LEFT_LEG, RIGHT, true, MAIN_ARM",
     "RIGHT_ARM LEFT_LEG, RIGHT, false, ONE_LEG MAIN_ARM"
   })

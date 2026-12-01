@@ -64,14 +64,6 @@ public record BodyZones(
     return DataResult.success(zones);
   }
 
-  public BodyZones(
-      final double head,
-      final double hip,
-      final double trunk,
-      final Map<BodyPart, Integer> mobWeights) {
-    this(head, hip, trunk, mobWeights, false);
-  }
-
   public boolean severable(final BodyPart part, final BodyState body) {
     if (!part.limb() || body.missing(part)) {
       return false;

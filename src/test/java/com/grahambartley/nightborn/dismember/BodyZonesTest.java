@@ -73,7 +73,7 @@ class BodyZonesTest {
   @DisplayName("a part left out of the weights has no weight")
   void missingWeight(final BodyPart part, final int weight) {
     assertEquals(
-        weight, new BodyZones(0.25, 0.375, 0.5, Map.of(BodyPart.RIGHT_ARM, 2)).weight(part));
+        weight, new BodyZones(0.25, 0.375, 0.5, Map.of(BodyPart.RIGHT_ARM, 2), false).weight(part));
   }
 
   @ParameterizedTest(name = "lost {0}, cutting {1}, both legs allowed {2}: {3}")

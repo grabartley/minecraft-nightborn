@@ -1,6 +1,9 @@
 package com.grahambartley.nightborn.dismember;
 
+import com.grahambartley.nightborn.mixin.MobEntityAccessor;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
@@ -14,8 +17,9 @@ public final class LostHands {
       return;
     }
     final Hand lost = HandRules.handOn(Handedness.natural(entity), before, part);
-    drop(entity, take(entity, lost));
-    if (lost == Hand.MAIN_HAND && HandRules.anyArm(Dismemberment.state(entity))) {
+    release(entity, take(entity, lost), lost);
+    if (HandRules.carriesAcross(
+        entity instanceof PlayerEntity, lost, Dismemberment.state(entity))) {
       entity.setStackInHand(Hand.MAIN_HAND, take(entity, Hand.OFF_HAND));
     }
   }
@@ -28,7 +32,7 @@ public final class LostHands {
     if (entity instanceof PlayerEntity player) {
       player.getInventory().insertStack(held);
     }
-    drop(entity, held);
+    release(entity, held, Hand.OFF_HAND);
   }
 
   private static ItemStack take(final LivingEntity entity, final Hand hand) {
@@ -37,9 +41,18 @@ public final class LostHands {
     return held;
   }
 
-  private static void drop(final LivingEntity entity, final ItemStack stack) {
-    if (!stack.isEmpty()) {
+  private static void release(final LivingEntity entity, final ItemStack stack, final Hand hand) {
+    if (!stack.isEmpty()
+        && HandRules.dropsLostItem(entity instanceof PlayerEntity, dropChance(entity, hand))) {
       entity.dropStack(stack);
     }
+  }
+
+  private static float dropChance(final LivingEntity entity, final Hand hand) {
+    return entity instanceof MobEntity mob
+        ? ((MobEntityAccessor) mob)
+            .nightborn$dropChance(
+                hand == Hand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND)
+        : 1.0F;
   }
 }

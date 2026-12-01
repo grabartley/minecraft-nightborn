@@ -25,6 +25,7 @@
 		"MapStateMixin",
 		"MeleeAttackGoalMixin",
 		"MerchantScreenHandlerMixin",
+		"MobEntityAccessor",
 		"MobEntityMixin",
 		"MobNavigationMixin",
 		"NameTagItemMixin",

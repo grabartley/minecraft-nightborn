@@ -2,5 +2,6 @@
   "maimable": true,
   "only_when_staggered": true,
   "chance_scale": 0.5,
-  "cutting": "all"
+  "cutting": "all",
+  "bites_without_arms": true
 }

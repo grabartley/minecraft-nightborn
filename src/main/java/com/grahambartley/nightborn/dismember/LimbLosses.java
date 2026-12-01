@@ -13,8 +13,12 @@ public final class LimbLosses {
     if (!flying && (body.missing(BodyPart.RIGHT_LEG) || body.missing(BodyPart.LEFT_LEG))) {
       losses.add(LimbLoss.ONE_LEG);
     }
-    if (HandRules.fightsOffHand(natural, body)) {
+    if (!HandRules.anyArm(body)) {
+      losses.add(LimbLoss.BOTH_ARMS);
+    } else if (HandRules.fightsOffHand(natural, body)) {
       losses.add(LimbLoss.MAIN_ARM);
+    } else if (!HandRules.bothArms(body)) {
+      losses.add(LimbLoss.OFF_ARM);
     }
     return losses;
   }

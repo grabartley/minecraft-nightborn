@@ -74,4 +74,37 @@ class HandRulesTest {
     assertEquals(wields, HandRules.wields(LimbLossesTest.body(lost), twoHanded));
     assertEquals(uses, HandRules.mayUse(LimbLossesTest.body(lost), twoHanded, action));
   }
+
+  @ParameterizedTest(name = "lost {0}, bites without arms {1}: strikes {2}")
+  @CsvSource({
+    "'', false, true",
+    "RIGHT_ARM, false, true",
+    "RIGHT_ARM LEFT_ARM, false, false",
+    "RIGHT_ARM LEFT_ARM, true, true"
+  })
+  @DisplayName("a body with no arms strikes only if it bites")
+  void strikes(final String lost, final boolean bites, final boolean strikes) {
+    assertEquals(strikes, HandRules.strikes(LimbLossesTest.body(lost), bites));
+  }
+
+  @ParameterizedTest(name = "player {0}, drop chance {1}: drops {2}")
+  @CsvSource({"true, 0, true", "false, 0, false", "false, 0.085, true", "false, 2, true"})
+  @DisplayName("a player always drops what a lost hand held, a mob only what it could ever drop")
+  void drops(final boolean player, final float chance, final boolean drops) {
+    assertEquals(drops, HandRules.dropsLostItem(player, chance));
+  }
+
+  @ParameterizedTest(name = "player {0}, lost {1}, now missing {2}: carries across {3}")
+  @CsvSource({
+    "true, MAIN_HAND, RIGHT_ARM, true",
+    "true, OFF_HAND, LEFT_ARM, false",
+    "true, MAIN_HAND, RIGHT_ARM LEFT_ARM, false",
+    "false, MAIN_HAND, RIGHT_ARM, false"
+  })
+  @DisplayName(
+      "a player losing the sword arm keeps what the other hand held, in the hand that fights")
+  void carriesAcross(
+      final boolean player, final Hand lost, final String missing, final boolean carries) {
+    assertEquals(carries, HandRules.carriesAcross(player, lost, LimbLossesTest.body(missing)));
+  }
 }

@@ -1,11 +1,10 @@
 package com.grahambartley.nightborn.mixin;
 
+import com.grahambartley.nightborn.dismember.BodyRuleData;
 import com.grahambartley.nightborn.dismember.Dismemberment;
-import com.grahambartley.nightborn.dismember.HandLimits;
 import com.grahambartley.nightborn.dismember.HandRules;
 import com.grahambartley.nightborn.downed.DownedTargeting;
 import com.grahambartley.nightborn.mind.MindFeatures;
-import com.grahambartley.nightborn.vampire.Vampires;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
@@ -40,7 +39,10 @@ abstract class MobEntityMixin {
   private void nightborn$noBlowsWithoutArms(
       final Entity target, final CallbackInfoReturnable<Boolean> cir) {
     final MobEntity self = (MobEntity) (Object) this;
-    if (HandLimits.armless(self) && !Vampires.isVampire(self)) {
+    if (!HandRules.strikes(
+        Dismemberment.state(self),
+        BodyRuleData.rule(self.getWorld().getRegistryManager(), self.getType())
+            .bitesWithoutArms())) {
       cir.setReturnValue(false);
     }
   }

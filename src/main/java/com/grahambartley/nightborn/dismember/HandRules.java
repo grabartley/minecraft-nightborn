@@ -33,6 +33,19 @@ public final class HandRules {
     return twoHanded ? bothArms(body) : anyArm(body);
   }
 
+  public static boolean strikes(final BodyState body, final boolean bitesWithoutArms) {
+    return anyArm(body) || bitesWithoutArms;
+  }
+
+  public static boolean dropsLostItem(final boolean player, final float dropChance) {
+    return player || dropChance > 0.0F;
+  }
+
+  public static boolean carriesAcross(
+      final boolean player, final Hand lost, final BodyState after) {
+    return player && lost == Hand.MAIN_HAND && anyArm(after);
+  }
+
   public static boolean mayUse(
       final BodyState body, final boolean twoHanded, final UseAction action) {
     return wields(body, twoHanded) || action == UseAction.EAT || action == UseAction.DRINK;

@@ -11,7 +11,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class LimbLossTest {
 
   @ParameterizedTest(name = "{0} is {1}")
-  @CsvSource({"ONE_LEG, one_leg", "MAIN_ARM, main_arm"})
+  @CsvSource({"ONE_LEG, one_leg", "MAIN_ARM, main_arm", "OFF_ARM, off_arm", "BOTH_ARMS, both_arms"})
   @DisplayName("each loss reads from the name the cost table keys it by")
   void named(final LimbLoss loss, final String name) {
     assertEquals(name, loss.asString());
