@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.blood.BloodAttachment;
 import com.grahambartley.nightborn.config.DismembermentSettings;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.BodyState;
+import com.grahambartley.nightborn.dismember.CrawlRules;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.LostPart;
 import com.grahambartley.nightborn.dismember.Regrow;
@@ -26,7 +27,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
+import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
@@ -193,6 +196,44 @@ public class DismembermentGameTest implements FabricGameTest {
     hunter.setSprinting(true);
     context.assertTrue(hunter.isSprinting(), "a whole hunter can sprint");
     context.complete();
+  }
+
+  @GameTest(templateName = GoreGameTest.ARENA, tickLimit = 20)
+  public void aLeglessHunterCrawlsUnderAOneBlockGapAndStandsOnlyWithRoom(
+      final TestContext context) {
+    final BlockPos spot = new BlockPos(3, 2, 3);
+    final BlockPos above = spot.up();
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, spot);
+    hunter.setAiDisabled(true);
+    Dismemberment.sever(hunter, BodyPart.LEFT_LEG);
+    Dismemberment.sever(hunter, BodyPart.RIGHT_LEG);
+    context.runAtTick(
+        2,
+        () -> {
+          context.assertTrue(
+              hunter.getPose() == EntityPose.SWIMMING, "a legless hunter drops to a crawl");
+          context.assertTrue(
+              hunter.getHeight() <= CrawlRules.HEIGHT,
+              "a crawling hunter is no taller than a swimmer");
+          context.setBlockState(above, Blocks.STONE);
+          context.assertTrue(
+              context.getWorld().isSpaceEmpty(hunter), "a crawling hunter fits a one-block gap");
+          Dismemberment.restore(hunter);
+        });
+    context.runAtTick(
+        4,
+        () -> {
+          context.assertTrue(
+              hunter.getPose() == EntityPose.SWIMMING, "a whole hunter stays low under a ceiling");
+          context.setBlockState(above, Blocks.AIR);
+        });
+    context.runAtTick(
+        6,
+        () -> {
+          context.assertTrue(
+              hunter.getPose() == EntityPose.STANDING, "a whole hunter stands where there is room");
+          context.complete();
+        });
   }
 
   @GameTest(templateName = GoreGameTest.ARENA)

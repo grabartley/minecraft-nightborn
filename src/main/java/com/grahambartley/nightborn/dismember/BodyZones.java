@@ -7,12 +7,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 
-public record BodyZones(
-    double head,
-    double hip,
-    double trunk,
-    Map<BodyPart, Integer> mobWeights,
-    boolean loseBothLegs) {
+public record BodyZones(double head, double hip, double trunk, Map<BodyPart, Integer> mobWeights) {
 
   public static final BodyZones DEFAULT =
       new BodyZones(
@@ -24,8 +19,7 @@ public record BodyZones(
               BodyPart.RIGHT_ARM, 5,
               BodyPart.LEFT_ARM, 5,
               BodyPart.RIGHT_LEG, 4,
-              BodyPart.LEFT_LEG, 4),
-          false);
+              BodyPart.LEFT_LEG, 4));
 
   public static final Codec<BodyZones> CODEC =
       RecordCodecBuilder.<BodyZones>create(
@@ -37,10 +31,7 @@ public record BodyZones(
                           Codec.doubleRange(0.0, 1.0).fieldOf("trunk").forGetter(BodyZones::trunk),
                           Codec.unboundedMap(BodyPart.CODEC, Codec.intRange(0, 1000))
                               .fieldOf("mob_weights")
-                              .forGetter(BodyZones::mobWeights),
-                          Codec.BOOL
-                              .optionalFieldOf("lose_both_legs", false)
-                              .forGetter(BodyZones::loseBothLegs))
+                              .forGetter(BodyZones::mobWeights))
                       .apply(instance, BodyZones::new))
           .validate(BodyZones::check);
 
@@ -65,12 +56,7 @@ public record BodyZones(
   }
 
   public boolean severable(final BodyPart part, final BodyState body) {
-    if (!part.limb() || body.missing(part)) {
-      return false;
-    }
-    return loseBothLegs
-        || (part != BodyPart.RIGHT_LEG && part != BodyPart.LEFT_LEG)
-        || !body.legLost();
+    return part.limb() && !body.missing(part);
   }
 
   public int weight(final BodyPart part) {

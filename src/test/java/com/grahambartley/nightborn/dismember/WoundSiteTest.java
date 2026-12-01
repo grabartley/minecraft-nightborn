@@ -11,8 +11,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class WoundSiteTest {
 
-  private static final BodyZones ZONES =
-      new BodyZones(0.25, 0.375, 0.5, Map.of(BodyPart.HEAD, 1), false);
+  private static final BodyZones ZONES = new BodyZones(0.25, 0.375, 0.5, Map.of(BodyPart.HEAD, 1));
   private static final double WIDTH = 0.6;
   private static final double HEIGHT = 1.8;
 

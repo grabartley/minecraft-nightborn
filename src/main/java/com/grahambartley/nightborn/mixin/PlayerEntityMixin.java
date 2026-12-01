@@ -10,6 +10,7 @@ import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.coffin.RestRules;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.core.VampireCore;
+import com.grahambartley.nightborn.dismember.Crawling;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.HandRules;
 import com.grahambartley.nightborn.hunter.HunterAttributes;
@@ -86,6 +87,15 @@ abstract class PlayerEntityMixin {
   private void nightborn$collapseWhenDowned(final CallbackInfo ci) {
     final PlayerEntity self = (PlayerEntity) (Object) this;
     if (VisibleStateAttachment.get(self).downed()) {
+      self.setPose(EntityPose.SWIMMING);
+      ci.cancel();
+    }
+  }
+
+  @Inject(method = "updatePose", at = @At("HEAD"), cancellable = true)
+  private void nightborn$crawlWithNoLegs(final CallbackInfo ci) {
+    final PlayerEntity self = (PlayerEntity) (Object) this;
+    if (Crawling.holdsLow(self)) {
       self.setPose(EntityPose.SWIMMING);
       ci.cancel();
     }

@@ -73,23 +73,21 @@ class BodyZonesTest {
   @DisplayName("a part left out of the weights has no weight")
   void missingWeight(final BodyPart part, final int weight) {
     assertEquals(
-        weight, new BodyZones(0.25, 0.375, 0.5, Map.of(BodyPart.RIGHT_ARM, 2), false).weight(part));
+        weight, new BodyZones(0.25, 0.375, 0.5, Map.of(BodyPart.RIGHT_ARM, 2)).weight(part));
   }
 
-  @ParameterizedTest(name = "lost {0}, cutting {1}, both legs allowed {2}: {3}")
+  @ParameterizedTest(name = "lost {0}, cutting {1}: {2}")
   @CsvSource({
-    "'', RIGHT_LEG, false, true",
-    "LEFT_LEG, RIGHT_LEG, false, false",
-    "LEFT_LEG, RIGHT_LEG, true, true",
-    "LEFT_LEG, RIGHT_ARM, false, true",
-    "RIGHT_ARM, RIGHT_ARM, true, false",
-    "'', HEAD, true, false"
+    "'', RIGHT_LEG, true",
+    "LEFT_LEG, RIGHT_LEG, true",
+    "LEFT_LEG, LEFT_LEG, false",
+    "LEFT_LEG, RIGHT_ARM, true",
+    "RIGHT_ARM, RIGHT_ARM, false",
+    "'', HEAD, false"
   })
-  @DisplayName("a second leg is kept unless the zone data allows losing both")
-  void severable(
-      final String lost, final BodyPart part, final boolean bothLegs, final boolean severable) {
-    final BodyZones zones =
-        new BodyZones(0.25, 0.375, 0.5, Map.of(BodyPart.RIGHT_ARM, 1), bothLegs);
+  @DisplayName("any limb still there can be cut, the second leg too")
+  void severable(final String lost, final BodyPart part, final boolean severable) {
+    final BodyZones zones = new BodyZones(0.25, 0.375, 0.5, Map.of(BodyPart.RIGHT_ARM, 1));
     assertEquals(severable, zones.severable(part, LimbLossesTest.body(lost)));
   }
 }
