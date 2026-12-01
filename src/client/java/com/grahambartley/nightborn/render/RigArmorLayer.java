@@ -56,6 +56,10 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
     this.wearer = wearer;
   }
 
+  public static boolean anchor(final String bone) {
+    return PIECES.containsKey(bone);
+  }
+
   public static void hideAnchors(final AnimationProcessor<?> bones) {
     PIECES
         .keySet()

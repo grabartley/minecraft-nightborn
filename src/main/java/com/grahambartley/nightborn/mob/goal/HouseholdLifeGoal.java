@@ -1,6 +1,10 @@
 package com.grahambartley.nightborn.mob.goal;
 
 import com.grahambartley.nightborn.mob.VampireEntity;
+import com.grahambartley.nightborn.mob.court.BowTask;
+import com.grahambartley.nightborn.mob.court.CourtHead;
+import com.grahambartley.nightborn.mob.court.CourtTask;
+import com.grahambartley.nightborn.mob.court.Deference;
 import com.grahambartley.nightborn.mob.household.HouseholdPlanner;
 import com.grahambartley.nightborn.mob.household.HouseholdTask;
 import com.grahambartley.nightborn.mob.household.StandTask;
@@ -11,6 +15,8 @@ import net.minecraft.server.world.ServerWorld;
 import org.jetbrains.annotations.Nullable;
 
 public class HouseholdLifeGoal extends Goal {
+
+  static final int BOW_CHECK_TICKS = 20;
 
   private final VampireEntity vampire;
   @Nullable private HouseholdTask task;
@@ -56,6 +62,11 @@ public class HouseholdLifeGoal extends Goal {
     if (vampire.householdLife().grieving(now) && task != null && !(task instanceof StandTask)) {
       endTask();
     }
+    if (vampire.age % BOW_CHECK_TICKS == 0
+        && vampire.householdLife().mayBow(now)
+        && !(task instanceof BowTask)) {
+      bowToHead(now);
+    }
     if (task == null || !task.tick()) {
       endTask();
       task = HouseholdPlanner.next(vampire, world, now);
@@ -72,6 +83,25 @@ public class HouseholdLifeGoal extends Goal {
       task.stop();
       task = null;
     }
+  }
+
+  private void bowToHead(final long now) {
+    CourtHead.over(vampire)
+        .filter(
+            court ->
+                Deference.bows(
+                    vampire.squaredDistanceTo(court.head()),
+                    court.court().bow().reach(),
+                    HouseholdPlanner.settled(vampire)
+                        || vampire.householdLife().grieving(now)
+                        || task instanceof CourtTask,
+                    court.head().getTarget() != null || court.head().isSleeping()))
+        .ifPresent(
+            court -> {
+              endTask();
+              vampire.householdLife().bowed(now + court.court().bow().cooldownTicks());
+              task = new BowTask(vampire, court.head(), court.court().bow());
+            });
   }
 
   private Optional<VampireEntity> engagedBy(final ServerWorld world, final long now) {

@@ -8,9 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.network.PacketByteBuf;
 import org.junit.jupiter.api.DisplayName;
@@ -176,5 +178,18 @@ class BodyStateTest {
             BodyPart.HEAD,
             SILVER),
         150L);
+  }
+
+  @ParameterizedTest(name = "cut {0}")
+  @CsvSource({"''", "HEAD", "RIGHT_ARM LEFT_LEG", "HEAD RIGHT_ARM LEFT_ARM RIGHT_LEG LEFT_LEG"})
+  @DisplayName("the missing parts are exactly the parts that were cut")
+  void missingParts(final String cuts) {
+    BodyState body = BodyState.WHOLE;
+    final Set<BodyPart> expected = EnumSet.noneOf(BodyPart.class);
+    for (final String name : cuts.isBlank() ? new String[0] : cuts.split(" ")) {
+      body = body.cut(BodyPart.valueOf(name), 0L, 0);
+      expected.add(BodyPart.valueOf(name));
+    }
+    assertEquals(expected, body.missingParts());
   }
 }

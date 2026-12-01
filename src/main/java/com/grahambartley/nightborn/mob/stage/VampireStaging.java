@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.mob.stage;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.mob.VampireMobAttributes;
 import com.grahambartley.nightborn.skill.Skill;
 import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.SkillAttributes;
@@ -9,9 +10,11 @@ import com.grahambartley.nightborn.skill.SkillPurchase;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.Skills;
 import com.grahambartley.nightborn.skill.TreeProgress;
+import com.grahambartley.nightborn.vampire.Modifiers;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
@@ -59,10 +62,17 @@ public final class VampireStaging {
             : SkillPicks.pick(
                 open, stage.skills(), stage.skills().count().get(random), random::nextDouble);
     SkillAttachment.set(vampire, SkillTree.VAMPIRE, learned(picks, skills, branches));
-    StageStats.apply(vampire, stage.body());
+    embody(vampire, stage);
     SkillAttributes.apply(vampire);
     vampire.setHealth(vampire.getMaxHealth());
     return id;
+  }
+
+  public static void embody(final LivingEntity vampire, final VampireStage stage) {
+    Modifiers.rebase(vampire, EntityAttributes.GENERIC_MAX_HEALTH, VampireMobAttributes.MAX_HEALTH);
+    Modifiers.rebase(
+        vampire, EntityAttributes.GENERIC_ATTACK_DAMAGE, VampireMobAttributes.ATTACK_DAMAGE);
+    StageStats.apply(vampire, stage.body());
   }
 
   public static TreeProgress learned(

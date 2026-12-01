@@ -11,7 +11,11 @@ final class TestHunters {
   private TestHunters() {}
 
   static void unskilled(final TestContext context, final LivingEntity hunter) {
+    unskilled(context, hunter, 0);
+  }
+
+  static void unskilled(final TestContext context, final LivingEntity hunter, final int rank) {
     OathAttachment.set(
-        hunter, HunterGrowth.sworn(RankLadder.of(context.getWorld().getRegistryManager()), 0));
+        hunter, HunterGrowth.sworn(RankLadder.of(context.getWorld().getRegistryManager()), rank));
   }
 }

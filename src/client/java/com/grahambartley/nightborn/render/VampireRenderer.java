@@ -2,6 +2,10 @@ package com.grahambartley.nightborn.render;
 
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.client.sight.UnseenBodies;
+import com.grahambartley.nightborn.client.wound.DrawScale;
+import com.grahambartley.nightborn.client.wound.PieceScale;
+import com.grahambartley.nightborn.client.wound.WoundLayer;
+import com.grahambartley.nightborn.client.wound.WoundedRigs;
 import com.grahambartley.nightborn.gear.StakedFall;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.look.VampireSize;
@@ -11,12 +15,13 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-public class VampireRenderer extends GeoEntityRenderer<VampireEntity> {
+public class VampireRenderer extends GeoEntityRenderer<VampireEntity> implements DrawScale {
 
   static final float SHADOW_RADIUS = 0.5F;
 
@@ -32,6 +37,7 @@ public class VampireRenderer extends GeoEntityRenderer<VampireEntity> {
     addRenderLayer(new VampireEyesLayer(this));
     addRenderLayer(new RigArmorLayer<>(this, this::getAnimatable));
     addRenderLayer(new HandItemGeoLayer<>(this));
+    addRenderLayer(new WoundLayer<>(this, this::getAnimatable));
   }
 
   @Override
@@ -140,7 +146,8 @@ public class VampireRenderer extends GeoEntityRenderer<VampireEntity> {
       final int packedLight,
       final int packedOverlay,
       final int colour) {
-    if (LostLimbs.hidden(animatable, bone)) {
+    if (!WoundedRigs.draw(animatable, getGeoModel().getModelResource(animatable), bone)
+        .descends()) {
       return;
     }
     poseStack.push();
@@ -171,10 +178,10 @@ public class VampireRenderer extends GeoEntityRenderer<VampireEntity> {
       final float partialTick,
       final int packedLight,
       final int packedOverlay) {
-    final float scale = VampireSize.scale(vampire.height());
+    final PieceScale scale = drawScale(vampire);
     super.scaleModelForRender(
-        widthScale * scale * VampireSize.clampWidth(vampire.width()),
-        heightScale * scale,
+        widthScale * scale.width(),
+        heightScale * scale.height(),
         poseStack,
         vampire,
         model,
@@ -182,5 +189,28 @@ public class VampireRenderer extends GeoEntityRenderer<VampireEntity> {
         partialTick,
         packedLight,
         packedOverlay);
+  }
+
+  @Override
+  public void renderCubesOfBone(
+      final MatrixStack poseStack,
+      final GeoBone bone,
+      final VertexConsumer buffer,
+      final int packedLight,
+      final int packedOverlay,
+      final int colour) {
+    if (WoundedRigs.drawsCubes(
+        getAnimatable(), getGeoModel().getModelResource(getAnimatable()), bone)) {
+      super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
+    }
+  }
+
+  @Override
+  public PieceScale drawScale(final Entity entity) {
+    if (!(entity instanceof VampireEntity vampire)) {
+      return PieceScale.ONE;
+    }
+    final float scale = VampireSize.scale(vampire.height());
+    return new PieceScale(scale * VampireSize.clampWidth(vampire.width()), scale);
   }
 }

@@ -1,7 +1,7 @@
 {
   "rank": 4,
   "weight": 0,
-  "body": { "health": 4.0, "speed": 0.25, "damage": 1.5 },
+  "body": { "health": 225, "speed": 0.25, "damage": 5.0 },
   "skills": {
     "count": { "type": "minecraft:uniform", "min_inclusive": 9, "max_inclusive": 11 },
     "weights": {
@@ -30,5 +30,20 @@
     "presence": { "radius": 16, "effect": "minecraft:strength" }
   },
   "look": { "idle": "idle_ancient", "name_color": "dark_purple" },
+  "court": {
+    "gather_reach": 4.0,
+    "bow": { "reach": 3.0, "clip": "mourn", "ticks": 50, "cooldown_seconds": 90 },
+    "rebuke_chance": 25,
+    "attend_seconds": 120,
+    "attend_reach": 3.5,
+    "approach_ticks": 400,
+    "guard_reach": 2.5,
+    "outing_chance": 10,
+    "escorts": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+    "escort_within": 6.0,
+    "keep_home": 2,
+    "tribute": { "blood": 6, "reach": 2.0, "give_clip": "use_item_right", "take_clip": "use_item_left" },
+    "mourning_factor": 3
+  },
   "loot": "nightborn:entities/vampire/lord"
 }

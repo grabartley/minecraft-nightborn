@@ -42,16 +42,16 @@ class DayWatchTest {
   @CsvSource({"0", "4", "-3"})
   @DisplayName("an empty house has nobody to keep watch")
   void emptyHouse(final long day) {
-    assertEquals(Optional.empty(), DayWatch.watcher(Set.of(), day));
+    assertEquals(Optional.empty(), DayWatch.watcher(Set.of(), day, Optional.empty()));
   }
 
   @ParameterizedTest(name = "day {0}")
   @CsvSource({"0", "1", "2", "57"})
   @DisplayName("exactly one member keeps watch, the same one whoever asks, from the household")
   void picksOne(final long day) {
-    final Optional<UUID> watcher = DayWatch.watcher(LIVING, day);
+    final Optional<UUID> watcher = DayWatch.watcher(LIVING, day, Optional.empty());
     assertTrue(watcher.isPresent() && LIVING.contains(watcher.get()));
-    assertEquals(watcher, DayWatch.watcher(List.copyOf(LIVING), day));
+    assertEquals(watcher, DayWatch.watcher(List.copyOf(LIVING), day, Optional.empty()));
   }
 
   @ParameterizedTest(name = "over {0} days: {1} different watchers")
@@ -61,8 +61,21 @@ class DayWatchTest {
     assertEquals(
         distinct,
         LongStream.range(0, days)
-            .mapToObj(day -> DayWatch.watcher(LIVING, day))
+            .mapToObj(day -> DayWatch.watcher(LIVING, day, Optional.empty()))
             .distinct()
             .count());
+  }
+
+  @ParameterizedTest(name = "day {0}")
+  @CsvSource({"0", "1", "2", "57", "-3"})
+  @DisplayName("the head of the house posts someone else to keep watch and never stands it himself")
+  void headIsExcused(final long day) {
+    for (final UUID head : LIVING) {
+      final Optional<UUID> watcher = DayWatch.watcher(LIVING, day, Optional.of(head));
+      assertTrue(watcher.isPresent() && !watcher.get().equals(head));
+    }
+    assertEquals(
+        Optional.empty(),
+        DayWatch.watcher(Set.of(new UUID(1L, 1L)), day, Optional.of(new UUID(1L, 1L))));
   }
 }

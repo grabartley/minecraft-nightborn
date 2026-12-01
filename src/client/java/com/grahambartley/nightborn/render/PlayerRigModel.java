@@ -19,9 +19,12 @@ public final class PlayerRigModel extends GeoModel<PlayerRigAnimatable> {
   private final Identifier geo;
 
   public PlayerRigModel(final boolean slim) {
-    this.geo =
-        Identifier.of(
-            Nightborn.MOD_ID, "geo/entity/player_" + (slim ? "slim" : "wide") + ".geo.json");
+    this.geo = geo(slim);
+  }
+
+  public static Identifier geo(final boolean slim) {
+    return Identifier.of(
+        Nightborn.MOD_ID, "geo/entity/player_" + (slim ? "slim" : "wide") + ".geo.json");
   }
 
   @Override

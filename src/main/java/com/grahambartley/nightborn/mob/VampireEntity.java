@@ -20,6 +20,7 @@ import com.grahambartley.nightborn.mob.combat.PowerCasting;
 import com.grahambartley.nightborn.mob.home.HomeLife;
 import com.grahambartley.nightborn.mob.home.HouseholdTie;
 import com.grahambartley.nightborn.mob.home.MobBlood;
+import com.grahambartley.nightborn.mob.home.NightRoutine;
 import com.grahambartley.nightborn.mob.household.HouseholdBonds;
 import com.grahambartley.nightborn.mob.household.HouseholdLife;
 import com.grahambartley.nightborn.mob.household.HouseholdPresence;
@@ -45,6 +46,7 @@ import com.grahambartley.nightborn.skill.SkillHolder;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.structure.HouseholdArrival;
 import com.grahambartley.nightborn.structure.HouseholdMember;
+import com.grahambartley.nightborn.vampire.Modifiers;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.weakened.Weakened;
 import com.grahambartley.nightborn.wild.Wanderers;
@@ -193,7 +195,9 @@ public class VampireEntity extends HostileEntity
   }
 
   public boolean hungry() {
-    return blood.hungry(this, ServerConfigService.current()) || MemberLife.onErrand(this);
+    return blood.hungry(this, ServerConfigService.current())
+        || MemberLife.onErrand(this)
+        || householdLife.escorting(NightRoutine.night(getWorld().getTimeOfDay())).isPresent();
   }
 
   public HomeLife homeLife() {
@@ -251,7 +255,7 @@ public class VampireEntity extends HostileEntity
 
   @Override
   public boolean tryAttack(final Entity target) {
-    return hunt.bite(this, target);
+    return hunt.strike(this, target, super::tryAttack);
   }
 
   @Override
@@ -464,10 +468,11 @@ public class VampireEntity extends HostileEntity
     }
   }
 
-  public void mourn(final ServerWorld world) {
+  public void mourn(final ServerWorld world, final int factor) {
     householdLife.grieve(
         world.getTime(),
-        householdLife.temperament(world.getRegistryManager(), random::nextDouble).mourning());
+        householdLife.temperament(world.getRegistryManager(), random::nextDouble).mourning()
+            * factor);
     if (getTarget() == null && !isSleeping()) {
       showAction(MOURN_CLIP);
     }
@@ -613,6 +618,7 @@ public class VampireEntity extends HostileEntity
     returnHand();
     blood.read(nbt);
     dataTracker.set(STAGE, nbt.getString(STAGE_KEY));
+    Modifiers.keepingHealthShare(this, () -> VampireStaging.embody(this, stage()));
     bearEpithet(nbt.getString(EPITHET_KEY));
     undressed = nbt.contains(LOOK_KEY) && !nbt.contains(LOOK_KEY, NbtElement.STRING_TYPE);
     if (nbt.contains(LOOK_KEY, NbtElement.STRING_TYPE)) {

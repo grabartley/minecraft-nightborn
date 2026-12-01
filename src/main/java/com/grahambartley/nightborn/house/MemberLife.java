@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.blood.BloodQuality;
 import com.grahambartley.nightborn.core.NightTime;
 import com.grahambartley.nightborn.mind.MindAttributes;
 import com.grahambartley.nightborn.mob.VampireEntity;
+import com.grahambartley.nightborn.mob.court.CourtHead;
 import com.grahambartley.nightborn.mob.home.HouseholdTie;
 import com.grahambartley.nightborn.mob.home.NightRoutine;
 import com.grahambartley.nightborn.servant.FollowRules;
@@ -179,6 +180,7 @@ public final class MemberLife {
               final HouseholdRoll roll = HouseholdRoll.get(world.getServer());
               roll.enlist(at, member.getUuid());
               if (tie.head()) {
+                roll.courtHeldBy(at, CourtHead.own(member).map(court -> member.getUuid()));
                 member
                     .homeLife()
                     .coffin()

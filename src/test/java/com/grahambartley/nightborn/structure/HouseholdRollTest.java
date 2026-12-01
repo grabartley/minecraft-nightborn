@@ -13,6 +13,7 @@ import net.minecraft.util.math.GlobalPos;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class HouseholdRollTest {
@@ -82,5 +83,25 @@ class HouseholdRollTest {
         HouseholdRoll.fromNbt(roll.writeNbt(new NbtCompound(), null), null);
     assertEquals(arrivals, loaded.record(home).living());
     assertEquals(Optional.empty(), loaded.record(home).refillAt());
+  }
+
+  @ParameterizedTest(name = "known {0}, asked twice {1}")
+  @CsvSource({"true, false", "true, true", "false, false"})
+  @DisplayName(
+      "the head that holds court is kept for a known household and saved only when it changes")
+  void courtHeldBy(final boolean known, final boolean twice) {
+    final HouseholdRoll roll = new HouseholdRoll();
+    final GlobalPos home = GlobalPos.create(World.OVERWORLD, BlockPos.ORIGIN);
+    final UUID head = new UUID(0, 9);
+    if (known) {
+      roll.enlist(home, head);
+    }
+    roll.courtHeldBy(home, Optional.of(head));
+    roll.setDirty(false);
+    if (twice) {
+      roll.courtHeldBy(home, Optional.of(head));
+    }
+    assertEquals(false, roll.isDirty());
+    assertEquals(known ? Optional.of(head) : Optional.empty(), roll.record(home).court());
   }
 }

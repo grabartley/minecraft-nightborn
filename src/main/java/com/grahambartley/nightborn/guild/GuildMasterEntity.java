@@ -19,6 +19,7 @@ import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerShow;
 import com.grahambartley.nightborn.skill.SkillHolder;
 import com.grahambartley.nightborn.skill.SkillTree;
+import com.grahambartley.nightborn.vampire.Modifiers;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.wheel.CommandWheel;
 import java.util.ArrayList;
@@ -82,6 +83,7 @@ public class GuildMasterEntity extends MerchantEntity
         PowerShow,
         RangedAttackMob {
 
+  static final double MAX_HEALTH = 70.0;
   static final String LAST_RESTOCK = "LastRestock";
   static final String OFFER_RANKS = "OfferRanks";
   static final int HEAD_SHAKE_TICKS = 40;
@@ -133,7 +135,7 @@ public class GuildMasterEntity extends MerchantEntity
 
   public static DefaultAttributeContainer.Builder createGuildMasterAttributes() {
     return MobEntity.createMobAttributes()
-        .add(EntityAttributes.GENERIC_MAX_HEALTH, 30.0)
+        .add(EntityAttributes.GENERIC_MAX_HEALTH, MAX_HEALTH)
         .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.5)
         .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 4.0)
         .add(EntityAttributes.GENERIC_ARMOR, 4.0)
@@ -569,6 +571,8 @@ public class GuildMasterEntity extends MerchantEntity
   @Override
   public void readCustomDataFromNbt(final NbtCompound nbt) {
     super.readCustomDataFromNbt(nbt);
+    Modifiers.keepingHealthShare(
+        this, () -> Modifiers.rebase(this, EntityAttributes.GENERIC_MAX_HEALTH, MAX_HEALTH));
     lastRestock = nbt.getLong(LAST_RESTOCK);
     offerRanks = new ArrayList<>(Arrays.stream(nbt.getIntArray(OFFER_RANKS)).boxed().toList());
     if (!getWorld().isClient()) {

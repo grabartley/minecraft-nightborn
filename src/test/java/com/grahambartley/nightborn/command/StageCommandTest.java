@@ -36,6 +36,7 @@ class StageCommandTest {
         StageCombat.PLAIN,
         StageLook.PLAIN,
         Optional.empty(),
+        Optional.empty(),
         Optional.of(
             new StageAge(
                 Text.literal("stage " + rank),

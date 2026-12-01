@@ -2,13 +2,17 @@ package com.grahambartley.nightborn.mob.goal;
 
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.mob.VampireEntity;
+import com.grahambartley.nightborn.mob.court.CourtHead;
+import com.grahambartley.nightborn.mob.court.Guarding;
 import com.grahambartley.nightborn.mob.home.StrangerWatch;
 import com.grahambartley.nightborn.mob.home.WatchedStranger;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.EnumSet;
+import java.util.Optional;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
 public class WatchStrangerGoal extends Goal {
@@ -20,6 +24,7 @@ public class WatchStrangerGoal extends Goal {
 
   private final VampireEntity vampire;
   @Nullable private PlayerEntity stranger;
+  private Optional<CourtHead> court = Optional.empty();
   private int watched;
   private int repath;
 
@@ -65,6 +70,7 @@ public class WatchStrangerGoal extends Goal {
   public void start() {
     watched = 0;
     repath = 0;
+    court = CourtHead.over(vampire);
     if (stranger != null) {
       WatchedStranger.watch(vampire, stranger.getUuid());
     }
@@ -77,7 +83,11 @@ public class WatchStrangerGoal extends Goal {
     }
     watched++;
     vampire.getLookControl().lookAt(stranger, 30.0F, 30.0F);
-    switch (StrangerWatch.move(vampire.distanceTo(stranger))) {
+    final StrangerWatch.Move move = StrangerWatch.move(vampire.distanceTo(stranger));
+    if (move != StrangerWatch.Move.WARN && guardHead(stranger)) {
+      return;
+    }
+    switch (move) {
       case FOLLOW -> {
         if (--repath <= 0) {
           repath = REPATH_TICKS;
@@ -92,9 +102,33 @@ public class WatchStrangerGoal extends Goal {
     }
   }
 
+  private boolean guardHead(final PlayerEntity near) {
+    final Optional<CourtHead> guarded =
+        court.filter(
+            found ->
+                found.head().isAlive()
+                    && Guarding.guards(
+                        found.head().squaredDistanceTo(near), StrangerWatch.NOTICE_RANGE));
+    guarded.ifPresent(
+        found -> {
+          if (--repath <= 0) {
+            repath = REPATH_TICKS;
+            final Vec3d spot =
+                Guarding.spot(
+                    found.head().getPos(),
+                    near.getPos(),
+                    found.court().guardReach(),
+                    Guarding.flank(vampire.getUuid().hashCode()));
+            vampire.getNavigation().startMovingTo(spot.x, spot.y, spot.z, FOLLOW_SPEED);
+          }
+        });
+    return guarded.isPresent();
+  }
+
   @Override
   public void stop() {
     stranger = null;
+    court = Optional.empty();
     WatchedStranger.stop(vampire);
     vampire.getNavigation().stop();
   }

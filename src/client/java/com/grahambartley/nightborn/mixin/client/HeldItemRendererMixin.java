@@ -8,6 +8,7 @@ import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.gear.GearTags;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -107,5 +108,33 @@ abstract class HeldItemRendererMixin {
       @Local(argsOnly = true) final ItemStack item) {
     return ThrustState.swingProgress(
         item.isIn(GearTags.REVERSE_GRIP), PlayerClips.thrust(player).isPresent(), swingProgress);
+  }
+
+  @Inject(method = "renderArm", at = @At("HEAD"), cancellable = true)
+  private void nightborn$noLostArm(
+      final MatrixStack matrices,
+      final VertexConsumerProvider vertexConsumers,
+      final int light,
+      final Arm arm,
+      final CallbackInfo ci) {
+    final ClientPlayerEntity player = MinecraftClient.getInstance().player;
+    if (player != null && Dismemberment.missing(player, BodyPart.arm(arm))) {
+      ci.cancel();
+    }
+  }
+
+  @Inject(method = "renderArmHoldingItem", at = @At("HEAD"), cancellable = true)
+  private void nightborn$noLostHand(
+      final MatrixStack matrices,
+      final VertexConsumerProvider vertexConsumers,
+      final int light,
+      final float equipProgress,
+      final float swingProgress,
+      final Arm arm,
+      final CallbackInfo ci) {
+    final ClientPlayerEntity player = MinecraftClient.getInstance().player;
+    if (player != null && Dismemberment.missing(player, BodyPart.arm(arm))) {
+      ci.cancel();
+    }
   }
 }

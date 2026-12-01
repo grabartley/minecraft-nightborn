@@ -30,6 +30,7 @@ class StageDataCheckTest {
         StageCombat.PLAIN,
         StageLook.PLAIN,
         Optional.empty(),
+        Optional.empty(),
         Optional.of(StageFixtures.age("elder")));
   }
 
@@ -62,6 +63,7 @@ class StageDataCheckTest {
                     StageCombat.PLAIN,
                     StageLook.PLAIN,
                     Optional.empty(),
+                    Optional.empty(),
                     Optional.of(StageFixtures.age("eldest")))),
             List.of()),
         Arguments.of(
@@ -75,6 +77,7 @@ class StageDataCheckTest {
                     new StageSkills(ConstantIntProvider.create(1), Map.of(), 1),
                     StageCombat.PLAIN,
                     StageLook.PLAIN,
+                    Optional.empty(),
                     Optional.empty(),
                     Optional.empty())),
             List.of("no vampire stage is open to players")));

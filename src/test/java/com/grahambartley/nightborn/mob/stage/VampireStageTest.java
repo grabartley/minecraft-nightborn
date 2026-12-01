@@ -25,6 +25,7 @@ class VampireStageTest {
     assertEquals(StageBody.SAME, stage.body());
     assertEquals(StageSkills.NONE.weights(), stage.skills().weights());
     assertTrue(stage.loot().isEmpty());
+    assertTrue(stage.court().isEmpty());
   }
 
   @ParameterizedTest(name = "{0}: {1}")
@@ -36,9 +37,11 @@ class VampireStageTest {
         "{\"rank\": 1, \"weight\": 1001} | false",
         "{\"weight\": 1} | false",
         "{\"rank\": 1, \"weight\": 1, \"loot\": \"nightborn:entities/vampire/elder\"} | true",
-        "{\"rank\": 1, \"weight\": 1, \"loot\": \"Not An Id\"} | false"
+        "{\"rank\": 1, \"weight\": 1, \"loot\": \"Not An Id\"} | false",
+        "{\"rank\": 4, \"weight\": 0, \"court\": {}} | true",
+        "{\"rank\": 4, \"weight\": 0, \"court\": {\"keep_home\": -1}} | false"
       })
-  @DisplayName("a stage's rank, weight and loot table are checked")
+  @DisplayName("a stage's rank, weight, loot table and court are checked")
   void bounds(final String json, final boolean loads) {
     assertEquals(
         loads,

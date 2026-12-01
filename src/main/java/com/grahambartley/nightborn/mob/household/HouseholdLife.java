@@ -1,8 +1,10 @@
 package com.grahambartley.nightborn.mob.household;
 
+import com.grahambartley.nightborn.mob.home.NightRoutine;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.DoubleSupplier;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -23,6 +25,11 @@ public final class HouseholdLife {
   @Nullable private Engagement engagement;
   private final HandLoan handLoan = new HandLoan();
   private final Map<BlockPos, Long> skipped = new HashMap<>();
+  private long bowedUntil;
+  @Nullable private UUID escorting;
+  private long escortNight;
+  private long orderedNight = NightRoutine.NO_NIGHT;
+  private long tributeNight = NightRoutine.NO_NIGHT;
 
   public record Engagement(int partnerId, long until) {}
 
@@ -84,6 +91,47 @@ public final class HouseholdLife {
   public boolean skips(final BlockPos spot, final long now) {
     skipped.values().removeIf(until -> now >= until);
     return skipped.containsKey(spot);
+  }
+
+  public boolean mayBow(final long now) {
+    return now >= bowedUntil;
+  }
+
+  public void bowed(final long until) {
+    bowedUntil = until;
+  }
+
+  public void escort(final UUID leader, final long night) {
+    escorting = leader;
+    escortNight = night;
+  }
+
+  public Optional<UUID> escorting(final long night) {
+    return escortNight == night ? Optional.ofNullable(escorting) : Optional.empty();
+  }
+
+  public void stopEscorting() {
+    escorting = null;
+  }
+
+  public void orderedOut(final long night) {
+    orderedNight = night;
+  }
+
+  public boolean orderedOutOn(final long night) {
+    return orderedNight == night;
+  }
+
+  public void carryTribute(final long night) {
+    tributeNight = night;
+  }
+
+  public boolean carriesTribute(final long night) {
+    return tributeNight == night;
+  }
+
+  public void deliveredTribute() {
+    tributeNight = NightRoutine.NO_NIGHT;
   }
 
   public HandLoan handLoan() {

@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.decor.SeatEntity;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.mob.VampireEntity;
+import com.grahambartley.nightborn.mob.court.CourtPlanner;
 import com.grahambartley.nightborn.mob.home.Housemates;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import java.util.EnumSet;
@@ -68,6 +69,15 @@ public final class HouseholdPlanner {
     final Optional<HouseholdTask> chore = chore(vampire, world, phase, furniture);
     if (chore.isPresent()) {
       return chore.get();
+    }
+    final Optional<HouseholdTask> throne =
+        CourtPlanner.throne(vampire, world, phase, furniture, ticks);
+    if (throne.isPresent()) {
+      return throne.get();
+    }
+    final Optional<HouseholdTask> attendance = CourtPlanner.attend(vampire, phase, now, ticks);
+    if (attendance.isPresent()) {
+      return attendance.get();
     }
     if (phase == NightPhase.GATHER
         && vampire.getPos().squaredDistanceTo(Vec3d.ofBottomCenter(home))
@@ -160,7 +170,9 @@ public final class HouseholdPlanner {
             vampire.getRandom().nextInt(Integer.MAX_VALUE),
             vampire.getRandom().nextInt(100),
             temperament.temper(),
-            theirs.temper());
+            theirs.temper(),
+            CourtPlanner.standing(vampire, partner),
+            CourtPlanner.rebukeChance(vampire, partner));
     final long until = now + ConverseTask.length(lines.size());
     partner.householdLife().engage(vampire.getId(), until);
     vampire.householdLife().startTalking(until);

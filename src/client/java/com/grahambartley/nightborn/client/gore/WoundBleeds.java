@@ -38,7 +38,8 @@ public final class WoundBleeds {
     ClientTickEvents.END_WORLD_TICK.register(WoundBleeds::tick);
   }
 
-  static Vec3d site(final ClientWorld world, final LivingEntity entity, final BodyPart part) {
+  public static Vec3d site(
+      final ClientWorld world, final LivingEntity entity, final BodyPart part) {
     return entity
         .getPos()
         .add(

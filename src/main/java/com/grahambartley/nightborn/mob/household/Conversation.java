@@ -23,18 +23,43 @@ public final class Conversation {
     }
   }
 
+  public enum Standing {
+    EQUALS,
+    OPENER_LEADS,
+    PARTNER_LEADS;
+
+    public static Standing of(final boolean openerLeads, final boolean partnerLeads) {
+      if (openerLeads) {
+        return OPENER_LEADS;
+      }
+      return partnerLeads ? PARTNER_LEADS : EQUALS;
+    }
+
+    boolean leads(final boolean opener) {
+      return this == (opener ? OPENER_LEADS : PARTNER_LEADS);
+    }
+  }
+
   public record Line(boolean opener, Tone tone) {}
 
   private Conversation() {}
 
   public static List<Line> lines(
-      final int lengthRoll, final int quarrelRoll, final int temper, final int otherTemper) {
+      final int lengthRoll,
+      final int quarrelRoll,
+      final int temper,
+      final int otherTemper,
+      final Standing standing,
+      final int rebukeChance) {
     final int count = FEWEST_LINES + Math.floorMod(lengthRoll, MOST_LINES - FEWEST_LINES + 1);
-    final boolean quarrel = quarrelRoll < Math.max(temper, otherTemper);
+    final boolean equals = standing == Standing.EQUALS;
+    final boolean quarrel = quarrelRoll < (equals ? Math.max(temper, otherTemper) : rebukeChance);
     final int turns = quarrel ? Math.max(1, count / 2) : count;
     final List<Line> lines = new ArrayList<>(count);
     for (int index = 0; index < count; index++) {
-      lines.add(new Line(index % 2 == 0, index < turns ? Tone.TALK : Tone.ARGUE));
+      final boolean opener = index % 2 == 0;
+      final boolean sharp = index >= turns && (equals || standing.leads(opener));
+      lines.add(new Line(opener, sharp ? Tone.ARGUE : Tone.TALK));
     }
     return List.copyOf(lines);
   }
