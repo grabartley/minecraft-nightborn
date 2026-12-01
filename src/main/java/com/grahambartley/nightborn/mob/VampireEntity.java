@@ -46,7 +46,6 @@ import com.grahambartley.nightborn.skill.SkillHolder;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.structure.HouseholdArrival;
 import com.grahambartley.nightborn.structure.HouseholdMember;
-import com.grahambartley.nightborn.vampire.Modifiers;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.weakened.Weakened;
 import com.grahambartley.nightborn.wild.Wanderers;
@@ -255,7 +254,7 @@ public class VampireEntity extends HostileEntity
 
   @Override
   public boolean tryAttack(final Entity target) {
-    return hunt.strike(this, target, super::tryAttack);
+    return hunt.bite(this, target);
   }
 
   @Override
@@ -618,7 +617,6 @@ public class VampireEntity extends HostileEntity
     returnHand();
     blood.read(nbt);
     dataTracker.set(STAGE, nbt.getString(STAGE_KEY));
-    Modifiers.keepingHealthShare(this, () -> VampireStaging.embody(this, stage()));
     bearEpithet(nbt.getString(EPITHET_KEY));
     undressed = nbt.contains(LOOK_KEY) && !nbt.contains(LOOK_KEY, NbtElement.STRING_TYPE);
     if (nbt.contains(LOOK_KEY, NbtElement.STRING_TYPE)) {

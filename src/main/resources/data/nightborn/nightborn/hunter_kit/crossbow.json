@@ -1,7 +1,6 @@
 {
   "weapon": "minecraft:crossbow",
   "bolt": "nightborn:stake_bolt",
-  "crucifix": "nightborn:gold_crucifix",
   "weight": 3,
-  "damage": 1.5
+  "damage": 4.0
 }
