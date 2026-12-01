@@ -440,6 +440,7 @@ public class GuildMasterEntity extends MerchantEntity
   public void dismiss() {
     sworn = null;
     stance.leave();
+    getNavigation().stop();
     lowerCrucifix();
     dataTracker.set(SWEARING, false);
   }

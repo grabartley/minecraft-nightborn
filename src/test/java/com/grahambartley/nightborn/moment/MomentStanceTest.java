@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.moment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import net.minecraft.util.math.MathHelper;
@@ -8,6 +9,7 @@ import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class MomentStanceTest {
 
@@ -57,5 +59,31 @@ class MomentStanceTest {
     assertEquals(MomentStance.BEARINGS, places.size());
     assertEquals(0.0F, MathHelper.wrapDegrees(turned - places.get(choice).subjectYaw()), 1.0E-3F);
     assertEquals(1.5, places.get(choice).spot().length(), NEAR);
+  }
+
+  @ParameterizedTest(name = "first free choice {0} -> turned {1}")
+  @CsvSource({"0, 0", "1, 45", "4, -90", "7, 180"})
+  @DisplayName("the first stance that fits is taken")
+  void find(final int firstFree, final float turned) {
+    final List<MomentStance.Place> places =
+        MomentStance.around(Vec3d.ZERO, new Vec3d(0.0, 0.0, 3.0), 0.0F, 1.5);
+    final MomentStance.Place found =
+        MomentStance.find(
+                Vec3d.ZERO,
+                new Vec3d(0.0, 0.0, 3.0),
+                0.0F,
+                1.5,
+                place -> places.indexOf(place) >= firstFree)
+            .orElseThrow();
+    assertEquals(0.0F, MathHelper.wrapDegrees(turned - found.subjectYaw()), 1.0E-3F);
+  }
+
+  @ParameterizedTest(name = "at {0} blocks")
+  @ValueSource(doubles = {1.0, 1.29, 3.0})
+  @DisplayName("no stance is found when nowhere fits")
+  void findsNothing(final double distance) {
+    assertTrue(
+        MomentStance.find(Vec3d.ZERO, new Vec3d(0.0, 0.0, 3.0), 0.0F, distance, place -> false)
+            .isEmpty());
   }
 }

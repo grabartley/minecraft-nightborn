@@ -25,9 +25,7 @@ public final class GuildOath {
     if (!GuildMembership.swear(player)) {
       return false;
     }
-    master.ifPresentOrElse(
-        giver -> Moments.begin(player, Moment.OATH, giver, () -> sworn(player)),
-        () -> Moments.begin(player, Moment.OATH, () -> sworn(player)));
+    Moments.begin(player, Moment.OATH, master, () -> sworn(player));
     salute(player, false);
     return true;
   }

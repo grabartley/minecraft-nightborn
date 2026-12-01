@@ -1,11 +1,11 @@
 package com.grahambartley.nightborn.moment;
 
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
@@ -51,7 +51,7 @@ public final class MomentRuns {
     }
   }
 
-  private final Map<UUID, Run> runs = new ConcurrentHashMap<>();
+  private final Map<UUID, Run> runs = new HashMap<>();
 
   public Run begin(
       final UUID subject, @Nullable final LivingEntity officiant, final Runnable landed) {

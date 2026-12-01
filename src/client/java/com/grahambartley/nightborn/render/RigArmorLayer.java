@@ -21,7 +21,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.trim.ArmorTrim;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.util.math.random.Random;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.client.GeoRenderProvider;
 import software.bernie.geckolib.animation.AnimationProcessor;
@@ -131,7 +130,7 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
     if (whole.isEmpty() || bone.getCubes().isEmpty()) {
       return;
     }
-    final ModelPart.Cuboid full = whole.getRandomCuboid(Random.create());
+    final ModelPart.Cuboid full = models.whole(whole);
     final RigArmorSpan span =
         RigArmorSpan.of(
             piece.belowTheJoint(),

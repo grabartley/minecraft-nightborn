@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.moment;
 import com.grahambartley.nightborn.Nightborn;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
+import java.util.Locale;
 import java.util.function.IntFunction;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -11,8 +12,8 @@ import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
 
 public enum Moment implements StringIdentifiable {
-  TURNING("turning", "vampire", true),
-  OATH("oath", "hunter", false);
+  TURNING("vampire", true),
+  OATH("hunter", false);
 
   public static final Codec<Moment> CODEC = StringIdentifiable.createCodec(Moment::values);
 
@@ -23,12 +24,10 @@ public enum Moment implements StringIdentifiable {
   public static final PacketCodec<ByteBuf, Moment> PACKET_CODEC =
       PacketCodecs.indexed(BY_INDEX, Moment::ordinal);
 
-  private final String script;
   private final String becomes;
   private final boolean seenOnlyByVampires;
 
-  Moment(final String script, final String becomes, final boolean seenOnlyByVampires) {
-    this.script = script;
+  Moment(final String becomes, final boolean seenOnlyByVampires) {
     this.becomes = becomes;
     this.seenOnlyByVampires = seenOnlyByVampires;
   }
@@ -39,7 +38,7 @@ public enum Moment implements StringIdentifiable {
   }
 
   public Identifier id() {
-    return Identifier.of(Nightborn.MOD_ID, script);
+    return Identifier.of(Nightborn.MOD_ID, name().toLowerCase(Locale.ROOT));
   }
 
   public String cardKey() {

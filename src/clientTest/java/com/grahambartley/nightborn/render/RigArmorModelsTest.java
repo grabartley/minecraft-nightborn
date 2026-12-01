@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,5 +40,22 @@ class RigArmorModelsTest {
             net.minecraft.client.model.Dilation.NONE, 0.0F)
         .getRoot()
         .createPart(64, 32);
+  }
+
+  @ParameterizedTest(name = "{0} {1} {2}")
+  @CsvSource({"LEGS, right_leg, UPPER", "FEET, left_leg, LOWER"})
+  @DisplayName("a half is cut once and handed back each frame")
+  void halfIsKept(final EquipmentSlot slot, final String leg, final RigArmorSpan span) {
+    final RigArmorModels models = new RigArmorModels(empty(), empty());
+    assertSame(models.half(slot, leg, span), models.half(slot, leg, span));
+  }
+
+  @ParameterizedTest(name = "{0} {1}")
+  @CsvSource({"LEGS, right_leg", "FEET, left_leg", "CHEST, body"})
+  @DisplayName("a whole piece's box is read once")
+  void wholeIsKept(final EquipmentSlot slot, final String name) {
+    final RigArmorModels models = new RigArmorModels(empty(), empty());
+    final ModelPart part = models.part(slot, name);
+    assertSame(models.whole(part), models.whole(part));
   }
 }

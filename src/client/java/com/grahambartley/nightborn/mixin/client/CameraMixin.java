@@ -42,6 +42,9 @@ abstract class CameraMixin {
   @Shadow @Final private Vector3f diagonalPlane;
 
   @Shadow
+  public abstract Vec3d getPos();
+
+  @Shadow
   protected abstract void setRotation(float yaw, float pitch);
 
   @Shadow
@@ -85,7 +88,8 @@ abstract class CameraMixin {
       final CallbackInfo ci) {
     final float lift = thirdPerson ? 0.0F : CeremonyView.eyeLift(focused, tickDelta);
     if (lift != 0.0F) {
-      moveBy(0.0F, lift, 0.0F);
+      final Vec3d at = getPos();
+      setPos(at.x, at.y + lift, at.z);
     }
   }
 

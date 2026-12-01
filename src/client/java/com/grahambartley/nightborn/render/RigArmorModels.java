@@ -1,6 +1,8 @@
 package com.grahambartley.nightborn.render;
 
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -12,6 +14,7 @@ import net.minecraft.client.render.entity.model.EntityModelLoader;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
 
 final class RigArmorModels {
 
@@ -30,6 +33,10 @@ final class RigArmorModels {
       EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST);
   static final Set<Direction> SOLE_FACE = EnumSet.of(Direction.UP);
 
+  private record Half(EquipmentSlot slot, String name, RigArmorSpan span) {}
+
+  private final Map<Half, ModelPart> halves = new HashMap<>();
+  private final Map<ModelPart, ModelPart.Cuboid> wholes = new IdentityHashMap<>();
   private final BipedEntityModel<LivingEntity> inner;
   private final BipedEntityModel<LivingEntity> outer;
 
@@ -62,7 +69,18 @@ final class RigArmorModels {
     };
   }
 
+  ModelPart.Cuboid whole(final ModelPart part) {
+    return wholes.computeIfAbsent(part, whole -> whole.getRandomCuboid(Random.create()));
+  }
+
   ModelPart half(final EquipmentSlot slot, final String name, final RigArmorSpan span) {
+    return halves.computeIfAbsent(new Half(slot, name, span), RigArmorModels::cut);
+  }
+
+  private static ModelPart cut(final Half half) {
+    final EquipmentSlot slot = half.slot();
+    final String name = half.name();
+    final RigArmorSpan span = half.span();
     final boolean mirror = name.startsWith(LEFT);
     final float dilation = slot == EquipmentSlot.LEGS ? INNER_LEG_DILATION : OUTER_LEG_DILATION;
     return span == RigArmorSpan.UPPER

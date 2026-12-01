@@ -62,6 +62,12 @@ public final class AdvancementCatchUp {
     final int household =
         Houses.get(player.getServer()).ledBy(player.getUuid()).map(House::household).orElse(0);
     deeds(stages, ranks, shares, household).forEach(deed -> DeedCriterion.done(player, deed));
+    milestones(GuildMembership.isHunter(player))
+        .forEach(milestone -> MilestoneCriterion.reach(player, milestone));
+  }
+
+  static List<Milestone> milestones(final boolean hunter) {
+    return hunter ? List.of(Milestone.SWORN_IN) : List.of();
   }
 
   static List<Identifier> reached(final int rank, final List<Identifier> ladder) {

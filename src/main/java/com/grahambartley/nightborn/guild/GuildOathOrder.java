@@ -23,7 +23,11 @@ public final class GuildOathOrder implements WheelAction<GuildMasterEntity> {
 
   @Override
   public boolean allows(final ServerPlayerEntity player, final GuildMasterEntity master) {
-    return GuildMembership.maySwear(player) && (master == null || !Moments.locked(master));
+    return allows(GuildMembership.maySwear(player), Moments.locked(master));
+  }
+
+  static boolean allows(final boolean maySwear, final boolean masterBusy) {
+    return maySwear && !masterBusy;
   }
 
   @Override

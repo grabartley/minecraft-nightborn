@@ -2,11 +2,8 @@ package com.grahambartley.nightborn.moment;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.config.FactionSettings;
-import com.grahambartley.nightborn.network.PlayerCues;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -16,14 +13,11 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.MinecraftServer;
@@ -31,6 +25,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,6 +34,7 @@ public final class Moments {
   static final Identifier STILL = Identifier.of(Nightborn.MOD_ID, "moment_still");
   static final Identifier GROUNDED = Identifier.of(Nightborn.MOD_ID, "moment_grounded");
   static final int TICKS_PER_SECOND = 20;
+  static final double FLOOR_DEPTH = 0.25;
 
   private static final MomentRuns RUNS = new MomentRuns();
 
@@ -81,17 +77,12 @@ public final class Moments {
     return start(player, moment, null, () -> {});
   }
 
-  public static MomentState begin(
-      final ServerPlayerEntity player, final Moment moment, final Runnable landed) {
-    return start(player, moment, null, landed);
-  }
-
   public static <O extends LivingEntity & MomentOfficiant> MomentState begin(
       final ServerPlayerEntity player,
       final Moment moment,
-      final O officiant,
+      final Optional<O> officiant,
       final Runnable landed) {
-    return start(player, moment, officiant, landed);
+    return start(player, moment, officiant.orElse(null), landed);
   }
 
   private static MomentState start(
@@ -106,16 +97,16 @@ public final class Moments {
     player.stopRiding();
     float yaw = player.getYaw();
     RUNS.end(player.getUuid()).ifPresent(Moments::finish);
-    final boolean led =
-        officiant instanceof MomentOfficiant
-            && script.officiant().isPresent()
-            && !RUNS.officiating(officiant);
-    if (led && officiant instanceof MomentOfficiant leading) {
-      final MomentScript.Officiant role = script.officiant().get();
-      final MomentStance.Place place = place(player, officiant, role.distance());
-      yaw = place.subjectYaw();
+    final Optional<MomentStance.Place> place =
+        script
+            .officiant()
+            .filter(role -> officiant instanceof MomentOfficiant && !RUNS.officiating(officiant))
+            .flatMap(role -> place(player, officiant, role.distance()));
+    final boolean led = place.isPresent();
+    if (place.isPresent() && officiant instanceof MomentOfficiant leading) {
+      yaw = place.get().subjectYaw();
       player.networkHandler.requestTeleport(player.getX(), player.getY(), player.getZ(), yaw, 0.0F);
-      leading.officiate(player, place, role.settleTicks());
+      leading.officiate(player, place.get(), script.officiant().get().settleTicks());
     }
     final MomentState state =
         new MomentState(
@@ -131,27 +122,26 @@ public final class Moments {
     hold(player, true);
     pin(player, state);
     for (final MomentBeat beat : MomentSchedule.due(script.beats(), 0, cameraTicks)) {
-      perform(player, moment, beat, Optional.of(run));
+      MomentBeats.perform(player, moment, beat, Optional.of(run));
     }
     return state;
   }
 
-  private static MomentStance.Place place(
+  private static Optional<MomentStance.Place> place(
       final ServerPlayerEntity player, final LivingEntity officiant, final double distance) {
-    final List<MomentStance.Place> places =
-        MomentStance.around(player.getPos(), officiant.getPos(), player.getYaw(), distance);
-    return places.stream()
-        .filter(
-            place ->
-                player
-                    .getServerWorld()
-                    .isSpaceEmpty(
-                        officiant,
-                        officiant
-                            .getBoundingBox()
-                            .offset(place.spot().subtract(officiant.getPos()))))
-        .findFirst()
-        .orElse(places.getFirst());
+    return MomentStance.find(
+        player.getPos(),
+        officiant.getPos(),
+        player.getYaw(),
+        distance,
+        place -> {
+          final Box box =
+              officiant.getBoundingBox().offset(place.spot().subtract(officiant.getPos()));
+          final Box floor =
+              new Box(box.minX, box.minY - FLOOR_DEPTH, box.minZ, box.maxX, box.minY, box.maxZ);
+          return player.getServerWorld().isSpaceEmpty(officiant, box)
+              && !player.getServerWorld().isSpaceEmpty(officiant, floor);
+        });
   }
 
   private static void tick(final MinecraftServer server) {
@@ -180,7 +170,7 @@ public final class Moments {
     if (elapsed > 0) {
       for (final MomentBeat beat :
           MomentSchedule.due(script.beats(), elapsed, state.cameraTicks())) {
-        perform(player, state.moment(), beat, run);
+        MomentBeats.perform(player, state.moment(), beat, run);
       }
     }
     if (elapsed >= state.cameraTicks()) {
@@ -193,7 +183,7 @@ public final class Moments {
       final MomentState state,
       final MomentScript script,
       final MomentRuns.Run run) {
-    release(run);
+    MomentBeats.release(run);
     final long now = player.getServerWorld().getTime();
     final int resumeAt = script.officiant().map(MomentScript.Officiant::resumeTick).orElse(0);
     final boolean skips = now - state.startedAt() < resumeAt;
@@ -209,38 +199,6 @@ public final class Moments {
     return resumed;
   }
 
-  private static void perform(
-      final ServerPlayerEntity player,
-      final Moment moment,
-      final MomentBeat beat,
-      final Optional<MomentRuns.Run> run) {
-    beat.sound().ifPresent(sound -> MomentStage.sound(player, moment, sound));
-    beat.burst().ifPresent(burst -> MomentStage.burst(player, moment, burst));
-    final Optional<LivingEntity> officiant = run.flatMap(MomentRuns.Run::officiant);
-    beat.clip()
-        .ifPresent(
-            clip -> {
-              if (clip.actor() == MomentBeat.Actor.SUBJECT) {
-                PlayerCues.power(player, clip.name());
-              } else if (officiant.orElse(null) instanceof MomentOfficiant leading) {
-                leading.showPower(clip.name());
-              }
-            });
-    beat.equip()
-        .ifPresent(
-            equip ->
-                officiant.ifPresent(
-                    holder -> {
-                      holder.equipStack(
-                          equip.slot(),
-                          equip
-                              .item()
-                              .map(item -> new ItemStack(Registries.ITEM.get(item)))
-                              .orElse(ItemStack.EMPTY));
-                      run.ifPresent(running -> running.equipped(equip.slot()));
-                    }));
-  }
-
   private static void end(final ServerPlayerEntity player) {
     MomentAttachment.set(player, null);
     hold(player, false);
@@ -249,19 +207,7 @@ public final class Moments {
 
   private static void finish(final MomentRuns.Run run) {
     run.land();
-    release(run);
-  }
-
-  private static void release(final MomentRuns.Run run) {
-    final Optional<LivingEntity> officiant = run.officiant();
-    final Set<EquipmentSlot> held = run.releaseOfficiant();
-    officiant.ifPresent(
-        holder -> {
-          held.forEach(slot -> holder.equipStack(slot, ItemStack.EMPTY));
-          if (holder instanceof MomentOfficiant leading) {
-            leading.dismiss();
-          }
-        });
+    MomentBeats.release(run);
   }
 
   private static void pin(final ServerPlayerEntity player, final MomentState state) {

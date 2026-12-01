@@ -1,6 +1,8 @@
 package com.grahambartley.nightborn.moment;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -40,6 +42,15 @@ public final class MomentStance {
     return IntStream.range(0, BEARINGS)
         .mapToObj(step -> at(subject, first + turn(step), distance))
         .toList();
+  }
+
+  public static Optional<Place> find(
+      final Vec3d subject,
+      final Vec3d officiant,
+      final float fallbackYaw,
+      final double distance,
+      final Predicate<Place> fits) {
+    return around(subject, officiant, fallbackYaw, distance).stream().filter(fits).findFirst();
   }
 
   static float turn(final int step) {
