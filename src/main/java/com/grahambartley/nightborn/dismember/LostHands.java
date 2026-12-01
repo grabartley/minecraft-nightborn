@@ -42,8 +42,13 @@ public final class LostHands {
   }
 
   private static void release(final LivingEntity entity, final ItemStack stack, final Hand hand) {
-    if (!stack.isEmpty()
-        && HandRules.dropsLostItem(entity instanceof PlayerEntity, dropChance(entity, hand))) {
+    if (stack.isEmpty()
+        || !HandRules.dropsLostItem(entity instanceof PlayerEntity, dropChance(entity, hand))) {
+      return;
+    }
+    if (entity instanceof PlayerEntity player) {
+      player.dropItem(stack, true, false);
+    } else {
       entity.dropStack(stack);
     }
   }
