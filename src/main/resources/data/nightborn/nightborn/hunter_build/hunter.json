@@ -57,7 +57,7 @@
   "kit_paths": {
     "nightborn:crossbow": [
       { "nightborn:slayer": 1, "nightborn:trapper": 1 },
-      { "nightborn:seeker": 1 }
+      { "nightborn:slayer": 1, "nightborn:trapper": 1 }
     ],
     "nightborn:stake": [
       { "nightborn:slayer": 1 },

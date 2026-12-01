@@ -7,8 +7,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.util.Identifier;
-import org.jetbrains.annotations.Nullable;
 
 public final class RankBody {
 
@@ -26,10 +27,11 @@ public final class RankBody {
     Modifiers.clampHealth(hunter);
   }
 
-  public static float strike(
-      @Nullable final Entity attacker, final Entity target, final float damage) {
-    return attacker instanceof LivingEntity hunter
-        ? damage + GuildRanks.gifts(hunter).against(Vampires.isVampire(target))
+  public static float strike(final DamageSource source, final Entity target, final float damage) {
+    return source.getAttacker() instanceof LivingEntity hunter
+        ? damage
+            + GuildRanks.gifts(hunter)
+                .against(Vampires.isVampire(target), source.isIn(DamageTypeTags.IS_PROJECTILE))
         : damage;
   }
 }

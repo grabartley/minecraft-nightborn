@@ -28,7 +28,7 @@ abstract class EnchantmentHelperMixin {
       final CallbackInfoReturnable<Float> cir) {
     cir.setReturnValue(
         RankBody.strike(
-            source.getAttacker(),
+            source,
             target,
             VampireBane.strike(
                     stack, target, cir.getReturnValueF() + KitDamage.strike(source, target))

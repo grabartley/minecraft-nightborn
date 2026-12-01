@@ -6,5 +6,5 @@
     "act": "clear_household",
     "description": { "translate": "nightborn.rank.deed.veteran" }
   },
-  "gifts": { "health": 8, "vampire_damage": 1.0 }
+  "gifts": { "health": 8, "vampire_damage": 1.0, "shot_damage": 1.0 }
 }

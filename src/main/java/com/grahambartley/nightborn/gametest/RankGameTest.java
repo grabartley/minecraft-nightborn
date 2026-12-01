@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -64,8 +65,9 @@ public class RankGameTest implements FabricGameTest {
     vampire.setAiDisabled(true);
     final ZombieEntity zombie = context.spawnEntity(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
     zombie.setAiDisabled(true);
-    context.assertTrue(RankBody.strike(hunter, vampire, 4.0F) > 4.0F, "harder against vampires");
-    context.assertEquals(RankBody.strike(hunter, zombie, 4.0F), 4.0F, "no harder against others");
+    final DamageSource blow = hunter.getDamageSources().playerAttack(hunter);
+    context.assertTrue(RankBody.strike(blow, vampire, 4.0F) > 4.0F, "harder against vampires");
+    context.assertEquals(RankBody.strike(blow, zombie, 4.0F), 4.0F, "no harder against others");
     context.complete();
   }
 

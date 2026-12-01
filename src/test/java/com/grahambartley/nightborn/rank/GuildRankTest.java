@@ -75,15 +75,23 @@ class GuildRankTest {
             == 1);
   }
 
-  @ParameterizedTest(name = "{0} gives no less than {1}")
-  @CsvSource({"hunter, initiate", "veteran, hunter", "master, veteran"})
+  @ParameterizedTest(name = "{0} gives no less than {1}, shot {2}")
+  @CsvSource({
+    "hunter, initiate, false",
+    "veteran, hunter, false",
+    "master, veteran, false",
+    "hunter, initiate, true",
+    "veteran, hunter, true",
+    "master, veteran, true"
+  })
   @DisplayName("each shipped rank gives no less health or damage than the one below")
-  void shippedGiftsGrow(final String higher, final String lower) throws IOException {
+  void shippedGiftsGrow(final String higher, final String lower, final boolean shot)
+      throws IOException {
     final Map<Identifier, GuildRank> ranks = shipped();
     final RankGifts above = ranks.get(Identifier.of("nightborn", higher)).gifts();
     final RankGifts below = ranks.get(Identifier.of("nightborn", lower)).gifts();
     assertTrue(above.health() >= below.health());
-    assertTrue(above.against(true) >= below.against(true));
+    assertTrue(above.against(true, shot) >= below.against(true, shot));
   }
 
   @Test

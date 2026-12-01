@@ -15,17 +15,21 @@ final class RankFixtures {
       new RankLadder(
           List.of(
               rung("initiate", 0, Optional.empty(), RankGifts.NONE),
-              rung("hunter", 1, Optional.of(deed(RankDeed.Act.STAKE, 1)), new RankGifts(4.0, 0.5F)),
+              rung(
+                  "hunter",
+                  1,
+                  Optional.of(deed(RankDeed.Act.STAKE, 1)),
+                  new RankGifts(4.0, 0.5F, 0.0F)),
               rung(
                   "veteran",
                   2,
                   Optional.of(deed(RankDeed.Act.CLEAR_HOUSEHOLD, 0)),
-                  new RankGifts(8.0, 1.0F)),
+                  new RankGifts(8.0, 1.0F, 1.0F)),
               rung(
                   "master",
                   3,
                   Optional.of(deed(RankDeed.Act.END_ELDEST, 0)),
-                  new RankGifts(12.0, 1.5F))));
+                  new RankGifts(12.0, 1.5F, 2.5F))));
 
   private RankFixtures() {}
 
