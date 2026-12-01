@@ -18,7 +18,8 @@ public final class Crawling {
   }
 
   public static boolean holdsLow(final LivingEntity entity) {
-    return CrawlRules.holdsLow(crawls(entity), entity.isSleeping(), entity.hasVehicle());
+    return CrawlRules.holdsLow(
+        crawls(entity), entity.isAlive(), entity.isSleeping(), entity.hasVehicle());
   }
 
   public static void tick(final LivingEntity entity) {
@@ -27,7 +28,7 @@ public final class Crawling {
     }
     final boolean low = holdsLow(entity);
     final EntityPose current = entity.getPose();
-    if (!low && current != EntityPose.SWIMMING) {
+    if (!CrawlRules.settles(low, current)) {
       return;
     }
     final EntityPose next = CrawlRules.pose(low, current, !low && roomToStand(entity));
@@ -38,7 +39,7 @@ public final class Crawling {
 
   public static EntityDimensions dimensions(
       final LivingEntity entity, final EntityPose pose, final EntityDimensions dimensions) {
-    return pose == EntityPose.SWIMMING && !(entity instanceof PlayerEntity)
+    return CrawlRules.lowShape(pose, entity instanceof PlayerEntity)
         ? CrawlRules.low(dimensions)
         : dimensions;
   }

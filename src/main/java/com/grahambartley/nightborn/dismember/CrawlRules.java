@@ -20,8 +20,16 @@ public final class CrawlRules {
   }
 
   public static boolean holdsLow(
-      final boolean crawls, final boolean sleeping, final boolean riding) {
-    return crawls && !sleeping && !riding;
+      final boolean crawls, final boolean alive, final boolean sleeping, final boolean riding) {
+    return crawls && alive && !sleeping && !riding;
+  }
+
+  public static boolean settles(final boolean holdsLow, final EntityPose current) {
+    return holdsLow || current == EntityPose.SWIMMING;
+  }
+
+  public static boolean lowShape(final EntityPose pose, final boolean player) {
+    return pose == EntityPose.SWIMMING && !player;
   }
 
   public static EntityPose pose(

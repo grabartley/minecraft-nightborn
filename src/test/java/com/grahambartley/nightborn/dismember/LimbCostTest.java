@@ -83,6 +83,13 @@ class LimbCostTest {
         1.0E-5F);
   }
 
+  @ParameterizedTest(name = "reach {0}, spread {1}: loses {2}")
+  @CsvSource({"0, 0.83, 0", "-0.4, 0.83, 0.332", "-1.0, 0.83, 0.83", "-0.4, 0, 0"})
+  @DisplayName("a shorter reach takes its share off a mob's strike spread")
+  void reachLoss(final float reach, final double spread, final double loss) {
+    assertEquals(loss, new LimbCost(0.0F, 0.0F, 0.0F, reach, 0.0F, true).reachLoss(spread), 1.0E-5);
+  }
+
   @ParameterizedTest(name = "attack speed {0}: {1} ticks becomes {2}")
   @CsvSource({"0, 20, 20", "-0.25, 20, 27", "-0.5, 20, 40", "-1.0, 20, 200"})
   @DisplayName("a slower attack speed stretches a mob's wait between blows")

@@ -25,17 +25,46 @@ class CrawlRulesTest {
     assertEquals(crawls, CrawlRules.crawls(LimbLossesTest.body(lost), aloft));
   }
 
-  @ParameterizedTest(name = "crawls {0}, sleeping {1}, riding {2}: low {3}")
+  @ParameterizedTest(name = "crawls {0}, alive {1}, sleeping {2}, riding {3}: low {4}")
   @CsvSource({
-    "true, false, false, true",
-    "true, true, false, false",
-    "true, false, true, false",
-    "false, false, false, false"
+    "true, true, false, false, true",
+    "true, false, false, false, false",
+    "true, true, true, false, false",
+    "true, true, false, true, false",
+    "false, true, false, false, false"
   })
-  @DisplayName("a crawling body is held low except while it sleeps or rides")
+  @DisplayName("a crawling body is held low except while it dies, sleeps or rides")
   void holdsLow(
-      final boolean crawls, final boolean sleeping, final boolean riding, final boolean low) {
-    assertEquals(low, CrawlRules.holdsLow(crawls, sleeping, riding));
+      final boolean crawls,
+      final boolean alive,
+      final boolean sleeping,
+      final boolean riding,
+      final boolean low) {
+    assertEquals(low, CrawlRules.holdsLow(crawls, alive, sleeping, riding));
+  }
+
+  @ParameterizedTest(name = "low {0}, now {1}: settles {2}")
+  @CsvSource({
+    "true, STANDING, true",
+    "false, SWIMMING, true",
+    "false, STANDING, false",
+    "false, SLEEPING, false"
+  })
+  @DisplayName("only a body held low or still lying low needs its pose settled")
+  void settles(final boolean low, final EntityPose current, final boolean settles) {
+    assertEquals(settles, CrawlRules.settles(low, current));
+  }
+
+  @ParameterizedTest(name = "{0}, player {1}: low shape {2}")
+  @CsvSource({
+    "SWIMMING, false, true",
+    "SWIMMING, true, false",
+    "STANDING, false, false",
+    "CROUCHING, false, false"
+  })
+  @DisplayName("a mob lying low takes the low shape, and a player keeps vanilla's")
+  void lowShape(final EntityPose pose, final boolean player, final boolean low) {
+    assertEquals(low, CrawlRules.lowShape(pose, player));
   }
 
   @ParameterizedTest(name = "low {0}, now {1}, room {2}: {3}")

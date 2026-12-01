@@ -8,7 +8,9 @@ import com.grahambartley.nightborn.vampire.Modifiers;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Box;
 
 public final class LimbPenalties {
 
@@ -27,7 +29,18 @@ public final class LimbPenalties {
   }
 
   public static boolean aloft(final LivingEntity entity) {
-    return BatForm.isBat(entity) || MistForm.on(entity) || Levitation.isLevitating(entity);
+    return BatForm.isBat(entity)
+        || MistForm.on(entity)
+        || Levitation.isLevitating(entity)
+        || entity.isFallFlying();
+  }
+
+  public static Box attackBox(final MobEntity mob, final Box attack) {
+    if (!mob.hasAttached(Dismemberment.TYPE)) {
+      return attack;
+    }
+    final double loss = cost(mob).reachLoss((attack.getLengthX() - mob.getWidth()) / 2.0);
+    return loss > 0.0 ? attack.contract(loss, 0.0, loss) : attack;
   }
 
   public static void apply(final LivingEntity entity) {

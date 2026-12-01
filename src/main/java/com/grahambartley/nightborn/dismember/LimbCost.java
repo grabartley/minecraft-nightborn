@@ -52,6 +52,10 @@ public record LimbCost(
     return Math.round(baseTicks / Math.max(MIN_PACE, 1.0F + attackSpeed));
   }
 
+  public double reachLoss(final double spread) {
+    return spread * -reach;
+  }
+
   private static float floor(final float share) {
     return Math.max(-1.0F, share);
   }
