@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.boss.BossWard;
 import com.grahambartley.nightborn.boss.SwornAlly;
+import com.grahambartley.nightborn.dismember.HandLimits;
 import com.grahambartley.nightborn.guild.build.GrowingHunter;
 import com.grahambartley.nightborn.guild.build.HunterBuildTicker;
 import com.grahambartley.nightborn.guild.build.HunterSkills;
@@ -242,7 +243,7 @@ public class HunterEntity extends PathAwareEntity
   }
 
   public boolean standsOff() {
-    return kit != null && kit.ranged();
+    return kit != null && kit.ranged() && HandLimits.bothArms(this);
   }
 
   @Override

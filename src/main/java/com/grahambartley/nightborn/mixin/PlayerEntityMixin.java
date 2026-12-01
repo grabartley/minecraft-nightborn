@@ -10,6 +10,8 @@ import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.coffin.RestRules;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.core.VampireCore;
+import com.grahambartley.nightborn.dismember.Dismemberment;
+import com.grahambartley.nightborn.dismember.HandRules;
 import com.grahambartley.nightborn.hunter.HunterAttributes;
 import com.grahambartley.nightborn.levitation.Levitation;
 import com.grahambartley.nightborn.mind.MindAttributes;
@@ -35,6 +37,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
@@ -175,6 +178,11 @@ abstract class PlayerEntityMixin {
   private void nightborn$beltAmmoBeforeInventory(
       final ItemStack weapon, final CallbackInfoReturnable<ItemStack> cir) {
     BeltAmmo.draw((PlayerEntity) (Object) this, weapon).ifPresent(cir::setReturnValue);
+  }
+
+  @ModifyReturnValue(method = "getMainArm", at = @At("RETURN"))
+  private Arm nightborn$fightWithTheArmLeft(final Arm natural) {
+    return HandRules.mainArm(natural, Dismemberment.state((PlayerEntity) (Object) this));
   }
 
   @ModifyReturnValue(method = "getBlockBreakingSpeed", at = @At("RETURN"))

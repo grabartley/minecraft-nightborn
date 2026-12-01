@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.guild;
 
+import com.grahambartley.nightborn.dismember.HandLimits;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.guild.build.HunterBuilds;
 import com.grahambartley.nightborn.guild.build.HunterSkills;
@@ -251,7 +252,7 @@ public class GuildMasterEntity extends MerchantEntity
   }
 
   public boolean standsOff() {
-    return kit != null && kit.ranged();
+    return kit != null && kit.ranged() && HandLimits.bothArms(this);
   }
 
   @Override

@@ -1,0 +1,77 @@
+package com.grahambartley.nightborn.dismember;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import net.minecraft.util.Arm;
+import net.minecraft.util.Hand;
+import net.minecraft.util.UseAction;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class HandRulesTest {
+
+  @ParameterizedTest(name = "lost {0}, {1}-handed: fights with {2}")
+  @CsvSource({
+    "'', RIGHT, RIGHT",
+    "RIGHT_ARM, RIGHT, LEFT",
+    "LEFT_ARM, RIGHT, RIGHT",
+    "LEFT_ARM, LEFT, RIGHT",
+    "RIGHT_ARM LEFT_ARM, RIGHT, RIGHT",
+    "RIGHT_LEG, LEFT, LEFT"
+  })
+  @DisplayName("the arm left becomes the fighting arm")
+  void mainArm(final String lost, final Arm natural, final Arm expected) {
+    assertEquals(expected, HandRules.mainArm(natural, LimbLossesTest.body(lost)));
+  }
+
+  @ParameterizedTest(name = "lost {0}: both {1}, any {2}")
+  @CsvSource({
+    "'', true, true",
+    "RIGHT_ARM, false, true",
+    "LEFT_ARM, false, true",
+    "RIGHT_ARM LEFT_ARM, false, false",
+    "LEFT_LEG, true, true"
+  })
+  @DisplayName("arms are counted from the body")
+  void arms(final String lost, final boolean both, final boolean any) {
+    assertEquals(both, HandRules.bothArms(LimbLossesTest.body(lost)));
+    assertEquals(any, HandRules.anyArm(LimbLossesTest.body(lost)));
+  }
+
+  @ParameterizedTest(name = "already lost {0}, {1}-handed, now losing {2}: {3}")
+  @CsvSource({
+    "'', RIGHT, RIGHT_ARM, MAIN_HAND",
+    "'', RIGHT, LEFT_ARM, OFF_HAND",
+    "'', LEFT, LEFT_ARM, MAIN_HAND",
+    "'', LEFT, RIGHT_ARM, OFF_HAND",
+    "RIGHT_ARM, RIGHT, LEFT_ARM, MAIN_HAND",
+    "LEFT_ARM, RIGHT, RIGHT_ARM, MAIN_HAND"
+  })
+  @DisplayName("the hand that drops is the one on the arm that comes off")
+  void handOn(final String lost, final Arm natural, final BodyPart arm, final Hand expected) {
+    assertEquals(expected, HandRules.handOn(natural, LimbLossesTest.body(lost), arm));
+  }
+
+  @ParameterizedTest(name = "lost {0}, two-handed {1}, {2}: wields {3}, uses {4}")
+  @CsvSource({
+    "'', true, BOW, true, true",
+    "RIGHT_ARM, true, BOW, false, false",
+    "RIGHT_ARM, true, CROSSBOW, false, false",
+    "LEFT_ARM, false, BLOCK, true, true",
+    "RIGHT_ARM LEFT_ARM, false, NONE, false, false",
+    "RIGHT_ARM LEFT_ARM, false, EAT, false, true",
+    "RIGHT_ARM LEFT_ARM, false, DRINK, false, true",
+    "RIGHT_ARM LEFT_ARM, true, BOW, false, false"
+  })
+  @DisplayName("one arm cannot draw a bow, and no arms can still eat and drink")
+  void uses(
+      final String lost,
+      final boolean twoHanded,
+      final UseAction action,
+      final boolean wields,
+      final boolean uses) {
+    assertEquals(wields, HandRules.wields(LimbLossesTest.body(lost), twoHanded));
+    assertEquals(uses, HandRules.mayUse(LimbLossesTest.body(lost), twoHanded, action));
+  }
+}

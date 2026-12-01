@@ -1,6 +1,8 @@
 package com.grahambartley.nightborn.client;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.dismember.BodyPart;
+import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.feeding.TurningBite;
 import com.grahambartley.nightborn.sickness.BiteSicknessEffect;
@@ -49,10 +51,24 @@ public final class VampireHud {
     if (Wounds.bleeding(player)) {
       drawSign(context, client, BLEEDING, Text.translatable("nightborn.bleeding.sign"), signs++);
     }
+    for (final BodyPart part : Dismemberment.state(player).missingParts()) {
+      if (part.limb()) {
+        drawSign(
+            context,
+            client,
+            lostPart(part),
+            Text.translatable("nightborn.lost_part.sign." + part.asString()),
+            signs++);
+      }
+    }
     if (Vampires.isVampire(player) && TurningBite.isOn(player)) {
       drawSign(
           context, client, TURNING_BITE, Text.translatable("nightborn.turning_bite.sign"), signs);
     }
+  }
+
+  static Identifier lostPart(final BodyPart part) {
+    return Identifier.of(Nightborn.MOD_ID, "hud/lost_" + part.asString());
   }
 
   private static void drawSign(

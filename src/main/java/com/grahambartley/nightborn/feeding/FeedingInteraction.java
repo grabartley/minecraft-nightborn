@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.feeding;
 
 import com.grahambartley.nightborn.blood.BloodQuality;
+import com.grahambartley.nightborn.dismember.HandLimits;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.enchant.EnchantedValues;
 import com.grahambartley.nightborn.hold.Holds;
@@ -41,7 +42,7 @@ final class FeedingInteraction {
             new BiteRules.Biter(
                 Vampires.isVampire(player),
                 player.isSneaking(),
-                player.getMainHandStack().isEmpty(),
+                player.getMainHandStack().isEmpty() || HandLimits.armless(player),
                 Downed.helpless(player) || Moments.locked(player)),
             new BiteRules.Target(
                 quality.isPresent(),

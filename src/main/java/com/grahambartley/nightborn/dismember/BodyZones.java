@@ -7,7 +7,12 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 
-public record BodyZones(double head, double hip, double trunk, Map<BodyPart, Integer> mobWeights) {
+public record BodyZones(
+    double head,
+    double hip,
+    double trunk,
+    Map<BodyPart, Integer> mobWeights,
+    boolean loseBothLegs) {
 
   public static final BodyZones DEFAULT =
       new BodyZones(
@@ -19,7 +24,8 @@ public record BodyZones(double head, double hip, double trunk, Map<BodyPart, Int
               BodyPart.RIGHT_ARM, 5,
               BodyPart.LEFT_ARM, 5,
               BodyPart.RIGHT_LEG, 4,
-              BodyPart.LEFT_LEG, 4));
+              BodyPart.LEFT_LEG, 4),
+          false);
 
   public static final Codec<BodyZones> CODEC =
       RecordCodecBuilder.<BodyZones>create(
@@ -31,7 +37,10 @@ public record BodyZones(double head, double hip, double trunk, Map<BodyPart, Int
                           Codec.doubleRange(0.0, 1.0).fieldOf("trunk").forGetter(BodyZones::trunk),
                           Codec.unboundedMap(BodyPart.CODEC, Codec.intRange(0, 1000))
                               .fieldOf("mob_weights")
-                              .forGetter(BodyZones::mobWeights))
+                              .forGetter(BodyZones::mobWeights),
+                          Codec.BOOL
+                              .optionalFieldOf("lose_both_legs", false)
+                              .forGetter(BodyZones::loseBothLegs))
                       .apply(instance, BodyZones::new))
           .validate(BodyZones::check);
 
@@ -53,6 +62,23 @@ public record BodyZones(double head, double hip, double trunk, Map<BodyPart, Int
       return DataResult.error(() -> "mob_weights must give at least one limb a weight above 0");
     }
     return DataResult.success(zones);
+  }
+
+  public BodyZones(
+      final double head,
+      final double hip,
+      final double trunk,
+      final Map<BodyPart, Integer> mobWeights) {
+    this(head, hip, trunk, mobWeights, false);
+  }
+
+  public boolean severable(final BodyPart part, final BodyState body) {
+    if (!part.limb() || body.missing(part)) {
+      return false;
+    }
+    return loseBothLegs
+        || (part != BodyPart.RIGHT_LEG && part != BodyPart.LEFT_LEG)
+        || !(body.missing(BodyPart.RIGHT_LEG) || body.missing(BodyPart.LEFT_LEG));
   }
 
   public int weight(final BodyPart part) {

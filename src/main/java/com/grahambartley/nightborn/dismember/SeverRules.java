@@ -36,8 +36,9 @@ public final class SeverRules {
         && roll < settings.severChance() / 100.0 * victim.rule().chanceScale();
   }
 
-  public static Optional<BodyPart> part(final Optional<BodyPart> aimed, final BodyState body) {
-    return aimed.filter(BodyPart::limb).filter(part -> !body.missing(part));
+  public static Optional<BodyPart> part(
+      final Optional<BodyPart> aimed, final BodyState body, final BodyZones zones) {
+    return aimed.filter(part -> zones.severable(part, body));
   }
 
   static boolean maimable(

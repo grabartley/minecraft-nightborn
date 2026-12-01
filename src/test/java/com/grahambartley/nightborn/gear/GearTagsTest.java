@@ -174,6 +174,20 @@ class GearTagsTest {
     assertFalse(antiVampire().contains(item), item);
   }
 
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource({
+    "minecraft:bow, true",
+    "minecraft:crossbow, true",
+    "minecraft:shield, false",
+    "nightborn:silver_sword, false",
+    "minecraft:trident, false"
+  })
+  @DisplayName("bows and crossbows need two hands, a sword or shield does not")
+  void twoHanded(final String item, final boolean twoHanded) {
+    assertEquals("nightborn:two_handed", GearTags.TWO_HANDED.id().toString());
+    assertEquals(twoHanded, items("nightborn:two_handed").anyMatch(item::equals), item);
+  }
+
   @Test
   @DisplayName("every item in the anti-vampire tag is a registered item")
   void registered() {
