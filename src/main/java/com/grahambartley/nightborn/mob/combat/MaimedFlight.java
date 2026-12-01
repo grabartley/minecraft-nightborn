@@ -7,6 +7,7 @@ public final class MaimedFlight {
 
   public static final int PLAIN_FLEE_CHANCE = 80;
   public static final long JUDGE_WINDOW_TICKS = 100L;
+  public static final int CORNERED_TICKS = 20;
 
   public enum Course {
     RUN,
@@ -29,6 +30,14 @@ public final class MaimedFlight {
   public static boolean threatNear(
       final boolean threatAlive, final double distance, final int wellAway) {
     return threatAlive && distance < wellAway;
+  }
+
+  public static boolean wayOut(final int blockedTicks) {
+    return blockedTicks < CORNERED_TICKS;
+  }
+
+  public static boolean rests(final boolean fleeing, final boolean wayOut) {
+    return !fleeing || !wayOut;
   }
 
   public static Course course(

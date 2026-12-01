@@ -39,7 +39,7 @@ public class RetreatGoal extends Goal implements IntentGoal {
   @Nullable private LivingEntity threat;
   private int ticks;
   private long restUntil;
-  private boolean wayOut;
+  private int blockedTicks;
 
   public <T extends PathAwareEntity & MobFighter> RetreatGoal(
       final T mob,
@@ -93,7 +93,7 @@ public class RetreatGoal extends Goal implements IntentGoal {
         bleeding(),
         MaimedFlight.threatNear(
             threat.isAlive(), mob.distanceTo(threat), settings().retreatDistance()),
-        wayOut)) {
+        MaimedFlight.wayOut(blockedTicks))) {
       case RUN -> true;
       case TURN_AT_BAY -> false;
       case SAFE -> {
@@ -106,6 +106,7 @@ public class RetreatGoal extends Goal implements IntentGoal {
   @Override
   public void start() {
     ticks = 0;
+    blockedTicks = 0;
     threat = mob.getTarget();
     move();
   }
@@ -121,7 +122,9 @@ public class RetreatGoal extends Goal implements IntentGoal {
   @Override
   public void stop() {
     threat = null;
-    restUntil = mob.getWorld().getTime() + Retreat.restTicks(settings());
+    if (MaimedFlight.rests(flight().fleeing(), MaimedFlight.wayOut(blockedTicks))) {
+      restUntil = mob.getWorld().getTime() + Retreat.restTicks(settings());
+    }
     mob.getNavigation().stop();
   }
 
@@ -140,8 +143,10 @@ public class RetreatGoal extends Goal implements IntentGoal {
   private void move() {
     if (threat != null) {
       final Vec3d to = waypoint(threat);
-      wayOut = to != null;
-      if (wayOut) {
+      if (to == null) {
+        blockedTicks++;
+      } else {
+        blockedTicks = 0;
         mob.getNavigation().startMovingTo(to.x, to.y, to.z, Retreat.speed(settings()));
       }
     }

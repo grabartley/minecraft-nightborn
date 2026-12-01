@@ -85,6 +85,20 @@ class MaimedFlightTest {
     assertEquals(course, MaimedFlight.course(bleeding, threatNear, wayOut));
   }
 
+  @ParameterizedTest(name = "{0} ticks without a route: way out {1}")
+  @CsvSource({"0, true", "1, true", "19, true", "20, false", "200, false"})
+  @DisplayName("a mob still has a way out until a full second of searches has found none")
+  void wayOut(final int blockedTicks, final boolean wayOut) {
+    assertEquals(wayOut, MaimedFlight.wayOut(blockedTicks));
+  }
+
+  @ParameterizedTest(name = "fleeing {0}, way out {1}: rests {2}")
+  @CsvSource({"false, true, true", "false, false, true", "true, false, true", "true, true, false"})
+  @DisplayName("a mob rests after a retreat unless its flight was only cut short")
+  void rests(final boolean fleeing, final boolean wayOut, final boolean rests) {
+    assertEquals(rests, MaimedFlight.rests(fleeing, wayOut));
+  }
+
   @ParameterizedTest(name = "self {0}, threat {1}, home {2}: {3}")
   @CsvSource({
     "0, 10, -20, true",
