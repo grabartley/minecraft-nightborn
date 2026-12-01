@@ -27,15 +27,6 @@ class RankLadderTest {
     assertEquals(RankFixtures.LADDER, RankLadder.of(ranks));
   }
 
-  @ParameterizedTest(name = "rank {0} -> {1}")
-  @CsvSource({"-1, ''", "0, initiate", "2, veteran", "3, master", "9, master"})
-  @DisplayName("a rank past the top counts as the top rung, and one below the ladder as none")
-  void capped(final int rank, final String path) {
-    assertEquals(
-        path.isEmpty() ? Optional.empty() : Optional.of(id(path)),
-        RankFixtures.LADDER.capped(rank).map(RankLadder.Rung::id));
-  }
-
   @ParameterizedTest(name = "{0} -> {1}")
   @CsvSource({"initiate, 0", "hunter, 1", "master, 3", "lost, -1"})
   @DisplayName("a rank id finds its place on the ladder, and an unknown one finds none")

@@ -5,6 +5,5 @@
   "deed": {
     "act": "end_eldest",
     "description": { "translate": "nightborn.rank.deed.master" }
-  },
-  "gifts": { "health": 12, "vampire_damage": 1.5 }
+  }
 }

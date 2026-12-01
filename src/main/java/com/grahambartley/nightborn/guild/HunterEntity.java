@@ -26,7 +26,6 @@ import com.grahambartley.nightborn.rank.RankBearer;
 import com.grahambartley.nightborn.skill.PowerShow;
 import com.grahambartley.nightborn.skill.SkillHolder;
 import com.grahambartley.nightborn.skill.SkillTree;
-import com.grahambartley.nightborn.vampire.Modifiers;
 import com.grahambartley.nightborn.wheel.CommandWheel;
 import java.util.HashSet;
 import java.util.Map;
@@ -45,7 +44,6 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.DefaultAttributeRegistry;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -85,7 +83,6 @@ public class HunterEntity extends PathAwareEntity
         GrowingHunter,
         GuildFighter {
 
-  static final double MAX_HEALTH = 58.0;
   static final String FEMALE_KEY = "Female";
   static final String KIT_KEY = "Kit";
   public static final int ANIMATION_BLEND_TICKS = 4;
@@ -135,7 +132,7 @@ public class HunterEntity extends PathAwareEntity
 
   public static DefaultAttributeContainer.Builder createHunterAttributes() {
     return MobEntity.createMobAttributes()
-        .add(EntityAttributes.GENERIC_MAX_HEALTH, MAX_HEALTH)
+        .add(EntityAttributes.GENERIC_MAX_HEALTH, 24.0)
         .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3)
         .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 3.0)
         .add(EntityAttributes.GENERIC_ARMOR, 2.0)
@@ -450,12 +447,6 @@ public class HunterEntity extends PathAwareEntity
     return fighting;
   }
 
-  @SuppressWarnings("unchecked")
-  protected double bodyHealth() {
-    return DefaultAttributeRegistry.get((EntityType<? extends LivingEntity>) getType())
-        .getBaseValue(EntityAttributes.GENERIC_MAX_HEALTH);
-  }
-
   protected void settle() {
     CampHome.keep(this, CAMP_REACH);
     dataTracker.set(FEMALE, getRandom().nextBoolean());
@@ -545,8 +536,6 @@ public class HunterEntity extends PathAwareEntity
   @Override
   public void readCustomDataFromNbt(final NbtCompound nbt) {
     super.readCustomDataFromNbt(nbt);
-    Modifiers.keepingHealthShare(
-        this, () -> Modifiers.rebase(this, EntityAttributes.GENERIC_MAX_HEALTH, bodyHealth()));
     dataTracker.set(FEMALE, nbt.getBoolean(FEMALE_KEY));
     dataTracker.set(BUST, BustNbt.read(nbt, figure()));
     if (!getWorld().isClient()) {
