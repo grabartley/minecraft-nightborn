@@ -13,6 +13,7 @@ import com.grahambartley.nightborn.client.smoke.SmokeFx;
 import com.grahambartley.nightborn.client.sun.ParasolHeldModel;
 import com.grahambartley.nightborn.client.sun.ParasolRenderer;
 import com.grahambartley.nightborn.client.vomit.VomitFx;
+import com.grahambartley.nightborn.client.wound.PlayerWoundFeature;
 import com.grahambartley.nightborn.network.ToggleLevitationPayload;
 import com.grahambartley.nightborn.network.ToggleTurningBitePayload;
 import com.grahambartley.nightborn.sun.ParasolItems;
@@ -38,6 +39,7 @@ public final class VampireClientFeatures {
         (entityType, renderer, helper, context) -> {
           if (renderer instanceof PlayerEntityRenderer players) {
             helper.register(new VampireEyesFeatureRenderer(players));
+            helper.register(new PlayerWoundFeature(players));
           }
         });
     HudRenderCallback.EVENT.register(VampireHud::render);

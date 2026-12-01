@@ -1,9 +1,10 @@
 package com.grahambartley.nightborn.client.guild;
 
+import com.grahambartley.nightborn.client.wound.WoundLayer;
+import com.grahambartley.nightborn.client.wound.WoundedRigs;
 import com.grahambartley.nightborn.guild.HunterLooking;
 import com.grahambartley.nightborn.render.BustShape;
 import com.grahambartley.nightborn.render.HandItemGeoLayer;
-import com.grahambartley.nightborn.render.LostLimbs;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -25,6 +26,7 @@ public class HunterRenderer<T extends LivingEntity & GeoEntity & HunterLooking>
     this.shadowRadius = SHADOW_RADIUS;
     withScale(VILLAGER_SCALE);
     addRenderLayer(new HandItemGeoLayer<>(this));
+    addRenderLayer(new WoundLayer<>(this, this::getAnimatable));
   }
 
   @Override
@@ -45,7 +47,8 @@ public class HunterRenderer<T extends LivingEntity & GeoEntity & HunterLooking>
       final int packedLight,
       final int packedOverlay,
       final int colour) {
-    if (LostLimbs.hidden(animatable, bone)) {
+    if (!WoundedRigs.draw(animatable, getGeoModel().getModelResource(animatable), bone)
+        .descends()) {
       return;
     }
     poseStack.push();
@@ -63,5 +66,19 @@ public class HunterRenderer<T extends LivingEntity & GeoEntity & HunterLooking>
         packedOverlay,
         colour);
     poseStack.pop();
+  }
+
+  @Override
+  public void renderCubesOfBone(
+      final MatrixStack poseStack,
+      final GeoBone bone,
+      final VertexConsumer buffer,
+      final int packedLight,
+      final int packedOverlay,
+      final int colour) {
+    if (WoundedRigs.drawsCubes(
+        getAnimatable(), getGeoModel().getModelResource(getAnimatable()), bone)) {
+      super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
+    }
   }
 }

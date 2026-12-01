@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.client.gore;
 
 import com.grahambartley.nightborn.client.state.ClientStateService;
+import com.grahambartley.nightborn.client.wound.SeveredPieces;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.gore.Gore;
@@ -33,6 +34,9 @@ public final class BloodFx {
           final ClientWorld world = client.world;
           final Entity entity = world == null ? null : world.getEntityById(payload.entityId());
           if (entity != null) {
+            if (payload.gore() == Gore.SEVER) {
+              SeveredPieces.blow(entity, payload.sprayYaw());
+            }
             spray(client, world, entity, payload);
           }
         });

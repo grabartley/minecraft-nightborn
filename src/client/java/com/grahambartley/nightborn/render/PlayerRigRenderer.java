@@ -1,6 +1,8 @@
 package com.grahambartley.nightborn.render;
 
 import com.grahambartley.nightborn.client.vomit.VomitFx;
+import com.grahambartley.nightborn.client.wound.WoundLayer;
+import com.grahambartley.nightborn.client.wound.WoundedRigs;
 import com.grahambartley.nightborn.gear.StakedFall;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.RenderLayer;
@@ -29,6 +31,7 @@ public final class PlayerRigRenderer
     addRenderLayer(new VampirePlayerEyesLayer(this));
     addRenderLayer(new PlayerRigHeldItemsLayer(this));
     addRenderLayer(new RigArmorLayer<>(this, this::getCurrentEntity));
+    addRenderLayer(new WoundLayer<>(this, this::getCurrentEntity));
   }
 
   @Override
@@ -58,7 +61,8 @@ public final class PlayerRigRenderer
       final int packedLight,
       final int packedOverlay,
       final int colour) {
-    if (LostLimbs.hidden(getCurrentEntity(), bone)) {
+    if (!WoundedRigs.draw(getCurrentEntity(), getGeoModel().getModelResource(animatable), bone)
+        .descends()) {
       return;
     }
     super.renderRecursively(
@@ -114,5 +118,19 @@ public final class PlayerRigRenderer
         packedLight,
         packedOverlay,
         colour);
+  }
+
+  @Override
+  public void renderCubesOfBone(
+      final MatrixStack poseStack,
+      final GeoBone bone,
+      final VertexConsumer buffer,
+      final int packedLight,
+      final int packedOverlay,
+      final int colour) {
+    if (WoundedRigs.drawsCubes(
+        getCurrentEntity(), getGeoModel().getModelResource(getAnimatable()), bone)) {
+      super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
+    }
   }
 }
