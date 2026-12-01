@@ -25,6 +25,8 @@ import com.grahambartley.nightborn.client.structure.NearbyStructure;
 import com.grahambartley.nightborn.client.structure.StructureAmbiencePlayer;
 import com.grahambartley.nightborn.client.thrall.ThrallRenderer;
 import com.grahambartley.nightborn.client.wheel.WheelDialogue;
+import com.grahambartley.nightborn.client.wound.RigBodies;
+import com.grahambartley.nightborn.client.wound.SeveredPieces;
 import com.grahambartley.nightborn.clothing.ClothingRenderProviders;
 import com.grahambartley.nightborn.coffin.CoffinBlockEntity;
 import com.grahambartley.nightborn.coffin.Coffins;
@@ -109,6 +111,8 @@ public class NightbornClient implements ClientModInitializer {
         new GeoBlockItemRenderer<>(
             DecorBlocks.GRAMOPHONE, GramophoneRenderer::new, GramophoneBlockEntity::new));
     SplatterModels.register();
+    RigBodies.register();
+    SeveredPieces.register();
     Coffins.all()
         .forEach(
             block ->
