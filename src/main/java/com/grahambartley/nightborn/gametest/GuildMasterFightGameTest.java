@@ -113,7 +113,7 @@ public class GuildMasterFightGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 5)
-  public void aGuildMasterBreaksOffAnOathToAnswerABlow(final TestContext context) {
+  public void aGuildMasterIsNotHurtOrTurnedAsideDuringAnOath(final TestContext context) {
     final GuildMasterEntity master = master(context);
     final ZombieEntity zombie = context.spawnEntity(EntityType.ZOMBIE, new BlockPos(4, 2, 4));
     zombie.setAiDisabled(true);
@@ -127,13 +127,13 @@ public class GuildMasterFightGameTest implements FabricGameTest {
               "the human swears the oath");
           context.assertTrue(
               master.getOffHandStack().isOf(GearItems.GOLD_CRUCIFIX), "he raises the crucifix");
+          final float health = master.getHealth();
           master.damage(context.getWorld().getDamageSources().mobAttack(zombie), 1.0F);
-          final GuildRevengeGoal revenge = new GuildRevengeGoal(master);
-          context.assertTrue(revenge.canStart(), "a blow during the oath is answered");
-          revenge.start();
-          context.assertTrue(master.getTarget() == zombie, "he turns on the zombie");
-          context.assertFalse(
-              master.getOffHandStack().isOf(GearItems.GOLD_CRUCIFIX), "and lowers the crucifix");
+          context.assertEquals(master.getHealth(), health, "a blow during the oath does not land");
+          master.setTarget(zombie);
+          context.assertTrue(master.getTarget() == null, "and he does not turn on the zombie");
+          context.assertTrue(
+              master.getOffHandStack().isOf(GearItems.GOLD_CRUCIFIX), "the crucifix stays raised");
           TestPlayers.finish(context, human);
         });
   }

@@ -117,9 +117,12 @@ public final class Moments {
             cameraTicks,
             cardTicks);
     MomentAttachment.set(player, state);
-    RUNS.begin(player.getUuid(), officiant, landed);
+    final MomentRuns.Run run = RUNS.begin(player.getUuid(), officiant, landed);
     hold(player, true);
     pin(player, state);
+    for (final MomentBeat beat : MomentSchedule.due(script.beats(), 0, cameraTicks)) {
+      perform(player, moment, beat, Optional.of(run));
+    }
     return state;
   }
 
@@ -164,8 +167,11 @@ public final class Moments {
     }
     hold(player, true);
     pin(player, state);
-    for (final MomentBeat beat : MomentSchedule.due(script.beats(), elapsed, state.cameraTicks())) {
-      perform(player, state.moment(), beat, run);
+    if (elapsed > 0) {
+      for (final MomentBeat beat :
+          MomentSchedule.due(script.beats(), elapsed, state.cameraTicks())) {
+        perform(player, state.moment(), beat, run);
+      }
     }
     if (elapsed >= state.cameraTicks()) {
       run.ifPresent(MomentRuns.Run::land);

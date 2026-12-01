@@ -25,6 +25,7 @@ import net.minecraft.util.math.BlockPos;
 public class JournalGameTest implements FabricGameTest {
 
   private static final String ARENA = "nightborn:vampire_arena";
+  private static final int OATH_RISE_TICKS = 240;
   private static final BlockPos FONT = new BlockPos(3, 2, 3);
 
   private static int journals(final ServerPlayerEntity player, final Journal journal) {
@@ -38,7 +39,7 @@ public class JournalGameTest implements FabricGameTest {
     return master;
   }
 
-  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
+  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + OATH_RISE_TICKS + 20)
   public void swearingTheOathHandsAHunterTheirJournalAndLeavesTheHandFree(
       final TestContext context) {
     final GuildMasterEntity master = guildMaster(context);
@@ -51,6 +52,12 @@ public class JournalGameTest implements FabricGameTest {
           context.assertTrue(
               WheelUse.pick(human, master, GuildOathOrder.ID, WheelEntry.NO_ARGUMENT),
               "the human swears the oath");
+          context.assertEquals(
+              journals(human, Journal.HUNTER), 0, "the journal waits for the rise");
+        });
+    context.runAtTick(
+        TestPlayers.READY + OATH_RISE_TICKS + 2,
+        () -> {
           context.assertEquals(journals(human, Journal.HUNTER), 1, "the oath gives the journal");
           context.assertTrue(human.getMainHandStack().isEmpty(), "the hand stays free");
           TestPlayers.finish(context, human);
