@@ -2,6 +2,8 @@ package com.grahambartley.nightborn.mixin.client;
 
 import com.grahambartley.nightborn.client.wound.LostPartBones;
 import com.grahambartley.nightborn.dismember.Dismemberment;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
@@ -11,6 +13,7 @@ import net.minecraft.item.Item;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -30,6 +33,8 @@ abstract class GeoArmorRendererMixin {
   @Shadow protected GeoBone leftBoot;
   @Shadow protected Entity currentEntity;
 
+  @Unique private List<GeoBone> nightborn$hidden = new ArrayList<>();
+
   @Inject(method = "preRender", at = @At("TAIL"))
   private void nightborn$hideLostParts(
       final MatrixStack poseStack,
@@ -44,15 +49,31 @@ abstract class GeoArmorRendererMixin {
       final int colour,
       final CallbackInfo ci) {
     if (currentEntity instanceof LivingEntity living) {
-      LostPartBones.hide(
-          Dismemberment.state(living),
-          head,
-          rightArm,
-          leftArm,
-          rightLeg,
-          leftLeg,
-          rightBoot,
-          leftBoot);
+      LostPartBones.show(nightborn$hidden);
+      nightborn$hidden =
+          LostPartBones.hide(
+              Dismemberment.state(living),
+              head,
+              rightArm,
+              leftArm,
+              rightLeg,
+              leftLeg,
+              rightBoot,
+              leftBoot);
     }
+  }
+
+  @Inject(
+      method =
+          "render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumer;III)V",
+      at = @At("TAIL"))
+  private void nightborn$showLostParts(
+      final MatrixStack poseStack,
+      @Nullable final VertexConsumer buffer,
+      final int packedLight,
+      final int packedOverlay,
+      final int colour,
+      final CallbackInfo ci) {
+    LostPartBones.show(nightborn$hidden);
   }
 }

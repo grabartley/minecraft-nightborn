@@ -23,8 +23,8 @@ class LostPartBonesTest {
     return bones;
   }
 
-  private static void hide(final BodyState body, final Map<String, GeoBone> bones) {
-    LostPartBones.hide(
+  private static List<GeoBone> hide(final BodyState body, final Map<String, GeoBone> bones) {
+    return LostPartBones.hide(
         body,
         bones.get("head"),
         bones.get("right_arm"),
@@ -46,15 +46,31 @@ class LostPartBonesTest {
   @DisplayName("worn pieces on a lost part are hidden, and only those")
   void hides(final BodyPart lost, final String hidden) {
     final Map<String, GeoBone> bones = bones();
-    hide(BodyState.WHOLE.cut(lost, 0L, 0), bones);
+    final List<GeoBone> changed = hide(BodyState.WHOLE.cut(lost, 0L, 0), bones);
     final List<String> gone = List.of(hidden.split(" "));
     bones.forEach((name, bone) -> assertEquals(gone.contains(name), bone.isHidden(), name));
+    assertEquals(gone.size(), changed.size());
+    LostPartBones.show(changed);
+    bones.forEach((name, bone) -> assertEquals(false, bone.isHidden(), name));
+  }
+
+  @ParameterizedTest(name = "lost {0}, already hidden")
+  @CsvSource({"HEAD, head", "RIGHT_LEG, right_boot"})
+  @DisplayName("a bone the armour had already hidden is left hidden after the body is drawn")
+  void keepsOwnHiding(final BodyPart lost, final String already) {
+    final Map<String, GeoBone> bones = bones();
+    bones.get(already).setHidden(true);
+    LostPartBones.show(hide(BodyState.WHOLE.cut(lost, 0L, 0), bones));
+    bones.forEach((name, bone) -> assertEquals(name.equals(already), bone.isHidden(), name));
   }
 
   @ParameterizedTest(name = "{0} missing from the armour")
   @EnumSource(BodyPart.class)
   @DisplayName("an armour piece with no bone for the part is left alone")
   void missingBones(final BodyPart lost) {
-    LostPartBones.hide(BodyState.WHOLE.cut(lost, 0L, 0), null, null, null, null, null, null, null);
+    assertEquals(
+        List.of(),
+        LostPartBones.hide(
+            BodyState.WHOLE.cut(lost, 0L, 0), null, null, null, null, null, null, null));
   }
 }

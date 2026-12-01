@@ -29,4 +29,18 @@ class RigPartTest {
             "left_leg_cut");
     assertEquals(expected, part.names(bone));
   }
+
+  @ParameterizedTest(name = "bone {0}, inside the cut {1}: {2}")
+  @CsvSource({
+    "left_leg_cut, false, true",
+    "left_leg_cut_end, true, true",
+    "left_leg, false, false",
+    "armor_left_leg, false, false"
+  })
+  @DisplayName("the cut bone and everything inside it make up the cut end of a severed piece")
+  void cutEnd(final String bone, final boolean inside, final boolean expected) {
+    final RigPart part =
+        new RigPart("left_leg", Optional.empty(), "left_leg_wound", "left_leg_cut");
+    assertEquals(expected, part.cutEnd(bone, inside));
+  }
 }

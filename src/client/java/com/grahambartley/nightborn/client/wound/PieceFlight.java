@@ -14,6 +14,7 @@ public record PieceFlight(
 
   static final double GRAVITY = 0.04;
   static final double DRAG = 0.98;
+  static final double SETTLED = 1.0e-3;
   static final float LYING = 90.0F;
 
   public static PieceFlight thrown(
@@ -22,14 +23,21 @@ public record PieceFlight(
   }
 
   public PieceFlight step(
-      final OptionalDouble floor, final boolean blockedX, final boolean blockedZ) {
+      final OptionalDouble floor,
+      final boolean blockedX,
+      final boolean blockedUp,
+      final boolean blockedZ) {
     if (landed) {
-      return this;
+      return floor.isPresent() && floor.getAsDouble() >= pos.y - SETTLED
+          ? this
+          : new PieceFlight(pos, Vec3d.ZERO, pitch, roll, 0.0F, 0.0F, false)
+              .step(floor, blockedX, blockedUp, blockedZ);
     }
+    final double rise = velocity.y > 0.0 && blockedUp ? 0.0 : velocity.y;
     final Vec3d moved =
         new Vec3d(
             blockedX ? 0.0 : velocity.x * DRAG,
-            (velocity.y - GRAVITY) * DRAG,
+            (rise - GRAVITY) * DRAG,
             blockedZ ? 0.0 : velocity.z * DRAG);
     final Vec3d next = pos.add(moved);
     if (floor.isPresent() && moved.y <= 0.0 && next.y <= floor.getAsDouble()) {

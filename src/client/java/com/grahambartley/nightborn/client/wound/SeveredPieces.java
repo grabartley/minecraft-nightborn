@@ -1,12 +1,14 @@
 package com.grahambartley.nightborn.client.wound;
 
-import com.grahambartley.nightborn.client.gore.BloodSpray;
+import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.client.gore.WoundBleeds;
+import com.grahambartley.nightborn.client.sight.UnseenBodies;
 import com.grahambartley.nightborn.client.state.ClientStateService;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.BodyState;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.WoundSite;
+import com.grahambartley.nightborn.occult.MistForm;
 import com.grahambartley.nightborn.particle.DecalSurface;
 import com.grahambartley.nightborn.render.RigArmorLayer;
 import com.grahambartley.nightborn.smoke.SmokeParticles;
@@ -39,13 +41,8 @@ public final class SeveredPieces {
 
   static final int LIMIT = 24;
   static final double WATCH_RANGE = 64.0;
-  static final double THROW_SPEED = 0.18;
-  static final double THROW_LIFT = 0.14;
   static final float SPIN = 24.0F;
   static final long BLOW_TICKS = 10L;
-  static final float PLAYER_HEIGHT = 1.8F;
-  static final float PLAYER_DRAW_SCALE = 0.9375F;
-  static final double LOWEST_FALL = 64.0;
 
   private record Blow(float yaw, long at) {}
 
@@ -92,7 +89,7 @@ public final class SeveredPieces {
       }
       final BodyState body = Dismemberment.state(living);
       final BodyState before = SEEN.get(living.getId());
-      if (body.whole() && before == null) {
+      if (body.whole()) {
         continue;
       }
       present.add(living.getId());
@@ -110,7 +107,12 @@ public final class SeveredPieces {
       final ClientWorld world, final LivingEntity living, final BodyPart part, final long now) {
     final Optional<WoundLook> look = WoundLook.ofPiece(ClientStateService.current().gore());
     final Optional<RigSource> source = RigSource.of(living);
-    if (look.isEmpty() || source.isEmpty() || living.isInvisible()) {
+    if (source.isEmpty()
+        || !PieceThrow.thrown(
+            look.isPresent(),
+            living.isInvisible(),
+            UnseenBodies.bodyHidden(living),
+            BatForm.isBat(living) || MistForm.on(living))) {
       return;
     }
     final BakedGeoModel model = GeckoLibCache.getBakedModels().get(source.get().geo());
@@ -124,14 +126,10 @@ public final class SeveredPieces {
     final Random random = world.random;
     final Blow blow = BLOWS.get(living.getId());
     final Vec3d out =
-        blow != null
-            ? BloodSpray.velocity(blow.yaw(), THROW_SPEED, THROW_LIFT)
-            : WoundSite.outward(part, living.bodyYaw)
-                .multiply(1.0, 0.0, 1.0)
-                .normalize()
-                .multiply(THROW_SPEED)
-                .add(0.0, THROW_LIFT, 0.0);
-    final float scale = living.getHeight() / PLAYER_HEIGHT * PLAYER_DRAW_SCALE;
+        PieceThrow.velocity(
+            blow == null ? Float.NaN : blow.yaw(),
+            WoundSite.outward(part, living.bodyYaw),
+            living.getVelocity());
     PIECES.add(
         new SeveredPiece(
             source.get(),
@@ -139,11 +137,11 @@ public final class SeveredPieces {
             look.get(),
             Vampires.isVampire(living),
             living.bodyYaw,
-            scale,
+            PieceThrow.scale(living.getHeight()),
             PieceShape.of(bone.get(), b -> RigArmorLayer.anchor(b.getName())),
             PieceFlight.thrown(
                 WoundBleeds.site(world, living, part),
-                out.add(living.getVelocity()),
+                out,
                 (random.nextFloat() - 0.5F) * 2.0F * SPIN,
                 (random.nextFloat() - 0.5F) * 2.0F * SPIN)));
     while (PIECES.size() > LIMIT) {
@@ -158,27 +156,33 @@ public final class SeveredPieces {
       final PieceLife life = piece.life();
       final PieceFlight flight = piece.flight();
       final Vec3d at = flight.pos();
-      if (life.over()
-          || at.y < world.getBottomY() - LOWEST_FALL
-          || !world.getFluidState(BlockPos.ofFloored(at)).isEmpty()) {
+      if (PieceEnd.gone(
+          life, at.y, world.getBottomY(), !world.getFluidState(BlockPos.ofFloored(at)).isEmpty())) {
         pieces.remove();
         continue;
       }
       if (life.crumbling()) {
         crumble(world, at);
       }
-      final double rest = piece.shape().halfDepth() * piece.scale();
-      final OptionalDouble floor =
-          DecalSurface.floorBelow(world, at, 2)
-              .map(ground -> OptionalDouble.of(ground.y + rest))
-              .orElse(OptionalDouble.empty());
       final Vec3d step = flight.velocity();
+      final OptionalDouble floor =
+          DecalSurface.floorBelow(world, at.subtract(0.0, rest(piece), 0.0), 2)
+              .map(
+                  ground ->
+                      OptionalDouble.of(
+                          PieceEnd.rest(ground.y, piece.shape().halfDepth(), piece.scale())))
+              .orElse(OptionalDouble.empty());
       piece.advance(
           flight.step(
               floor,
               solid(world, at.add(step.x, 0.0, 0.0)),
+              solid(world, at.add(0.0, step.y + rest(piece), 0.0)),
               solid(world, at.add(0.0, 0.0, step.z))));
     }
+  }
+
+  private static double rest(final SeveredPiece piece) {
+    return piece.shape().halfDepth() * piece.scale();
   }
 
   private static boolean solid(final ClientWorld world, final Vec3d at) {

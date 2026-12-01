@@ -35,7 +35,7 @@ class SeveredPieceTest {
     PieceFlight previous = start;
     for (int i = 0; i < ticks; i++) {
       previous = piece.flight();
-      piece.advance(piece.flight().step(OptionalDouble.empty(), false, false));
+      piece.advance(piece.flight().step(OptionalDouble.empty(), false, false, false));
     }
     assertEquals(ticks, piece.age());
     assertSame(previous, piece.last());

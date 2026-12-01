@@ -5,7 +5,6 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.math.MatrixStack;
@@ -53,7 +52,7 @@ public final class SeveredPieceRenderer {
                       piece,
                       life,
                       bone,
-                      part.get().cut(),
+                      part.get(),
                       camera,
                       delta));
     }
@@ -66,7 +65,7 @@ public final class SeveredPieceRenderer {
       final SeveredPiece piece,
       final PieceLife life,
       final GeoBone bone,
-      final String cut,
+      final RigPart part,
       final Vec3d camera,
       final float delta) {
     final PieceFlight from = piece.last();
@@ -74,10 +73,8 @@ public final class SeveredPieceRenderer {
     final Vec3d at = from.pos().lerp(to.pos(), delta);
     final int light = WorldRenderer.getLightmapCoordinates(context.world(), BlockPos.ofFloored(at));
     final int colour = ColorHelper.Argb.withAlpha(MathHelper.floor(life.alpha() * 255.0F), -1);
-    final VertexConsumer skin =
-        consumers.getBuffer(RenderLayer.getEntityTranslucent(piece.source().texture()));
-    final VertexConsumer wound =
-        consumers.getBuffer(RenderLayer.getEntityTranslucent(piece.look().texture()));
+    final RenderLayer skin = RenderLayer.getEntityTranslucent(piece.source().texture());
+    final RenderLayer wound = RenderLayer.getEntityTranslucent(piece.look().texture());
     stack.push();
     stack.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
     stack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - piece.yaw()));
@@ -89,28 +86,37 @@ public final class SeveredPieceRenderer {
     stack.scale(scale, scale, scale);
     stack.translate(
         -piece.shape().centre().x(), -piece.shape().centre().y(), -piece.shape().centre().z());
-    walk(stack, bone, cut, false, skin, wound, light, colour);
+    walk(stack, consumers, bone, part, false, skin, wound, light, colour);
     stack.pop();
   }
 
   private static void walk(
       final MatrixStack stack,
+      final VertexConsumerProvider consumers,
       final GeoBone bone,
-      final String cut,
+      final RigPart part,
       final boolean inCut,
-      final VertexConsumer skin,
-      final VertexConsumer wound,
+      final RenderLayer skin,
+      final RenderLayer wound,
       final int light,
       final int colour) {
     if (RigArmorLayer.anchor(bone.getName())) {
       return;
     }
-    final boolean cutEnd = inCut || bone.getName().equals(cut);
+    final boolean cutEnd = part.cutEnd(bone.getName(), inCut);
     stack.push();
     rest(stack, bone);
-    GeoCubes.draw(stack, bone, cutEnd ? wound : skin, light, OverlayTexture.DEFAULT_UV, colour);
+    if (!bone.getCubes().isEmpty()) {
+      GeoCubes.draw(
+          stack,
+          bone,
+          consumers.getBuffer(cutEnd ? wound : skin),
+          light,
+          OverlayTexture.DEFAULT_UV,
+          colour);
+    }
     for (final GeoBone child : bone.getChildBones()) {
-      walk(stack, child, cut, cutEnd, skin, wound, light, colour);
+      walk(stack, consumers, child, part, cutEnd, skin, wound, light, colour);
     }
     stack.pop();
   }

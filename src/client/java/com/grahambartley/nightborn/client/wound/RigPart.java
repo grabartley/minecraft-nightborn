@@ -23,4 +23,8 @@ public record RigPart(String bone, Optional<String> stump, String wound, String 
         || cut.equals(name)
         || stump.filter(name::equals).isPresent();
   }
+
+  public boolean cutEnd(final String bone, final boolean insideCut) {
+    return insideCut || cut.equals(bone);
+  }
 }
