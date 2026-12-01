@@ -1,0 +1,10 @@
+{
+  "strike_bonus": 2.0,
+  "sworn_price": 24,
+  "unsworn_price": 40,
+  "camp_fit_chance": 0.5,
+  "spawn_chance": {
+    "nightborn:veteran": 0.1,
+    "nightborn:master": 0.25
+  }
+}

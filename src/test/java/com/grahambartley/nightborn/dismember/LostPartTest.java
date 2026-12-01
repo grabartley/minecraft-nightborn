@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.dismember;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class LostPartTest {
 
@@ -51,6 +53,17 @@ class LostPartTest {
     assertEquals(
         new LostPart(LimbCondition.MISSING, 77L, 400, Optional.empty()),
         LostPart.missing(77L, 400));
+  }
+
+  @ParameterizedTest(name = "fitted at {0}")
+  @ValueSource(longs = {0L, 100L, 24000L})
+  @DisplayName("a fitted silver limb is replaced from that tick and never bleeds")
+  void replaced(final long now) {
+    final LostPart part = LostPart.replaced(now);
+    assertEquals(LimbCondition.REPLACED, part.condition());
+    assertEquals(now, part.lostAt());
+    assertFalse(part.bleeding(now));
+    assertTrue(part.regrow().isEmpty());
   }
 
   @ParameterizedTest(name = "{0}, lost at 100 for {1} ticks, now {2}: bleeding {3}")

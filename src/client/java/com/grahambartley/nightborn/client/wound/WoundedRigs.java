@@ -8,6 +8,8 @@ import com.grahambartley.nightborn.dismember.RegrowStageData;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -15,6 +17,7 @@ import software.bernie.geckolib.cache.object.GeoBone;
 public final class WoundedRigs {
 
   private static Set<BodyPart> woundParts = null;
+  private static Set<BodyPart> silverParts = null;
 
   private WoundedRigs() {}
 
@@ -23,7 +26,27 @@ public final class WoundedRigs {
     if (woundParts != null) {
       return RigBoneRule.wound(body, woundParts, bone.getName());
     }
-    return RigBoneRule.body(body, missing(entity), bone.getName());
+    if (silverParts != null) {
+      return RigBoneRule.silver(body, silverParts, bone.getName());
+    }
+    return RigBoneRule.body(body, missing(entity), replaced(entity), bone.getName());
+  }
+
+  public static boolean drawsSilver(
+      final Identifier geo,
+      final GeoBone bone,
+      final MatrixStack stack,
+      final VertexConsumer buffer,
+      final int light,
+      final int overlay) {
+    if (silverParts == null) {
+      return false;
+    }
+    RigBodies.of(geo)
+        .owner(bone.getName())
+        .flatMap(owner -> SilverLimbModel.bone(owner.getValue().silverBone(owner.getKey())))
+        .ifPresent(silver -> SilverLimbModel.drawAt(stack, bone, silver, buffer, light, overlay));
+    return true;
   }
 
   public static boolean drawsCubes(
@@ -33,6 +56,10 @@ public final class WoundedRigs {
 
   public static Set<BodyPart> missing(final LivingEntity entity) {
     return entity == null ? Set.of() : Dismemberment.state(entity).missingParts();
+  }
+
+  public static Set<BodyPart> replaced(final LivingEntity entity) {
+    return entity == null ? Set.of() : Dismemberment.state(entity).replacedParts();
   }
 
   public static Map<WoundLook, Set<BodyPart>> looks(final LivingEntity entity) {
@@ -46,6 +73,15 @@ public final class WoundedRigs {
         Vampires.isVampire(entity),
         RegrowStageData.stages(entity.getWorld().getRegistryManager()),
         ClientStateService.current().gore());
+  }
+
+  public static void inSilverPass(final Set<BodyPart> parts, final Runnable draw) {
+    silverParts = parts;
+    try {
+      draw.run();
+    } finally {
+      silverParts = null;
+    }
   }
 
   public static void inWoundPass(final Set<BodyPart> parts, final Runnable draw) {

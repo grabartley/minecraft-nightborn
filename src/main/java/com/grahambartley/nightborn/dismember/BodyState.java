@@ -58,6 +58,10 @@ public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt) {
     return condition(part) == LimbCondition.MISSING;
   }
 
+  public boolean replaced(final BodyPart part) {
+    return condition(part) == LimbCondition.REPLACED;
+  }
+
   public boolean cutRecently(final long now, final long cooldownTicks) {
     return now - lastCutAt < cooldownTicks;
   }
@@ -67,6 +71,25 @@ public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt) {
     next.putAll(parts);
     next.put(part, LostPart.missing(now, bleedTicks));
     return new BodyState(next, now);
+  }
+
+  public BodyState fit(final BodyPart part, final long now) {
+    return with(part, LostPart.replaced(now));
+  }
+
+  public BodyState takeOff(final BodyPart part, final long now) {
+    return with(part, LostPart.missing(now, 0));
+  }
+
+  public BodyState heal(final BodyPart part) {
+    return with(part, new LostPart(LimbCondition.WHOLE, lastCutAt, 0, Optional.empty()));
+  }
+
+  private BodyState with(final BodyPart part, final LostPart lost) {
+    final Map<BodyPart, LostPart> next = new EnumMap<>(BodyPart.class);
+    next.putAll(parts);
+    next.put(part, lost);
+    return new BodyState(next, lastCutAt);
   }
 
   public List<BodyPart> openWounds(final long now) {
@@ -105,6 +128,12 @@ public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt) {
   public Set<BodyPart> missingParts() {
     return Arrays.stream(BodyPart.values())
         .filter(this::missing)
+        .collect(Collectors.toCollection(() -> EnumSet.noneOf(BodyPart.class)));
+  }
+
+  public Set<BodyPart> replacedParts() {
+    return Arrays.stream(BodyPart.values())
+        .filter(this::replaced)
         .collect(Collectors.toCollection(() -> EnumSet.noneOf(BodyPart.class)));
   }
 

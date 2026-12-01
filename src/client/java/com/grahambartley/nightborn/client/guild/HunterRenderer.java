@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.client.guild;
 
 import com.grahambartley.nightborn.client.wound.DrawScale;
 import com.grahambartley.nightborn.client.wound.PieceScale;
+import com.grahambartley.nightborn.client.wound.SilverLimbLayer;
 import com.grahambartley.nightborn.client.wound.WoundLayer;
 import com.grahambartley.nightborn.client.wound.WoundedRigs;
 import com.grahambartley.nightborn.guild.HunterLooking;
@@ -14,6 +15,7 @@ import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.Identifier;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
@@ -30,6 +32,7 @@ public class HunterRenderer<T extends LivingEntity & GeoEntity & HunterLooking>
     withScale(VILLAGER_SCALE);
     addRenderLayer(new HandItemGeoLayer<>(this));
     addRenderLayer(new WoundLayer<>(this, this::getAnimatable));
+    addRenderLayer(new SilverLimbLayer<>(this, this::getAnimatable));
   }
 
   @Override
@@ -79,8 +82,9 @@ public class HunterRenderer<T extends LivingEntity & GeoEntity & HunterLooking>
       final int packedLight,
       final int packedOverlay,
       final int colour) {
-    if (WoundedRigs.drawsCubes(
-        getAnimatable(), getGeoModel().getModelResource(getAnimatable()), bone)) {
+    final Identifier geo = getGeoModel().getModelResource(getAnimatable());
+    if (WoundedRigs.drawsCubes(getAnimatable(), geo, bone)
+        && !WoundedRigs.drawsSilver(geo, bone, poseStack, buffer, packedLight, packedOverlay)) {
       super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
     }
   }

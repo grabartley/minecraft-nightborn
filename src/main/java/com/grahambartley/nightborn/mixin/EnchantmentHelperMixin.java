@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.mixin;
 
 import com.grahambartley.nightborn.coating.Coatings;
+import com.grahambartley.nightborn.dismember.SilverLimbs;
 import com.grahambartley.nightborn.faith.Kindling;
 import com.grahambartley.nightborn.gear.VampireBane;
 import com.grahambartley.nightborn.guild.KitDamage;
@@ -32,7 +33,8 @@ abstract class EnchantmentHelperMixin {
             target,
             VampireBane.strike(
                     stack, target, cir.getReturnValueF() + KitDamage.strike(source, target))
-                + Kindling.strike(stack, target)));
+                + Kindling.strike(stack, target)
+                + SilverLimbs.strikeBonus(source, stack, target)));
   }
 
   @Inject(method = "getAmmoUse", at = @At("RETURN"), cancellable = true)

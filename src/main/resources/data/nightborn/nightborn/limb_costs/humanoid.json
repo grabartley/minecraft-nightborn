@@ -6,5 +6,11 @@
   },
   "main_arm": {
     "attack_speed": -0.25
+  },
+  "silver_leg": {
+    "movement_speed": -0.15
+  },
+  "silver_arm": {
+    "attack_speed": -0.15
   }
 }

@@ -20,6 +20,12 @@ public final class LimbLosses {
     } else if (!HandRules.bothArms(body)) {
       losses.add(LimbLoss.OFF_ARM);
     }
+    if (!flying && (body.replaced(BodyPart.RIGHT_LEG) || body.replaced(BodyPart.LEFT_LEG))) {
+      losses.add(LimbLoss.SILVER_LEG);
+    }
+    if (body.replaced(BodyPart.arm(HandRules.mainArm(natural, body)))) {
+      losses.add(LimbLoss.SILVER_ARM);
+    }
     return losses;
   }
 }

@@ -20,6 +20,10 @@
     {
       "type": "patchouli:text",
       "text": "nightborn.journal.hunter.stakes_and_silver.2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "nightborn.journal.hunter.stakes_and_silver.3"
     }
   ]
 }

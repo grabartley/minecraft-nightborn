@@ -2,13 +2,21 @@ package com.grahambartley.nightborn.mixin.client;
 
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.client.anim.PlayerClips;
+import com.grahambartley.nightborn.client.wound.PlayerSilverLimbFeature;
+import com.grahambartley.nightborn.client.wound.SilverLimbModel;
+import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.occult.MistForm;
 import com.grahambartley.nightborn.render.BatFormRenderers;
 import com.grahambartley.nightborn.render.LostLimbs;
 import com.grahambartley.nightborn.render.MistFormRenderer;
 import com.grahambartley.nightborn.render.PlayerRigRenderer;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
@@ -62,6 +70,40 @@ abstract class PlayerEntityRendererMixin {
   @Inject(method = "setModelPose", at = @At("TAIL"))
   private void nightborn$hideLostLimbs(
       final AbstractClientPlayerEntity player, final CallbackInfo ci) {
-    LostLimbs.hide(((PlayerEntityRenderer) (Object) this).getModel(), Dismemberment.state(player));
+    LostLimbs.hideNotWhole(
+        ((PlayerEntityRenderer) (Object) this).getModel(), Dismemberment.state(player));
+  }
+
+  @WrapOperation(
+      method = "renderArm",
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lnet/minecraft/client/model/ModelPart;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumer;II)V",
+              ordinal = 0))
+  private void nightborn$silverArmInFirstPerson(
+      final ModelPart arm,
+      final MatrixStack matrices,
+      final VertexConsumer buffer,
+      final int light,
+      final int overlay,
+      final Operation<Void> original,
+      @Local(argsOnly = true) final VertexConsumerProvider vertexConsumers,
+      @Local(argsOnly = true) final AbstractClientPlayerEntity player) {
+    final BodyPart part =
+        BodyPart.arm(arm == ((PlayerEntityRenderer) (Object) this).getModel().rightArm);
+    if (Dismemberment.state(player).replaced(part)) {
+      PlayerSilverLimbFeature.draw(
+          matrices,
+          vertexConsumers.getBuffer(SilverLimbModel.layer()),
+          player,
+          part,
+          arm,
+          light,
+          overlay);
+    } else {
+      original.call(arm, matrices, buffer, light, overlay);
+    }
   }
 }

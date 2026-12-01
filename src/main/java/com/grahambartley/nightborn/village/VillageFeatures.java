@@ -11,5 +11,6 @@ public final class VillageFeatures {
     WitnessReports.register();
     VillageWatch.register();
     UseEntityCallback.EVENT.register(TradeRefusal::onUse);
+    ClericMending.register();
   }
 }

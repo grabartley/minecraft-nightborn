@@ -19,13 +19,14 @@ class RigBoneRuleTest {
       new RigBody(
           Map.of(
               BodyPart.HEAD,
-              new RigPart("head", Optional.empty(), "head_wound", "head_cut"),
+              new RigPart("head", Optional.empty(), "head_wound", "head_cut", Optional.empty()),
               BodyPart.RIGHT_ARM,
               new RigPart(
                   "right_arm",
                   Optional.of("right_arm_stump"),
                   "right_arm_wound",
-                  "right_arm_cut")));
+                  "right_arm_cut",
+                  Optional.empty())));
 
   private static Set<BodyPart> parts(final String names) {
     return names.isBlank()
@@ -35,27 +36,48 @@ class RigBoneRuleTest {
             .collect(Collectors.toCollection(() -> EnumSet.noneOf(BodyPart.class)));
   }
 
-  @ParameterizedTest(name = "lost [{0}], bone {1}: {2}")
+  @ParameterizedTest(name = "lost [{0}], silver [{1}], bone {2}: {3}")
   @CsvSource({
-    "'', body, ALL",
-    "'', right_arm, ALL",
-    "'', right_arm_stump, SKIP",
-    "'', right_arm_wound, SKIP",
-    "'', right_arm_cut, SKIP",
-    "'', head_cut, SKIP",
-    "RIGHT_ARM, right_arm, SKIP",
-    "RIGHT_ARM, right_arm_stump, ALL",
-    "RIGHT_ARM, right_arm_wound, SKIP",
-    "RIGHT_ARM, right_arm_cut, SKIP",
-    "RIGHT_ARM, head, ALL",
-    "HEAD, head, SKIP",
-    "HEAD, head_wound, SKIP",
-    "HEAD RIGHT_ARM, armor_body, ALL"
+    "'', '', body, ALL",
+    "'', '', right_arm, ALL",
+    "'', '', right_arm_stump, SKIP",
+    "'', '', right_arm_wound, SKIP",
+    "'', '', right_arm_cut, SKIP",
+    "'', '', head_cut, SKIP",
+    "RIGHT_ARM, '', right_arm, SKIP",
+    "RIGHT_ARM, '', right_arm_stump, ALL",
+    "RIGHT_ARM, '', right_arm_wound, SKIP",
+    "RIGHT_ARM, '', right_arm_cut, SKIP",
+    "RIGHT_ARM, '', head, ALL",
+    "HEAD, '', head, SKIP",
+    "HEAD, '', head_wound, SKIP",
+    "HEAD RIGHT_ARM, '', armor_body, ALL",
+    "'', RIGHT_ARM, right_arm, CHILDREN",
+    "'', RIGHT_ARM, right_arm_stump, SKIP",
+    "'', RIGHT_ARM, right_arm_wound, SKIP",
+    "'', RIGHT_ARM, head, ALL"
   })
   @DisplayName(
-      "the body pass hides lost parts and every wound piece, and shows a lost part's" + " stump")
-  void body(final String lost, final String bone, final RigDraw expected) {
-    assertEquals(expected, RigBoneRule.body(BODY, parts(lost), bone));
+      "the body pass hides lost parts and every wound piece, shows a lost part's stump, and"
+          + " keeps only the children of a silver part")
+  void body(final String lost, final String silver, final String bone, final RigDraw expected) {
+    assertEquals(expected, RigBoneRule.body(BODY, parts(lost), parts(silver), bone));
+  }
+
+  @ParameterizedTest(name = "drawing [{0}], bone {1}: {2}")
+  @CsvSource({
+    "RIGHT_ARM, right_arm, ALL",
+    "RIGHT_ARM, right_arm_stump, SKIP",
+    "RIGHT_ARM, right_arm_wound, SKIP",
+    "RIGHT_ARM, right_arm_cut, SKIP",
+    "RIGHT_ARM, head, CHILDREN",
+    "RIGHT_ARM, body, CHILDREN",
+    "RIGHT_ARM, item_right, CHILDREN",
+    "'', right_arm, CHILDREN"
+  })
+  @DisplayName("the silver pass draws only the bones of the silver parts it was given")
+  void silver(final String drawn, final String bone, final RigDraw expected) {
+    assertEquals(expected, RigBoneRule.silver(BODY, parts(drawn), bone));
   }
 
   @ParameterizedTest(name = "drawing [{0}], bone {1}: {2}")

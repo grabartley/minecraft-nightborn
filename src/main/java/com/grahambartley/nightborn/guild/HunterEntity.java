@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.boss.BossWard;
 import com.grahambartley.nightborn.boss.SwornAlly;
+import com.grahambartley.nightborn.dismember.SilverLimbs;
 import com.grahambartley.nightborn.guild.build.GrowingHunter;
 import com.grahambartley.nightborn.guild.build.HunterBuildTicker;
 import com.grahambartley.nightborn.guild.build.HunterBuilds;
@@ -305,6 +306,7 @@ public class HunterEntity extends PathAwareEntity
     if (!hasPositionTarget()) {
       settle();
     }
+    SilverLimbs.atCamp(this, this::refuge, CAMP_REACH);
     if (grows() && (building.tick(this, fixedRank(), heldKit()) || shownRank().isEmpty())) {
       showRank();
     }

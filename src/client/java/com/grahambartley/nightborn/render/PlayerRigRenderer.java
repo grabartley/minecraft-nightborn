@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.render;
 
 import com.grahambartley.nightborn.client.vomit.VomitFx;
+import com.grahambartley.nightborn.client.wound.SilverLimbLayer;
 import com.grahambartley.nightborn.client.wound.WoundLayer;
 import com.grahambartley.nightborn.client.wound.WoundedRigs;
 import com.grahambartley.nightborn.gear.StakedFall;
@@ -32,6 +33,7 @@ public final class PlayerRigRenderer
     addRenderLayer(new PlayerRigHeldItemsLayer(this));
     addRenderLayer(new RigArmorLayer<>(this, this::getCurrentEntity));
     addRenderLayer(new WoundLayer<>(this, this::getCurrentEntity));
+    addRenderLayer(new SilverLimbLayer<>(this, this::getCurrentEntity));
   }
 
   @Override
@@ -128,8 +130,9 @@ public final class PlayerRigRenderer
       final int packedLight,
       final int packedOverlay,
       final int colour) {
-    if (WoundedRigs.drawsCubes(
-        getCurrentEntity(), getGeoModel().getModelResource(getAnimatable()), bone)) {
+    final Identifier geo = getGeoModel().getModelResource(getAnimatable());
+    if (WoundedRigs.drawsCubes(getCurrentEntity(), geo, bone)
+        && !WoundedRigs.drawsSilver(geo, bone, poseStack, buffer, packedLight, packedOverlay)) {
       super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
     }
   }

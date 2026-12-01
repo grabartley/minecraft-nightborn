@@ -219,4 +219,48 @@ class BodyStateTest {
     assertEquals(legLost, body.legLost());
     assertEquals(limbsLost, body.limbsLost());
   }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = BodyPart.class,
+      names = {"RIGHT_ARM", "LEFT_ARM", "RIGHT_LEG", "LEFT_LEG"})
+  @DisplayName(
+      "fitting silver to a lost limb marks it replaced, not missing, and keeps the cut time")
+  void fit(final BodyPart part) {
+    final BodyState body = BodyState.WHOLE.cut(part, 40L, 100).fit(part, 300L);
+    assertTrue(body.replaced(part));
+    assertFalse(body.missing(part));
+    assertEquals(Set.of(part), body.replacedParts());
+    assertTrue(body.missingParts().isEmpty());
+    assertEquals(40L, body.lastCutAt());
+    assertFalse(body.bleeding(300L));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = BodyPart.class,
+      names = {"RIGHT_ARM", "LEFT_ARM", "RIGHT_LEG", "LEFT_LEG"})
+  @DisplayName("taking silver off leaves the limb missing again with no fresh wound")
+  void takeOff(final BodyPart part) {
+    final BodyState body = BodyState.WHOLE.fit(part, 10L).takeOff(part, 500L);
+    assertTrue(body.missing(part));
+    assertFalse(body.replaced(part));
+    assertFalse(body.bleeding(500L));
+    assertTrue(body.afterDeath().whole());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(BodyPart.class)
+  @DisplayName("healing a part makes it whole and leaves the others as they were")
+  void heal(final BodyPart part) {
+    BodyState body = BodyState.WHOLE;
+    for (final BodyPart each : BodyPart.values()) {
+      body = body.cut(each, 5L, 0);
+    }
+    final BodyState healed = body.heal(part);
+    for (final BodyPart other : BodyPart.values()) {
+      assertEquals(other != part, healed.missing(other), other.asString());
+    }
+    assertTrue(BodyState.WHOLE.cut(part, 1L, 0).heal(part).whole());
+  }
 }

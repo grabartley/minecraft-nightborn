@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.gear;
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.coating.CoatedStrikes;
 import com.grahambartley.nightborn.config.GearSettings;
+import com.grahambartley.nightborn.dismember.SilverLimbs;
 import com.grahambartley.nightborn.enchant.EnchantedValues;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
@@ -59,15 +60,28 @@ public final class VampireBane {
   }
 
   public static boolean isSilverBlow(final DamageSource source) {
-    return meleeWith(source, SILVER_WEAPONS) || ammo(source).isIn(SILVER_AMMO);
+    return silverBlow(
+        meleeWith(source, SILVER_WEAPONS),
+        ammo(source).isIn(SILVER_AMMO),
+        meleeBlow(source),
+        SilverLimbs.strikesWithSilver(source.getAttacker()));
+  }
+
+  public static boolean silverBlow(
+      final boolean silverWeapon,
+      final boolean silverAmmo,
+      final boolean melee,
+      final boolean silverArm) {
+    return silverWeapon || silverAmmo || melee && silverArm;
   }
 
   public static boolean meleeWith(final DamageSource source, final TagKey<Item> weapons) {
     final ItemStack weapon = source.getWeaponStack();
-    return source.isDirect()
-        && source.isIn(NightbornDamage.WEAPON_BLOWS)
-        && weapon != null
-        && weapon.isIn(weapons);
+    return meleeBlow(source) && weapon != null && weapon.isIn(weapons);
+  }
+
+  public static boolean meleeBlow(final DamageSource source) {
+    return source.isDirect() && source.isIn(NightbornDamage.WEAPON_BLOWS);
   }
 
   public static ItemStack ammo(final DamageSource source) {

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "X": {
+      "item": "nightborn:silver_ingot"
+    }
+  },
+  "pattern": [
+    "XL",
+    "X ",
+    "XL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "nightborn:silver_arm"
+  }
+}
