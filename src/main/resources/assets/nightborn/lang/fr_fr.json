@@ -740,7 +740,7 @@
   "nightborn.setting.combat.retreatLongestSeconds": "Retraite la plus longue",
   "nightborn.setting.combat.retreatLongestSeconds.tooltip": "La durée maximale, en secondes, de la retraite d'un vampire",
   "nightborn.setting.combat.retreatRestSeconds": "Repos après la retraite",
-  "nightborn.setting.combat.retreatRestSeconds.tooltip": "Combien de temps, en secondes, un vampire combat après une retraite avant de pouvoir battre en retraite à nouveau",
+  "nightborn.setting.combat.retreatRestSeconds.tooltip": "Combien de temps, en secondes, une créature combat après une retraite avant de pouvoir battre en retraite à nouveau",
   "nightborn.setting.combat.retreatDistance": "Distance de retraite",
   "nightborn.setting.combat.retreatDistance.tooltip": "Combien de blocs un vampire parcourt en battant en retraite",
   "nightborn.setting.combat.retreatSpeed": "Vitesse de retraite",

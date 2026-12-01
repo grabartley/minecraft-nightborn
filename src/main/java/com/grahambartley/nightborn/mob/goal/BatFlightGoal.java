@@ -55,9 +55,8 @@ public class BatFlightGoal extends Goal implements IntentGoal {
   public void tick() {
     final LivingEntity target = mob.getTarget();
     final Optional<BatFormPower> form = Powers.ownedBatForm(mob);
-    final boolean hunting = target != null && target.isAlive() && !fleeing();
-    final boolean chasing =
-        hunting && BatFormPower.chases(form, target.isAlive(), mob.distanceTo(target));
+    final boolean hunting = BatCourse.hunts(target != null && target.isAlive(), fleeing());
+    final boolean chasing = hunting && BatFormPower.chases(form, true, mob.distanceTo(target));
     final FormHold hold = hold();
     final Vec3d course = hold == null ? null : hold.course().orElse(null);
     final BatCourse next =

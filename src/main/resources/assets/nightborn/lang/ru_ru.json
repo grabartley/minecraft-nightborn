@@ -740,7 +740,7 @@
   "nightborn.setting.combat.retreatLongestSeconds": "Самое долгое отступление",
   "nightborn.setting.combat.retreatLongestSeconds.tooltip": "Наибольшее время, в секундах, которое вампир отступает",
   "nightborn.setting.combat.retreatRestSeconds": "Пауза после отступления",
-  "nightborn.setting.combat.retreatRestSeconds.tooltip": "Сколько секунд вампир сражается после отступления, прежде чем сможет отступить снова",
+  "nightborn.setting.combat.retreatRestSeconds.tooltip": "Сколько секунд существо сражается после отступления, прежде чем сможет отступить снова",
   "nightborn.setting.combat.retreatDistance": "Дальность отступления",
   "nightborn.setting.combat.retreatDistance.tooltip": "Сколько блоков вампир пробегает при отступлении",
   "nightborn.setting.combat.retreatSpeed": "Скорость отступления",

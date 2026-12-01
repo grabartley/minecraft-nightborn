@@ -740,7 +740,7 @@
   "nightborn.setting.combat.retreatLongestSeconds": "Retirada mais longa",
   "nightborn.setting.combat.retreatLongestSeconds.tooltip": "O tempo máximo, em segundos, que um vampiro passa recuando",
   "nightborn.setting.combat.retreatRestSeconds": "Pausa após a retirada",
-  "nightborn.setting.combat.retreatRestSeconds.tooltip": "Por quanto tempo, em segundos, um vampiro luta após recuar antes de poder recuar de novo",
+  "nightborn.setting.combat.retreatRestSeconds.tooltip": "Por quanto tempo, em segundos, uma criatura luta após recuar antes de poder recuar de novo",
   "nightborn.setting.combat.retreatDistance": "Distância da retirada",
   "nightborn.setting.combat.retreatDistance.tooltip": "Quantos blocos um vampiro corre ao recuar",
   "nightborn.setting.combat.retreatSpeed": "Velocidade da retirada",

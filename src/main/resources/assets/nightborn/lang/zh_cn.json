@@ -740,7 +740,7 @@
   "nightborn.setting.combat.retreatLongestSeconds": "最长撤退",
   "nightborn.setting.combat.retreatLongestSeconds.tooltip": "吸血鬼最长撤退时间（秒）",
   "nightborn.setting.combat.retreatRestSeconds": "撤退间歇",
-  "nightborn.setting.combat.retreatRestSeconds.tooltip": "吸血鬼撤退后需继续战斗多少秒才能再次撤退",
+  "nightborn.setting.combat.retreatRestSeconds.tooltip": "生物撤退后需继续战斗多少秒才能再次撤退",
   "nightborn.setting.combat.retreatDistance": "撤退距离",
   "nightborn.setting.combat.retreatDistance.tooltip": "吸血鬼撤退时奔跑的距离（格）",
   "nightborn.setting.combat.retreatSpeed": "撤退速度",

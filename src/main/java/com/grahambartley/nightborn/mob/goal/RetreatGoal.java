@@ -143,11 +143,11 @@ public class RetreatGoal extends Goal implements IntentGoal {
   private void move() {
     if (threat != null) {
       final Vec3d to = waypoint(threat);
-      if (to == null) {
-        blockedTicks++;
-      } else {
+      if (to != null
+          && mob.getNavigation().startMovingTo(to.x, to.y, to.z, Retreat.speed(settings()))) {
         blockedTicks = 0;
-        mob.getNavigation().startMovingTo(to.x, to.y, to.z, Retreat.speed(settings()));
+      } else {
+        blockedTicks++;
       }
     }
   }

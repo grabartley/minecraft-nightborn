@@ -740,7 +740,7 @@
   "nightborn.setting.combat.retreatLongestSeconds": "Longest Retreat",
   "nightborn.setting.combat.retreatLongestSeconds.tooltip": "The longest time, in seconds, a vampire mob falls back for",
   "nightborn.setting.combat.retreatRestSeconds": "Retreat Rest",
-  "nightborn.setting.combat.retreatRestSeconds.tooltip": "How long, in seconds, a vampire mob fights on after a retreat before it can fall back again",
+  "nightborn.setting.combat.retreatRestSeconds.tooltip": "How long, in seconds, a mob fights on after a retreat ends before it can fall back again",
   "nightborn.setting.combat.retreatDistance": "Retreat Distance",
   "nightborn.setting.combat.retreatDistance.tooltip": "How far, in blocks, a vampire mob runs when it falls back",
   "nightborn.setting.combat.retreatSpeed": "Retreat Speed",

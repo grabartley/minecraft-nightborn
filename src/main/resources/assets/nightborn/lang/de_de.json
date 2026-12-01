@@ -740,7 +740,7 @@
   "nightborn.setting.combat.retreatLongestSeconds": "Längster Rückzug",
   "nightborn.setting.combat.retreatLongestSeconds.tooltip": "Wie lange, in Sekunden, ein Vampir sich höchstens zurückzieht",
   "nightborn.setting.combat.retreatRestSeconds": "Pause nach Rückzug",
-  "nightborn.setting.combat.retreatRestSeconds.tooltip": "Wie lange, in Sekunden, ein Vampir nach einem Rückzug weiterkämpft, bevor er sich erneut zurückziehen kann",
+  "nightborn.setting.combat.retreatRestSeconds.tooltip": "Wie lange, in Sekunden, ein Mob nach einem Rückzug weiterkämpft, bevor er sich erneut zurückziehen kann",
   "nightborn.setting.combat.retreatDistance": "Rückzugsweite",
   "nightborn.setting.combat.retreatDistance.tooltip": "Wie weit, in Blöcken, ein Vampir beim Rückzug läuft",
   "nightborn.setting.combat.retreatSpeed": "Rückzugstempo",
