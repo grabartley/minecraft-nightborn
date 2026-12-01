@@ -24,14 +24,29 @@ import software.bernie.geckolib.renderer.GeoArmorRenderer;
 @Mixin(GeoArmorRenderer.class)
 abstract class GeoArmorRendererMixin {
 
-  @Shadow protected GeoBone head;
-  @Shadow protected GeoBone rightArm;
-  @Shadow protected GeoBone leftArm;
-  @Shadow protected GeoBone rightLeg;
-  @Shadow protected GeoBone leftLeg;
-  @Shadow protected GeoBone rightBoot;
-  @Shadow protected GeoBone leftBoot;
-  @Shadow protected Entity currentEntity;
+  @Shadow(remap = false)
+  protected GeoBone head;
+
+  @Shadow(remap = false)
+  protected GeoBone rightArm;
+
+  @Shadow(remap = false)
+  protected GeoBone leftArm;
+
+  @Shadow(remap = false)
+  protected GeoBone rightLeg;
+
+  @Shadow(remap = false)
+  protected GeoBone leftLeg;
+
+  @Shadow(remap = false)
+  protected GeoBone rightBoot;
+
+  @Shadow(remap = false)
+  protected GeoBone leftBoot;
+
+  @Shadow(remap = false)
+  protected Entity currentEntity;
 
   @Unique private List<GeoBone> nightborn$hidden = new ArrayList<>();
 
