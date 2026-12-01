@@ -78,7 +78,7 @@ final class FeedingInteraction {
       } else if (decision == BiteRules.Decision.STEADFAST) {
         vampire.sendMessage(Text.translatable("nightborn.feeding.steadfast"), true);
       } else if (decision == BiteRules.Decision.HEADLESS) {
-        vampire.sendMessage(Text.translatable("nightborn.feeding.headless"), true);
+        vampire.sendMessage(Text.translatable(Headless.NO_MOUTH), true);
       } else if (decision == BiteRules.Decision.GUARDED) {
         vampire.sendMessage(Text.translatable("nightborn.feeding.guarded"), true);
       }

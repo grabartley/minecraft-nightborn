@@ -8,6 +8,10 @@ public final class HeadlessRules {
     return body.missing(BodyPart.HEAD);
   }
 
+  public static boolean weakenedAtCap(final boolean downed, final boolean headless) {
+    return downed || headless;
+  }
+
   public static double downedShare(final boolean beheaded, final int beheadedPercent) {
     return beheaded ? beheadedPercent / 100.0 : 1.0;
   }
@@ -15,9 +19,5 @@ public final class HeadlessRules {
   public static boolean hears(
       final double distanceSquared, final int range, final boolean quiet, final boolean struckBy) {
     return distanceSquared <= (double) range * range && (struckBy || !quiet);
-  }
-
-  public static boolean overhears(final double distanceSquared, final int range) {
-    return distanceSquared <= (double) range * range;
   }
 }

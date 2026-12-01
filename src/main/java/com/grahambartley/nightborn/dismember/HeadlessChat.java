@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.dismember;
 
 import com.grahambartley.nightborn.server.ServerConfigService;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.minecraft.network.message.ChatVisibility;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 
@@ -27,7 +28,8 @@ public final class HeadlessChat {
     sender.getServer().sendMessage(Text.translatable(CHAT, sender.getDisplayName(), content));
     final int range = ServerConfigService.current().dismemberment().headlessVoiceRange();
     for (final ServerPlayerEntity listener : sender.getServerWorld().getPlayers()) {
-      if (HeadlessRules.overhears(listener.squaredDistanceTo(sender), range)) {
+      if (listener.getClientChatVisibility() == ChatVisibility.FULL
+          && HeadlessRules.hears(listener.squaredDistanceTo(sender), range, false, false)) {
         listener.sendMessage(line, false);
       }
     }

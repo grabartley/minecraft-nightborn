@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 public final class Headless {
 
   public static final Identifier FORM = Identifier.of(Nightborn.MOD_ID, "headless");
+  public static final String NO_MOUTH = "nightborn.feeding.headless";
 
   private Headless() {}
 

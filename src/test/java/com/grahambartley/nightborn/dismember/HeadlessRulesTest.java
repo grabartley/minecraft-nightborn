@@ -42,10 +42,10 @@ class HeadlessRulesTest {
     assertEquals(hears, HeadlessRules.hears(distance * distance, range, quiet, struck));
   }
 
-  @ParameterizedTest(name = "{0} blocks away, range {1}: overhears {2}")
-  @CsvSource({"0, 32, true", "32, 32, true", "32.5, 32, false", "200, 32, false", "5, 4, false"})
-  @DisplayName("a headless player's muffled chat carries only to those nearby")
-  void overhears(final double distance, final int range, final boolean overhears) {
-    assertEquals(overhears, HeadlessRules.overhears(distance * distance, range));
+  @ParameterizedTest(name = "downed {0}, headless {1}: at the cap {2}")
+  @CsvSource({"false, false, false", "true, false, true", "false, true, true", "true, true, true"})
+  @DisplayName("a downed or headless vampire is weakened at the cap")
+  void weakenedAtCap(final boolean downed, final boolean headless, final boolean capped) {
+    assertEquals(capped, HeadlessRules.weakenedAtCap(downed, headless));
   }
 }

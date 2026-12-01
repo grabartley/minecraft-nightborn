@@ -2,8 +2,6 @@ package com.grahambartley.nightborn.weakened;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.config.WeakenedSettings;
-import com.grahambartley.nightborn.dismember.Headless;
-import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.vampire.Modifiers;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -38,10 +36,6 @@ public final class Weakened {
   public static void set(
       final LivingEntity entity, final String sourceId, final int strength, final int ticks) {
     store(entity, sources(entity).replacing(sourceId, strength, ticks));
-  }
-
-  public static boolean capped(final LivingEntity vampire) {
-    return Downed.state(vampire) != null || Headless.on(vampire);
   }
 
   public static int tick(

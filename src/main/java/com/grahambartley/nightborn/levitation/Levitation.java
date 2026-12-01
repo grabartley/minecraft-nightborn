@@ -2,6 +2,8 @@ package com.grahambartley.nightborn.levitation;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.batform.BatForm;
+import com.grahambartley.nightborn.dismember.Headless;
+import com.grahambartley.nightborn.dismember.HeadlessRules;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.network.ToggleLevitationPayload;
 import com.grahambartley.nightborn.trap.MarkedGrounds;
@@ -180,6 +182,7 @@ public final class Levitation {
   }
 
   private static int weakness(final LivingEntity vampire) {
-    return Weakened.sources(vampire).level(Weakened.capped(vampire));
+    return Weakened.sources(vampire)
+        .level(HeadlessRules.weakenedAtCap(Downed.state(vampire) != null, Headless.on(vampire)));
   }
 }
