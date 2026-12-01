@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.render;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.client.MinecraftClient;
@@ -36,17 +37,9 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
   static final int UNDYED = -6265536;
 
   enum Hang {
-    WHOLE(false, true),
-    BOOT(true, true),
-    SHIN(true, false);
-
-    private final boolean belowTheJoint;
-    private final boolean carriesModel;
-
-    Hang(final boolean belowTheJoint, final boolean carriesModel) {
-      this.belowTheJoint = belowTheJoint;
-      this.carriesModel = carriesModel;
-    }
+    WHOLE,
+    BELOW,
+    CUFF
   }
 
   record Piece(EquipmentSlot slot, String part, Hang hang) {
@@ -56,26 +49,41 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
     }
 
     boolean belowTheJoint() {
-      return hang.belowTheJoint;
+      return hang == Hang.BELOW;
     }
 
-    boolean carriesModel() {
-      return hang.carriesModel;
+    boolean worn(final ArmorDraw draw, final RigArmorSpan span) {
+      if (hang == Hang.CUFF) {
+        return draw == ArmorDraw.GECKO && span.split();
+      }
+      return draw != ArmorDraw.NONE;
     }
   }
 
-  static final Map<String, Piece> PIECES =
+  static final Map<String, List<Piece>> PIECES =
       Map.ofEntries(
-          Map.entry("armor_head", new Piece(EquipmentSlot.HEAD, "head")),
-          Map.entry("armor_body", new Piece(EquipmentSlot.CHEST, "body")),
-          Map.entry("armor_right_arm", new Piece(EquipmentSlot.CHEST, "right_arm")),
-          Map.entry("armor_left_arm", new Piece(EquipmentSlot.CHEST, "left_arm")),
-          Map.entry("armor_right_leg", new Piece(EquipmentSlot.LEGS, "right_leg")),
-          Map.entry("armor_left_leg", new Piece(EquipmentSlot.LEGS, "left_leg")),
-          Map.entry("armor_right_shin", new Piece(EquipmentSlot.LEGS, "right_leg", Hang.SHIN)),
-          Map.entry("armor_left_shin", new Piece(EquipmentSlot.LEGS, "left_leg", Hang.SHIN)),
-          Map.entry("armor_right_boot", new Piece(EquipmentSlot.FEET, "right_leg", Hang.BOOT)),
-          Map.entry("armor_left_boot", new Piece(EquipmentSlot.FEET, "left_leg", Hang.BOOT)));
+          Map.entry("armor_head", List.of(new Piece(EquipmentSlot.HEAD, "head"))),
+          Map.entry("armor_body", List.of(new Piece(EquipmentSlot.CHEST, "body"))),
+          Map.entry("armor_right_arm", List.of(new Piece(EquipmentSlot.CHEST, "right_arm"))),
+          Map.entry("armor_left_arm", List.of(new Piece(EquipmentSlot.CHEST, "left_arm"))),
+          Map.entry(
+              "armor_right_leg",
+              List.of(
+                  new Piece(EquipmentSlot.LEGS, "right_leg"),
+                  new Piece(EquipmentSlot.FEET, "right_leg", Hang.CUFF))),
+          Map.entry(
+              "armor_left_leg",
+              List.of(
+                  new Piece(EquipmentSlot.LEGS, "left_leg"),
+                  new Piece(EquipmentSlot.FEET, "left_leg", Hang.CUFF))),
+          Map.entry(
+              "armor_right_shin", List.of(new Piece(EquipmentSlot.LEGS, "right_leg", Hang.BELOW))),
+          Map.entry(
+              "armor_left_shin", List.of(new Piece(EquipmentSlot.LEGS, "left_leg", Hang.BELOW))),
+          Map.entry(
+              "armor_right_boot", List.of(new Piece(EquipmentSlot.FEET, "right_leg", Hang.BELOW))),
+          Map.entry(
+              "armor_left_boot", List.of(new Piece(EquipmentSlot.FEET, "left_leg", Hang.BELOW))));
 
   private final Supplier<LivingEntity> wearer;
   private RigArmorModels models;
@@ -112,11 +120,24 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
       final float partialTick,
       final int packedLight,
       final int packedOverlay) {
-    final Piece piece = PIECES.get(bone.getName());
     final LivingEntity wearing = wearer.get();
-    if (piece == null || wearing == null) {
+    if (wearing == null) {
       return;
     }
+    for (final Piece piece : PIECES.getOrDefault(bone.getName(), List.of())) {
+      wear(poseStack, bone, piece, wearing, bufferSource, partialTick, packedLight, packedOverlay);
+    }
+  }
+
+  private void wear(
+      final MatrixStack poseStack,
+      final GeoBone bone,
+      final Piece piece,
+      final LivingEntity wearing,
+      final VertexConsumerProvider bufferSource,
+      final float partialTick,
+      final int packedLight,
+      final int packedOverlay) {
     final ItemStack stack = wearing.getEquippedStack(piece.slot());
     final ArmorDraw draw = ArmorDraw.of(stack.getItem());
     if (draw == ArmorDraw.NONE) {
@@ -136,10 +157,10 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
             piece.belowTheJoint(),
             bone.getCubes().getFirst().size().y,
             Math.abs(full.maxY - full.minY));
-    final boolean gecko = draw == ArmorDraw.GECKO;
-    if (gecko && !piece.carriesModel()) {
+    if (!piece.worn(draw, span)) {
       return;
     }
+    final boolean gecko = draw == ArmorDraw.GECKO;
     final ModelPart part =
         gecko || !span.split() ? whole : models.half(piece.slot(), piece.part(), span);
     poseStack.push();
@@ -150,6 +171,9 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
             instanceof GeoArmorRenderer<?> geo) {
       geo.prepForRender(wearing, stack, piece.slot(), model, bufferSource, partialTick, 0, 0, 0, 0);
       geo.applyBoneVisibilityByPart(piece.slot(), part, model);
+      if (geo instanceof ClothingRenderer<?> clothing) {
+        clothing.wear(span);
+      }
       geo.render(poseStack, null, packedLight, packedOverlay, Color.WHITE.argbInt());
     } else if (stack.getItem() instanceof ArmorItem armor) {
       render(

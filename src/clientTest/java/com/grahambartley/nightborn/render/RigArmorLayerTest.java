@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import net.minecraft.entity.EquipmentSlot;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -20,9 +20,8 @@ class RigArmorLayerTest {
   void everyRigHasEveryAnchor(final String rig) throws IOException {
     final Set<String> bones = GeoAssets.boneNames(GeoAssets.ENTITY_GEO.resolve(rig + ".geo.json"));
     final Set<String> wholePieces =
-        RigArmorLayer.PIECES.entrySet().stream()
-            .filter(piece -> piece.getValue().carriesModel())
-            .map(Map.Entry::getKey)
+        RigArmorLayer.PIECES.keySet().stream()
+            .filter(anchor -> !anchor.endsWith("_shin"))
             .collect(Collectors.toSet());
     assertTrue(bones.containsAll(wholePieces), rig + " has " + bones);
   }
@@ -35,17 +34,46 @@ class RigArmorLayerTest {
     assertTrue(bones.containsAll(RigArmorLayer.PIECES.keySet()), rig + " has " + bones);
   }
 
-  @ParameterizedTest(name = "{0}: below the joint {1}, carries a whole model {2}")
+  @ParameterizedTest(name = "{0} hangs {1} {2}")
   @CsvSource({
-    "armor_right_leg, false, true",
-    "armor_right_shin, true, false",
-    "armor_left_boot, true, true",
-    "armor_body, false, true"
+    "armor_body, CHEST, WHOLE",
+    "armor_right_leg, LEGS, WHOLE",
+    "armor_right_leg, FEET, CUFF",
+    "armor_left_shin, LEGS, BELOW",
+    "armor_left_boot, FEET, BELOW"
   })
-  @DisplayName("leggings hang from the hip, boots from the knee, and a shin is the leggings again")
-  void pieces(final String anchor, final boolean below, final boolean carries) {
-    assertEquals(below, RigArmorLayer.PIECES.get(anchor).belowTheJoint());
-    assertEquals(carries, RigArmorLayer.PIECES.get(anchor).carriesModel());
+  @DisplayName("leggings hang from hip and knee, boots from the knee with their cuff on the thigh")
+  void pieces(final String anchor, final EquipmentSlot slot, final RigArmorLayer.Hang hang) {
+    final RigArmorLayer.Piece piece =
+        RigArmorLayer.PIECES.get(anchor).stream()
+            .filter(worn -> worn.slot() == slot)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(hang, piece.hang());
+    assertEquals(hang == RigArmorLayer.Hang.BELOW, piece.belowTheJoint());
+  }
+
+  @ParameterizedTest(name = "{0} piece, {1} item, {2} span -> worn {3}")
+  @CsvSource({
+    "WHOLE, NONE, WHOLE, false",
+    "WHOLE, VANILLA, UPPER, true",
+    "WHOLE, GECKO, WHOLE, true",
+    "BELOW, VANILLA, LOWER, true",
+    "BELOW, GECKO, LOWER, true",
+    "BELOW, NONE, LOWER, false",
+    "CUFF, GECKO, UPPER, true",
+    "CUFF, GECKO, WHOLE, false",
+    "CUFF, VANILLA, UPPER, false",
+    "CUFF, NONE, UPPER, false"
+  })
+  @DisplayName("a cuff is only the top of a modelled boot on a leg that bends")
+  void worn(
+      final RigArmorLayer.Hang hang,
+      final ArmorDraw draw,
+      final RigArmorSpan span,
+      final boolean worn) {
+    assertEquals(
+        worn, new RigArmorLayer.Piece(EquipmentSlot.FEET, "right_leg", hang).worn(draw, span));
   }
 
   @ParameterizedTest(name = "{0}: {1}")
