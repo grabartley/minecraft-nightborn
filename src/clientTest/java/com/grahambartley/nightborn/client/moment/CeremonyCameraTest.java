@@ -29,5 +29,8 @@ class CeremonyCameraTest {
     assertEquals(yaw, shot.yaw(), 1.0E-3F);
     assertEquals(pitch, shot.pitch(), 1.0E-3F);
     assertEquals(distance, shot.distance(), 1.0E-3F);
+    assertEquals(0.0F, shot.lift(), 1.0E-3F);
+    assertEquals(0.0F, shot.ahead(), 1.0E-3F);
+    assertEquals(start, shot.facingYaw(), 1.0E-3F);
   }
 }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -19,14 +20,16 @@ class RigBoneRuleTest {
       new RigBody(
           Map.of(
               BodyPart.HEAD,
-              new RigPart("head", Optional.empty(), "head_wound", "head_cut", Optional.empty()),
+              new RigPart(
+                  "head", Optional.empty(), "head_wound", "head_cut", Optional.empty(), List.of()),
               BodyPart.RIGHT_ARM,
               new RigPart(
                   "right_arm",
                   Optional.of("right_arm_stump"),
                   "right_arm_wound",
                   "right_arm_cut",
-                  Optional.empty())));
+                  Optional.empty(),
+                  List.of())));
 
   private static Set<BodyPart> parts(final String names) {
     return names.isBlank()
@@ -96,5 +99,30 @@ class RigBoneRuleTest {
   @DisplayName("the wound pass draws only the wound pieces of the parts it was given")
   void wound(final String drawn, final String bone, final RigDraw expected) {
     assertEquals(expected, RigBoneRule.wound(BODY, parts(drawn), bone));
+  }
+
+  @ParameterizedTest(name = "lost [{0}], silver [{1}], bone {2}: {3}")
+  @CsvSource({
+    "'', '', right_shin, ALL",
+    "RIGHT_LEG, '', right_shin, SKIP",
+    "'', RIGHT_LEG, right_shin, CHILDREN",
+    "'', RIGHT_LEG, right_leg, CHILDREN"
+  })
+  @DisplayName("a limb's lower joint is drawn, lost and replaced together with the limb")
+  void joints(final String lost, final String silver, final String bone, final RigDraw expected) {
+    final RigBody bending =
+        new RigBody(
+            Map.of(
+                BodyPart.RIGHT_LEG,
+                new RigPart(
+                    "right_leg",
+                    Optional.of("right_leg_stump"),
+                    "right_leg_wound",
+                    "right_leg_cut",
+                    Optional.empty(),
+                    List.of("right_shin"))));
+    assertEquals(expected, RigBoneRule.body(bending, parts(lost), parts(silver), bone));
+    assertEquals(RigDraw.SKIP, RigBoneRule.silver(bending, parts(silver), "right_shin"));
+    assertEquals(RigDraw.SKIP, RigBoneRule.wound(bending, parts(lost), "right_shin"));
   }
 }

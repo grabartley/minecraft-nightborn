@@ -8,17 +8,17 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class MasterDutyTest {
 
-  @ParameterizedTest(name = "swearing {0}, fighting {1}: breaks off {2}")
+  @ParameterizedTest(name = "{0} ticks left, {1} blocks squared away: settled {2}")
   @CsvSource({
-    "false, false, false",
-    "true, false, false",
-    "false, true, false",
-    "true, true, true"
+    "30, 4.0, false",
+    "30, 0.0, true",
+    "30, 0.01, true",
+    "0, 4.0, true",
+    "1, 0.02, false"
   })
-  @DisplayName("a Guild Master breaks off an oath when a fight finds him")
-  void breaksOffAnOathToFight(
-      final boolean swearing, final boolean fighting, final boolean breaks) {
-    assertEquals(breaks, MasterDuty.breaksOath(swearing, fighting));
+  @DisplayName("a Guild Master takes his stance once he reaches it or his time to walk is up")
+  void settled(final int ticks, final double distanceSq, final boolean settled) {
+    assertEquals(settled, MasterDuty.settled(ticks, distanceSq));
   }
 
   @ParameterizedTest(name = "vampire customer {0}, fighting {1}: closes {2}")

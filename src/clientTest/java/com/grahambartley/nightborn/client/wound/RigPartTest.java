@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.client.wound;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.dismember.BodyPart;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -28,7 +29,8 @@ class RigPartTest {
             stump ? Optional.of("left_leg_stump") : Optional.empty(),
             "left_leg_wound",
             "left_leg_cut",
-            Optional.empty());
+            Optional.empty(),
+            List.of());
     assertEquals(expected, part.names(bone));
   }
 
@@ -43,7 +45,12 @@ class RigPartTest {
   void cutEnd(final String bone, final boolean inside, final boolean expected) {
     final RigPart part =
         new RigPart(
-            "left_leg", Optional.empty(), "left_leg_wound", "left_leg_cut", Optional.empty());
+            "left_leg",
+            Optional.empty(),
+            "left_leg_wound",
+            "left_leg_cut",
+            Optional.empty(),
+            List.of());
     assertEquals(expected, part.cutEnd(bone, inside));
   }
 
@@ -61,7 +68,23 @@ class RigPartTest {
             Optional.empty(),
             "wound",
             "cut",
-            named.isEmpty() ? Optional.empty() : Optional.of(named));
+            named.isEmpty() ? Optional.empty() : Optional.of(named),
+            List.of());
     assertEquals(expected, rig.silverBone(part));
+  }
+
+  @ParameterizedTest(name = "bone {0}: {1}")
+  @CsvSource({"left_shin, true", "right_shin, false", "left_leg, true"})
+  @DisplayName("a part names the joints below its own bone")
+  void joints(final String bone, final boolean expected) {
+    final RigPart part =
+        new RigPart(
+            "left_leg",
+            Optional.empty(),
+            "left_leg_wound",
+            "left_leg_cut",
+            Optional.empty(),
+            List.of("left_shin"));
+    assertEquals(expected, part.names(bone));
   }
 }
