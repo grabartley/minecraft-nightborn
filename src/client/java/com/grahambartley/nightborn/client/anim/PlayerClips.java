@@ -10,6 +10,7 @@ import com.grahambartley.nightborn.mob.VampirePose;
 import com.grahambartley.nightborn.network.PlayerCue;
 import com.grahambartley.nightborn.network.PlayerCuePayload;
 import com.grahambartley.nightborn.network.PowerClipPayload;
+import com.grahambartley.nightborn.render.PlayerRigRenderer;
 import com.grahambartley.nightborn.sun.SunFire;
 import com.grahambartley.nightborn.vampire.VisibleState;
 import com.grahambartley.nightborn.vampire.VisibleStateAttachment;
@@ -27,6 +28,7 @@ import net.minecraft.util.Hand;
 public final class PlayerClips {
 
   public static final int POWER_BLEND_TICKS = 2;
+  static final double PIXELS_PER_BLOCK = 16.0;
 
   private static final double POWER_BLEND_SECONDS = POWER_BLEND_TICKS / OneShot.TICKS_PER_SECOND;
 
@@ -109,6 +111,19 @@ public final class PlayerClips {
     return PlayerClipState.upright(player.getPose(), player.hasVehicle())
         ? state(player).powerClip(player.age, PlayerClips::powerSeconds)
         : Optional.empty();
+  }
+
+  public static float rootLift(final PlayerEntity player, final float partialTick) {
+    final double seconds =
+        Math.max(0.0, state(player).powerSeconds(player.age + partialTick) - POWER_BLEND_SECONDS);
+    return power(player)
+        .map(
+            clip ->
+                (float)
+                    (VampireClips.rootLift(clip, seconds)
+                        / PIXELS_PER_BLOCK
+                        * PlayerRigRenderer.VANILLA_PLAYER_SCALE))
+        .orElse(0.0F);
   }
 
   public static boolean freshPower(final PlayerEntity player) {

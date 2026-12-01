@@ -2,20 +2,23 @@ package com.grahambartley.nightborn.client.anim;
 
 import com.grahambartley.nightborn.mob.VampirePose;
 import com.grahambartley.nightborn.mob.look.VampireRig;
+import com.grahambartley.nightborn.render.PlayerRigModel;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.util.Arm;
 import software.bernie.geckolib.animation.Animation;
 import software.bernie.geckolib.animation.keyframe.BoneAnimation;
 import software.bernie.geckolib.animation.keyframe.Keyframe;
 import software.bernie.geckolib.cache.GeckoLibCache;
 import software.bernie.geckolib.loading.math.MathValue;
-import software.bernie.geckolib.loading.object.BakedAnimations;
 
 public final class VampireClips {
 
   static final String BODY = "body";
+  static final String ROOT = "root";
   static final String RIGHT_ARM = "right_arm";
   static final String LEFT_ARM = "left_arm";
 
@@ -55,12 +58,23 @@ public final class VampireClips {
         .orElse(FirstPersonSway.NONE);
   }
 
+  public static double rootLift(final String animation, final double seconds) {
+    return clip(animation)
+        .flatMap(clip -> bone(clip, ROOT))
+        .map(
+            root ->
+                ClipTrack.at(
+                    root.positionKeyFrames().yKeyframes(), seconds * OneShot.TICKS_PER_SECOND))
+        .orElse(0.0);
+  }
+
   private static Optional<Animation> clip(final String animation) {
-    final BakedAnimations animations =
-        GeckoLibCache.getBakedAnimations().get(VampireRig.sharedClips());
-    return animations == null
-        ? Optional.empty()
-        : Optional.ofNullable(animations.getAnimation(animation));
+    return Stream.of(VampireRig.sharedClips(), PlayerRigModel.OWN_CLIPS)
+        .map(GeckoLibCache.getBakedAnimations()::get)
+        .filter(Objects::nonNull)
+        .map(animations -> animations.getAnimation(animation))
+        .filter(Objects::nonNull)
+        .findFirst();
   }
 
   private static Optional<BoneAnimation> bone(final Animation clip, final String name) {

@@ -2822,6 +2822,8 @@
   "subtitles.nightborn.boss.inquisitor.hammer": "Hammer strikes a stake",
   "subtitles.nightborn.boss.inquisitor.mutter": "Prayer is muttered",
   "subtitles.nightborn.event.hunt.arrival": "The Grand Inquisitor arrives",
+  "subtitles.nightborn.event.oath.music": "A solemn hymn",
+  "subtitles.nightborn.event.oath.choir": "A choir exults",
   "nightborn.section.households": "Households",
   "nightborn.setting.households.fledglingMembers": "Fledgling Lord's Members",
   "nightborn.setting.households.fledglingMembers.tooltip": "How many members a house can hold while its lord is a fledgling",

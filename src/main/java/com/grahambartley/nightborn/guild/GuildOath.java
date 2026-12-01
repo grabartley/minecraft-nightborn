@@ -6,7 +6,6 @@ import com.grahambartley.nightborn.faction.GuildMembership;
 import com.grahambartley.nightborn.journal.Journal;
 import com.grahambartley.nightborn.journal.Journals;
 import com.grahambartley.nightborn.moment.Moment;
-import com.grahambartley.nightborn.moment.MomentState;
 import com.grahambartley.nightborn.moment.Moments;
 import com.grahambartley.nightborn.rank.Ranking;
 import com.grahambartley.nightborn.server.ServerConfigService;
@@ -26,17 +25,25 @@ public final class GuildOath {
     if (!GuildMembership.swear(player)) {
       return false;
     }
-    MilestoneCriterion.reach(player, Milestone.SWORN_IN);
-    final MomentState state = Moments.begin(player, Moment.OATH);
-    player.sendMessage(Text.translatable(SWORN), false);
-    master.ifPresent(giver -> giver.swearIn(player, state.cameraTicks()));
-    Ranking.sworn(player);
-    Journals.give(player, Journal.HUNTER);
-    salute(player);
+    master.ifPresentOrElse(
+        giver -> Moments.begin(player, Moment.OATH, giver, () -> sworn(player)),
+        () -> {
+          Moments.begin(player, Moment.OATH);
+          sworn(player);
+        });
+    salute(player, false);
     return true;
   }
 
-  private static void salute(final ServerPlayerEntity player) {
+  private static void sworn(final ServerPlayerEntity player) {
+    MilestoneCriterion.reach(player, Milestone.SWORN_IN);
+    player.sendMessage(Text.translatable(SWORN), false);
+    Ranking.sworn(player);
+    Journals.give(player, Journal.HUNTER);
+    salute(player, true);
+  }
+
+  private static void salute(final ServerPlayerEntity player, final boolean cheering) {
     final int range = ServerConfigService.current().factions().ceremonyRange();
     for (final HunterEntity hunter :
         player
@@ -48,7 +55,9 @@ public final class GuildOath {
       hunter
           .getLookControl()
           .lookAt(player, GuildMasterEntity.LOOK_TURN, GuildMasterEntity.LOOK_TURN);
-      hunter.speak(HunterVoice.CHEER);
+      if (cheering) {
+        hunter.speak(HunterVoice.CHEER);
+      }
     }
   }
 }

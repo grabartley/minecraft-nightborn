@@ -2822,6 +2822,8 @@
   "subtitles.nightborn.boss.inquisitor.hammer": "Молот бьёт по колу",
   "subtitles.nightborn.boss.inquisitor.mutter": "Шепчется молитва",
   "subtitles.nightborn.event.hunt.arrival": "Прибывает Великий инквизитор",
+  "subtitles.nightborn.event.oath.music": "Торжественный гимн",
+  "subtitles.nightborn.event.oath.choir": "Хор ликует",
   "nightborn.section.households": "Дома",
   "nightborn.setting.households.fledglingMembers": "Члены дома лорда-новообращённого",
   "nightborn.setting.households.fledglingMembers.tooltip": "Сколько членов может быть в доме, пока его лорд новообращённый",

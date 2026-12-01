@@ -2,43 +2,56 @@ package com.grahambartley.nightborn.moment;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.config.FactionSettings;
+import com.grahambartley.nightborn.network.PlayerCues;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.vampire.Vampires;
+import com.grahambartley.nightborn.skill.PowerShow;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
 
 public final class Moments {
 
   static final Identifier STILL = Identifier.of(Nightborn.MOD_ID, "moment_still");
   static final Identifier GROUNDED = Identifier.of(Nightborn.MOD_ID, "moment_grounded");
   static final int TICKS_PER_SECOND = 20;
-  static final int PARTICLES = 24;
-  static final double PARTICLE_SPREAD = 0.8;
+
+  private static final MomentRuns RUNS = new MomentRuns();
 
   private Moments() {}
 
   public static void register() {
     MomentAttachment.register();
+    MomentScript.register();
+    MomentEffects.register();
+    ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> end(handler.player));
+    ServerLifecycleEvents.SERVER_STOPPING.register(
+        server -> server.getPlayerManager().getPlayerList().forEach(Moments::end));
     ServerTickEvents.END_SERVER_TICK.register(Moments::tick);
     ServerLivingEntityEvents.ALLOW_DAMAGE.register(
         (entity, source, amount) ->
@@ -62,24 +75,70 @@ public final class Moments {
   }
 
   public static boolean locked(final LivingEntity entity) {
-    return MomentAttachment.get(entity) != null;
+    return MomentAttachment.get(entity) != null || RUNS.officiating(entity);
   }
 
   public static MomentState begin(final ServerPlayerEntity player, final Moment moment) {
+    return start(player, moment, null, () -> {});
+  }
+
+  public static <O extends LivingEntity & MomentOfficiant> MomentState begin(
+      final ServerPlayerEntity player,
+      final Moment moment,
+      final O officiant,
+      final Runnable landed) {
+    return start(player, moment, officiant, landed);
+  }
+
+  private static MomentState start(
+      final ServerPlayerEntity player,
+      final Moment moment,
+      @Nullable final LivingEntity officiant,
+      final Runnable landed) {
     final FactionSettings settings = ServerConfigService.current().factions();
+    final MomentScript script = MomentScript.of(player.getRegistryManager(), moment);
+    final int cameraTicks = script.cameraTicks(settings.ceremonySeconds() * TICKS_PER_SECOND);
+    final int cardTicks = settings.titleCardSeconds() * TICKS_PER_SECOND;
     player.stopRiding();
+    float yaw = player.getYaw();
+    if (officiant instanceof MomentOfficiant leading && script.officiant().isPresent()) {
+      final MomentScript.Officiant role = script.officiant().get();
+      final MomentStance.Place place = place(player, officiant, role.distance());
+      yaw = place.subjectYaw();
+      player.networkHandler.requestTeleport(player.getX(), player.getY(), player.getZ(), yaw, 0.0F);
+      leading.officiate(player, place, role.settleTicks(), cameraTicks + cardTicks);
+    }
     final MomentState state =
         new MomentState(
             moment,
             player.getServerWorld().getTime(),
-            player.getYaw(),
+            yaw,
             player.getPos(),
-            settings.ceremonySeconds() * TICKS_PER_SECOND,
-            settings.titleCardSeconds() * TICKS_PER_SECOND);
+            cameraTicks,
+            cardTicks);
     MomentAttachment.set(player, state);
+    RUNS.begin(player.getUuid(), officiant, landed);
     hold(player, true);
     pin(player, state);
     return state;
+  }
+
+  private static MomentStance.Place place(
+      final ServerPlayerEntity player, final LivingEntity officiant, final double distance) {
+    final List<MomentStance.Place> places =
+        MomentStance.around(player.getPos(), officiant.getPos(), player.getYaw(), distance);
+    return places.stream()
+        .filter(
+            place ->
+                player
+                    .getServerWorld()
+                    .isSpaceEmpty(
+                        officiant,
+                        officiant
+                            .getBoundingBox()
+                            .offset(place.spot().subtract(officiant.getPos()))))
+        .findFirst()
+        .orElse(places.getFirst());
   }
 
   private static void tick(final MinecraftServer server) {
@@ -91,54 +150,107 @@ public final class Moments {
     }
   }
 
-  private static void tick(final ServerPlayerEntity player, final MomentState state) {
+  private static void tick(final ServerPlayerEntity player, final MomentState before) {
+    final MomentScript script = MomentScript.of(player.getRegistryManager(), before.moment());
+    final Optional<MomentRuns.Run> run = RUNS.of(player.getUuid());
+    final MomentState state =
+        run.filter(MomentRuns.Run::lostOfficiant)
+            .map(lost -> resume(player, before, script, lost))
+            .orElse(before);
     final int elapsed = (int) (player.getServerWorld().getTime() - state.startedAt());
     if (state.phase(elapsed) == MomentState.Phase.OVER) {
-      MomentAttachment.set(player, null);
-      hold(player, false);
+      end(player);
       return;
     }
     hold(player, true);
     pin(player, state);
-    for (final MomentCue cue :
-        MomentSchedule.sounding(state.moment(), elapsed, state.cameraTicks())) {
-      show(player, state.moment(), cue);
+    for (final MomentBeat beat : MomentSchedule.due(script.beats(), elapsed, state.cameraTicks())) {
+      perform(player, state.moment(), beat, run);
+    }
+    if (elapsed >= state.cameraTicks()) {
+      run.ifPresent(MomentRuns.Run::land);
     }
   }
 
-  private static void show(
-      final ServerPlayerEntity subject, final Moment moment, final MomentCue cue) {
-    final int range = ServerConfigService.current().factions().ceremonyRange();
-    for (final ServerPlayerEntity viewer : subject.getServerWorld().getPlayers()) {
-      if (viewer != subject
-          && !moment.seenBy(Vampires.isVampire(viewer), viewer.squaredDistanceTo(subject), range)) {
-        continue;
-      }
-      viewer.networkHandler.sendPacket(
-          new PlaySoundS2CPacket(
-              cue.sound(),
-              SoundCategory.PLAYERS,
-              subject.getX(),
-              subject.getY(),
-              subject.getZ(),
-              cue.volume(),
-              cue.pitch(),
-              subject.getRandom().nextLong()));
-      subject
-          .getServerWorld()
-          .spawnParticles(
-              viewer,
-              cue.particle(),
-              false,
-              subject.getX(),
-              subject.getBodyY(0.5),
-              subject.getZ(),
-              PARTICLES,
-              PARTICLE_SPREAD,
-              PARTICLE_SPREAD,
-              PARTICLE_SPREAD,
-              0.0);
+  private static MomentState resume(
+      final ServerPlayerEntity player,
+      final MomentState state,
+      final MomentScript script,
+      final MomentRuns.Run run) {
+    release(run);
+    final long now = player.getServerWorld().getTime();
+    final int resumeAt = script.officiant().map(MomentScript.Officiant::resumeTick).orElse(0);
+    if (now - state.startedAt() >= resumeAt) {
+      return state;
     }
+    MomentSchedule.before(script.beats(), resumeAt, state.cameraTicks()).stream()
+        .flatMap(beat -> beat.sound().stream())
+        .forEach(sound -> MomentStage.hush(player, state.moment(), sound));
+    final MomentState resumed =
+        new MomentState(
+            state.moment(),
+            now - resumeAt,
+            state.yaw(),
+            state.at(),
+            state.cameraTicks(),
+            state.cardTicks());
+    MomentAttachment.set(player, resumed);
+    return resumed;
+  }
+
+  private static void perform(
+      final ServerPlayerEntity player,
+      final Moment moment,
+      final MomentBeat beat,
+      final Optional<MomentRuns.Run> run) {
+    beat.sound().ifPresent(sound -> MomentStage.sound(player, moment, sound));
+    beat.burst().ifPresent(burst -> MomentStage.burst(player, moment, burst));
+    final Optional<LivingEntity> officiant = run.flatMap(MomentRuns.Run::officiant);
+    beat.clip()
+        .ifPresent(
+            clip -> {
+              if (clip.actor() == MomentBeat.Actor.SUBJECT) {
+                PlayerCues.power(player, clip.name());
+              } else if (officiant.orElse(null) instanceof PowerShow shown) {
+                shown.showPower(clip.name());
+              }
+            });
+    beat.equip()
+        .ifPresent(
+            equip ->
+                officiant.ifPresent(
+                    holder -> {
+                      holder.equipStack(
+                          equip.slot(),
+                          equip
+                              .item()
+                              .map(item -> new ItemStack(Registries.ITEM.get(item)))
+                              .orElse(ItemStack.EMPTY));
+                      run.ifPresent(running -> running.equipped(equip.slot()));
+                    }));
+  }
+
+  private static void end(final ServerPlayerEntity player) {
+    MomentAttachment.set(player, null);
+    hold(player, false);
+    RUNS.end(player.getUuid())
+        .ifPresent(
+            run -> {
+              run.land();
+              release(run);
+            });
+  }
+
+  private static void release(final MomentRuns.Run run) {
+    final Optional<LivingEntity> officiant = run.officiant();
+    final Set<EquipmentSlot> held = run.releaseOfficiant();
+    officiant.ifPresent(
+        holder -> {
+          held.forEach(slot -> holder.equipStack(slot, ItemStack.EMPTY));
+          if (holder instanceof MomentOfficiant leading) {
+            leading.dismiss();
+          }
+        });
   }
 
   private static void pin(final ServerPlayerEntity player, final MomentState state) {

@@ -1,0 +1,69 @@
+{
+  "camera_ticks": 240,
+  "officiant": {
+    "distance": 1.29,
+    "settle_ticks": 30,
+    "resume_tick": 204
+  },
+  "camera": [
+    { "at": 0.0, "bearing": 128, "pitch": 14, "distance": 4.4, "lift": -0.55, "ahead": 0.6 },
+    { "at": 0.15, "bearing": 104, "pitch": 12, "distance": 3.8, "lift": -0.6, "ahead": 0.65 },
+    { "at": 0.42, "bearing": 82, "pitch": 16, "distance": 3.3, "lift": -0.5, "ahead": 0.65 },
+    { "at": 0.6, "bearing": 66, "pitch": 26, "distance": 3.3, "lift": -0.35, "ahead": 0.6 },
+    { "at": 0.85, "bearing": 52, "pitch": 14, "distance": 3.0, "lift": -0.45, "ahead": 0.35 },
+    { "at": 1.0, "bearing": 30, "pitch": 4, "distance": 2.5, "lift": -0.1, "ahead": 0.1 }
+  ],
+  "beats": [
+    {
+      "tick": 0,
+      "sound": { "sound": "nightborn:event.oath.music", "volume": 1.0, "category": "record" }
+    },
+    { "tick": 0, "equip": { "slot": "offhand", "item": "nightborn:gold_crucifix" } },
+    { "tick": 0, "clip": { "actor": "subject", "name": "oath_kneel" } },
+    { "tick": 36, "clip": { "actor": "subject", "name": "oath_bowed" } },
+    { "tick": 36, "clip": { "actor": "officiant", "name": "oath_draw" } },
+    { "tick": 44, "equip": { "slot": "mainhand", "item": "nightborn:silver_sword" } },
+    {
+      "tick": 44,
+      "sound": { "sound": "minecraft:item.armor.equip_chain", "volume": 0.6, "pitch": 1.2 }
+    },
+    { "tick": 76, "clip": { "actor": "officiant", "name": "oath_dub_right" } },
+    {
+      "tick": 102,
+      "sound": { "sound": "nightborn:item.silver.hit", "volume": 0.45, "pitch": 1.5 }
+    },
+    { "tick": 116, "clip": { "actor": "officiant", "name": "oath_dub_left" } },
+    {
+      "tick": 138,
+      "sound": { "sound": "nightborn:item.silver.hit", "volume": 0.45, "pitch": 1.7 }
+    },
+    { "tick": 160, "clip": { "actor": "officiant", "name": "oath_sheathe" } },
+    { "tick": 196, "equip": { "slot": "mainhand" } },
+    {
+      "tick": 196,
+      "sound": { "sound": "minecraft:item.armor.equip_chain", "volume": 0.5, "pitch": 0.9 }
+    },
+    { "tick": 204, "clip": { "actor": "subject", "name": "oath_rise" } },
+    {
+      "tick": 240,
+      "sound": { "sound": "nightborn:event.oath.choir", "volume": 1.0, "category": "record" },
+      "burst": { "particle": "nightborn:oath_spark", "count": 40, "spread": 0.45, "speed": 0.06, "height": 0.4 }
+    },
+    {
+      "tick": 246,
+      "burst": { "particle": "nightborn:oath_spark", "count": 30, "spread": 0.6, "speed": 0.08, "height": 0.7 }
+    },
+    {
+      "tick": 254,
+      "burst": { "particle": "nightborn:oath_spark", "count": 24, "spread": 0.7, "speed": 0.07, "height": 1.0 }
+    },
+    {
+      "tick": 264,
+      "burst": { "particle": "minecraft:end_rod", "count": 12, "spread": 0.6, "speed": 0.03, "height": 1.0 }
+    },
+    {
+      "tick": 276,
+      "burst": { "particle": "nightborn:oath_spark", "count": 16, "spread": 0.8, "speed": 0.05, "height": 1.2 }
+    }
+  ]
+}

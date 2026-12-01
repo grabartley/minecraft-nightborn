@@ -9,6 +9,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.render.Camera;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import org.joml.Quaternionf;
@@ -66,8 +67,26 @@ abstract class CameraMixin {
     }
     final Vec3d at = focused.getLerpedPos(tickDelta);
     setRotation(shot.yaw(), shot.pitch());
-    setPos(at.x, at.y + focused.getStandingEyeHeight(), at.z);
+    final float facing = shot.facingYaw() * MathHelper.RADIANS_PER_DEGREE;
+    setPos(
+        at.x - MathHelper.sin(facing) * shot.ahead(),
+        at.y + focused.getStandingEyeHeight() + shot.lift(),
+        at.z + MathHelper.cos(facing) * shot.ahead());
     moveBy(-clipToSpace(shot.distance()), 0.0F, 0.0F);
+  }
+
+  @Inject(method = "update", at = @At("TAIL"))
+  private void nightborn$kneelWithTheBody(
+      final BlockView area,
+      final Entity focused,
+      final boolean thirdPerson,
+      final boolean inverseView,
+      final float tickDelta,
+      final CallbackInfo ci) {
+    final float lift = thirdPerson ? 0.0F : CeremonyView.eyeLift(focused, tickDelta);
+    if (lift != 0.0F) {
+      moveBy(0.0F, lift, 0.0F);
+    }
   }
 
   @Inject(method = "update", at = @At("TAIL"))

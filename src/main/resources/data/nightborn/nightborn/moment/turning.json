@@ -1,0 +1,29 @@
+{
+  "beats": [
+    {
+      "at": 0.0,
+      "sound": { "sound": "minecraft:entity.warden.heartbeat", "pitch": 0.7 },
+      "burst": { "particle": "minecraft:smoke", "count": 24, "spread": 0.8 }
+    },
+    {
+      "at": 0.2,
+      "sound": { "sound": "minecraft:entity.warden.heartbeat", "pitch": 0.7 },
+      "burst": { "particle": "minecraft:smoke", "count": 24, "spread": 0.8 }
+    },
+    {
+      "at": 0.45,
+      "sound": { "sound": "minecraft:entity.warden.heartbeat", "pitch": 0.7 },
+      "burst": { "particle": "minecraft:smoke", "count": 24, "spread": 0.8 }
+    },
+    {
+      "at": 0.75,
+      "sound": { "sound": "minecraft:block.bell.use", "pitch": 0.5 },
+      "burst": { "particle": "minecraft:smoke", "count": 24, "spread": 0.8 }
+    },
+    {
+      "at": 1.0,
+      "sound": { "sound": "minecraft:block.bell.use", "pitch": 0.5 },
+      "burst": { "particle": "minecraft:smoke", "count": 24, "spread": 0.8 }
+    }
+  ]
+}

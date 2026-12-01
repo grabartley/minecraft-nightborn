@@ -35,18 +35,25 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
 
   static final int UNDYED = -6265536;
 
-  record Piece(EquipmentSlot slot, String part) {}
+  record Piece(EquipmentSlot slot, String part, boolean belowTheJoint, boolean carriesModel) {
+
+    Piece(final EquipmentSlot slot, final String part) {
+      this(slot, part, false, true);
+    }
+  }
 
   static final Map<String, Piece> PIECES =
-      Map.of(
-          "armor_head", new Piece(EquipmentSlot.HEAD, "head"),
-          "armor_body", new Piece(EquipmentSlot.CHEST, "body"),
-          "armor_right_arm", new Piece(EquipmentSlot.CHEST, "right_arm"),
-          "armor_left_arm", new Piece(EquipmentSlot.CHEST, "left_arm"),
-          "armor_right_leg", new Piece(EquipmentSlot.LEGS, "right_leg"),
-          "armor_left_leg", new Piece(EquipmentSlot.LEGS, "left_leg"),
-          "armor_right_boot", new Piece(EquipmentSlot.FEET, "right_leg"),
-          "armor_left_boot", new Piece(EquipmentSlot.FEET, "left_leg"));
+      Map.ofEntries(
+          Map.entry("armor_head", new Piece(EquipmentSlot.HEAD, "head")),
+          Map.entry("armor_body", new Piece(EquipmentSlot.CHEST, "body")),
+          Map.entry("armor_right_arm", new Piece(EquipmentSlot.CHEST, "right_arm")),
+          Map.entry("armor_left_arm", new Piece(EquipmentSlot.CHEST, "left_arm")),
+          Map.entry("armor_right_leg", new Piece(EquipmentSlot.LEGS, "right_leg")),
+          Map.entry("armor_left_leg", new Piece(EquipmentSlot.LEGS, "left_leg")),
+          Map.entry("armor_right_shin", new Piece(EquipmentSlot.LEGS, "right_leg", true, false)),
+          Map.entry("armor_left_shin", new Piece(EquipmentSlot.LEGS, "left_leg", true, false)),
+          Map.entry("armor_right_boot", new Piece(EquipmentSlot.FEET, "right_leg", true, true)),
+          Map.entry("armor_left_boot", new Piece(EquipmentSlot.FEET, "left_leg", true, true)));
 
   private final Supplier<LivingEntity> wearer;
   private RigArmorModels models;
@@ -97,14 +104,27 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
       models = RigArmorModels.load();
     }
     final BipedEntityModel<LivingEntity> model = models.model(piece.slot());
-    final ModelPart part = models.part(piece.slot(), piece.part());
-    if (part.isEmpty()) {
+    final ModelPart whole = models.part(piece.slot(), piece.part());
+    if (whole.isEmpty() || bone.getCubes().isEmpty()) {
       return;
     }
+    final ModelPart.Cuboid full =
+        whole.getRandomCuboid(net.minecraft.util.math.random.Random.create());
+    final RigArmorSpan span =
+        RigArmorSpan.of(
+            piece.belowTheJoint(),
+            bone.getCubes().getFirst().size().y,
+            Math.abs(full.maxY - full.minY));
+    final boolean gecko = draw == ArmorDraw.GECKO;
+    if (gecko && !piece.carriesModel()) {
+      return;
+    }
+    final ModelPart part =
+        gecko || !span.split() ? whole : models.half(piece.slot(), piece.part(), span);
     poseStack.push();
     poseStack.scale(-1.0F, -1.0F, 1.0F);
-    fit(poseStack, bone, part);
-    if (draw == ArmorDraw.GECKO
+    fit(poseStack, bone, part, full, gecko ? span : RigArmorSpan.WHOLE);
+    if (gecko
         && GeoRenderProvider.of(stack).getGeoArmorRenderer(wearing, stack, piece.slot(), model)
             instanceof GeoArmorRenderer<?> geo) {
       geo.prepForRender(wearing, stack, piece.slot(), model, bufferSource, partialTick, 0, 0, 0, 0);
@@ -166,16 +186,26 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
     }
   }
 
-  private static void fit(final MatrixStack poseStack, final GeoBone bone, final ModelPart part) {
+  private static void fit(
+      final MatrixStack poseStack,
+      final GeoBone bone,
+      final ModelPart part,
+      final ModelPart.Cuboid full,
+      final RigArmorSpan wholePieceOn) {
     final GeoCube cube = bone.getCubes().getFirst();
     final ModelPart.Cuboid armor =
         part.getRandomCuboid(net.minecraft.util.math.random.Random.create());
     final float scaleX = (float) (cube.size().x / Math.abs(armor.maxX - armor.minX));
-    final float scaleY = (float) (cube.size().y / Math.abs(armor.maxY - armor.minY));
+    final float scaleY =
+        wholePieceOn.split() ? 1.0F : (float) (cube.size().y / Math.abs(armor.maxY - armor.minY));
     final float scaleZ = (float) (cube.size().z / Math.abs(armor.maxZ - armor.minZ));
+    final float top =
+        wholePieceOn == RigArmorSpan.LOWER
+            ? bone.getPivotY() + Math.abs(full.maxY - full.minY) - (float) cube.size().y
+            : bone.getPivotY();
     part.setPivot(
         -(bone.getPivotX() - ((bone.getPivotX() * scaleX) - bone.getPivotX()) / scaleX),
-        -(bone.getPivotY() - ((bone.getPivotY() * scaleY) - bone.getPivotY()) / scaleY),
+        -(top - ((top * scaleY) - top) / scaleY),
         bone.getPivotZ() - ((bone.getPivotZ() * scaleZ) - bone.getPivotZ()) / scaleZ);
     part.pitch = -bone.getRotX();
     part.yaw = -bone.getRotY();
