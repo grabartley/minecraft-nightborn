@@ -59,7 +59,10 @@ public final class CourtOrders {
     final List<VampireEntity> home =
         new CourtHead(head, court)
             .housemates().stream()
-                .filter(mate -> !mate.homeLife().out(mate, mate.hungry()))
+                .filter(
+                    mate ->
+                        !mate.homeLife().sentOutOn(night)
+                            && !mate.homeLife().out(mate, mate.hungry()))
                 .toList();
     final Set<UUID> sent =
         Set.copyOf(
@@ -70,15 +73,15 @@ public final class CourtOrders {
                             new Orders.Member(
                                 mate.getUuid(), BloodAttachment.get(mate), mate.hungry()))
                     .toList(),
+                head.householdLife().sentCount(night),
                 court.keepHome()));
     for (final VampireEntity mate : home) {
       if (sent.contains(mate.getUuid())) {
-        if (!mate.homeLife().sentOutOn(night)) {
-          mate.homeLife().sendOut(night);
-          mate.householdLife().orderedOut(night);
-          if (head.getWorld() instanceof ServerWorld world) {
-            BatEscort.gather(world, mate, ServerConfigService.current().mobs().batEscortChance());
-          }
+        head.householdLife().sent(night, mate.getUuid());
+        mate.homeLife().sendOut(night);
+        mate.householdLife().orderedOut(night);
+        if (head.getWorld() instanceof ServerWorld world) {
+          BatEscort.gather(world, mate, ServerConfigService.current().mobs().batEscortChance());
         }
       } else {
         mate.homeLife().stayIn(night);

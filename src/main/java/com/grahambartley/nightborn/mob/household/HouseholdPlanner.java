@@ -66,14 +66,14 @@ public final class HouseholdPlanner {
     final int ticks = temperament.pastimeSeconds().get(vampire.getRandom()) * 20;
     final Map<FurnitureKind, List<BlockPos>> furniture =
         HomeFurniture.around(world, home, ServerConfigService.current().mobs().vampireHomeRadius());
+    final Optional<HouseholdTask> chore = chore(vampire, world, phase, furniture);
+    if (chore.isPresent()) {
+      return chore.get();
+    }
     final Optional<HouseholdTask> throne =
         CourtPlanner.throne(vampire, world, phase, furniture, ticks);
     if (throne.isPresent()) {
       return throne.get();
-    }
-    final Optional<HouseholdTask> chore = chore(vampire, world, phase, furniture);
-    if (chore.isPresent()) {
-      return chore.get();
     }
     final Optional<HouseholdTask> attendance = CourtPlanner.attend(vampire, phase, now, ticks);
     if (attendance.isPresent()) {

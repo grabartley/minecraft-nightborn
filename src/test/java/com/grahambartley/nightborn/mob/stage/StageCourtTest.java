@@ -27,14 +27,14 @@ class StageCourtTest {
         "{\"bow\": {\"reach\": 9.0}} | false",
         "{\"approach_ticks\": 10} | false",
         "{\"escort_within\": 1.0} | false",
-        "{\"tribute_reach\": 5.0} | false",
+        "{\"tribute\": {\"reach\": 5.0}} | false",
         "{\"rebuke_chance\": 101} | false",
         "{\"attend_seconds\": 5} | false",
         "{\"guard_reach\": 1.0} | true",
         "{\"outing_chance\": -1} | false",
         "{\"escorts\": 5} | false",
         "{\"keep_home\": 33} | false",
-        "{\"tribute\": 0} | false",
+        "{\"tribute\": {\"blood\": 0}} | false",
         "{\"mourning_factor\": 11} | false",
         "{\"mourning_factor\": 1} | true"
       })
@@ -69,7 +69,11 @@ class StageCourtTest {
     assertEquals(court, parsed.court().isPresent());
     parsed
         .court()
-        .map(found -> found.bow().clip())
-        .ifPresent(clip -> assertTrue(ShippedClips.vampire().contains(clip)));
+        .ifPresent(
+            found -> {
+              assertTrue(ShippedClips.vampire().contains(found.bow().clip()));
+              assertTrue(ShippedClips.vampire().contains(found.tribute().giveClip()));
+              assertTrue(ShippedClips.of("vampire_lord").contains(found.tribute().takeClip()));
+            });
   }
 }

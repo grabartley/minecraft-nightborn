@@ -42,8 +42,7 @@
     "escorts": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
     "escort_within": 6.0,
     "keep_home": 2,
-    "tribute": 6,
-    "tribute_reach": 2.0,
+    "tribute": { "blood": 6, "reach": 2.0, "give_clip": "use_item_right", "take_clip": "use_item_left" },
     "mourning_factor": 3
   },
   "loot": "nightborn:entities/vampire/lord"

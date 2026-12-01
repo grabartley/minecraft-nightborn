@@ -51,4 +51,11 @@ class TributeTest {
       final int headAfter) {
     assertEquals(new Tribute.Split(giverAfter, headAfter), Tribute.split(giver, head, gift, full));
   }
+
+  @ParameterizedTest(name = "{0} blocks within {1}: reaches {2}")
+  @CsvSource({"1.5, 2.0, true", "2.0, 2.0, true", "2.5, 2.0, false"})
+  @DisplayName("blood is handed over only once the housemate stands within reach of the head")
+  void reaches(final double distance, final double reach, final boolean reaches) {
+    assertEquals(reaches, Tribute.reaches(distance * distance, reach));
+  }
 }

@@ -2,8 +2,10 @@ package com.grahambartley.nightborn.mob.household;
 
 import com.grahambartley.nightborn.mob.home.NightRoutine;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.DoubleSupplier;
 import net.minecraft.nbt.NbtCompound;
@@ -30,6 +32,8 @@ public final class HouseholdLife {
   private long escortNight;
   private long orderedNight = NightRoutine.NO_NIGHT;
   private long tributeNight = NightRoutine.NO_NIGHT;
+  private long sendingNight = NightRoutine.NO_NIGHT;
+  private final Set<UUID> sent = new HashSet<>();
 
   public record Engagement(int partnerId, long until) {}
 
@@ -120,6 +124,18 @@ public final class HouseholdLife {
 
   public boolean orderedOutOn(final long night) {
     return orderedNight == night;
+  }
+
+  public void sent(final long night, final UUID member) {
+    if (sendingNight != night) {
+      sendingNight = night;
+      sent.clear();
+    }
+    sent.add(member);
+  }
+
+  public int sentCount(final long night) {
+    return sendingNight == night ? sent.size() : 0;
   }
 
   public void carryTribute(final long night) {

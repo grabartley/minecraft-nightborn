@@ -14,6 +14,10 @@ public final class Tribute {
     return carrying && !out && atHome;
   }
 
+  public static boolean reaches(final double distanceSquared, final double reach) {
+    return distanceSquared <= reach * reach;
+  }
+
   public static Split split(final int giver, final int leader, final int gift, final int full) {
     final int given = Math.max(0, Math.min(gift, Math.min(giver, full - leader)));
     return new Split(giver - given, leader + given);

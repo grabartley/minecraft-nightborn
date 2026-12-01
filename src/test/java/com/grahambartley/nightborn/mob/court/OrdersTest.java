@@ -14,21 +14,24 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class OrdersTest {
 
-  @ParameterizedTest(name = "home {0}, keep {1}: sends {2}")
+  @ParameterizedTest(name = "home {0}, {1} out, keep {2}: sends {3}")
   @CsvSource(
       delimiter = '|',
       value = {
-        "1:5:true 2:15:false 3:2:true 4:18:false | 2 | 3 1",
-        "1:5:true 2:15:false 3:2:true 4:18:false | 3 | 3",
-        "1:5:true 2:15:false | 2 | 1",
-        "1:9:false 2:15:false 3:12:false | 0 | ''",
-        "1:4:true 2:4:true 3:4:true | 0 | 1 2 3",
-        "1:4:true | 5 | 1",
-        "1:4:false | 5 | ''"
+        "1:5:true 2:15:false 3:2:true 4:18:false | 0 | 2 | 3 1",
+        "1:5:true 2:15:false 3:2:true 4:18:false | 0 | 3 | 3",
+        "1:5:true 2:4:true | 2 | 2 | ''",
+        "1:5:true 2:4:true 3:9:true | 1 | 2 | 2",
+        "1:5:true 2:15:false | 0 | 2 | 1",
+        "1:5:true | 1 | 2 | ''",
+        "1:9:false 2:15:false 3:12:false | 0 | 0 | ''",
+        "1:4:true 2:4:true 3:4:true | 0 | 0 | 1 2 3",
+        "1:4:true | 0 | 5 | 1",
+        "1:4:false | 0 | 5 | ''"
       })
   @DisplayName(
-      "the head sends the hungriest out first, keeps some at home, and lets one hunt from a small house")
-  void sendOut(final String home, final int keepHome, final String sent) {
+      "the head sends the hungriest out first, counts those already out, keeps some home, and lets one hunt from a small house")
+  void sendOut(final String home, final int out, final int keepHome, final String sent) {
     final List<Orders.Member> members =
         Arrays.stream(home.split(" "))
             .map(entry -> entry.split(":"))
@@ -43,7 +46,7 @@ class OrdersTest {
         sent.isEmpty()
             ? List.of()
             : Arrays.stream(sent.split(" ")).map(id -> new UUID(0L, Long.parseLong(id))).toList(),
-        Orders.sendOut(members, keepHome));
+        Orders.sendOut(members, out, keepHome));
   }
 
   @ParameterizedTest(name = "{0} free, {1} wanted on night {2}: {3} go")

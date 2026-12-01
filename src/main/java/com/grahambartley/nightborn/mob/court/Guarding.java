@@ -4,14 +4,14 @@ import net.minecraft.util.math.Vec3d;
 
 public final class Guarding {
 
+  static final int FLANKS = 3;
+  static final double FLANK_DEGREES = 40.0;
+
   private Guarding() {}
 
   public static boolean guards(final double leaderToStrangerSquared, final double noticeRange) {
     return leaderToStrangerSquared <= noticeRange * noticeRange;
   }
-
-  static final int FLANKS = 3;
-  static final double FLANK_DEGREES = 40.0;
 
   public static int flank(final int seed) {
     return Math.floorMod(seed, FLANKS) - FLANKS / 2;

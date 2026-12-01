@@ -73,7 +73,7 @@ public final class CourtPlanner {
     }
     if (!Attendance.attends(
         vampire.getUuid(),
-        CourtHead.record(vampire).courtiers(),
+        court.housemates().stream().map(VampireEntity::getUuid).toList(),
         Attendance.turn(now, rules.attendTicks()))) {
       return Optional.empty();
     }

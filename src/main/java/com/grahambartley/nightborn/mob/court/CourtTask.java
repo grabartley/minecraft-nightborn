@@ -33,8 +33,7 @@ public final class CourtTask implements HouseholdTask {
   public boolean tick() {
     vampire.getLookControl().lookAt(head);
     arrived |= walk.toward(head.getPos(), reach);
-    return Attendance.stays(
-            head.isAlive() && !head.isRemoved(), arrived, arrived || approach.running())
+    return Attendance.stays(head.isAlive() && !head.isRemoved(), arrived, approach.running())
         && waiting.running();
   }
 

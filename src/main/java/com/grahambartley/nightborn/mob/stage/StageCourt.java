@@ -17,8 +17,7 @@ public record StageCourt(
     IntProvider escorts,
     double escortWithin,
     int keepHome,
-    int tribute,
-    double tributeReach,
+    CourtTribute tribute,
     int mourningFactor) {
 
   public static final int MOST_ESCORTS = 4;
@@ -37,8 +36,7 @@ public record StageCourt(
           UniformIntProvider.create(1, 2),
           6.0,
           2,
-          6,
-          2.0,
+          CourtTribute.PLAIN,
           3);
 
   public static final Codec<StageCourt> CODEC =
@@ -77,12 +75,9 @@ public record StageCourt(
                       Codec.intRange(0, 32)
                           .optionalFieldOf("keep_home", PLAIN.keepHome)
                           .forGetter(StageCourt::keepHome),
-                      Codec.intRange(1, 20)
+                      CourtTribute.CODEC
                           .optionalFieldOf("tribute", PLAIN.tribute)
                           .forGetter(StageCourt::tribute),
-                      Codec.doubleRange(1.0, 4.0)
-                          .optionalFieldOf("tribute_reach", PLAIN.tributeReach)
-                          .forGetter(StageCourt::tributeReach),
                       Codec.intRange(1, LARGEST_FACTOR)
                           .optionalFieldOf("mourning_factor", PLAIN.mourningFactor)
                           .forGetter(StageCourt::mourningFactor))
