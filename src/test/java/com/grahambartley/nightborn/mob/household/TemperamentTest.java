@@ -25,6 +25,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class TemperamentTest {
+  private static final int PLAIN_MOB_WAIT_SECONDS = 4;
 
   private static final Path DATA =
       Path.of("src/main/resources/data/nightborn/nightborn/vampire_temperament");
@@ -87,6 +88,7 @@ class TemperamentTest {
     final IntProvider wait = shipped(id).idleVoiceSeconds();
     assertEquals(fewest, wait.getMin());
     assertEquals(most, wait.getMax());
+    assertTrue(wait.getMin() > PLAIN_MOB_WAIT_SECONDS);
   }
 
   @ParameterizedTest(name = "{0}")
