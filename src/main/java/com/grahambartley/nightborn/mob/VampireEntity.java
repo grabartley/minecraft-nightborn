@@ -20,6 +20,7 @@ import com.grahambartley.nightborn.mob.combat.PowerCasting;
 import com.grahambartley.nightborn.mob.home.HomeLife;
 import com.grahambartley.nightborn.mob.home.HouseholdTie;
 import com.grahambartley.nightborn.mob.home.MobBlood;
+import com.grahambartley.nightborn.mob.home.NightRoutine;
 import com.grahambartley.nightborn.mob.household.HouseholdBonds;
 import com.grahambartley.nightborn.mob.household.HouseholdLife;
 import com.grahambartley.nightborn.mob.household.HouseholdPresence;
@@ -194,7 +195,9 @@ public class VampireEntity extends HostileEntity
   }
 
   public boolean hungry() {
-    return blood.hungry(this, ServerConfigService.current()) || MemberLife.onErrand(this);
+    return blood.hungry(this, ServerConfigService.current())
+        || MemberLife.onErrand(this)
+        || householdLife.escorting(NightRoutine.night(getWorld().getTimeOfDay())).isPresent();
   }
 
   public HomeLife homeLife() {
@@ -465,10 +468,11 @@ public class VampireEntity extends HostileEntity
     }
   }
 
-  public void mourn(final ServerWorld world) {
+  public void mourn(final ServerWorld world, final int factor) {
     householdLife.grieve(
         world.getTime(),
-        householdLife.temperament(world.getRegistryManager(), random::nextDouble).mourning());
+        householdLife.temperament(world.getRegistryManager(), random::nextDouble).mourning()
+            * factor);
     if (getTarget() == null && !isSleeping()) {
       showAction(MOURN_CLIP);
     }

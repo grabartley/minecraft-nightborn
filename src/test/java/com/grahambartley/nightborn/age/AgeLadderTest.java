@@ -38,6 +38,7 @@ class AgeLadderTest {
         StageCombat.PLAIN,
         StageLook.PLAIN,
         Optional.empty(),
+        Optional.empty(),
         forPlayers
             ? Optional.of(
                 new StageAge(
@@ -101,6 +102,7 @@ class AgeLadderTest {
               StageSkills.NONE,
               StageCombat.PLAIN,
               StageLook.PLAIN,
+              Optional.empty(),
               Optional.empty(),
               Optional.of(
                   new StageAge(Text.literal("stage " + stage), Optional.empty(), weights[stage]))));

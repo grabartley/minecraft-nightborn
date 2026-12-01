@@ -2,6 +2,8 @@ package com.grahambartley.nightborn.mob;
 
 import com.grahambartley.nightborn.house.BringBloodHomeGoal;
 import com.grahambartley.nightborn.house.MemberStance;
+import com.grahambartley.nightborn.mob.court.BringBloodToHeadGoal;
+import com.grahambartley.nightborn.mob.court.EscortHeadGoal;
 import com.grahambartley.nightborn.mob.goal.BatFlightGoal;
 import com.grahambartley.nightborn.mob.goal.FleeWhileEscapingGoal;
 import com.grahambartley.nightborn.mob.goal.FollowBaitGoal;
@@ -65,6 +67,8 @@ final class VampireGoals {
     goals.add(5, new FollowBaitGoal(vampire));
     goals.add(5, new WalkHomeGoal(vampire, 1.0));
     goals.add(6, new BringBloodHomeGoal(vampire));
+    goals.add(6, new BringBloodToHeadGoal(vampire));
+    goals.add(6, new EscortHeadGoal(vampire));
     goals.add(6, new WatchStrangerGoal(vampire));
     goals.add(7, new HouseholdLifeGoal(vampire));
     goals.add(7, new WildTravelGoal(vampire));

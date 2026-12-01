@@ -14,6 +14,7 @@ public record VampireStage(
     StageSkills skills,
     StageCombat combat,
     StageLook look,
+    Optional<StageCourt> court,
     Optional<RegistryKey<LootTable>> loot,
     Optional<StageAge> age) {
 
@@ -27,6 +28,7 @@ public record VampireStage(
           StageSkills.NONE,
           StageCombat.PLAIN,
           StageLook.PLAIN,
+          Optional.empty(),
           Optional.empty(),
           Optional.empty());
 
@@ -51,6 +53,7 @@ public record VampireStage(
                       StageLook.CODEC
                           .optionalFieldOf("look", StageLook.PLAIN)
                           .forGetter(VampireStage::look),
+                      StageCourt.CODEC.optionalFieldOf("court").forGetter(VampireStage::court),
                       RegistryKey.createCodec(RegistryKeys.LOOT_TABLE)
                           .optionalFieldOf("loot")
                           .forGetter(VampireStage::loot),

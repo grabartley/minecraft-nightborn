@@ -6,12 +6,19 @@ import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.house.MemberLife;
 import com.grahambartley.nightborn.mob.combat.Grudge;
+import com.grahambartley.nightborn.mob.court.CourtHead;
+import com.grahambartley.nightborn.mob.court.CourtOrders;
+import com.grahambartley.nightborn.mob.court.Leadership;
+import com.grahambartley.nightborn.mob.court.Tribute;
 import com.grahambartley.nightborn.mob.home.HomeLife;
 import com.grahambartley.nightborn.mob.home.Housemates;
 import com.grahambartley.nightborn.mob.home.MobBlood;
+import com.grahambartley.nightborn.mob.home.NightRoutine;
+import com.grahambartley.nightborn.mob.stage.StageCourt;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.thrall.ThrallEntity;
 import com.grahambartley.nightborn.vampire.Vampires;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import net.minecraft.entity.Entity;
@@ -85,7 +92,26 @@ public final class VampireHunt {
       grudge.forgive(target);
       vampire.setTarget(null);
     }
-    homeLife.tick(vampire, vampire.hungry(), grudge.held(), config, setOutToFeed);
+    final Optional<StageCourt> court = CourtHead.own(vampire);
+    homeLife.tick(
+        vampire,
+        vampire.hungry(),
+        grudge.held(),
+        config,
+        Leadership.outingChance(
+            court.isPresent(),
+            court.map(StageCourt::outingChance).orElse(0),
+            config.mobs().vampireOutingChance()),
+        () ->
+            Leadership.awaitsOrders(
+                court.isEmpty() && CourtHead.courtOf(vampire).isPresent(),
+                vampire.age % CourtOrders.ORDER_TICKS == 0,
+                CourtHead.over(vampire).filter(found -> !found.head().isSleeping()).isPresent()),
+        () -> {
+          setOutToFeed.run();
+          CourtOrders.escort(vampire);
+        });
+    CourtOrders.tick(vampire);
   }
 
   public void provokedBy(final LivingEntity attacker) {
@@ -140,6 +166,10 @@ public final class VampireHunt {
       if (Prey.hasDrinkableBlood(victim)) {
         blood.drink(vampire, victim, BloodValue.taken(before, victim.getHealth()), config);
         MemberLife.fed(vampire, victim, out);
+        final long night = NightRoutine.night(vampire.getWorld().getTimeOfDay());
+        if (Tribute.carries(vampire.householdLife().orderedOutOn(night), out)) {
+          vampire.householdLife().carryTribute(night);
+        }
       }
     }
     return bitten;

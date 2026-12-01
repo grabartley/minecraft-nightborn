@@ -47,7 +47,10 @@ class HouseholdRecordTest {
         Arguments.of(HouseholdRecord.NONE),
         Arguments.of(HouseholdRecord.NONE.enlisted(FIRST).headSleepsAt(COFFIN)),
         Arguments.of(
-            new HouseholdRecord(Set.of(FIRST, SECOND), Optional.empty(), Optional.of(48000L))));
+            new HouseholdRecord(
+                Set.of(FIRST, SECOND), Optional.empty(), Optional.of(48000L), Optional.empty())),
+        Arguments.of(
+            HouseholdRecord.NONE.enlisted(FIRST).enlisted(SECOND).courtHeldBy(Optional.of(FIRST))));
   }
 
   @ParameterizedTest(name = "{index}")
@@ -142,5 +145,32 @@ class HouseholdRecordTest {
 
   static Stream<Set<UUID>> arrivals() {
     return Stream.of(Set.of(), Set.of(FIRST), Set.of(FIRST, SECOND));
+  }
+
+  static Stream<Arguments> courts() {
+    final HouseholdRecord both = HouseholdRecord.NONE.enlisted(FIRST).enlisted(SECOND);
+    return Stream.of(
+        Arguments.of(both, Optional.empty(), Set.of()),
+        Arguments.of(both.courtHeldBy(Optional.of(FIRST)), Optional.of(FIRST), Set.of(SECOND)),
+        Arguments.of(
+            both.courtHeldBy(Optional.of(FIRST)).enlisted(new UUID(0, 3)),
+            Optional.of(FIRST),
+            Set.of(SECOND, new UUID(0, 3))),
+        Arguments.of(
+            both.courtHeldBy(Optional.of(FIRST)).forgot(FIRST), Optional.empty(), Set.of()),
+        Arguments.of(
+            both.courtHeldBy(Optional.of(FIRST)).forgot(SECOND), Optional.of(FIRST), Set.of()),
+        Arguments.of(
+            both.courtHeldBy(Optional.of(FIRST)).refilledBy(Set.of(SECOND)),
+            Optional.empty(),
+            Set.of()));
+  }
+
+  @ParameterizedTest(name = "{index}: court {1}, courtiers {2}")
+  @MethodSource("courts")
+  @DisplayName("a household remembers the head that holds court until he dies or the house refills")
+  void court(final HouseholdRecord record, final Optional<UUID> court, final Set<UUID> courtiers) {
+    assertEquals(court, record.court());
+    assertEquals(courtiers, record.courtiers());
   }
 }
