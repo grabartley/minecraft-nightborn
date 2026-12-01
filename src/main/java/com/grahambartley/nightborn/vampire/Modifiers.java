@@ -32,6 +32,26 @@ public final class Modifiers {
     instance.overwritePersistentModifier(new EntityAttributeModifier(id, value, operation));
   }
 
+  public static void rebase(
+      final LivingEntity entity,
+      final RegistryEntry<EntityAttribute> attribute,
+      final double value) {
+    final EntityAttributeInstance instance = entity.getAttributeInstance(attribute);
+    if (instance != null && instance.getBaseValue() != value) {
+      instance.setBaseValue(value);
+    }
+  }
+
+  public static void keepingHealthShare(final LivingEntity entity, final Runnable change) {
+    final float share = healthShare(entity.getHealth(), entity.getMaxHealth());
+    change.run();
+    entity.setHealth(share * entity.getMaxHealth());
+  }
+
+  static float healthShare(final float health, final float maxHealth) {
+    return maxHealth <= 0.0F ? 1.0F : Math.max(0.0F, Math.min(1.0F, health / maxHealth));
+  }
+
   public static void clampHealth(final LivingEntity entity) {
     if (entity.getHealth() > entity.getMaxHealth()) {
       entity.setHealth(entity.getMaxHealth());

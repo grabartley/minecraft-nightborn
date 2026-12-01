@@ -36,9 +36,9 @@ public final class RankBody {
   }
 
   private static RankGifts gifts(final LivingEntity hunter) {
-    return RankGifts.of(
-        RankLadder.of(hunter.getRegistryManager()),
-        GuildMembership.isHunter(hunter),
-        OathAttachment.get(hunter).rank());
+    return GuildMembership.isHunter(hunter)
+        ? RankGifts.of(
+            RankLadder.of(hunter.getRegistryManager()), OathAttachment.get(hunter).rank())
+        : RankGifts.NONE;
   }
 }

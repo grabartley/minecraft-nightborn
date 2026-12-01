@@ -32,7 +32,6 @@ import com.grahambartley.nightborn.mob.look.VampireLooks;
 import com.grahambartley.nightborn.mob.look.VampireRig;
 import com.grahambartley.nightborn.mob.look.VampireSize;
 import com.grahambartley.nightborn.mob.look.VampireVoice;
-import com.grahambartley.nightborn.mob.stage.StageStats;
 import com.grahambartley.nightborn.mob.stage.Staged;
 import com.grahambartley.nightborn.mob.stage.VampireStage;
 import com.grahambartley.nightborn.mob.stage.VampireStages;
@@ -46,6 +45,7 @@ import com.grahambartley.nightborn.skill.SkillHolder;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.structure.HouseholdArrival;
 import com.grahambartley.nightborn.structure.HouseholdMember;
+import com.grahambartley.nightborn.vampire.Modifiers;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.weakened.Weakened;
 import com.grahambartley.nightborn.wild.Wanderers;
@@ -614,7 +614,7 @@ public class VampireEntity extends HostileEntity
     returnHand();
     blood.read(nbt);
     dataTracker.set(STAGE, nbt.getString(STAGE_KEY));
-    StageStats.apply(this, stage().body());
+    Modifiers.keepingHealthShare(this, () -> VampireStaging.embody(this, stage()));
     bearEpithet(nbt.getString(EPITHET_KEY));
     undressed = nbt.contains(LOOK_KEY) && !nbt.contains(LOOK_KEY, NbtElement.STRING_TYPE);
     if (nbt.contains(LOOK_KEY, NbtElement.STRING_TYPE)) {

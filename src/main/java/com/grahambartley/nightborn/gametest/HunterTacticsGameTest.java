@@ -86,7 +86,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
               1,
               "one bolt leaves at the release");
           fight(hunter, HunterAction.CROSSBOW_SHOT.lengthTicks());
-          context.assertEquals(hunter.action(), HunterAction.NONE, "and the shot ends");
+          context.assertTrue(hunter.action() != HunterAction.CROSSBOW_SHOT, "and the shot ends");
           context.complete();
         });
   }

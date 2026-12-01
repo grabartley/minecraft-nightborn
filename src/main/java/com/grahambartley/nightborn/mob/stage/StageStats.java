@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.mob.stage;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.core.CoreBoosts;
 import com.grahambartley.nightborn.vampire.Modifiers;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -15,7 +16,8 @@ public final class StageStats {
 
   private StageStats() {}
 
-  public static void apply(final LivingEntity vampire, final StageBody body) {
+  public static void apply(final LivingEntity vampire, final StageBody stage) {
+    final StageBody body = stage.underHealthMultiplier(CoreBoosts.DOUBLE_HEALTH);
     Modifiers.set(
         vampire,
         EntityAttributes.GENERIC_MAX_HEALTH,

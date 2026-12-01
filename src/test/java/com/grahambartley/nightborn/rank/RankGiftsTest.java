@@ -10,19 +10,18 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class RankGiftsTest {
 
-  @ParameterizedTest(name = "hunter {0}, rank {1} -> {2} health, {3} damage")
+  @ParameterizedTest(name = "rank {0} -> {1} health, {2} damage")
   @CsvSource({
-    "true, 0, 0.0, 0.0",
-    "true, 1, 4.0, 0.5",
-    "true, 2, 8.0, 1.0",
-    "true, 3, 12.0, 1.5",
-    "true, 9, 12.0, 1.5",
-    "true, -1, 0.0, 0.0",
-    "false, 3, 0.0, 0.0"
+    "0, 0.0, 0.0",
+    "1, 4.0, 0.5",
+    "2, 8.0, 1.0",
+    "3, 12.0, 1.5",
+    "9, 12.0, 1.5",
+    "-1, 0.0, 0.0"
   })
-  @DisplayName("a hunter has the gifts its rank's data gives, and no one else has any")
-  void ofTheRank(final boolean hunter, final int rank, final double health, final float damage) {
-    final RankGifts gifts = RankGifts.of(RankFixtures.LADDER, hunter, rank);
+  @DisplayName("a rank has the gifts its data gives, the top rank's past the top and none below")
+  void ofTheRank(final int rank, final double health, final float damage) {
+    final RankGifts gifts = RankGifts.of(RankFixtures.LADDER, rank);
     assertEquals(health, gifts.health());
     assertEquals(damage, gifts.against(true));
   }
@@ -31,7 +30,7 @@ class RankGiftsTest {
   @CsvSource({"0", "1", "3"})
   @DisplayName("a rank adds nothing against anyone but a vampire")
   void nothingAgainstOthers(final int rank) {
-    assertEquals(0.0F, RankGifts.of(RankFixtures.LADDER, true, rank).against(false));
+    assertEquals(0.0F, RankGifts.of(RankFixtures.LADDER, rank).against(false));
   }
 
   @ParameterizedTest(name = "{0}: {1}")

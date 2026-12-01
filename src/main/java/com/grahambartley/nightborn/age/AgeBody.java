@@ -3,7 +3,6 @@ package com.grahambartley.nightborn.age;
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.blood.BloodCapacity;
 import com.grahambartley.nightborn.config.AgeSettings;
-import com.grahambartley.nightborn.core.CoreBoosts;
 import com.grahambartley.nightborn.mob.stage.StageBody;
 import com.grahambartley.nightborn.mob.stage.StageStats;
 import com.grahambartley.nightborn.vampire.Modifiers;
@@ -20,11 +19,7 @@ public final class AgeBody {
 
   public static void apply(final PlayerEntity vampire, final AgeSettings settings) {
     final int rank = AgeAttachment.get(vampire).rank();
-    embody(
-        vampire,
-        AgeLadder.of(vampire.getRegistryManager())
-            .body(rank)
-            .underHealthMultiplier(CoreBoosts.DOUBLE_HEALTH));
+    embody(vampire, AgeLadder.of(vampire.getRegistryManager()).body(rank));
     BloodCapacity.setExtra(vampire, AgeGifts.bloodBar(rank, settings));
   }
 

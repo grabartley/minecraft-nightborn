@@ -26,6 +26,7 @@ import com.grahambartley.nightborn.rank.RankBearer;
 import com.grahambartley.nightborn.skill.PowerShow;
 import com.grahambartley.nightborn.skill.SkillHolder;
 import com.grahambartley.nightborn.skill.SkillTree;
+import com.grahambartley.nightborn.vampire.Modifiers;
 import com.grahambartley.nightborn.wheel.CommandWheel;
 import java.util.HashSet;
 import java.util.Map;
@@ -448,6 +449,10 @@ public class HunterEntity extends PathAwareEntity
     return fighting;
   }
 
+  protected double bodyHealth() {
+    return MAX_HEALTH;
+  }
+
   protected void settle() {
     CampHome.keep(this, CAMP_REACH);
     dataTracker.set(FEMALE, getRandom().nextBoolean());
@@ -537,6 +542,8 @@ public class HunterEntity extends PathAwareEntity
   @Override
   public void readCustomDataFromNbt(final NbtCompound nbt) {
     super.readCustomDataFromNbt(nbt);
+    Modifiers.keepingHealthShare(
+        this, () -> Modifiers.rebase(this, EntityAttributes.GENERIC_MAX_HEALTH, bodyHealth()));
     dataTracker.set(FEMALE, nbt.getBoolean(FEMALE_KEY));
     dataTracker.set(BUST, BustNbt.read(nbt, figure()));
     if (!getWorld().isClient()) {

@@ -23,13 +23,8 @@ public record RankGifts(double health, float vampireDamage) {
                           .forGetter(RankGifts::vampireDamage))
                   .apply(instance, RankGifts::new));
 
-  public static RankGifts of(final RankLadder ladder, final boolean hunter, final int rank) {
-    return hunter
-        ? ladder
-            .rung(Math.min(rank, ladder.size() - 1))
-            .map(rung -> rung.rank().gifts())
-            .orElse(NONE)
-        : NONE;
+  public static RankGifts of(final RankLadder ladder, final int rank) {
+    return ladder.capped(rank).map(rung -> rung.rank().gifts()).orElse(NONE);
   }
 
   public float against(final boolean vampire) {

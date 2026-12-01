@@ -19,6 +19,7 @@ import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerShow;
 import com.grahambartley.nightborn.skill.SkillHolder;
 import com.grahambartley.nightborn.skill.SkillTree;
+import com.grahambartley.nightborn.vampire.Modifiers;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.wheel.CommandWheel;
 import java.util.ArrayList;
@@ -570,6 +571,8 @@ public class GuildMasterEntity extends MerchantEntity
   @Override
   public void readCustomDataFromNbt(final NbtCompound nbt) {
     super.readCustomDataFromNbt(nbt);
+    Modifiers.keepingHealthShare(
+        this, () -> Modifiers.rebase(this, EntityAttributes.GENERIC_MAX_HEALTH, MAX_HEALTH));
     lastRestock = nbt.getLong(LAST_RESTOCK);
     offerRanks = new ArrayList<>(Arrays.stream(nbt.getIntArray(OFFER_RANKS)).boxed().toList());
     if (!getWorld().isClient()) {

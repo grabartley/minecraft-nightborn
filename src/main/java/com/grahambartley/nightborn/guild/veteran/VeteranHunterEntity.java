@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.guild.veteran;
 
 import com.grahambartley.nightborn.Nightborn;
-import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.guild.HunterRig;
 import com.grahambartley.nightborn.guild.HunterVoice;
@@ -14,7 +13,6 @@ import com.grahambartley.nightborn.mob.combat.PresenceAura;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.attribute.DefaultAttributeRegistry;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -94,15 +92,17 @@ public class VeteranHunterEntity extends HunterEntity {
   }
 
   @Override
+  protected double bodyHealth() {
+    return veteran().map(kind -> kind.health(super.bodyHealth())).orElseGet(super::bodyHealth);
+  }
+
+  @Override
   protected void settle() {
     super.settle();
     veteran()
         .ifPresent(
             kind -> {
-              final double hunterHealth =
-                  DefaultAttributeRegistry.get(GuildMobs.HUNTER)
-                      .getBaseValue(EntityAttributes.GENERIC_MAX_HEALTH);
-              base(EntityAttributes.GENERIC_MAX_HEALTH, kind.health(hunterHealth));
+              base(EntityAttributes.GENERIC_MAX_HEALTH, bodyHealth());
               base(EntityAttributes.GENERIC_ARMOR, kind.armor());
               setHealth(getMaxHealth());
             });
