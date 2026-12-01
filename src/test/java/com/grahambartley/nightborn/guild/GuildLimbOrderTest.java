@@ -32,4 +32,22 @@ class GuildLimbOrderTest {
     assertEquals(Identifier.of("nightborn", "guild_silver_limb"), new GuildLimbOrder().id());
     assertEquals(Identifier.of("nightborn", "wheel/silver_limb"), GuildLimbOrder.ICON);
   }
+
+  @ParameterizedTest(name = "fittable {0}, holding {1} for {2}: {3}")
+  @CsvSource({
+    "true, 24, 24, FIT",
+    "true, 50, 40, FIT",
+    "true, 30, 40, TOO_POOR",
+    "true, 0, 0, FIT",
+    "false, 50, 24, NONE",
+    "false, 0, 24, NONE"
+  })
+  @DisplayName("the Master fits only a limb that can take silver, and only for one who can pay")
+  void outcome(
+      final boolean fittable,
+      final int held,
+      final int price,
+      final GuildLimbOrder.Outcome expected) {
+    assertEquals(expected, GuildLimbOrder.outcome(fittable, held, price));
+  }
 }

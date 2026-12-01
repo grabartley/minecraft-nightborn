@@ -25,6 +25,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.VillagerProfession;
 import net.minecraft.world.GameMode;
 
@@ -32,6 +33,7 @@ public class SilverLimbGameTest implements FabricGameTest {
 
   static final long HEALED_LONG_AGO = 1000L;
   static final int RITE_WAIT = 80;
+  static final Vec3d PLAYER_SPOT = new Vec3d(1.5, 2.0, 1.5);
 
   @GameTest(templateName = GoreGameTest.ARENA)
   public void fittingUsesOneArmAndTakingItOffGivesOneBack(final TestContext context) {
@@ -41,12 +43,12 @@ public class SilverLimbGameTest implements FabricGameTest {
     GearItems.SILVER_ARM.use(context.getWorld(), player, Hand.MAIN_HAND);
     context.assertTrue(
         Dismemberment.state(player).replaced(BodyPart.RIGHT_ARM), "the arm should be silver");
-    context.assertEquals(1, count(player, GearItems.SILVER_ARM), "silver arms after fitting");
+    context.assertEquals(count(player, GearItems.SILVER_ARM), 1, "silver arms after fitting");
     SilverLimbs.takeOff(player);
     SilverLimbs.takeOff(player);
     context.assertTrue(
         Dismemberment.missing(player, BodyPart.RIGHT_ARM), "the arm should be missing again");
-    context.assertEquals(2, count(player, GearItems.SILVER_ARM), "silver arms after taking off");
+    context.assertEquals(count(player, GearItems.SILVER_ARM), 2, "silver arms after taking off");
     context.complete();
   }
 
@@ -61,7 +63,6 @@ public class SilverLimbGameTest implements FabricGameTest {
         Dismemberment.state(player).bleeding(context.getWorld().getTime()),
         "a silver limb has nothing to bleed");
     context.assertEquals(
-        1,
         context
             .getWorld()
             .getEntitiesByClass(
@@ -71,6 +72,7 @@ public class SilverLimbGameTest implements FabricGameTest {
             .stream()
             .mapToInt(item -> item.getStack().getCount())
             .sum(),
+        1,
         "silver legs on the ground");
     context.complete();
   }
@@ -89,10 +91,10 @@ public class SilverLimbGameTest implements FabricGameTest {
     order.perform(rich, master, arm);
     order.perform(rich, master, arm);
     order.perform(poor, master, arm);
-    context.assertEquals(10, count(rich, Items.EMERALD), "emeralds left after one fitting");
+    context.assertEquals(count(rich, Items.EMERALD), 10, "emeralds left after one fitting");
     context.assertTrue(
         Dismemberment.state(rich).replaced(BodyPart.RIGHT_ARM), "the paying player is fitted");
-    context.assertEquals(30, count(poor, Items.EMERALD), "a player who cannot pay keeps it all");
+    context.assertEquals(count(poor, Items.EMERALD), 30, "a player who cannot pay keeps it all");
     context.assertTrue(
         Dismemberment.missing(poor, BodyPart.RIGHT_ARM), "a player who cannot pay is not fitted");
     context.complete();
@@ -108,13 +110,13 @@ public class SilverLimbGameTest implements FabricGameTest {
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.GOLDEN_APPLE, 2));
     ClericMending.onUse(player, context.getWorld(), Hand.MAIN_HAND, cleric, null);
     ClericMending.onUse(player, context.getWorld(), Hand.MAIN_HAND, cleric, null);
-    context.assertEquals(2, count(player, Items.GOLDEN_APPLE), "apples kept while the rite runs");
+    context.assertEquals(count(player, Items.GOLDEN_APPLE), 2, "apples kept while the rite runs");
     context.runAtTick(
         RITE_WAIT,
         () -> {
           context.assertFalse(
               Dismemberment.missing(player, BodyPart.RIGHT_LEG), "the leg should be whole");
-          context.assertEquals(1, count(player, Items.GOLDEN_APPLE), "apples left after the rite");
+          context.assertEquals(count(player, Items.GOLDEN_APPLE), 1, "apples left after the rite");
           context.complete();
         });
   }
@@ -138,6 +140,7 @@ public class SilverLimbGameTest implements FabricGameTest {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
     player.changeGameMode(GameMode.SURVIVAL);
     player.getInventory().clear();
+    player.refreshPositionAndAngles(context.getAbsolute(PLAYER_SPOT), 0.0F, 0.0F);
     player.setAttached(
         Dismemberment.TYPE,
         BodyState.WHOLE.cut(part, context.getWorld().getTime() - HEALED_LONG_AGO, 0));

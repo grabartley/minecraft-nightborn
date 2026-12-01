@@ -850,6 +850,8 @@
   "nightborn.cleric.mending.done": "Конечность снова цела",
   "nightborn.cleric.mending.broken": "Обряд прерван, и яблоко остаётся у вас",
   "nightborn.cleric.mending.refused": "Священник не станет возлагать на вас руки",
+  "nightborn.cleric.mending.silver_first": "Священник не станет молиться над серебром. Сначала снимите его",
+  "nightborn.cleric.mending.no_apple": "Молитва окончена, но у вас нет золотого яблока",
   "subtitles.nightborn.entity.bleeding.drip": "Капает кровь",
   "subtitles.nightborn.entity.vampire.retch": "Вампира тошнит",
   "subtitles.nightborn.entity.vampire.talk": "Вампир бормочет",

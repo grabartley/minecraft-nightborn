@@ -45,24 +45,35 @@ public final class GuildLimbOrder implements WheelAction<GuildMasterEntity> {
     return Text.translatable(FIT + kind.name().toLowerCase(Locale.ROOT), price);
   }
 
+  public enum Outcome {
+    NONE,
+    TOO_POOR,
+    FIT
+  }
+
+  static Outcome outcome(final boolean fittable, final int held, final int price) {
+    if (!fittable) {
+      return Outcome.NONE;
+    }
+    return RiteTithe.affords(held, price) ? Outcome.FIT : Outcome.TOO_POOR;
+  }
+
   @Override
   public void perform(
       final ServerPlayerEntity player, final GuildMasterEntity master, final WheelEntry chosen) {
     final LimbKind kind = LimbKind.values()[chosen.argument()];
-    if (!fittable(player).contains(kind)) {
-      return;
-    }
     final int price = price(player);
-    if (!RiteTithe.affords(RiteTithe.held(player), price)) {
-      player.sendMessage(Text.translatable(TOO_POOR, price), true);
-      return;
+    switch (outcome(fittable(player).contains(kind), RiteTithe.held(player), price)) {
+      case NONE -> {}
+      case TOO_POOR -> player.sendMessage(Text.translatable(TOO_POOR, price), true);
+      case FIT ->
+          SilverLimbs.fit(player, kind)
+              .ifPresent(
+                  fitted -> {
+                    RiteTithe.pay(player, price);
+                    player.sendMessage(Text.translatable(FITTED), true);
+                  });
     }
-    SilverLimbs.fit(player, kind)
-        .ifPresent(
-            fitted -> {
-              RiteTithe.pay(player, price);
-              player.sendMessage(Text.translatable(FITTED), true);
-            });
   }
 
   private static int price(final ServerPlayerEntity player) {

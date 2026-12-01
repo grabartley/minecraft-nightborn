@@ -2,7 +2,6 @@ package com.grahambartley.nightborn.dismember;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.random.Random;
 
@@ -25,17 +24,11 @@ public final class SilverFit {
   }
 
   public static Optional<BodyPart> takesOff(final BodyState body, final Arm natural) {
-    return Stream.concat(LimbKind.ARM.parts(natural).stream(), LimbKind.LEG.parts(natural).stream())
-        .filter(body::replaced)
-        .findFirst();
+    return LimbKind.limbs(natural).stream().filter(body::replaced).findFirst();
   }
 
-  public static Optional<BodyPart> mends(
-      final BodyState body, final Arm natural, final long now, final boolean vampire) {
-    if (vampire) {
-      return Optional.empty();
-    }
-    return Stream.concat(LimbKind.ARM.parts(natural).stream(), LimbKind.LEG.parts(natural).stream())
+  public static Optional<BodyPart> mends(final BodyState body, final Arm natural, final long now) {
+    return LimbKind.limbs(natural).stream()
         .filter(part -> closedWound(body, part, now))
         .findFirst();
   }

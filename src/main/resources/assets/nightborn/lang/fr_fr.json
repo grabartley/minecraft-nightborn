@@ -850,6 +850,8 @@
   "nightborn.cleric.mending.done": "Le membre est de nouveau entier",
   "nightborn.cleric.mending.broken": "Le rite est rompu, et la pomme est toujours à toi",
   "nightborn.cleric.mending.refused": "Le clerc refuse de t'imposer les mains",
+  "nightborn.cleric.mending.silver_first": "Le clerc ne priera pas sur de l'argent. Retire-le d'abord",
+  "nightborn.cleric.mending.no_apple": "La prière est finie, mais tu n'as aucune pomme d'or à donner",
   "subtitles.nightborn.entity.bleeding.drip": "Du sang goutte",
   "subtitles.nightborn.entity.vampire.retch": "Un vampire a un haut-le-cœur",
   "subtitles.nightborn.entity.vampire.talk": "Un vampire murmure",

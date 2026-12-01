@@ -850,6 +850,8 @@
   "nightborn.cleric.mending.done": "Die Gliedmaße ist wieder heil",
   "nightborn.cleric.mending.broken": "Der Ritus ist gebrochen, und der Apfel gehört noch dir",
   "nightborn.cleric.mending.refused": "Der Kleriker legt dir nicht die Hände auf",
+  "nightborn.cleric.mending.silver_first": "Der Kleriker betet nicht über Silber. Nimm es zuerst ab",
+  "nightborn.cleric.mending.no_apple": "Das Gebet ist vorbei, doch du hast keinen goldenen Apfel zu geben",
   "subtitles.nightborn.entity.bleeding.drip": "Blut tropft",
   "subtitles.nightborn.entity.vampire.retch": "Vampir würgt",
   "subtitles.nightborn.entity.vampire.talk": "Vampir murmelt",

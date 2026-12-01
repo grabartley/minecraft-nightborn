@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.dismember;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.util.Arm;
@@ -29,5 +30,16 @@ class LimbKindTest {
   void of(final BodyPart part, final String kind) {
     assertEquals(
         kind.isEmpty() ? Optional.empty() : Optional.of(LimbKind.valueOf(kind)), LimbKind.of(part));
+  }
+
+  @ParameterizedTest(name = "{0}-handed: {1}")
+  @CsvSource({
+    "RIGHT, RIGHT_ARM LEFT_ARM RIGHT_LEG LEFT_LEG",
+    "LEFT, LEFT_ARM RIGHT_ARM LEFT_LEG RIGHT_LEG"
+  })
+  @DisplayName("every limb in order: the arms first, then the legs, the natural side first")
+  void limbs(final Arm natural, final String order) {
+    assertEquals(
+        Arrays.stream(order.split(" ")).map(BodyPart::valueOf).toList(), LimbKind.limbs(natural));
   }
 }

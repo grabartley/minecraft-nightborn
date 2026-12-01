@@ -21,7 +21,7 @@ class MendingRiteTest {
     "true, true, 2.0, true, false, true, 159, PRAY",
     "true, true, 2.0, true, false, true, 160, MEND",
     "true, true, 6.0, true, false, true, 160, MEND",
-    "true, true, 2.0, true, false, false, 160, BREAK",
+    "true, true, 2.0, true, false, false, 160, NO_APPLE",
     "true, true, 6.5, true, false, true, 120, BREAK",
     "true, false, 0.0, true, false, true, 120, BREAK",
     "true, true, 2.0, false, false, true, 120, BREAK",
@@ -45,26 +45,31 @@ class MendingRiteTest {
         RITE.step(playerHere, clericHere, distance, stillMissing, vampire, hasApple, now));
   }
 
-  @ParameterizedTest(name = "adult cleric {0}, apple {1}, vampire {2}, busy {3}, mendable {4}: {5}")
+  @ParameterizedTest(
+      name = "adult cleric {0}, apple {1}, vampire {2}, busy {3}, mendable {4}, silver {5}: {6}")
   @CsvSource({
-    "true, true, false, false, true, BEGIN",
-    "true, true, false, false, false, PASS",
-    "true, true, false, true, true, BUSY",
-    "true, true, true, false, true, REFUSE",
-    "true, false, true, false, true, PASS",
-    "false, true, false, false, true, PASS",
-    "false, true, true, false, true, PASS"
+    "true, true, false, false, true, false, BEGIN",
+    "true, true, false, false, true, true, BEGIN",
+    "true, true, false, false, false, false, PASS",
+    "true, true, false, false, false, true, SILVER_FIRST",
+    "true, true, false, true, true, false, BUSY",
+    "true, true, true, false, true, false, REFUSE",
+    "true, false, true, false, true, false, PASS",
+    "false, true, false, false, true, false, PASS",
+    "false, true, true, false, true, true, PASS"
   })
   @DisplayName(
       "an adult cleric begins the rite for a human holding a golden apple with a closed limb"
-          + " wound, refuses a vampire and runs one rite at a time")
+          + " wound, refuses a vampire, asks for silver to come off first and runs one rite at a time")
   void offer(
       final boolean adultCleric,
       final boolean holdsApple,
       final boolean vampire,
       final boolean busy,
       final boolean mendable,
+      final boolean silver,
       final MendingRite.Offer expected) {
-    assertEquals(expected, MendingRite.offer(adultCleric, holdsApple, vampire, busy, mendable));
+    assertEquals(
+        expected, MendingRite.offer(adultCleric, holdsApple, vampire, busy, mendable, silver));
   }
 }

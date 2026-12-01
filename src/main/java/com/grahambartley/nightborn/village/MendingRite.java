@@ -12,6 +12,7 @@ public record MendingRite(UUID player, UUID cleric, BodyPart part, long endsAt) 
     PASS,
     REFUSE,
     BUSY,
+    SILVER_FIRST,
     BEGIN
   }
 
@@ -19,6 +20,7 @@ public record MendingRite(UUID player, UUID cleric, BodyPart part, long endsAt) 
     PRAY,
     MEND,
     BREAK,
+    NO_APPLE,
     DROP
   }
 
@@ -27,7 +29,8 @@ public record MendingRite(UUID player, UUID cleric, BodyPart part, long endsAt) 
       final boolean holdsApple,
       final boolean vampire,
       final boolean busy,
-      final boolean mendable) {
+      final boolean mendable,
+      final boolean silverFitted) {
     if (!adultCleric || !holdsApple) {
       return Offer.PASS;
     }
@@ -37,7 +40,10 @@ public record MendingRite(UUID player, UUID cleric, BodyPart part, long endsAt) 
     if (busy) {
       return Offer.BUSY;
     }
-    return mendable ? Offer.BEGIN : Offer.PASS;
+    if (mendable) {
+      return Offer.BEGIN;
+    }
+    return silverFitted ? Offer.SILVER_FIRST : Offer.PASS;
   }
 
   public Step step(
@@ -57,6 +63,6 @@ public record MendingRite(UUID player, UUID cleric, BodyPart part, long endsAt) 
     if (now < endsAt) {
       return Step.PRAY;
     }
-    return hasApple ? Step.MEND : Step.BREAK;
+    return hasApple ? Step.MEND : Step.NO_APPLE;
   }
 }

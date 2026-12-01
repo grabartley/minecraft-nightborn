@@ -850,6 +850,8 @@
   "nightborn.cleric.mending.done": "O membro está inteiro outra vez",
   "nightborn.cleric.mending.broken": "O rito se rompe e a maçã ainda é sua",
   "nightborn.cleric.mending.refused": "O clérigo não vai impor as mãos sobre você",
+  "nightborn.cleric.mending.silver_first": "O clérigo não reza sobre a prata. Tire-a primeiro",
+  "nightborn.cleric.mending.no_apple": "A oração terminou, mas você não tem maçã dourada para dar",
   "subtitles.nightborn.entity.bleeding.drip": "Sangue pinga",
   "subtitles.nightborn.entity.vampire.retch": "Vampiro tem ânsia",
   "subtitles.nightborn.entity.vampire.talk": "Vampiro murmura",

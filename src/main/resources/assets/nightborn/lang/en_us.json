@@ -850,6 +850,8 @@
   "nightborn.cleric.mending.done": "The limb is whole again",
   "nightborn.cleric.mending.broken": "The rite is broken, and the apple is still yours",
   "nightborn.cleric.mending.refused": "The cleric will not lay hands on you",
+  "nightborn.cleric.mending.silver_first": "The cleric will not pray over silver. Take it off first",
+  "nightborn.cleric.mending.no_apple": "The prayer is done, but you have no golden apple to give",
   "subtitles.nightborn.entity.bleeding.drip": "Blood drips",
   "subtitles.nightborn.entity.vampire.retch": "Vampire retches",
   "subtitles.nightborn.entity.vampire.talk": "Vampire murmurs",

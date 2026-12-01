@@ -850,6 +850,8 @@
   "nightborn.cleric.mending.done": "肢体重新完好如初",
   "nightborn.cleric.mending.broken": "仪式中断，苹果仍归你所有",
   "nightborn.cleric.mending.refused": "牧师不肯为你按手",
+  "nightborn.cleric.mending.silver_first": "牧师不会为白银祈祷。先把它卸下",
+  "nightborn.cleric.mending.no_apple": "祷告已毕，你却没有金苹果可献",
   "subtitles.nightborn.entity.bleeding.drip": "鲜血滴落",
   "subtitles.nightborn.entity.vampire.retch": "吸血鬼：干呕",
   "subtitles.nightborn.entity.vampire.talk": "吸血鬼：低语",

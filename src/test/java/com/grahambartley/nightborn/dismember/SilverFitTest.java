@@ -58,19 +58,18 @@ class SilverFitTest {
     assertEquals(part(expected), SilverFit.takesOff(body(lost), natural));
   }
 
-  @ParameterizedTest(name = "lost {0}, now {1}, vampire {2}: {3}")
+  @ParameterizedTest(name = "lost {0}, now {1}: {2}")
   @CsvSource({
-    "RIGHT_LEG, 150, false, RIGHT_LEG",
-    "RIGHT_LEG, 120, false, ''",
-    "RIGHT_LEG, 150, true, ''",
-    "RIGHT_LEG LEFT_ARM, 150, false, LEFT_ARM",
-    "RIGHT_ARM*, 150, false, ''",
-    "RIGHT_ARM* LEFT_LEG, 150, false, LEFT_LEG",
-    "HEAD, 150, false, ''"
+    "RIGHT_LEG, 150, RIGHT_LEG",
+    "RIGHT_LEG, 120, ''",
+    "RIGHT_LEG LEFT_ARM, 150, LEFT_ARM",
+    "RIGHT_ARM*, 150, ''",
+    "RIGHT_ARM* LEFT_LEG, 150, LEFT_LEG",
+    "HEAD, 150, ''"
   })
-  @DisplayName("a cleric mends a human's closed limb wound, never silver and never a head")
-  void mends(final String lost, final long now, final boolean vampire, final String expected) {
-    assertEquals(part(expected), SilverFit.mends(body(lost), Arm.RIGHT, now, vampire));
+  @DisplayName("a cleric mends a closed limb wound, arms first, never silver and never a head")
+  void mends(final String lost, final long now, final String expected) {
+    assertEquals(part(expected), SilverFit.mends(body(lost), Arm.RIGHT, now));
   }
 
   @ParameterizedTest(name = "{0}, {1}-handed: silver strike {2}")

@@ -35,6 +35,8 @@ public final class ClericMending {
   static final String DONE = "nightborn.cleric.mending.done";
   static final String BROKEN = "nightborn.cleric.mending.broken";
   static final String REFUSED = "nightborn.cleric.mending.refused";
+  static final String SILVER_FIRST = "nightborn.cleric.mending.silver_first";
+  static final String NO_APPLE = "nightborn.cleric.mending.no_apple";
   static final int PARTICLE_EVERY = 4;
 
   private static final List<MendingRite> RITES = new ArrayList<>();
@@ -58,15 +60,20 @@ public final class ClericMending {
     }
     final long now = world.getTime();
     final Optional<BodyPart> part =
-        SilverFit.mends(Dismemberment.state(player), Handedness.natural(player), now, false);
+        SilverFit.mends(Dismemberment.state(player), Handedness.natural(player), now);
     return switch (MendingRite.offer(
         !cleric.isBaby() && cleric.getVillagerData().getProfession() == VillagerProfession.CLERIC,
         player.getStackInHand(hand).isOf(Items.GOLDEN_APPLE),
         Vampires.isVampire(player),
         RITES.stream().anyMatch(rite -> rite.player().equals(player.getUuid())),
-        part.isPresent())) {
+        part.isPresent(),
+        !Dismemberment.state(player).replacedParts().isEmpty())) {
       case PASS -> ActionResult.PASS;
       case BUSY -> ActionResult.SUCCESS;
+      case SILVER_FIRST -> {
+        player.sendMessage(Text.translatable(SILVER_FIRST), true);
+        yield ActionResult.SUCCESS;
+      }
       case REFUSE -> {
         player.sendMessage(Text.translatable(REFUSED), true);
         yield ActionResult.FAIL;
@@ -103,7 +110,8 @@ public final class ClericMending {
             player != null && Dismemberment.missing(player, rite.part()),
             player != null && Vampires.isVampire(player),
             player != null
-                && (player.isCreative() || player.getInventory().count(Items.GOLDEN_APPLE) > 0),
+                && (player.isInCreativeMode()
+                    || player.getInventory().count(Items.GOLDEN_APPLE) > 0),
             world == null ? 0L : world.getTime());
     return switch (step) {
       case DROP -> true;
@@ -112,7 +120,7 @@ public final class ClericMending {
         yield false;
       }
       case MEND -> {
-        if (!player.isCreative()) {
+        if (!player.isInCreativeMode()) {
           player
               .getInventory()
               .remove(
@@ -124,6 +132,10 @@ public final class ClericMending {
         world.playSound(
             null, player.getBlockPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS);
         player.sendMessage(Text.translatable(DONE), true);
+        yield true;
+      }
+      case NO_APPLE -> {
+        player.sendMessage(Text.translatable(NO_APPLE), true);
         yield true;
       }
       case BREAK -> {
