@@ -34,6 +34,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
   static final String CROSSBOW_KIT = "nightborn:crossbow";
   static final String SILVER_KIT = "nightborn:silver_stake";
   static final int DRAWN_FOR = 100;
+  static final int MASTER = 3;
 
   private static HunterEntity hunter(final TestContext context, final BlockPos pos) {
     final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, pos);
@@ -196,6 +197,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
   @GameTest(templateName = ARENA, tickLimit = START + 20)
   public void aHunterThrowsHolyWaterAtAVampireOutOfReach(final TestContext context) {
     final HunterEntity hunter = hunter(context, new BlockPos(1, 2, 4));
+    TestHunters.unskilled(context, hunter, MASTER);
     final VampireEntity vampire = vampire(context, new BlockPos(7, 2, 4));
     context.runAtTick(
         START,
