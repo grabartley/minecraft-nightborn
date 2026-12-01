@@ -76,8 +76,10 @@ public class NemesisGameTest implements FabricGameTest {
         TestPlayers.READY,
         () -> {
           NemesisMaking.make(hunter, vampire.getUuid());
+          final float plain = hunter.getMaxHealth();
           NemesisGrowth.grow(
               context.getWorld(), hunter, NemesisAttachment.get(hunter).orElseThrow());
+          context.assertTrue(hunter.getMaxHealth() > plain, "growth makes it tougher");
           final NbtCompound saved = new NbtCompound();
           hunter.writeNbt(saved);
           final HunterEntity loaded = GuildMobs.HUNTER.create(context.getWorld());
@@ -208,8 +210,10 @@ public class NemesisGameTest implements FabricGameTest {
         TestPlayers.READY,
         () -> {
           NemesisMaking.make(hunter, vampire.getUuid());
+          final float plain = hunter.getMaxHealth();
           NemesisGrowth.grow(
               context.getWorld(), hunter, NemesisAttachment.get(hunter).orElseThrow());
+          context.assertTrue(hunter.getMaxHealth() > plain, "growth makes it tougher");
           hunter.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
           final NemesisLedger ledger = NemesisLedger.of(context.getWorld().getServer());
           final NemesisEntry entry =

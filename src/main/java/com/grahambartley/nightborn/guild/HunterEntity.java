@@ -45,6 +45,7 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.DefaultAttributeRegistry;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -449,8 +450,10 @@ public class HunterEntity extends PathAwareEntity
     return fighting;
   }
 
+  @SuppressWarnings("unchecked")
   protected double bodyHealth() {
-    return MAX_HEALTH;
+    return DefaultAttributeRegistry.get((EntityType<? extends LivingEntity>) getType())
+        .getBaseValue(EntityAttributes.GENERIC_MAX_HEALTH);
   }
 
   protected void settle() {

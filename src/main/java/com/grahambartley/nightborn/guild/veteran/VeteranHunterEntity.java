@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.guild.veteran;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.guild.HunterRig;
 import com.grahambartley.nightborn.guild.HunterVoice;
@@ -10,11 +11,11 @@ import com.grahambartley.nightborn.inquisitor.StakeDownedGoal;
 import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.mob.combat.PresenceAura;
+import com.grahambartley.nightborn.vampire.Modifiers;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.DefaultAttributeRegistry;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
@@ -22,7 +23,6 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -93,7 +93,10 @@ public class VeteranHunterEntity extends HunterEntity {
 
   @Override
   protected double bodyHealth() {
-    return veteran().map(kind -> kind.health(super.bodyHealth())).orElseGet(super::bodyHealth);
+    final double hunterHealth =
+        DefaultAttributeRegistry.get(GuildMobs.HUNTER)
+            .getBaseValue(EntityAttributes.GENERIC_MAX_HEALTH);
+    return veteran().map(kind -> kind.health(hunterHealth)).orElse(hunterHealth);
   }
 
   @Override
@@ -102,17 +105,10 @@ public class VeteranHunterEntity extends HunterEntity {
     veteran()
         .ifPresent(
             kind -> {
-              base(EntityAttributes.GENERIC_MAX_HEALTH, bodyHealth());
-              base(EntityAttributes.GENERIC_ARMOR, kind.armor());
+              Modifiers.rebase(this, EntityAttributes.GENERIC_MAX_HEALTH, bodyHealth());
+              Modifiers.rebase(this, EntityAttributes.GENERIC_ARMOR, kind.armor());
               setHealth(getMaxHealth());
             });
-  }
-
-  private void base(final RegistryEntry<EntityAttribute> attribute, final double value) {
-    final EntityAttributeInstance instance = getAttributeInstance(attribute);
-    if (instance != null) {
-      instance.setBaseValue(value);
-    }
   }
 
   Map<Identifier, VeteranAttack> attacks() {
