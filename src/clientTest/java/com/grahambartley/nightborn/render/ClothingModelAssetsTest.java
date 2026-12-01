@@ -3,11 +3,14 @@ package com.grahambartley.nightborn.render;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.grahambartley.nightborn.clothing.ClothingCut;
 import com.grahambartley.nightborn.clothing.ClothingMotion;
 import com.grahambartley.nightborn.clothing.ClothingPiece;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -27,6 +30,8 @@ class ClothingModelAssetsTest {
           ArmorItem.Type.LEGGINGS, Set.of("armorRightLeg", "armorLeftLeg"),
           ArmorItem.Type.BOOTS, Set.of("armorRightBoot", "armorLeftBoot"));
 
+  private static final double KNEE_HEIGHT = 6.0;
+
   static Stream<Arguments> art() {
     return Stream.of(ClothingPiece.values())
         .flatMap(piece -> Stream.of(ClothingCut.values()).map(cut -> Arguments.of(piece, cut)));
@@ -43,6 +48,32 @@ class ClothingModelAssetsTest {
     assertTrue(
         bones.stream().anyMatch(ClothingArt::isDyed) || !piece.dyeable(),
         "dyeable piece has a dyed bone");
+  }
+
+  @ParameterizedTest(name = "{0} {1}")
+  @MethodSource("art")
+  @DisplayName("leg and foot pieces hang everything below the knee from a shin bone")
+  void legPiecesSplitAtTheKnee(final ClothingPiece piece, final ClothingCut cut)
+      throws IOException {
+    if (piece.type() != ArmorItem.Type.LEGGINGS && piece.type() != ArmorItem.Type.BOOTS) {
+      return;
+    }
+    final Set<String> slotBones = SLOT_BONES.get(piece.type());
+    final Set<String> shins = new HashSet<>();
+    for (final JsonElement element :
+        GeoAssets.bones(GeoAssets.file(ClothingArt.geo(piece.id(), cut)))) {
+      final JsonObject bone = element.getAsJsonObject();
+      final String name = bone.get("name").getAsString();
+      if (slotBones.contains(name)) {
+        assertTrue(!bone.has("cubes"), name + " carries cubes of its own");
+      }
+      if (name.endsWith(RigArmorSpan.SHIN_BONE_SUFFIX)) {
+        assertTrue(slotBones.contains(bone.get("parent").getAsString()), name + " parent");
+        assertEquals(KNEE_HEIGHT, bone.getAsJsonArray("pivot").get(1).getAsDouble());
+        shins.add(name);
+      }
+    }
+    assertEquals(Set.of("right_shin", "left_shin"), shins);
   }
 
   @ParameterizedTest(name = "{0}")

@@ -26,6 +26,7 @@ public class ClothingRenderer<T extends Item & GeoItem & Dressed>
 
   private final ClothingModel<T> clothing;
   private boolean drawnByPart;
+  private RigArmorSpan span = RigArmorSpan.WHOLE;
 
   public ClothingRenderer() {
     this(new ClothingModel<>());
@@ -51,6 +52,7 @@ public class ClothingRenderer<T extends Item & GeoItem & Dressed>
       final float headPitch) {
     this.clothing.fit(cut(entity));
     this.drawnByPart = false;
+    this.span = RigArmorSpan.WHOLE;
     super.prepForRender(
         entity,
         stack,
@@ -69,6 +71,10 @@ public class ClothingRenderer<T extends Item & GeoItem & Dressed>
       final EquipmentSlot slot, final ModelPart part, final BipedEntityModel<?> model) {
     super.applyBoneVisibilityByPart(slot, part, model);
     this.drawnByPart = true;
+  }
+
+  void wear(final RigArmorSpan span) {
+    this.span = span;
   }
 
   @Override
@@ -98,6 +104,10 @@ public class ClothingRenderer<T extends Item & GeoItem & Dressed>
       final int packedLight,
       final int packedOverlay,
       final int colour) {
+    final GeoBone parent = bone.getParent();
+    if (!this.span.draws(bone.getName(), parent == null ? "" : parent.getName())) {
+      return;
+    }
     if (BustShape.isBust(bone)) {
       bone.setHidden(!BustShape.worn(this.currentEntity));
     }

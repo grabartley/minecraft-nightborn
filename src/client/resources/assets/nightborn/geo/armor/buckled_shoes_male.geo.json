@@ -21,6 +21,15 @@
 						-1.9,
 						12,
 						0
+					]
+				},
+				{
+					"name": "right_shin",
+					"parent": "armorRightBoot",
+					"pivot": [
+						-1.9,
+						6,
+						0
 					],
 					"cubes": [
 						{
@@ -115,6 +124,15 @@
 					"pivot": [
 						1.9,
 						12,
+						0
+					]
+				},
+				{
+					"name": "left_shin",
+					"parent": "armorLeftBoot",
+					"pivot": [
+						1.9,
+						6,
 						0
 					],
 					"cubes": [

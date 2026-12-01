@@ -22,4 +22,26 @@ class RigArmorSpanTest {
     assertEquals(span, RigArmorSpan.of(below, anchor, piece));
     assertEquals(span != RigArmorSpan.WHOLE, span.split());
   }
+
+  @ParameterizedTest(name = "{0} wearing {1} under {2} -> drawn {3}")
+  @CsvSource({
+    "WHOLE, right_shin, armorRightLeg, true",
+    "WHOLE, dyed_right_leg, armorRightLeg, true",
+    "UPPER, armorRightLeg, '', true",
+    "UPPER, dyed_right_leg, armorRightLeg, true",
+    "UPPER, right_ribbon, right_garter, true",
+    "UPPER, right_cuff, armorRightBoot, true",
+    "UPPER, right_shin, armorRightLeg, false",
+    "UPPER, left_shin, armorLeftBoot, false",
+    "LOWER, armorLeftLeg, '', true",
+    "LOWER, left_shin, armorLeftLeg, true",
+    "LOWER, dyed_left_calf, left_shin, true",
+    "LOWER, left_lace, dyed_left_hem, true",
+    "LOWER, dyed_left_leg, armorLeftLeg, false",
+    "LOWER, left_cuff, armorLeftBoot, false"
+  })
+  @DisplayName("the thigh wears every bone but the shin's, and the shin wears only its own")
+  void draws(final RigArmorSpan span, final String bone, final String parent, final boolean drawn) {
+    assertEquals(drawn, span.draws(bone, parent));
+  }
 }
