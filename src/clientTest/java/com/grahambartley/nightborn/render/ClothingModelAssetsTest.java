@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
@@ -37,6 +38,14 @@ class ClothingModelAssetsTest {
         .flatMap(piece -> Stream.of(ClothingCut.values()).map(cut -> Arguments.of(piece, cut)));
   }
 
+  static Stream<Arguments> legArt() {
+    return Stream.of(ClothingPiece.values())
+        .filter(
+            piece ->
+                piece.type() == ArmorItem.Type.LEGGINGS || piece.type() == ArmorItem.Type.BOOTS)
+        .flatMap(piece -> Stream.of(ClothingCut.values()).map(cut -> Arguments.of(piece, cut)));
+  }
+
   @ParameterizedTest(name = "{0} {1}")
   @MethodSource("art")
   @DisplayName("every piece ships each cut on the armour bones of its slot")
@@ -51,13 +60,10 @@ class ClothingModelAssetsTest {
   }
 
   @ParameterizedTest(name = "{0} {1}")
-  @MethodSource("art")
+  @MethodSource("legArt")
   @DisplayName("leg and foot pieces hang everything below the knee from a shin bone")
   void legPiecesSplitAtTheKnee(final ClothingPiece piece, final ClothingCut cut)
       throws IOException {
-    if (piece.type() != ArmorItem.Type.LEGGINGS && piece.type() != ArmorItem.Type.BOOTS) {
-      return;
-    }
     final Set<String> slotBones = SLOT_BONES.get(piece.type());
     final Set<String> shins = new HashSet<>();
     for (final JsonElement element :
@@ -65,15 +71,15 @@ class ClothingModelAssetsTest {
       final JsonObject bone = element.getAsJsonObject();
       final String name = bone.get("name").getAsString();
       if (slotBones.contains(name)) {
-        assertTrue(!bone.has("cubes"), name + " carries cubes of its own");
+        assertFalse(bone.has("cubes"), name + " carries cubes of its own");
       }
-      if (name.endsWith(RigArmorSpan.SHIN_BONE_SUFFIX)) {
+      if (RigArmorSpan.SHIN_BONES.contains(name)) {
         assertTrue(slotBones.contains(bone.get("parent").getAsString()), name + " parent");
         assertEquals(KNEE_HEIGHT, bone.getAsJsonArray("pivot").get(1).getAsDouble());
         shins.add(name);
       }
     }
-    assertEquals(Set.of("right_shin", "left_shin"), shins);
+    assertEquals(RigArmorSpan.SHIN_BONES, shins);
   }
 
   @ParameterizedTest(name = "{0}")

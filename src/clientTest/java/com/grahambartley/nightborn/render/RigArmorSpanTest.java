@@ -38,6 +38,8 @@ class RigArmorSpanTest {
     "LOWER, dyed_left_calf, left_shin, true",
     "LOWER, left_lace, dyed_left_hem, true",
     "LOWER, dyed_left_leg, armorLeftLeg, false",
+    "UPPER, dyed_right_shin, armorRightLeg, true",
+    "LOWER, dyed_right_shin, armorRightLeg, false",
     "LOWER, left_cuff, armorLeftBoot, false"
   })
   @DisplayName("the thigh wears every bone but the shin's, and the shin wears only its own")

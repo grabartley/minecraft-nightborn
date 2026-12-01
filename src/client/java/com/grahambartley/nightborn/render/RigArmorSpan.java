@@ -1,12 +1,14 @@
 package com.grahambartley.nightborn.render;
 
+import java.util.Set;
+
 enum RigArmorSpan {
   WHOLE,
   UPPER,
   LOWER;
 
   static final double SLACK = 0.01;
-  static final String SHIN_BONE_SUFFIX = "_shin";
+  static final Set<String> SHIN_BONES = Set.of("right_shin", "left_shin");
   static final String SLOT_BONE_PREFIX = "armor";
 
   static RigArmorSpan of(
@@ -18,7 +20,7 @@ enum RigArmorSpan {
   }
 
   boolean draws(final String bone, final String parent) {
-    final boolean shin = bone.endsWith(SHIN_BONE_SUFFIX);
+    final boolean shin = SHIN_BONES.contains(bone);
     return switch (this) {
       case WHOLE -> true;
       case UPPER -> !shin;
