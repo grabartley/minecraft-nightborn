@@ -21,6 +21,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.trim.ArmorTrim;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.util.math.random.Random;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.client.GeoRenderProvider;
 import software.bernie.geckolib.animation.AnimationProcessor;
@@ -35,10 +36,32 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
 
   static final int UNDYED = -6265536;
 
-  record Piece(EquipmentSlot slot, String part, boolean belowTheJoint, boolean carriesModel) {
+  enum Hang {
+    WHOLE(false, true),
+    BOOT(true, true),
+    SHIN(true, false);
+
+    private final boolean belowTheJoint;
+    private final boolean carriesModel;
+
+    Hang(final boolean belowTheJoint, final boolean carriesModel) {
+      this.belowTheJoint = belowTheJoint;
+      this.carriesModel = carriesModel;
+    }
+  }
+
+  record Piece(EquipmentSlot slot, String part, Hang hang) {
 
     Piece(final EquipmentSlot slot, final String part) {
-      this(slot, part, false, true);
+      this(slot, part, Hang.WHOLE);
+    }
+
+    boolean belowTheJoint() {
+      return hang.belowTheJoint;
+    }
+
+    boolean carriesModel() {
+      return hang.carriesModel;
     }
   }
 
@@ -50,10 +73,10 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
           Map.entry("armor_left_arm", new Piece(EquipmentSlot.CHEST, "left_arm")),
           Map.entry("armor_right_leg", new Piece(EquipmentSlot.LEGS, "right_leg")),
           Map.entry("armor_left_leg", new Piece(EquipmentSlot.LEGS, "left_leg")),
-          Map.entry("armor_right_shin", new Piece(EquipmentSlot.LEGS, "right_leg", true, false)),
-          Map.entry("armor_left_shin", new Piece(EquipmentSlot.LEGS, "left_leg", true, false)),
-          Map.entry("armor_right_boot", new Piece(EquipmentSlot.FEET, "right_leg", true, true)),
-          Map.entry("armor_left_boot", new Piece(EquipmentSlot.FEET, "left_leg", true, true)));
+          Map.entry("armor_right_shin", new Piece(EquipmentSlot.LEGS, "right_leg", Hang.SHIN)),
+          Map.entry("armor_left_shin", new Piece(EquipmentSlot.LEGS, "left_leg", Hang.SHIN)),
+          Map.entry("armor_right_boot", new Piece(EquipmentSlot.FEET, "right_leg", Hang.BOOT)),
+          Map.entry("armor_left_boot", new Piece(EquipmentSlot.FEET, "left_leg", Hang.BOOT)));
 
   private final Supplier<LivingEntity> wearer;
   private RigArmorModels models;
@@ -108,8 +131,7 @@ public final class RigArmorLayer<T extends GeoAnimatable> extends GeoRenderLayer
     if (whole.isEmpty() || bone.getCubes().isEmpty()) {
       return;
     }
-    final ModelPart.Cuboid full =
-        whole.getRandomCuboid(net.minecraft.util.math.random.Random.create());
+    final ModelPart.Cuboid full = whole.getRandomCuboid(Random.create());
     final RigArmorSpan span =
         RigArmorSpan.of(
             piece.belowTheJoint(),

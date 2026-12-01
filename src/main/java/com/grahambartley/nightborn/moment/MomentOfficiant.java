@@ -5,7 +5,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 
 public interface MomentOfficiant extends PowerShow {
 
-  void officiate(ServerPlayerEntity subject, MomentStance.Place place, int settleTicks, int ticks);
+  void officiate(ServerPlayerEntity subject, MomentStance.Place place, int settleTicks);
 
   void dismiss();
 }

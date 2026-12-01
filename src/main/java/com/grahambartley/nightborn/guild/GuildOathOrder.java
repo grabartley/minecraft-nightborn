@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.faction.GuildMembership;
+import com.grahambartley.nightborn.moment.Moments;
 import com.grahambartley.nightborn.wheel.WheelAction;
 import com.grahambartley.nightborn.wheel.WheelEntry;
 import java.util.List;
@@ -22,7 +23,7 @@ public final class GuildOathOrder implements WheelAction<GuildMasterEntity> {
 
   @Override
   public boolean allows(final ServerPlayerEntity player, final GuildMasterEntity master) {
-    return GuildMembership.maySwear(player);
+    return GuildMembership.maySwear(player) && (master == null || !Moments.locked(master));
   }
 
   @Override

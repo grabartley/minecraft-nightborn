@@ -30,14 +30,13 @@ class MomentRunsTest {
 
   @ParameterizedTest(name = "ended {0}")
   @CsvSource({"true", "false"})
-  @DisplayName("a run is found until it ends, and a second moment for one player lands the first")
+  @DisplayName("a run is found until it ends, and does not land on its own")
   void beginAndEnd(final boolean ended) {
     final MomentRuns runs = new MomentRuns();
     final UUID subject = UUID.randomUUID();
     final AtomicInteger first = new AtomicInteger();
     runs.begin(subject, null, first::incrementAndGet);
-    runs.begin(subject, null, () -> {});
-    assertEquals(1, first.get());
+    assertEquals(0, first.get());
     assertEquals(Set.of(subject), runs.subjects());
     if (ended) {
       assertTrue(runs.end(subject).isPresent());

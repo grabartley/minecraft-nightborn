@@ -28,7 +28,6 @@ import net.minecraft.util.Hand;
 public final class PlayerClips {
 
   public static final int POWER_BLEND_TICKS = 2;
-  static final double PIXELS_PER_BLOCK = 16.0;
 
   private static final double POWER_BLEND_SECONDS = POWER_BLEND_TICKS / OneShot.TICKS_PER_SECOND;
 
@@ -119,10 +118,8 @@ public final class PlayerClips {
     return power(player)
         .map(
             clip ->
-                (float)
-                    (VampireClips.rootLift(clip, seconds)
-                        / PIXELS_PER_BLOCK
-                        * PlayerRigRenderer.VANILLA_PLAYER_SCALE))
+                RootLift.blocks(
+                    VampireClips.rootLift(clip, seconds), PlayerRigRenderer.VANILLA_PLAYER_SCALE))
         .orElse(0.0F);
   }
 

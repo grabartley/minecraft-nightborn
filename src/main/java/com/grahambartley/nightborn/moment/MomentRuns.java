@@ -56,10 +56,7 @@ public final class MomentRuns {
   public Run begin(
       final UUID subject, @Nullable final LivingEntity officiant, final Runnable landed) {
     final Run run = new Run(officiant, landed);
-    final Run old = runs.put(subject, run);
-    if (old != null) {
-      old.land();
-    }
+    runs.put(subject, run);
     return run;
   }
 

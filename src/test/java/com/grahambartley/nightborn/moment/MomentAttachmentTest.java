@@ -18,7 +18,7 @@ class MomentAttachmentTest {
   @DisplayName("a player reads back the moment they are in until it is cleared")
   void readsBack(final Moment moment) {
     final FakeAttachmentTarget player = new FakeAttachmentTarget();
-    final MomentState state = new MomentState(moment, 10L, 0.0F, Vec3d.ZERO, 100, 60);
+    final MomentState state = new MomentState(moment, 10L, 0.0F, Vec3d.ZERO, 100, 60, false);
     MomentAttachment.set(player, state);
     assertEquals(state, MomentAttachment.get(player));
     MomentAttachment.set(player, null);

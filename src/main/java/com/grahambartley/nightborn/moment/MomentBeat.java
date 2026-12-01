@@ -38,7 +38,8 @@ public record MomentBeat(
     }
   }
 
-  public record Sound(Identifier sound, float volume, float pitch, SoundCategory category) {
+  public record Sound(
+      Identifier sound, float volume, float pitch, SoundCategory category, boolean sustained) {
 
     static final Codec<SoundCategory> CATEGORY =
         Codec.STRING.comapFlatMap(
@@ -64,7 +65,8 @@ public record MomentBeat(
                             .forGetter(Sound::pitch),
                         CATEGORY
                             .optionalFieldOf("category", SoundCategory.PLAYERS)
-                            .forGetter(Sound::category))
+                            .forGetter(Sound::category),
+                        Codec.BOOL.optionalFieldOf("sustained", false).forGetter(Sound::sustained))
                     .apply(instance, Sound::new));
   }
 

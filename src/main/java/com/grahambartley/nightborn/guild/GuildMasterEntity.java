@@ -126,10 +126,8 @@ public class GuildMasterEntity extends MerchantEntity
   @Nullable private HunterKit kit;
   private long lastRestock;
   private List<Integer> offerRanks = new ArrayList<>();
-  private int swearTicks;
+  private final MasterStance stance = new MasterStance();
   @Nullable private ServerPlayerEntity sworn;
-  @Nullable private MomentStance.Place stance;
-  private int settleIn;
 
   public GuildMasterEntity(final EntityType<? extends MerchantEntity> type, final World world) {
     super(type, world);
@@ -201,7 +199,7 @@ public class GuildMasterEntity extends MerchantEntity
   }
 
   private boolean swearing() {
-    return swearTicks > 0;
+    return stance.taken();
   }
 
   @Override
@@ -429,14 +427,9 @@ public class GuildMasterEntity extends MerchantEntity
 
   @Override
   public void officiate(
-      final ServerPlayerEntity subject,
-      final MomentStance.Place place,
-      final int settleTicks,
-      final int ticks) {
-    swearTicks = ticks;
-    settleIn = settleTicks;
+      final ServerPlayerEntity subject, final MomentStance.Place place, final int settleTicks) {
     sworn = subject;
-    stance = place;
+    stance.take(place, settleTicks);
     setTarget(null);
     tactics.sheathe();
     getNavigation().startMovingTo(place.spot().x, place.spot().y, place.spot().z, 1.0);
@@ -445,47 +438,27 @@ public class GuildMasterEntity extends MerchantEntity
 
   @Override
   public void dismiss() {
-    swearTicks = 0;
-    endOath();
+    sworn = null;
+    stance.leave();
+    lowerCrucifix();
+    dataTracker.set(SWEARING, false);
   }
 
   private void keepSwearing() {
-    if (swearTicks > 0) {
-      swearTicks--;
-      if (stance != null) {
-        takeStance(stance);
-      }
-      if (sworn != null && !sworn.isRemoved()) {
-        getLookControl().lookAt(sworn, LOOK_TURN, LOOK_TURN);
-      }
-      if (swearTicks == 0) {
-        endOath();
-      }
+    stance.held(this::squaredDistanceTo).ifPresent(this::hold);
+    if (swearing() && sworn != null && !sworn.isRemoved()) {
+      getLookControl().lookAt(sworn, LOOK_TURN, LOOK_TURN);
     }
-    dataTracker.set(SWEARING, swearTicks > 0);
+    dataTracker.set(SWEARING, swearing());
   }
 
-  private void takeStance(final MomentStance.Place place) {
-    if (settleIn > 0) {
-      settleIn--;
-    }
-    if (!MasterDuty.settled(settleIn, squaredDistanceTo(place.spot()))) {
-      return;
-    }
-    settleIn = 0;
+  private void hold(final MomentStance.Place place) {
     getNavigation().stop();
     setVelocity(Vec3d.ZERO);
     refreshPositionAndAngles(
         place.spot().x, place.spot().y, place.spot().z, place.officiantYaw(), 0.0F);
     setBodyYaw(place.officiantYaw());
     setHeadYaw(place.officiantYaw());
-  }
-
-  private void endOath() {
-    sworn = null;
-    stance = null;
-    lowerCrucifix();
-    dataTracker.set(SWEARING, false);
   }
 
   private void lowerCrucifix() {

@@ -154,4 +154,15 @@ class MomentScheduleTest {
             .orElseThrow();
     assertEquals(camera, first);
   }
+
+  @ParameterizedTest(name = "a card of {0} ticks")
+  @CsvSource({"20", "60", "200"})
+  @DisplayName("every oath beat plays even with the shortest card a server can set")
+  void oathFitsTheShortestCard(final int card) throws IOException {
+    final MomentScript oath = MomentAssets.script(Moment.OATH);
+    final int camera = oath.cameraTicks(0);
+    for (final MomentBeat beat : oath.beats()) {
+      assertTrue(beat.tick(camera) < camera + card, beat + " is after the card");
+    }
+  }
 }

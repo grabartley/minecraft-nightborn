@@ -56,4 +56,18 @@ class MomentBeatTest {
         MomentBeat.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow();
     assertEquals(tick, beat.tick(camera));
   }
+
+  @ParameterizedTest(name = "{0} -> sustained {1}")
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "{\"tick\": 0, \"sound\": {\"sound\": \"minecraft:block.bell.use\"}} | false",
+        "{\"tick\": 0, \"sound\": {\"sound\": \"minecraft:block.bell.use\", \"sustained\": true}} | true"
+      })
+  @DisplayName("only a sound marked as sustained is cut short when a moment skips ahead")
+  void sustained(final String json, final boolean sustained) {
+    final MomentBeat beat =
+        MomentBeat.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow();
+    assertEquals(sustained, beat.sound().orElseThrow().sustained());
+  }
 }

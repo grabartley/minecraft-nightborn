@@ -16,7 +16,12 @@
   "beats": [
     {
       "tick": 0,
-      "sound": { "sound": "nightborn:event.oath.music", "volume": 1.0, "category": "record" }
+      "sound": {
+        "sound": "nightborn:event.oath.music",
+        "volume": 1.0,
+        "category": "record",
+        "sustained": true
+      }
     },
     { "tick": 0, "equip": { "slot": "offhand", "item": "nightborn:gold_crucifix" } },
     { "tick": 0, "clip": { "actor": "subject", "name": "oath_kneel" } },
@@ -50,15 +55,15 @@
       "burst": { "particle": "nightborn:oath_spark", "count": 40, "spread": 0.45, "speed": 0.06, "height": 0.4 }
     },
     {
-      "tick": 246,
+      "tick": 245,
       "burst": { "particle": "nightborn:oath_spark", "count": 30, "spread": 0.6, "speed": 0.08, "height": 0.7 }
     },
     {
-      "tick": 254,
+      "tick": 251,
       "burst": { "particle": "nightborn:oath_spark", "count": 24, "spread": 0.7, "speed": 0.07, "height": 1.0 }
     },
     {
-      "tick": 266,
+      "tick": 258,
       "burst": { "particle": "nightborn:oath_spark", "count": 20, "spread": 0.8, "speed": 0.05, "height": 1.2 }
     }
   ]

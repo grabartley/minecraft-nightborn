@@ -65,7 +65,7 @@ public final class CeremonyView {
       return false;
     }
     final MomentState state = MomentAttachment.get(player);
-    return state != null && script(player, state).officiant().isPresent();
+    return state != null && state.led();
   }
 
   public static float eyeLift(final Entity focused, final float tickDelta) {

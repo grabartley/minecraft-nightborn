@@ -4,7 +4,6 @@ import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.config.FactionSettings;
 import com.grahambartley.nightborn.network.PlayerCues;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.skill.PowerShow;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -82,6 +81,11 @@ public final class Moments {
     return start(player, moment, null, () -> {});
   }
 
+  public static MomentState begin(
+      final ServerPlayerEntity player, final Moment moment, final Runnable landed) {
+    return start(player, moment, null, landed);
+  }
+
   public static <O extends LivingEntity & MomentOfficiant> MomentState begin(
       final ServerPlayerEntity player,
       final Moment moment,
@@ -101,12 +105,17 @@ public final class Moments {
     final int cardTicks = settings.titleCardSeconds() * TICKS_PER_SECOND;
     player.stopRiding();
     float yaw = player.getYaw();
-    if (officiant instanceof MomentOfficiant leading && script.officiant().isPresent()) {
+    RUNS.end(player.getUuid()).ifPresent(Moments::finish);
+    final boolean led =
+        officiant instanceof MomentOfficiant
+            && script.officiant().isPresent()
+            && !RUNS.officiating(officiant);
+    if (led && officiant instanceof MomentOfficiant leading) {
       final MomentScript.Officiant role = script.officiant().get();
       final MomentStance.Place place = place(player, officiant, role.distance());
       yaw = place.subjectYaw();
       player.networkHandler.requestTeleport(player.getX(), player.getY(), player.getZ(), yaw, 0.0F);
-      leading.officiate(player, place, role.settleTicks(), cameraTicks + cardTicks);
+      leading.officiate(player, place, role.settleTicks());
     }
     final MomentState state =
         new MomentState(
@@ -115,9 +124,10 @@ public final class Moments {
             yaw,
             player.getPos(),
             cameraTicks,
-            cardTicks);
+            cardTicks,
+            led);
     MomentAttachment.set(player, state);
-    final MomentRuns.Run run = RUNS.begin(player.getUuid(), officiant, landed);
+    final MomentRuns.Run run = RUNS.begin(player.getUuid(), led ? officiant : null, landed);
     hold(player, true);
     pin(player, state);
     for (final MomentBeat beat : MomentSchedule.due(script.beats(), 0, cameraTicks)) {
@@ -186,20 +196,15 @@ public final class Moments {
     release(run);
     final long now = player.getServerWorld().getTime();
     final int resumeAt = script.officiant().map(MomentScript.Officiant::resumeTick).orElse(0);
-    if (now - state.startedAt() >= resumeAt) {
-      return state;
+    final boolean skips = now - state.startedAt() < resumeAt;
+    if (skips) {
+      MomentSchedule.before(script.beats(), resumeAt, state.cameraTicks()).stream()
+          .flatMap(beat -> beat.sound().stream())
+          .filter(MomentBeat.Sound::sustained)
+          .forEach(sound -> MomentStage.hush(player, state.moment(), sound));
     }
-    MomentSchedule.before(script.beats(), resumeAt, state.cameraTicks()).stream()
-        .flatMap(beat -> beat.sound().stream())
-        .forEach(sound -> MomentStage.hush(player, state.moment(), sound));
     final MomentState resumed =
-        new MomentState(
-            state.moment(),
-            now - resumeAt,
-            state.yaw(),
-            state.at(),
-            state.cameraTicks(),
-            state.cardTicks());
+        state.resumedAt(now, skips ? resumeAt : (int) (now - state.startedAt()));
     MomentAttachment.set(player, resumed);
     return resumed;
   }
@@ -217,8 +222,8 @@ public final class Moments {
             clip -> {
               if (clip.actor() == MomentBeat.Actor.SUBJECT) {
                 PlayerCues.power(player, clip.name());
-              } else if (officiant.orElse(null) instanceof PowerShow shown) {
-                shown.showPower(clip.name());
+              } else if (officiant.orElse(null) instanceof MomentOfficiant leading) {
+                leading.showPower(clip.name());
               }
             });
     beat.equip()
@@ -239,12 +244,12 @@ public final class Moments {
   private static void end(final ServerPlayerEntity player) {
     MomentAttachment.set(player, null);
     hold(player, false);
-    RUNS.end(player.getUuid())
-        .ifPresent(
-            run -> {
-              run.land();
-              release(run);
-            });
+    RUNS.end(player.getUuid()).ifPresent(Moments::finish);
+  }
+
+  private static void finish(final MomentRuns.Run run) {
+    run.land();
+    release(run);
   }
 
   private static void release(final MomentRuns.Run run) {
