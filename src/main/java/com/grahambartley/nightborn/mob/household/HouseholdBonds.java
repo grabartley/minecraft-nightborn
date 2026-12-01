@@ -2,7 +2,9 @@ package com.grahambartley.nightborn.mob.household;
 
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.mob.VampireEntity;
+import com.grahambartley.nightborn.mob.court.CourtHead;
 import com.grahambartley.nightborn.mob.home.Housemates;
+import com.grahambartley.nightborn.mob.stage.StageCourt;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,13 +51,14 @@ public final class HouseholdBonds {
   }
 
   public static void mourn(final ServerWorld world, final VampireEntity dead, final int range) {
+    final int factor = CourtHead.own(dead).map(StageCourt::mourningFactor).orElse(1);
     for (final VampireEntity mate : near(dead, range, null)) {
       if (Housemates.alerted(
           Housemates.share(dead.homeLife().home(), mate.homeLife().home()),
           false,
           mate.squaredDistanceTo(dead),
           range)) {
-        mate.mourn(world);
+        mate.mourn(world, factor);
       }
     }
   }

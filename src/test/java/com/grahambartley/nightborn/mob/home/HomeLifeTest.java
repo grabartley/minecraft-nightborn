@@ -121,4 +121,27 @@ class HomeLifeTest {
     assertEquals(night, nbt.getLong(HomeLife.OUTING_KEY));
     assertEquals(night, nbt.getLong(HomeLife.DECIDED_KEY));
   }
+
+  @ParameterizedTest(name = "sent out {0}, kept in {1}, asked about night {2}: sent {3}")
+  @CsvSource({
+    "true, false, 5, true",
+    "true, true, 5, true",
+    "false, true, 5, false",
+    "true, false, 6, false"
+  })
+  @DisplayName(
+      "a vampire the head keeps in has decided its night, and keeping it in never cancels an outing")
+  void keptIn(final boolean sent, final boolean kept, final long asked, final boolean sentOut) {
+    final HomeLife life = new HomeLife();
+    if (sent) {
+      life.sendOut(5L);
+    }
+    if (kept) {
+      life.stayIn(5L);
+    }
+    final NbtCompound nbt = new NbtCompound();
+    life.write(nbt);
+    assertEquals(sent || kept ? 5L : NightRoutine.NO_NIGHT, nbt.getLong(HomeLife.DECIDED_KEY));
+    assertEquals(sentOut, life.sentOutOn(asked));
+  }
 }

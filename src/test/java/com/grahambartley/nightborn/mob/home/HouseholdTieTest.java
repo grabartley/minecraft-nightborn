@@ -120,4 +120,20 @@ class HouseholdTieTest {
     assertEquals(Optional.empty(), tie.lord());
     assertEquals(Optional.empty(), tie.stance());
   }
+
+  @ParameterizedTest(name = "carrying {0}, then {1}: {2}")
+  @CsvSource({"'', VILLAGER, VILLAGER", "VILLAGER, ANIMAL, VILLAGER", "ANIMAL, '', ANIMAL"})
+  @DisplayName(
+      "a housemate carries home the first blood it takes on an outing and keeps it till delivered")
+  void carry(final String first, final String second, final String carried) {
+    final HouseholdTie tie = new HouseholdTie();
+    for (final String quality : new String[] {first, second}) {
+      if (!quality.isEmpty()) {
+        tie.carry(BloodQuality.valueOf(quality));
+      }
+    }
+    assertEquals(Optional.of(BloodQuality.valueOf(carried)), tie.carried());
+    tie.delivered();
+    assertEquals(Optional.empty(), tie.carried());
+  }
 }

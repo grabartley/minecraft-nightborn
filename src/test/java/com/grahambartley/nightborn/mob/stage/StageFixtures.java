@@ -68,6 +68,7 @@ final class StageFixtures {
         StageCombat.PLAIN,
         StageLook.PLAIN,
         Optional.empty(),
+        Optional.empty(),
         Optional.of(age("stage " + rank)));
   }
 

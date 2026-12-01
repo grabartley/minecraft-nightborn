@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.mob.home;
 import com.grahambartley.nightborn.coffin.CoffinOwnership;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.PathAwareEntity;
@@ -54,6 +55,14 @@ public final class HomeLife {
   public void sendOut(final long night) {
     outingNight = night;
     decidedNight = night;
+  }
+
+  public void stayIn(final long night) {
+    decidedNight = night;
+  }
+
+  public boolean sentOutOn(final long night) {
+    return outingNight == night;
   }
 
   public Optional<BlockPos> room() {
@@ -119,6 +128,8 @@ public final class HomeLife {
       final boolean hungry,
       final boolean provoked,
       final NightbornConfig config,
+      final int outingChance,
+      final BooleanSupplier awaitsOrders,
       final Runnable onOuting) {
     if (home == null || !(vampire.getWorld() instanceof ServerWorld world)) {
       return;
@@ -126,10 +137,10 @@ public final class HomeLife {
     final long time = world.getTimeOfDay();
     final long night = NightRoutine.night(time);
     if (room == null
-        && NightRoutine.decidesTonight(bedtime(vampire), decidedNight, night, hungry)) {
+        && NightRoutine.decidesTonight(bedtime(vampire), decidedNight, night, hungry)
+        && !awaitsOrders.getAsBoolean()) {
       decidedNight = night;
-      if (NightRoutine.goesOut(
-          vampire.getRandom().nextInt(100), config.mobs().vampireOutingChance())) {
+      if (NightRoutine.goesOut(vampire.getRandom().nextInt(100), outingChance)) {
         outingNight = night;
         onOuting.run();
       }
