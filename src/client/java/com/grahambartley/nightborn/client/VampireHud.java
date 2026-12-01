@@ -1,12 +1,15 @@
 package com.grahambartley.nightborn.client;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.blood.BloodAttachment;
+import com.grahambartley.nightborn.blood.BloodMetabolism;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.BodyState;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.feeding.TurningBite;
 import com.grahambartley.nightborn.sickness.BiteSicknessEffect;
+import com.grahambartley.nightborn.sun.SunFire;
 import com.grahambartley.nightborn.vampire.VampireAttributes;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.vampire.VisibleState;
@@ -55,17 +58,22 @@ public final class VampireHud {
     }
     final BodyState body = Dismemberment.state(player);
     final double healingSpeed = VampireAttributes.value(player, VampireAttributes.HEALING_SPEED);
+    final boolean vampire = Vampires.isVampire(player);
+    final boolean mends =
+        BloodMetabolism.mends(
+            BloodMetabolism.mayHeal(true, false, Wounds.bleeding(player), SunFire.burning(player)),
+            BloodAttachment.get(player));
     for (final BodyPart part : body.missingParts()) {
       if (part.limb()) {
         drawSign(
             context,
             client,
             LostPartSigns.sprite(part),
-            LostPartSigns.text(part, body.parts().get(part), healingSpeed),
+            LostPartSigns.text(part, body.parts().get(part), vampire, mends, healingSpeed),
             signs++);
       }
     }
-    if (Vampires.isVampire(player) && TurningBite.isOn(player)) {
+    if (vampire && TurningBite.isOn(player)) {
       drawSign(
           context, client, TURNING_BITE, Text.translatable("nightborn.turning_bite.sign"), signs);
     }

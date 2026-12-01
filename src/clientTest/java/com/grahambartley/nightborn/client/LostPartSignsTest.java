@@ -38,8 +38,8 @@ class LostPartSignsTest {
   }
 
   @ParameterizedTest(name = "{0}")
-  @ValueSource(strings = {LostPartSigns.REGROWING})
-  @DisplayName("the time left to regrow has its line in every language")
+  @ValueSource(strings = {LostPartSigns.REGROWING, LostPartSigns.HALTED})
+  @DisplayName("the time left to regrow and a halted regrowth have their lines in every language")
   void regrowingLine(final String key) throws IOException {
     assertEverywhere(key);
   }
@@ -51,7 +51,8 @@ class LostPartSignsTest {
     "1199, 0.0, 1:00",
     "30, 0.0, 0:02",
     "24000, 1.0, 10:00",
-    "0, 0.0, 0:00"
+    "0, 0.0, 0:00",
+    "24000, 0.5, 13:20"
   })
   @DisplayName("a regrowing limb's sign names it and the time left at the current healing speed")
   void regrowing(final int left, final double healingSpeed, final String clock) {
@@ -60,7 +61,30 @@ class LostPartSignsTest {
     assertEquals(
         Text.translatable(
             LostPartSigns.REGROWING, Text.translatable(LostPartSigns.SIGN + "left_arm"), clock),
-        LostPartSigns.text(BodyPart.LEFT_ARM, lost, healingSpeed));
+        LostPartSigns.text(BodyPart.LEFT_ARM, lost, true, true, healingSpeed));
+  }
+
+  @ParameterizedTest(name = "left {0}")
+  @ValueSource(ints = {24_000, 30})
+  @DisplayName("a vampire that cannot heal sees its limb is not regrowing instead of a time")
+  void halted(final int left) {
+    final LostPart lost =
+        new LostPart(LimbCondition.MISSING, 0L, 0, Optional.of(new Regrow(left, 24_000)));
+    assertEquals(
+        Text.translatable(
+            LostPartSigns.HALTED, Text.translatable(LostPartSigns.SIGN + "right_leg")),
+        LostPartSigns.text(BodyPart.RIGHT_LEG, lost, true, false, 0.0));
+  }
+
+  @ParameterizedTest(name = "mends {0}")
+  @ValueSource(booleans = {true, false})
+  @DisplayName("a body that is no longer a vampire shows only the limb's name, timer or not")
+  void cured(final boolean mends) {
+    final LostPart lost =
+        new LostPart(LimbCondition.MISSING, 0L, 0, Optional.of(new Regrow(600, 24_000)));
+    assertEquals(
+        Text.translatable(LostPartSigns.SIGN + "left_arm"),
+        LostPartSigns.text(BodyPart.LEFT_ARM, lost, false, mends, 0.0));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -69,7 +93,7 @@ class LostPartSignsTest {
   void notRegrowing(final BodyPart part) {
     assertEquals(
         Text.translatable(LostPartSigns.SIGN + part.asString()),
-        LostPartSigns.text(part, LostPart.missing(0L, 400), 0.0));
+        LostPartSigns.text(part, LostPart.missing(0L, 400), true, true, 0.0));
   }
 
   @ParameterizedTest(name = "{0} s: {1}")

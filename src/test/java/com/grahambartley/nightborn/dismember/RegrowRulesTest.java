@@ -61,7 +61,15 @@ class RegrowRulesTest {
   }
 
   @ParameterizedTest(name = "left {0}, healing speed {1}: {2} s")
-  @CsvSource({"24000, 0.0, 1200", "24000, 1.0, 600", "21, 0.0, 2", "20, 0.0, 1", "0, 0.0, 0"})
+  @CsvSource({
+    "24000, 0.0, 1200",
+    "24000, 1.0, 600",
+    "21, 0.0, 2",
+    "20, 0.0, 1",
+    "0, 0.0, 0",
+    "24000, 0.5, 800",
+    "100, 0.33, 4"
+  })
   @DisplayName("the seconds left round up so a sign never shows done before the part is back")
   void secondsLeft(final int left, final double healingSpeed, final int seconds) {
     assertEquals(seconds, RegrowRules.secondsLeft(new Regrow(left, FULL), healingSpeed));

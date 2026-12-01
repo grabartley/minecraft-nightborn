@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.dismember;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
@@ -40,11 +39,12 @@ class RegrowTest {
     assertEquals(regrow, Regrow.PACKET_CODEC.decode(buf));
   }
 
-  @ParameterizedTest(name = "left {0} of {1}")
-  @CsvSource({"25, 24", "1, 0"})
-  @DisplayName("saved data with more time left than in total is refused")
-  void refusesTooMuchLeft(final int left, final int total) {
-    assertTrue(Regrow.check(new Regrow(left, total)).isError());
+  @ParameterizedTest(name = "left {0} of {1}: {2} of {3}")
+  @CsvSource({"25, 24, 24, 24", "1, 0, 1, 1", "-3, 10, 0, 10", "5, -2, 1, 1", "7, 10, 7, 10"})
+  @DisplayName("a timer never has more left than its total, less than none, or a total under one")
+  void clamped(final int left, final int total, final int keptLeft, final int keptTotal) {
+    assertEquals(keptLeft, new Regrow(left, total).left());
+    assertEquals(keptTotal, new Regrow(left, total).total());
   }
 
   @ParameterizedTest(name = "{0}")

@@ -110,6 +110,27 @@ class BloodMetabolismTest {
     assertEquals(idle.exhaustion(), healing.exhaustion(), 0.0001F);
   }
 
+  @ParameterizedTest(name = "regen {0}, downed {1}, bleeding {2}, burning {3}: {4}")
+  @CsvSource({
+    "true, false, false, false, true",
+    "false, false, false, false, false",
+    "true, true, false, false, false",
+    "true, false, true, false, false",
+    "true, false, false, true, false",
+    "false, true, true, true, false"
+  })
+  @DisplayName(
+      "a vampire may heal only with natural regeneration on, not downed, not bleeding and"
+          + " not burning in the sun")
+  void mayHeal(
+      final boolean regeneration,
+      final boolean downed,
+      final boolean bleeding,
+      final boolean burning,
+      final boolean mayHeal) {
+    assertEquals(mayHeal, BloodMetabolism.mayHeal(regeneration, downed, bleeding, burning));
+  }
+
   @ParameterizedTest(name = "may heal {0}, blood {1}, health {2}: mends {3}, heals {4}")
   @CsvSource({
     "true, 20, 30, true, true",

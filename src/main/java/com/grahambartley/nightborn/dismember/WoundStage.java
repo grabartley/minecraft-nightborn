@@ -8,7 +8,7 @@ public enum WoundStage {
 
   public static WoundStage of(
       final LostPart lost, final long now, final boolean vampire, final RegrowStages stages) {
-    if (lost.regrow().isPresent()) {
+    if (vampire && lost.regrow().isPresent()) {
       return stages.stage(lost.regrow().get());
     }
     if (vampire || lost.bleeding(now)) {

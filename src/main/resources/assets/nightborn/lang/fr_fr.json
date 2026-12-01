@@ -824,6 +824,7 @@
   "nightborn.lost_part.sign.right_leg": "Jambe droite perdue",
   "nightborn.lost_part.sign.left_leg": "Jambe gauche perdue",
   "nightborn.lost_part.regrowing": "%s, entier dans %s",
+  "nightborn.lost_part.halted": "%s, ne repousse pas",
   "subtitles.nightborn.entity.bleeding.drip": "Du sang goutte",
   "subtitles.nightborn.entity.vampire.retch": "Un vampire a un haut-le-cœur",
   "subtitles.nightborn.entity.vampire.talk": "Un vampire murmure",

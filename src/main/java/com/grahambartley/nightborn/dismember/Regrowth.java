@@ -18,10 +18,12 @@ public final class Regrowth {
     if (!vampire.hasAttached(Dismemberment.TYPE) || !RegrowRules.pulses(vampire.age)) {
       return;
     }
+    final BodyState before = Dismemberment.state(vampire);
     apply(
         vampire,
+        before,
         RegrowRules.tick(
-            Dismemberment.state(vampire),
+            before,
             vampire.getWorld().getTime(),
             RegrowRules.fullTicks(settings().vampireRegrowMinutes()),
             RegrowRules.advance(mends, healingSpeed)));
@@ -29,21 +31,21 @@ public final class Regrowth {
 
   public static void drained(final LivingEntity vampire) {
     if (vampire.hasAttached(Dismemberment.TYPE)) {
-      apply(
-          vampire,
-          RegrowRules.shorten(
-              Dismemberment.state(vampire), settings().drainRegrowPercent() / 100.0));
+      final BodyState before = Dismemberment.state(vampire);
+      apply(vampire, before, RegrowRules.shorten(before, settings().drainRegrowPercent() / 100.0));
     }
   }
 
   public static void rested(final LivingEntity vampire) {
     if (vampire.hasAttached(Dismemberment.TYPE)) {
-      apply(vampire, RegrowRules.regrowAll(Dismemberment.state(vampire)));
+      final BodyState before = Dismemberment.state(vampire);
+      apply(vampire, before, RegrowRules.regrowAll(before));
     }
   }
 
-  private static void apply(final LivingEntity vampire, final RegrowRules.Outcome outcome) {
-    if (!outcome.changed(Dismemberment.state(vampire))) {
+  private static void apply(
+      final LivingEntity vampire, final BodyState before, final RegrowRules.Outcome outcome) {
+    if (!outcome.changed(before)) {
       return;
     }
     Dismemberment.keep(vampire, outcome.body());

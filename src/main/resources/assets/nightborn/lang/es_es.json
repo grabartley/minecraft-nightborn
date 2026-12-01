@@ -824,6 +824,7 @@
   "nightborn.lost_part.sign.right_leg": "Pierna derecha perdida",
   "nightborn.lost_part.sign.left_leg": "Pierna izquierda perdida",
   "nightborn.lost_part.regrowing": "%s, entero en %s",
+  "nightborn.lost_part.halted": "%s, no se regenera",
   "subtitles.nightborn.entity.bleeding.drip": "Gotea sangre",
   "subtitles.nightborn.entity.vampire.retch": "Vampiro tiene arcadas",
   "subtitles.nightborn.entity.vampire.talk": "Vampiro murmura",

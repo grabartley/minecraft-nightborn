@@ -824,6 +824,7 @@
   "nightborn.lost_part.sign.right_leg": "Правая нога потеряна",
   "nightborn.lost_part.sign.left_leg": "Левая нога потеряна",
   "nightborn.lost_part.regrowing": "%s, цела через %s",
+  "nightborn.lost_part.halted": "%s, не отрастает",
   "subtitles.nightborn.entity.bleeding.drip": "Капает кровь",
   "subtitles.nightborn.entity.vampire.retch": "Вампира тошнит",
   "subtitles.nightborn.entity.vampire.talk": "Вампир бормочет",

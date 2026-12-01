@@ -824,6 +824,7 @@
   "nightborn.lost_part.sign.right_leg": "Rechtes Bein verloren",
   "nightborn.lost_part.sign.left_leg": "Linkes Bein verloren",
   "nightborn.lost_part.regrowing": "%s, heil in %s",
+  "nightborn.lost_part.halted": "%s, wächst nicht nach",
   "subtitles.nightborn.entity.bleeding.drip": "Blut tropft",
   "subtitles.nightborn.entity.vampire.retch": "Vampir würgt",
   "subtitles.nightborn.entity.vampire.talk": "Vampir murmelt",

@@ -7,6 +7,7 @@ import com.grahambartley.nightborn.dismember.BodyState;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.LostPart;
 import com.grahambartley.nightborn.dismember.Regrow;
+import com.grahambartley.nightborn.dismember.Regrowth;
 import com.grahambartley.nightborn.dismember.WoundSearing;
 import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.guild.GuildMobs;
@@ -235,5 +236,32 @@ public class DismembermentGameTest implements FabricGameTest {
           context.assertTrue(Dismemberment.state(vampire).whole(), "nothing is left to regrow");
           context.complete();
         });
+  }
+
+  @GameTest(templateName = GoreGameTest.ARENA)
+  public void drainingAVictimDryFinishesANearlyGrownArm(final TestContext context) {
+    final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, new BlockPos(3, 2, 3));
+    vampire.setAiDisabled(true);
+    vampire.setAttached(
+        Dismemberment.TYPE,
+        new BodyState(
+            Map.of(
+                BodyPart.RIGHT_ARM, LostPart.missing(0L, 0).regrowing(new Regrow(2_400, 24_000))),
+            BodyState.NEVER));
+    Regrowth.drained(vampire);
+    context.assertFalse(
+        Dismemberment.missing(vampire, BodyPart.RIGHT_ARM), "a tenth of a day comes off the arm");
+    context.complete();
+  }
+
+  @GameTest(templateName = GoreGameTest.ARENA)
+  public void aDayInACoffinBringsEveryPartBack(final TestContext context) {
+    final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, new BlockPos(3, 2, 3));
+    vampire.setAiDisabled(true);
+    Dismemberment.sever(vampire, BodyPart.LEFT_LEG);
+    Dismemberment.sever(vampire, BodyPart.RIGHT_ARM);
+    Regrowth.rested(vampire);
+    context.assertTrue(Dismemberment.state(vampire).whole(), "every part is back after rest");
+    context.complete();
   }
 }

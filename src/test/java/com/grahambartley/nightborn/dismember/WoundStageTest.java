@@ -23,7 +23,9 @@ class WoundStageTest {
     "400, 18000, 9000, true, BONE",
     "400, 9700, 9000, true, BONE",
     "400, 9500, 9000, true, FLESH",
-    "400, 1, 9000, true, FLESH"
+    "400, 1, 9000, true, FLESH",
+    "400, 9500, 150, false, FRESH",
+    "400, 9500, 9000, false, CLOSED"
   })
   @DisplayName(
       "an open wound is fresh, a human's closes over once it stops bleeding, and one that is"

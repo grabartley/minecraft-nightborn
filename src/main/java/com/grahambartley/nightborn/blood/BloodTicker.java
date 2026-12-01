@@ -61,10 +61,11 @@ public final class BloodTicker {
                 vampire.getHealth(),
                 vampire.getMaxHealth(),
                 vampire.getWorld().getDifficulty(),
-                vampire.getWorld().getGameRules().getBoolean(GameRules.NATURAL_REGENERATION)
-                    && (downed == null || !downed.isDowned())
-                    && !Wounds.bleeding(vampire)
-                    && !SunFire.burning(vampire),
+                BloodMetabolism.mayHeal(
+                    vampire.getWorld().getGameRules().getBoolean(GameRules.NATURAL_REGENERATION),
+                    downed != null && downed.isDowned(),
+                    Wounds.bleeding(vampire),
+                    SunFire.burning(vampire)),
                 BloodMetabolism.atRate(
                     BloodMetabolism.flightDrainSeconds(
                         BatForm.effort(vampire), Levitation.isLevitating(vampire), config.core()),

@@ -37,7 +37,8 @@ public final class RegrowRules {
   }
 
   public static int secondsLeft(final Regrow regrow, final double healingSpeed) {
-    return (int) Math.ceil(regrow.left() / (PULSE_TICKS * (1.0 + Math.max(0.0, healingSpeed))));
+    final int perPulse = advance(true, healingSpeed);
+    return (regrow.left() + perPulse - 1) / perPulse;
   }
 
   public static Outcome tick(

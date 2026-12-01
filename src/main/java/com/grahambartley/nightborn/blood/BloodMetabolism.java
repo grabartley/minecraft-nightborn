@@ -46,12 +46,24 @@ public final class BloodMetabolism {
         blood = Math.max(0, blood - 1);
       }
     }
-    final boolean mends = state.mayHeal() && blood > HEAL_ABOVE;
+    final boolean mends = mends(state.mayHeal(), blood);
     final boolean heals =
         mends
             && state.age() % pulseTicks(state.healingSpeed()) == 0
             && state.health() < state.maxHealth();
     return new Outcome(blood, Math.min(exhaustion, MAX_EXHAUSTION), mends, heals);
+  }
+
+  public static boolean mayHeal(
+      final boolean naturalRegeneration,
+      final boolean downed,
+      final boolean bleeding,
+      final boolean sunBurning) {
+    return naturalRegeneration && !downed && !bleeding && !sunBurning;
+  }
+
+  public static boolean mends(final boolean mayHeal, final int blood) {
+    return mayHeal && blood > HEAL_ABOVE;
   }
 
   public static int pulseTicks(final double healingSpeed) {

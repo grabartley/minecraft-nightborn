@@ -824,6 +824,7 @@
   "nightborn.lost_part.sign.right_leg": "失去右腿",
   "nightborn.lost_part.sign.left_leg": "失去左腿",
   "nightborn.lost_part.regrowing": "%s，%s后长全",
+  "nightborn.lost_part.halted": "%s，停止再生",
   "subtitles.nightborn.entity.bleeding.drip": "鲜血滴落",
   "subtitles.nightborn.entity.vampire.retch": "吸血鬼：干呕",
   "subtitles.nightborn.entity.vampire.talk": "吸血鬼：低语",
