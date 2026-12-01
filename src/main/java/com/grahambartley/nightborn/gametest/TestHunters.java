@@ -11,7 +11,18 @@ final class TestHunters {
   private TestHunters() {}
 
   static void unskilled(final TestContext context, final LivingEntity hunter) {
-    OathAttachment.set(
-        hunter, HunterGrowth.sworn(RankLadder.of(context.getWorld().getRegistryManager()), 0));
+    swear(context, hunter, 0);
+  }
+
+  static void master(final TestContext context, final LivingEntity hunter) {
+    swear(context, hunter, ladder(context).size() - 1);
+  }
+
+  private static void swear(final TestContext context, final LivingEntity hunter, final int rank) {
+    OathAttachment.set(hunter, HunterGrowth.sworn(ladder(context), rank));
+  }
+
+  private static RankLadder ladder(final TestContext context) {
+    return RankLadder.of(context.getWorld().getRegistryManager());
   }
 }

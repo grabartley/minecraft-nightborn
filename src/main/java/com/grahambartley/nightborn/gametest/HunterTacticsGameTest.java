@@ -196,6 +196,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
   @GameTest(templateName = ARENA, tickLimit = START + 20)
   public void aHunterThrowsHolyWaterAtAVampireOutOfReach(final TestContext context) {
     final HunterEntity hunter = hunter(context, new BlockPos(1, 2, 4));
+    TestHunters.master(context, hunter);
     final VampireEntity vampire = vampire(context, new BlockPos(7, 2, 4));
     context.runAtTick(
         START,
