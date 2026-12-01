@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 class CeremonyFadeTest {
 
   private static MomentState state(final Moment moment) {
-    return new MomentState(moment, 0L, 0.0F, Vec3d.ZERO, 100, 60);
+    return new MomentState(moment, 0L, 0.0F, Vec3d.ZERO, 100, 60, false);
   }
 
   @ParameterizedTest(name = "{0} ticks in -> card {1}")

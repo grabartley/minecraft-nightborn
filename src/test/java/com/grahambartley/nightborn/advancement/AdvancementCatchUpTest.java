@@ -46,4 +46,12 @@ class AdvancementCatchUpTest {
         .filter(d -> d.kind().equals(DeedKinds.HOUSE_GUEST))
         .forEach(d -> assertEquals(household, d.number(DeedKinds.HOUSEHOLD).getAsInt()));
   }
+
+  @ParameterizedTest(name = "hunter {0} -> {1} milestones")
+  @CsvSource({"true, 1", "false, 0"})
+  void aSwornHunterIsOwedTheSwearingMilestone(final boolean hunter, final int count) {
+    final List<Milestone> owed = AdvancementCatchUp.milestones(hunter);
+    assertEquals(count, owed.size());
+    assertEquals(hunter, owed.contains(Milestone.SWORN_IN));
+  }
 }

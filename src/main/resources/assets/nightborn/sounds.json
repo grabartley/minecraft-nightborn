@@ -905,6 +905,24 @@
       }
     ]
   },
+  "event.oath.music": {
+    "subtitle": "subtitles.nightborn.event.oath.music",
+    "sounds": [
+      {
+        "name": "nightborn:event/oath/procession",
+        "stream": true
+      }
+    ]
+  },
+  "event.oath.choir": {
+    "subtitle": "subtitles.nightborn.event.oath.choir",
+    "sounds": [
+      {
+        "name": "nightborn:event/oath/acclamation",
+        "stream": true
+      }
+    ]
+  },
   "event.hunt.arrival": {
     "subtitle": "subtitles.nightborn.event.hunt.arrival",
     "sounds": [

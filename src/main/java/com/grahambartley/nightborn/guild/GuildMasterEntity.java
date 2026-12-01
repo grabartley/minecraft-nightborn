@@ -10,6 +10,8 @@ import com.grahambartley.nightborn.mob.ShownAction;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.mob.combat.PowerCasting;
+import com.grahambartley.nightborn.moment.MomentOfficiant;
+import com.grahambartley.nightborn.moment.MomentStance;
 import com.grahambartley.nightborn.name.MobNaming;
 import com.grahambartley.nightborn.name.NameBearer;
 import com.grahambartley.nightborn.rank.GuildRanks;
@@ -61,6 +63,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -72,7 +75,8 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class GuildMasterEntity extends MerchantEntity
-    implements GeoEntity,
+    implements MomentOfficiant,
+        GeoEntity,
         MobFighter,
         HunterLooking,
         NameBearer,
@@ -122,7 +126,7 @@ public class GuildMasterEntity extends MerchantEntity
   @Nullable private HunterKit kit;
   private long lastRestock;
   private List<Integer> offerRanks = new ArrayList<>();
-  private int swearTicks;
+  private final MasterStance stance = new MasterStance();
   @Nullable private ServerPlayerEntity sworn;
 
   public GuildMasterEntity(final EntityType<? extends MerchantEntity> type, final World world) {
@@ -182,11 +186,7 @@ public class GuildMasterEntity extends MerchantEntity
 
   @Override
   public void setTarget(@Nullable final LivingEntity target) {
-    super.setTarget(target);
-    if (MasterDuty.breaksOath(swearing(), target != null)) {
-      swearTicks = 0;
-      endOath();
-    }
+    super.setTarget(swearing() ? null : target);
   }
 
   @Override
@@ -199,7 +199,7 @@ public class GuildMasterEntity extends MerchantEntity
   }
 
   private boolean swearing() {
-    return swearTicks > 0;
+    return stance.taken();
   }
 
   @Override
@@ -425,33 +425,41 @@ public class GuildMasterEntity extends MerchantEntity
     return RankBearer.read(dataTracker.get(RANK));
   }
 
-  void swearIn(final ServerPlayerEntity player, final int ticks) {
-    swearTicks = ticks;
-    sworn = player;
+  @Override
+  public void officiate(
+      final ServerPlayerEntity subject, final MomentStance.Place place, final int settleTicks) {
+    sworn = subject;
+    stance.take(place, settleTicks);
     setTarget(null);
     tactics.sheathe();
-    equipStack(EquipmentSlot.OFFHAND, new ItemStack(GearItems.GOLD_CRUCIFIX));
-    playSound(SoundEvents.ITEM_ARMOR_EQUIP_GOLD.value(), getSoundVolume(), 1.0F);
+    getNavigation().startMovingTo(place.spot().x, place.spot().y, place.spot().z, 1.0);
     keepSwearing();
   }
 
-  private void keepSwearing() {
-    if (swearTicks > 0) {
-      swearTicks--;
-      if (sworn != null && !sworn.isRemoved()) {
-        getLookControl().lookAt(sworn, LOOK_TURN, LOOK_TURN);
-      }
-      if (swearTicks == 0) {
-        endOath();
-      }
-    }
-    dataTracker.set(SWEARING, swearTicks > 0);
-  }
-
-  private void endOath() {
+  @Override
+  public void dismiss() {
     sworn = null;
+    stance.leave();
+    getNavigation().stop();
     lowerCrucifix();
     dataTracker.set(SWEARING, false);
+  }
+
+  private void keepSwearing() {
+    stance.held(this::squaredDistanceTo).ifPresent(this::hold);
+    if (swearing() && sworn != null && !sworn.isRemoved()) {
+      getLookControl().lookAt(sworn, LOOK_TURN, LOOK_TURN);
+    }
+    dataTracker.set(SWEARING, swearing());
+  }
+
+  private void hold(final MomentStance.Place place) {
+    getNavigation().stop();
+    setVelocity(Vec3d.ZERO);
+    refreshPositionAndAngles(
+        place.spot().x, place.spot().y, place.spot().z, place.officiantYaw(), 0.0F);
+    setBodyYaw(place.officiantYaw());
+    setHeadYaw(place.officiantYaw());
   }
 
   private void lowerCrucifix() {

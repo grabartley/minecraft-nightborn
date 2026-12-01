@@ -21,13 +21,19 @@
       "bone": "right_leg",
       "stump": "right_leg_stump",
       "wound": "right_leg_wound",
-      "cut": "right_leg_cut"
+      "cut": "right_leg_cut",
+      "joints": [
+        "right_shin"
+      ]
     },
     "left_leg": {
       "bone": "left_leg",
       "stump": "left_leg_stump",
       "wound": "left_leg_wound",
-      "cut": "left_leg_cut"
+      "cut": "left_leg_cut",
+      "joints": [
+        "left_shin"
+      ]
     }
   }
 }

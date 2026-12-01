@@ -4,7 +4,8 @@ import net.minecraft.util.math.MathHelper;
 
 public final class CeremonyCamera {
 
-  public record Shot(float yaw, float pitch, float distance) {}
+  public record Shot(
+      float yaw, float pitch, float distance, float lift, float ahead, float facingYaw) {}
 
   static final float FULL_TURN = 360.0F;
   static final float NEAREST = 1.0F;
@@ -20,6 +21,9 @@ public final class CeremonyCamera {
     return new Shot(
         startYaw + FULL_TURN * eased,
         HIGHEST_PITCH * away,
-        MathHelper.lerp(away, NEAREST, FARTHEST));
+        MathHelper.lerp(away, NEAREST, FARTHEST),
+        0.0F,
+        0.0F,
+        startYaw);
   }
 }

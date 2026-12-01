@@ -29,4 +29,11 @@ class MomentTest {
   void cardKey(final Moment moment, final String key) {
     assertEquals(key, moment.cardKey());
   }
+
+  @ParameterizedTest(name = "{0} -> {1}")
+  @CsvSource({"TURNING, nightborn:turning", "OATH, nightborn:oath"})
+  @DisplayName("each moment reads its ceremony from its own script")
+  void id(final Moment moment, final String id) {
+    assertEquals(id, moment.id().toString());
+  }
 }

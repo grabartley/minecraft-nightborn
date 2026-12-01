@@ -3,10 +3,16 @@ package com.grahambartley.nightborn.client.wound;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Optional;
 
 public record RigPart(
-    String bone, Optional<String> stump, String wound, String cut, Optional<String> silver) {
+    String bone,
+    Optional<String> stump,
+    String wound,
+    String cut,
+    Optional<String> silver,
+    List<String> joints) {
 
   public static final Codec<RigPart> CODEC =
       RecordCodecBuilder.create(
@@ -17,13 +23,18 @@ public record RigPart(
                       Codec.STRING.optionalFieldOf("stump").forGetter(RigPart::stump),
                       Codec.STRING.fieldOf("wound").forGetter(RigPart::wound),
                       Codec.STRING.fieldOf("cut").forGetter(RigPart::cut),
-                      Codec.STRING.optionalFieldOf("silver").forGetter(RigPart::silver))
+                      Codec.STRING.optionalFieldOf("silver").forGetter(RigPart::silver),
+                      Codec.STRING
+                          .listOf()
+                          .optionalFieldOf("joints", List.of())
+                          .forGetter(RigPart::joints))
                   .apply(instance, RigPart::new));
 
   public boolean names(final String name) {
     return bone.equals(name)
         || wound.equals(name)
         || cut.equals(name)
+        || joints.contains(name)
         || stump.filter(name::equals).isPresent();
   }
 

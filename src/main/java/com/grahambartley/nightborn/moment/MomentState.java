@@ -6,7 +6,13 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.math.Vec3d;
 
 public record MomentState(
-    Moment moment, long startedAt, float yaw, Vec3d at, int cameraTicks, int cardTicks) {
+    Moment moment,
+    long startedAt,
+    float yaw,
+    Vec3d at,
+    int cameraTicks,
+    int cardTicks,
+    boolean led) {
 
   public enum Phase {
     CAMERA,
@@ -27,20 +33,32 @@ public record MomentState(
           Vec3d::new);
 
   public static final PacketCodec<ByteBuf, MomentState> PACKET_CODEC =
-      PacketCodec.tuple(
-          Moment.PACKET_CODEC,
-          MomentState::moment,
-          PacketCodecs.VAR_LONG,
-          MomentState::startedAt,
-          PacketCodecs.FLOAT,
-          MomentState::yaw,
-          POSITION_CODEC,
-          MomentState::at,
-          PacketCodecs.VAR_INT,
-          MomentState::cameraTicks,
-          PacketCodecs.VAR_INT,
-          MomentState::cardTicks,
-          MomentState::new);
+      PacketCodec.ofStatic(MomentState::write, MomentState::read);
+
+  private static void write(final ByteBuf buffer, final MomentState state) {
+    Moment.PACKET_CODEC.encode(buffer, state.moment);
+    PacketCodecs.VAR_LONG.encode(buffer, state.startedAt);
+    PacketCodecs.FLOAT.encode(buffer, state.yaw);
+    POSITION_CODEC.encode(buffer, state.at);
+    PacketCodecs.VAR_INT.encode(buffer, state.cameraTicks);
+    PacketCodecs.VAR_INT.encode(buffer, state.cardTicks);
+    PacketCodecs.BOOL.encode(buffer, state.led);
+  }
+
+  private static MomentState read(final ByteBuf buffer) {
+    return new MomentState(
+        Moment.PACKET_CODEC.decode(buffer),
+        PacketCodecs.VAR_LONG.decode(buffer),
+        PacketCodecs.FLOAT.decode(buffer),
+        POSITION_CODEC.decode(buffer),
+        PacketCodecs.VAR_INT.decode(buffer),
+        PacketCodecs.VAR_INT.decode(buffer),
+        PacketCodecs.BOOL.decode(buffer));
+  }
+
+  public MomentState resumedAt(final long now, final int tick) {
+    return new MomentState(moment, now - tick, yaw, at, cameraTicks, cardTicks, false);
+  }
 
   public boolean drifted(final Vec3d position) {
     return position.squaredDistanceTo(at) > DRIFT * DRIFT;

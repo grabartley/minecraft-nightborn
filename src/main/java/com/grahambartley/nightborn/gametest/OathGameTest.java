@@ -28,7 +28,9 @@ import net.minecraft.util.math.Vec3d;
 public class OathGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
-  static final int MOMENT_OVER = TestPlayers.READY + 8 * 20 + 5;
+  static final int OATH_CAMERA_TICKS = 240;
+  static final int CARD_TICKS = 3 * 20;
+  static final int MOMENT_OVER = TestPlayers.READY + OATH_CAMERA_TICKS + CARD_TICKS + 5;
 
   private static GuildMasterEntity guildMaster(final TestContext context) {
     final GuildMasterEntity master =
@@ -77,8 +79,10 @@ public class OathGameTest implements FabricGameTest {
               WheelUse.pick(human, master, GuildOathOrder.ID, WheelEntry.NO_ARGUMENT),
               "the human swears the oath");
           context.assertTrue(GuildMembership.isHunter(human), "and is now a hunter");
-          context.assertTrue(TestAdvancements.done(context, human, "sworn_in"), "Sworn In");
+          context.assertFalse(
+              TestAdvancements.done(context, human, "sworn_in"), "Sworn In waits for the rise");
           context.assertTrue(Moments.locked(human), "the oath is a moment");
+          context.assertTrue(Moments.locked(master), "that holds the Guild Master too");
           context.assertTrue(
               master.getOffHandStack().isOf(GearItems.GOLD_CRUCIFIX),
               "the Guild Master raises a crucifix");
@@ -91,8 +95,10 @@ public class OathGameTest implements FabricGameTest {
         () -> {
           context.assertFalse(Moments.locked(human), "the moment ends");
           context.assertTrue(MomentAttachment.get(human) == null, "and leaves nothing behind");
+          context.assertTrue(TestAdvancements.done(context, human, "sworn_in"), "Sworn In");
           context.assertFalse(
               master.getOffHandStack().isOf(GearItems.GOLD_CRUCIFIX), "the crucifix is put away");
+          context.assertTrue(master.getMainHandStack().isEmpty(), "and so is the sword");
           TestPlayers.finish(context, human);
         });
   }

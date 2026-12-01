@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.client.gore.BloodFx;
 import com.grahambartley.nightborn.client.limb.TakeOffLimbKey;
 import com.grahambartley.nightborn.client.mirror.MirrorScreen;
+import com.grahambartley.nightborn.client.moment.CeremonyFx;
 import com.grahambartley.nightborn.client.moment.CeremonyView;
 import com.grahambartley.nightborn.client.name.StageNameView;
 import com.grahambartley.nightborn.client.particle.FlatDecalParticle;
@@ -57,6 +58,7 @@ public final class VampireClientFeatures {
     BatHangInput.register();
     BatHangView.register();
     CeremonyView.register();
+    CeremonyFx.register();
     PlayerClips.register();
     StageNameView.register();
     MirrorScreen.register();

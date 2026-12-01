@@ -1,10 +1,14 @@
 package com.grahambartley.nightborn.client.moment;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.client.state.ClientStateService;
 import com.grahambartley.nightborn.moment.MomentAttachment;
+import com.grahambartley.nightborn.moment.MomentScript;
+import com.grahambartley.nightborn.moment.MomentShot;
 import com.grahambartley.nightborn.moment.MomentState;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -13,6 +17,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -46,9 +51,31 @@ public final class CeremonyView {
       return null;
     }
     final float elapsed = state.elapsed(client.player.getWorld().getTime(), tickDelta);
-    return state.phase(elapsed) == MomentState.Phase.CAMERA
+    if (state.phase(elapsed) != MomentState.Phase.CAMERA) {
+      return null;
+    }
+    final List<MomentShot> shots = script(client.player, state).camera();
+    return shots.isEmpty()
         ? CeremonyCamera.at(state.yaw(), state.cameraProgress(elapsed))
-        : null;
+        : CeremonyShots.at(shots, state.yaw(), state.cameraProgress(elapsed));
+  }
+
+  public static boolean holdsLook(final Entity entity) {
+    if (!(entity instanceof PlayerEntity player)) {
+      return false;
+    }
+    final MomentState state = MomentAttachment.get(player);
+    return state != null && state.led();
+  }
+
+  public static float eyeLift(final Entity focused, final float tickDelta) {
+    return focused instanceof PlayerEntity player && MomentAttachment.get(player) != null
+        ? PlayerClips.rootLift(player, tickDelta)
+        : 0.0F;
+  }
+
+  private static MomentScript script(final PlayerEntity player, final MomentState state) {
+    return MomentScript.of(player.getWorld().getRegistryManager(), state.moment());
   }
 
   private static void tick(final MinecraftClient client) {

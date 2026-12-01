@@ -17,4 +17,18 @@ class PlayerRigModelTest {
     assertEquals(path, PlayerRigModel.geo(slim).getPath());
     assertTrue(Files.exists(GeoAssets.file(PlayerRigModel.geo(slim))));
   }
+
+  @ParameterizedTest(name = "slim {0}")
+  @CsvSource({"true", "false"})
+  @DisplayName("a clip the vampire file lacks is looked for in the player's own file, which ships")
+  void ownClips(final boolean slim) {
+    final net.minecraft.util.Identifier[] fallbacks =
+        new PlayerRigModel(slim).getAnimationResourceFallbacks(PlayerRigAnimatable.INSTANCE);
+    assertEquals(1, fallbacks.length);
+    assertEquals(PlayerRigModel.OWN_CLIPS, fallbacks[0]);
+    assertTrue(
+        Files.exists(
+            java.nio.file.Path.of("src/client/resources/assets/nightborn")
+                .resolve(PlayerRigModel.OWN_CLIPS.getPath())));
+  }
 }

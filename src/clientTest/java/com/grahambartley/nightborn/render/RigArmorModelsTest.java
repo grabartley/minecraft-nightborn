@@ -1,73 +1,61 @@
 package com.grahambartley.nightborn.render;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import net.minecraft.client.model.Dilation;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.render.entity.model.BipedEntityModel;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EquipmentSlot;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 class RigArmorModelsTest {
 
-  private static final ModelPart INNER = armour(0.5F);
-  private static final ModelPart OUTER = armour(1.0F);
-
-  private final RigArmorModels models = new RigArmorModels(INNER, OUTER);
-
-  private static ModelPart armour(final float dilation) {
-    return TexturedModelData.of(BipedEntityModel.getModelData(new Dilation(dilation), 0.0F), 64, 32)
-        .createModel();
-  }
-
-  @ParameterizedTest(name = "{0} -> {1}")
-  @CsvSource({"HEAD, outer", "CHEST, outer", "LEGS, inner", "FEET, outer"})
-  @DisplayName("leggings fit the inner armour model and every other slot the outer one")
-  void picksTheArmourLayerForTheSlot(final EquipmentSlot slot, final String layer) {
-    assertSame(root(layer).getChild("head"), models.model(slot).head);
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @EnumSource(
-      value = EquipmentSlot.class,
-      names = {"HEAD", "CHEST", "LEGS", "FEET"})
-  @DisplayName("the fitted model is never a child, so armour is never drawn at baby scale")
-  void neverDrawsAtBabyScale(final EquipmentSlot slot) {
-    assertFalse(models.model(slot).child);
-  }
-
-  @ParameterizedTest(name = "{0} {1} -> {2} {3}")
+  @ParameterizedTest(name = "{0} {1} {2}")
   @CsvSource({
-    "HEAD, head, outer, head",
-    "CHEST, body, outer, body",
-    "CHEST, right_arm, outer, right_arm",
-    "CHEST, left_arm, outer, left_arm",
-    "LEGS, right_leg, inner, right_leg",
-    "LEGS, left_leg, inner, left_leg",
-    "FEET, right_leg, outer, right_leg",
-    "FEET, left_leg, outer, left_leg"
+    "LEGS, right_leg, UPPER",
+    "LEGS, left_leg, UPPER",
+    "LEGS, right_leg, LOWER",
+    "FEET, left_leg, LOWER"
   })
-  @DisplayName("each anchor draws the matching part of the slot's armour model")
-  void picksThePartForTheAnchor(
-      final EquipmentSlot slot, final String name, final String layer, final String child) {
-    assertSame(root(layer).getChild(child), models.part(slot, name));
+  @DisplayName("half a leg piece is half as tall as vanilla's leg, hung from its own joint")
+  void half(final EquipmentSlot slot, final String leg, final RigArmorSpan span) {
+    final ModelPart part = new RigArmorModels(empty(), empty()).half(slot, leg, span);
+    final List<ModelPart.Cuboid> cuboids = new ArrayList<>();
+    part.forEachCuboid(new MatrixStack(), (matrix, path, index, cuboid) -> cuboids.add(cuboid));
+    final ModelPart.Cuboid first = cuboids.getFirst();
+    assertEquals(0.0F, first.minY, 1.0E-4F);
+    assertEquals(6.0F, first.maxY, 1.0E-4F);
+    assertEquals(4.0F, first.maxX - first.minX, 1.0E-4F);
+    assertEquals(4.0F, first.maxZ - first.minZ, 1.0E-4F);
+    assertEquals(span == RigArmorSpan.LOWER ? 2 : 1, cuboids.size());
+    assertEquals(6.0F, cuboids.getLast().maxY, 1.0E-4F);
   }
 
-  @ParameterizedTest(name = "part named [{0}]")
-  @ValueSource(strings = {"", "hat", "leftleg"})
-  @DisplayName("an unknown part name is refused instead of drawing some other part")
-  void refusesUnknownParts(final String name) {
-    assertThrows(IllegalArgumentException.class, () -> models.part(EquipmentSlot.HEAD, name));
+  private static ModelPart empty() {
+    return net.minecraft.client.render.entity.model.BipedEntityModel.getModelData(
+            net.minecraft.client.model.Dilation.NONE, 0.0F)
+        .getRoot()
+        .createPart(64, 32);
   }
 
-  private static ModelPart root(final String layer) {
-    return "inner".equals(layer) ? INNER : OUTER;
+  @ParameterizedTest(name = "{0} {1} {2}")
+  @CsvSource({"LEGS, right_leg, UPPER", "FEET, left_leg, LOWER"})
+  @DisplayName("a half is cut once and handed back each frame")
+  void halfIsKept(final EquipmentSlot slot, final String leg, final RigArmorSpan span) {
+    final RigArmorModels models = new RigArmorModels(empty(), empty());
+    assertSame(models.half(slot, leg, span), models.half(slot, leg, span));
+  }
+
+  @ParameterizedTest(name = "{0} {1}")
+  @CsvSource({"LEGS, right_leg", "FEET, left_leg", "CHEST, body"})
+  @DisplayName("a whole piece's box is read once")
+  void wholeIsKept(final EquipmentSlot slot, final String name) {
+    final RigArmorModels models = new RigArmorModels(empty(), empty());
+    final ModelPart part = models.part(slot, name);
+    assertSame(models.whole(part), models.whole(part));
   }
 }

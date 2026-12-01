@@ -20,7 +20,7 @@ public final class RigBoneRule {
     }
     final RigPart part = owner.get().getValue();
     final boolean lost = missing.contains(owner.get().getKey());
-    if (bone.equals(part.bone())) {
+    if (bone.equals(part.bone()) || part.joints().contains(bone)) {
       if (lost) {
         return RigDraw.SKIP;
       }

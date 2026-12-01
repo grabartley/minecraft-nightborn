@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 class MomentStateTest {
 
   private static final MomentState STATE =
-      new MomentState(Moment.OATH, 1000L, 90.0F, new Vec3d(10.5, 64.0, -3.5), 100, 60);
+      new MomentState(Moment.OATH, 1000L, 90.0F, new Vec3d(10.5, 64.0, -3.5), 100, 60, false);
 
   @ParameterizedTest(name = "{0} ticks in -> {1}")
   @CsvSource({"0, CAMERA", "99.5, CAMERA", "100, CARD", "159.9, CARD", "160, OVER", "500, OVER"})
@@ -42,7 +42,8 @@ class MomentStateTest {
   @DisplayName("a moment reaches the client unchanged")
   void syncs(final Moment moment) {
     final MomentState state =
-        new MomentState(moment, 123456789L, -45.5F, new Vec3d(-29999984.5, 319.0, 0.125), 100, 60);
+        new MomentState(
+            moment, 123456789L, -45.5F, new Vec3d(-29999984.5, 319.0, 0.125), 100, 60, false);
     final ByteBuf buffer = Unpooled.buffer();
     MomentState.PACKET_CODEC.encode(buffer, state);
     assertEquals(state, MomentState.PACKET_CODEC.decode(buffer));
@@ -59,5 +60,17 @@ class MomentStateTest {
   @DisplayName("a player held in a moment is put back once anything moves them off their spot")
   void drifted(final double x, final double y, final double z, final boolean drifted) {
     assertEquals(drifted, STATE.drifted(new Vec3d(x, y, z)));
+  }
+
+  @ParameterizedTest(name = "now {0}, resumed at tick {1}")
+  @CsvSource({"1100, 204", "1300, 204", "1000, 0"})
+  @DisplayName("a moment that loses its officiant carries on from a later beat with no one leading")
+  void resumedAt(final long now, final int tick) {
+    final MomentState led = new MomentState(Moment.OATH, 1000L, 90.0F, Vec3d.ZERO, 240, 60, true);
+    final MomentState resumed = led.resumedAt(now, tick);
+    assertEquals(tick, resumed.elapsed(now, 0.0F), 1.0E-4F);
+    assertEquals(false, resumed.led());
+    assertEquals(led.cameraTicks(), resumed.cameraTicks());
+    assertEquals(led.yaw(), resumed.yaw());
   }
 }

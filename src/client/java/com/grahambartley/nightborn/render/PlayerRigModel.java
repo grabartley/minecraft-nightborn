@@ -16,6 +16,9 @@ public final class PlayerRigModel extends GeoModel<PlayerRigAnimatable> {
 
   static final Identifier STEVE = Identifier.ofVanilla("textures/entity/player/wide/steve.png");
 
+  public static final Identifier OWN_CLIPS =
+      Identifier.of(Nightborn.MOD_ID, "animations/entity/player.animation.json");
+
   private final Identifier geo;
 
   public PlayerRigModel(final boolean slim) {
@@ -40,6 +43,11 @@ public final class PlayerRigModel extends GeoModel<PlayerRigAnimatable> {
   @Override
   public Identifier getAnimationResource(final PlayerRigAnimatable animatable) {
     return VampireRig.sharedClips();
+  }
+
+  @Override
+  public Identifier[] getAnimationResourceFallbacks(final PlayerRigAnimatable animatable) {
+    return new Identifier[] {OWN_CLIPS};
   }
 
   @Override
