@@ -10,7 +10,14 @@ public final class LimbLosses {
 
   public static Set<LimbLoss> of(final BodyState body, final Arm natural, final boolean flying) {
     final Set<LimbLoss> losses = EnumSet.noneOf(LimbLoss.class);
-    if (!flying && body.legLost()) {
+    if (!flying && CrawlRules.legless(body)) {
+      losses.add(LimbLoss.BOTH_LEGS);
+      if (!HandRules.anyArm(body)) {
+        losses.add(LimbLoss.CRAWL_NO_ARMS);
+      } else if (!HandRules.bothArms(body)) {
+        losses.add(LimbLoss.CRAWL_ONE_ARM);
+      }
+    } else if (!flying && body.legLost()) {
       losses.add(LimbLoss.ONE_LEG);
     }
     if (!HandRules.anyArm(body)) {

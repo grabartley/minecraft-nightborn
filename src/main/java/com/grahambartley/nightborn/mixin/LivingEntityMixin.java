@@ -11,6 +11,7 @@ import com.grahambartley.nightborn.coffin.CoffinSleeperHold;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.coffin.DaySleep;
 import com.grahambartley.nightborn.config.NightbornConfig;
+import com.grahambartley.nightborn.dismember.Crawling;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.LimbPenalties;
 import com.grahambartley.nightborn.dismember.Wounds;
@@ -78,6 +79,7 @@ abstract class LivingEntityMixin {
     Mending.tick(self);
     Wounds.tick(self);
     Dismemberment.tick(self);
+    Crawling.tick(self);
     ParasolShade.tick(self, ServerConfigService.current().sun());
     PowerTicks.tick(self);
     if (Vampires.isVampire(self)) {
@@ -238,6 +240,13 @@ abstract class LivingEntityMixin {
     if (pose == EntityPose.STANDING && CoffinSleepers.upright((LivingEntity) (Object) this)) {
       cir.setReturnValue(CoffinLayout.uprightSleeper(cir.getReturnValue()));
     }
+  }
+
+  @Inject(method = "getDimensions", at = @At("RETURN"), cancellable = true)
+  private void nightborn$crawlLowWithNoLegs(
+      final EntityPose pose, final CallbackInfoReturnable<EntityDimensions> cir) {
+    cir.setReturnValue(
+        Crawling.dimensions((LivingEntity) (Object) this, pose, cir.getReturnValue()));
   }
 
   @Inject(method = "onTrackedDataSet", at = @At("TAIL"))

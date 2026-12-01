@@ -34,7 +34,12 @@ class LimbLossesTest {
     "LEFT_ARM*, RIGHT, false, ''",
     "LEFT_ARM*, LEFT, false, SILVER_ARM",
     "RIGHT_ARM LEFT_ARM*, RIGHT, false, MAIN_ARM SILVER_ARM",
-    "RIGHT_ARM* LEFT_LEG, RIGHT, false, ONE_LEG SILVER_ARM"
+    "RIGHT_ARM* LEFT_LEG, RIGHT, false, ONE_LEG SILVER_ARM",
+    "RIGHT_LEG LEFT_LEG, RIGHT, false, BOTH_LEGS",
+    "RIGHT_LEG LEFT_LEG, RIGHT, true, ''",
+    "RIGHT_LEG LEFT_LEG LEFT_ARM, RIGHT, false, BOTH_LEGS CRAWL_ONE_ARM OFF_ARM",
+    "RIGHT_LEG LEFT_LEG RIGHT_ARM LEFT_ARM, RIGHT, false, BOTH_LEGS CRAWL_NO_ARMS BOTH_ARMS",
+    "RIGHT_LEG LEFT_LEG*, RIGHT, false, ONE_LEG SILVER_LEG"
   })
   @DisplayName(
       "a lost leg slows a body on the ground, a lost sword arm moves the fight across, and silver costs a little")

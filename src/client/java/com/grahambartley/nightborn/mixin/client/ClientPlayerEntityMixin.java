@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.mixin.client;
 
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.batform.BatFormRules;
+import com.grahambartley.nightborn.dismember.Crawling;
 import com.grahambartley.nightborn.levitation.Levitation;
 import com.grahambartley.nightborn.levitation.LevitationRules;
 import com.grahambartley.nightborn.moment.Moments;
@@ -50,6 +51,11 @@ abstract class ClientPlayerEntityMixin {
   private boolean nightborn$sprintStartsWhileLevitating(final boolean onGround) {
     return LevitationRules.movesAsGrounded(
         onGround, Levitation.isLevitating((ClientPlayerEntity) (Object) this));
+  }
+
+  @ModifyReturnValue(method = "shouldSlowDown", at = @At("RETURN"))
+  private boolean nightborn$crawlAtTheLimbCostPace(final boolean slow) {
+    return slow && !Crawling.crawls((ClientPlayerEntity) (Object) this);
   }
 
   @ModifyReturnValue(method = "isInSneakingPose", at = @At("RETURN"))

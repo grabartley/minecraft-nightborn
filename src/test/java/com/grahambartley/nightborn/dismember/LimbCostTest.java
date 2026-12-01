@@ -15,9 +15,10 @@ class LimbCostTest {
   @CsvSource(
       delimiter = '|',
       value = {
-        "{}|0|0|0|true",
-        "{\"movement_speed\":-0.4,\"sprint\":false}|-0.4|0|0|false",
-        "{\"jump_strength\":-0.1,\"attack_speed\":-0.25}|0|-0.1|-0.25|true"
+        "{}|0|0|0|0|0|true",
+        "{\"movement_speed\":-0.4,\"sprint\":false}|-0.4|0|0|0|0|false",
+        "{\"jump_strength\":-0.1,\"attack_speed\":-0.25}|0|-0.1|-0.25|0|0|true",
+        "{\"reach\":-0.4,\"step_height\":0.4}|0|0|0|-0.4|0.4|true"
       })
   @DisplayName("a cost left out of the data costs nothing")
   void reads(
@@ -25,17 +26,26 @@ class LimbCostTest {
       final float speed,
       final float jump,
       final float attack,
+      final float reach,
+      final float step,
       final boolean sprint) {
     assertEquals(
-        new LimbCost(speed, jump, attack, sprint),
+        new LimbCost(speed, jump, attack, reach, step, sprint),
         LimbCost.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow());
   }
 
   @ParameterizedTest(name = "{0}")
   @CsvSource(
       delimiter = '|',
-      value = {"{\"movement_speed\":0.5}", "{\"attack_speed\":-1.5}"})
-  @DisplayName("a cost that would speed a body up or take more than all of it is refused")
+      value = {
+        "{\"movement_speed\":0.5}",
+        "{\"attack_speed\":-1.5}",
+        "{\"reach\":0.2}",
+        "{\"step_height\":-0.1}",
+        "{\"step_height\":1.5}"
+      })
+  @DisplayName(
+      "a cost that would speed a body up, take more than all of it, or lift it past a block is refused")
   void refuses(final String json) {
     assertTrue(
         LimbCost.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).error().isPresent());
@@ -56,15 +66,27 @@ class LimbCostTest {
       final boolean secondSprint,
       final boolean sprint) {
     final LimbCost sum =
-        new LimbCost(first, first, first, firstSprint)
-            .plus(new LimbCost(second, second, second, secondSprint));
-    assertEquals(new LimbCost(total, total, total, sprint), sum);
+        new LimbCost(first, first, first, first, 0.0F, firstSprint)
+            .plus(new LimbCost(second, second, second, second, 0.0F, secondSprint));
+    assertEquals(new LimbCost(total, total, total, total, 0.0F, sprint), sum);
+  }
+
+  @ParameterizedTest(name = "{0} + {1}: {2}")
+  @CsvSource({"0, 0, 0", "0.4, 0, 0.4", "0.4, 0.4, 0.8", "0.7, 0.6, 1.0"})
+  @DisplayName("extra step heights add up, never past one block")
+  void steps(final float first, final float second, final float total) {
+    assertEquals(
+        total,
+        new LimbCost(0.0F, 0.0F, 0.0F, 0.0F, first, true)
+            .plus(new LimbCost(0.0F, 0.0F, 0.0F, 0.0F, second, true))
+            .stepHeight(),
+        1.0E-5F);
   }
 
   @ParameterizedTest(name = "attack speed {0}: {1} ticks becomes {2}")
   @CsvSource({"0, 20, 20", "-0.25, 20, 27", "-0.5, 20, 40", "-1.0, 20, 200"})
   @DisplayName("a slower attack speed stretches a mob's wait between blows")
   void cooldown(final float attackSpeed, final int base, final int expected) {
-    assertEquals(expected, new LimbCost(0.0F, 0.0F, attackSpeed, true).cooldown(base));
+    assertEquals(expected, new LimbCost(0.0F, 0.0F, attackSpeed, 0.0F, 0.0F, true).cooldown(base));
   }
 }

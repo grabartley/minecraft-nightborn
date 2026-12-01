@@ -130,11 +130,12 @@ class SeverRulesTest {
     "LEFT_ARM, , LEFT_ARM",
     "LEFT_ARM, LEFT_ARM, ",
     "RIGHT_LEG, LEFT_ARM, RIGHT_LEG",
-    "RIGHT_LEG, LEFT_LEG, ",
+    "RIGHT_LEG, LEFT_LEG, RIGHT_LEG",
+    "LEFT_LEG, LEFT_LEG, ",
     "HEAD, , ",
     ", , "
   })
-  @DisplayName("the trunk, the head, a part already gone and a second leg sever nothing")
+  @DisplayName("the trunk, the head and a part already gone sever nothing, but a second leg does")
   void part(final BodyPart aimed, final BodyPart lost, final BodyPart expected) {
     final BodyState body = lost == null ? BodyState.WHOLE : BodyState.WHOLE.cut(lost, 0L, 0);
     assertEquals(

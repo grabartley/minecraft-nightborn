@@ -9,10 +9,13 @@ public record LimbCosts(Map<LimbLoss, LimbCost> costs) {
   public static final LimbCosts DEFAULT =
       new LimbCosts(
           Map.of(
-              LimbLoss.ONE_LEG, new LimbCost(-0.4F, -0.1F, 0.0F, false),
-              LimbLoss.MAIN_ARM, new LimbCost(0.0F, 0.0F, -0.25F, true),
-              LimbLoss.SILVER_LEG, new LimbCost(-0.15F, 0.0F, 0.0F, true),
-              LimbLoss.SILVER_ARM, new LimbCost(0.0F, 0.0F, -0.15F, true)));
+              LimbLoss.ONE_LEG, new LimbCost(-0.4F, -0.1F, 0.0F, 0.0F, 0.0F, false),
+              LimbLoss.BOTH_LEGS, new LimbCost(-0.75F, -1.0F, 0.0F, -0.4F, 0.4F, false),
+              LimbLoss.CRAWL_ONE_ARM, new LimbCost(-0.1F, 0.0F, 0.0F, 0.0F, 0.0F, true),
+              LimbLoss.CRAWL_NO_ARMS, new LimbCost(-0.15F, 0.0F, 0.0F, 0.0F, 0.0F, true),
+              LimbLoss.MAIN_ARM, new LimbCost(0.0F, 0.0F, -0.25F, 0.0F, 0.0F, true),
+              LimbLoss.SILVER_LEG, new LimbCost(-0.15F, 0.0F, 0.0F, 0.0F, 0.0F, true),
+              LimbLoss.SILVER_ARM, new LimbCost(0.0F, 0.0F, -0.15F, 0.0F, 0.0F, true)));
 
   public static final Codec<LimbCosts> CODEC =
       Codec.unboundedMap(LimbLoss.CODEC, LimbCost.CODEC).xmap(LimbCosts::new, LimbCosts::costs);

@@ -28,6 +28,10 @@
     {
       "type": "patchouli:text",
       "text": "nightborn.journal.hunter.vampires.4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "nightborn.journal.hunter.vampires.5"
     }
   ]
 }

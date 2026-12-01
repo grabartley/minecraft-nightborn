@@ -62,9 +62,13 @@ class HandRulesTest {
     "RIGHT_ARM LEFT_ARM, false, NONE, false, false",
     "RIGHT_ARM LEFT_ARM, false, EAT, false, true",
     "RIGHT_ARM LEFT_ARM, false, DRINK, false, true",
-    "RIGHT_ARM LEFT_ARM, true, BOW, false, false"
+    "RIGHT_ARM LEFT_ARM, true, BOW, false, false",
+    "RIGHT_LEG LEFT_LEG, true, BOW, false, false",
+    "RIGHT_LEG LEFT_LEG, true, CROSSBOW, false, false",
+    "RIGHT_LEG LEFT_LEG, false, BLOCK, true, true",
+    "RIGHT_LEG LEFT_LEG*, true, BOW, true, true"
   })
-  @DisplayName("one arm cannot draw a bow, and no arms can still eat and drink")
+  @DisplayName("one arm or a crawl cannot draw a bow, and no arms can still eat and drink")
   void uses(
       final String lost,
       final boolean twoHanded,
