@@ -24,12 +24,12 @@ class SeveredPieceTest {
         new SeveredPiece(
             new RigSource(
                 Identifier.of("nightborn", "geo/entity/player_wide.geo.json"),
-                Identifier.ofVanilla("textures/entity/player/wide/steve.png")),
+                Identifier.ofVanilla("textures/entity/player/wide/steve.png"),
+                PieceScale.ONE),
             BodyPart.LEFT_ARM,
             WoundLook.FRESH,
             vampire,
             0.0F,
-            1.0F,
             new PieceShape(new Vector3f(), 0.125F),
             start);
     PieceFlight previous = start;

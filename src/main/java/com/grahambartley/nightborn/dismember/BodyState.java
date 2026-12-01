@@ -5,9 +5,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -98,6 +100,12 @@ public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt) {
             .filter(entry -> entry.getValue().condition() == LimbCondition.REPLACED)
             .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)),
         NEVER);
+  }
+
+  public Set<BodyPart> missingParts() {
+    return Arrays.stream(BodyPart.values())
+        .filter(this::missing)
+        .collect(Collectors.toCollection(() -> EnumSet.noneOf(BodyPart.class)));
   }
 
   public boolean whole() {

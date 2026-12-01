@@ -9,7 +9,6 @@ public final class SeveredPiece {
   private final WoundLook look;
   private final boolean vampire;
   private final float yaw;
-  private final float scale;
   private final PieceShape shape;
   private PieceFlight flight;
   private PieceFlight last;
@@ -21,7 +20,6 @@ public final class SeveredPiece {
       final WoundLook look,
       final boolean vampire,
       final float yaw,
-      final float scale,
       final PieceShape shape,
       final PieceFlight flight) {
     this.source = source;
@@ -29,7 +27,6 @@ public final class SeveredPiece {
     this.look = look;
     this.vampire = vampire;
     this.yaw = yaw;
-    this.scale = scale;
     this.shape = shape;
     this.flight = flight;
     this.last = flight;
@@ -59,10 +56,6 @@ public final class SeveredPiece {
 
   float yaw() {
     return yaw;
-  }
-
-  float scale() {
-    return scale;
   }
 
   PieceShape shape() {

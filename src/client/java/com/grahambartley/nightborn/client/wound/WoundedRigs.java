@@ -5,11 +5,8 @@ import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.BodyState;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.vampire.Vampires;
-import java.util.Arrays;
-import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -34,24 +31,16 @@ public final class WoundedRigs {
   }
 
   public static Set<BodyPart> missing(final LivingEntity entity) {
-    if (entity == null) {
-      return Set.of();
-    }
-    final BodyState body = Dismemberment.state(entity);
-    if (body.whole()) {
-      return Set.of();
-    }
-    return Arrays.stream(BodyPart.values())
-        .filter(body::missing)
-        .collect(Collectors.toCollection(() -> EnumSet.noneOf(BodyPart.class)));
+    return entity == null ? Set.of() : Dismemberment.state(entity).missingParts();
   }
 
   public static Map<WoundLook, Set<BodyPart>> looks(final LivingEntity entity) {
-    if (entity == null || Dismemberment.state(entity).whole()) {
+    final BodyState body = entity == null ? BodyState.WHOLE : Dismemberment.state(entity);
+    if (body.whole()) {
       return Map.of();
     }
     return WoundLooks.byLook(
-        Dismemberment.state(entity),
+        body,
         entity.getWorld().getTime(),
         Vampires.isVampire(entity),
         ClientStateService.current().gore());

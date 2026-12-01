@@ -7,8 +7,6 @@ public final class PieceThrow {
 
   static final double SPEED = 0.18;
   static final double LIFT = 0.14;
-  static final float PLAYER_HEIGHT = 1.8F;
-  static final float PLAYER_DRAW_SCALE = 0.9375F;
 
   private PieceThrow() {}
 
@@ -30,9 +28,5 @@ public final class PieceThrow {
       flat = side.lengthSquared() < 1.0e-6 ? Vec3d.ZERO : side.normalize();
     }
     return flat.multiply(SPEED).add(0.0, LIFT, 0.0).add(body);
-  }
-
-  public static float scale(final float bodyHeight) {
-    return bodyHeight / PLAYER_HEIGHT * PLAYER_DRAW_SCALE;
   }
 }

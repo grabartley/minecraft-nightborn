@@ -137,7 +137,6 @@ public final class SeveredPieces {
             look.get(),
             Vampires.isVampire(living),
             living.bodyYaw,
-            PieceThrow.scale(living.getHeight()),
             PieceShape.of(bone.get(), b -> RigArmorLayer.anchor(b.getName())),
             PieceFlight.thrown(
                 WoundBleeds.site(world, living, part),
@@ -170,7 +169,8 @@ public final class SeveredPieces {
               .map(
                   ground ->
                       OptionalDouble.of(
-                          PieceEnd.rest(ground.y, piece.shape().halfDepth(), piece.scale())))
+                          PieceEnd.rest(
+                              ground.y, piece.shape().halfDepth(), piece.source().scale().width())))
               .orElse(OptionalDouble.empty());
       piece.advance(
           flight.step(
@@ -182,7 +182,7 @@ public final class SeveredPieces {
   }
 
   private static double rest(final SeveredPiece piece) {
-    return piece.shape().halfDepth() * piece.scale();
+    return piece.shape().halfDepth() * piece.source().scale().width();
   }
 
   private static boolean solid(final ClientWorld world, final Vec3d at) {

@@ -21,7 +21,7 @@ public final class PlayerRigRenderer
     extends GeoReplacedEntityRenderer<AbstractClientPlayerEntity, PlayerRigAnimatable> {
 
   static final float SHADOW_RADIUS = 0.5F;
-  static final float VANILLA_PLAYER_SCALE = 0.9375F;
+  public static final float VANILLA_PLAYER_SCALE = 0.9375F;
   static final String MOUTH = "mouth";
 
   public PlayerRigRenderer(final EntityRendererFactory.Context context, final boolean slim) {

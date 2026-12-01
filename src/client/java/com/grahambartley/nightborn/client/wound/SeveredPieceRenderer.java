@@ -82,8 +82,8 @@ public final class SeveredPieceRenderer {
         RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.lerp(delta, from.pitch(), to.pitch())));
     stack.multiply(
         RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.lerp(delta, from.roll(), to.roll())));
-    final float scale = piece.scale() * life.scale();
-    stack.scale(scale, scale, scale);
+    final PieceScale scale = piece.source().scale().times(life.scale());
+    stack.scale(scale.width(), scale.height(), scale.width());
     stack.translate(
         -piece.shape().centre().x(), -piece.shape().centre().y(), -piece.shape().centre().z());
     walk(stack, consumers, bone, part, false, skin, wound, light, colour);
@@ -123,13 +123,16 @@ public final class SeveredPieceRenderer {
 
   private static void rest(final MatrixStack stack, final GeoBone bone) {
     final BoneSnapshot snapshot = bone.getInitialSnapshot();
-    if (snapshot.getRotX() == 0.0F && snapshot.getRotY() == 0.0F && snapshot.getRotZ() == 0.0F) {
+    final float x = snapshot == null ? bone.getRotX() : snapshot.getRotX();
+    final float y = snapshot == null ? bone.getRotY() : snapshot.getRotY();
+    final float z = snapshot == null ? bone.getRotZ() : snapshot.getRotZ();
+    if (x == 0.0F && y == 0.0F && z == 0.0F) {
       return;
     }
     RenderUtil.translateToPivotPoint(stack, bone);
-    stack.multiply(RotationAxis.POSITIVE_Z.rotation(snapshot.getRotZ()));
-    stack.multiply(RotationAxis.POSITIVE_Y.rotation(snapshot.getRotY()));
-    stack.multiply(RotationAxis.POSITIVE_X.rotation(snapshot.getRotX()));
+    stack.multiply(RotationAxis.POSITIVE_Z.rotation(z));
+    stack.multiply(RotationAxis.POSITIVE_Y.rotation(y));
+    stack.multiply(RotationAxis.POSITIVE_X.rotation(x));
     RenderUtil.translateAwayFromPivotPoint(stack, bone);
   }
 }

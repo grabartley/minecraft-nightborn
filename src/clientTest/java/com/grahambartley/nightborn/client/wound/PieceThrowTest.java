@@ -56,11 +56,4 @@ class PieceThrowTest {
     final Vec3d moving = PieceThrow.velocity(0.0F, Vec3d.ZERO, new Vec3d(x, y, z));
     assertEquals(new Vec3d(x, y, z).distanceTo(moving.subtract(still)), 0.0, 1.0e-9);
   }
-
-  @ParameterizedTest(name = "height {0}: scale {1}")
-  @CsvSource({"1.8, 0.9375", "0.9, 0.46875", "1.95, 1.015625"})
-  @DisplayName("a piece is sized to its body as the player model is to a player")
-  void scale(final float height, final float scale) {
-    assertEquals(scale, PieceThrow.scale(height), 1.0e-5F);
-  }
 }

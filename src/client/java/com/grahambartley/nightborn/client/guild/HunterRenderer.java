@@ -1,5 +1,7 @@
 package com.grahambartley.nightborn.client.guild;
 
+import com.grahambartley.nightborn.client.wound.DrawScale;
+import com.grahambartley.nightborn.client.wound.PieceScale;
 import com.grahambartley.nightborn.client.wound.WoundLayer;
 import com.grahambartley.nightborn.client.wound.WoundedRigs;
 import com.grahambartley.nightborn.guild.HunterLooking;
@@ -10,13 +12,14 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class HunterRenderer<T extends LivingEntity & GeoEntity & HunterLooking>
-    extends GeoEntityRenderer<T> {
+    extends GeoEntityRenderer<T> implements DrawScale {
 
   static final float SHADOW_RADIUS = 0.5F;
   static final float VILLAGER_SCALE = 0.9375F;
@@ -80,5 +83,10 @@ public class HunterRenderer<T extends LivingEntity & GeoEntity & HunterLooking>
         getAnimatable(), getGeoModel().getModelResource(getAnimatable()), bone)) {
       super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
     }
+  }
+
+  @Override
+  public PieceScale drawScale(final Entity entity) {
+    return PieceScale.uniform(VILLAGER_SCALE);
   }
 }
