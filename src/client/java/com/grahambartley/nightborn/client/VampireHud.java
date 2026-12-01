@@ -65,14 +65,12 @@ public final class VampireHud {
                 true, visible.downed(), Wounds.bleeding(player), SunFire.burning(player)),
             BloodAttachment.get(player));
     for (final BodyPart part : body.missingParts()) {
-      if (part.limb()) {
-        drawSign(
-            context,
-            client,
-            LostPartSigns.sprite(part),
-            LostPartSigns.text(part, body.parts().get(part), vampire, mends, healingSpeed),
-            signs++);
-      }
+      drawSign(
+          context,
+          client,
+          LostPartSigns.sprite(part),
+          LostPartSigns.text(part, body.parts().get(part), vampire, mends, healingSpeed),
+          signs++);
     }
     if (vampire && TurningBite.isOn(player)) {
       drawSign(
