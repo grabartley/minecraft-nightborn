@@ -60,7 +60,7 @@ public final class RegrowRules {
   }
 
   public static Outcome regrowAll(final BodyState body) {
-    return each(body, lost -> lost.regrowing(new Regrow(0, 1)));
+    return each(body, lost -> lost.regrowing(Regrow.whole()));
   }
 
   private static Outcome each(final BodyState body, final UnaryOperator<LostPart> step) {

@@ -7,6 +7,7 @@ import io.netty.buffer.Unpooled;
 import java.util.stream.Stream;
 import net.minecraft.network.PacketByteBuf;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -53,6 +54,13 @@ class RegrowTest {
   void start(final int total) {
     assertEquals(new Regrow(total, total), Regrow.start(total));
     assertEquals(0.0F, Regrow.start(total).grown());
+  }
+
+  @Test
+  @DisplayName("a whole timer is already done and fully grown")
+  void whole() {
+    assertEquals(true, Regrow.whole().done());
+    assertEquals(1.0F, Regrow.whole().grown());
   }
 
   @ParameterizedTest(name = "left {0} advanced {1}: {2}")

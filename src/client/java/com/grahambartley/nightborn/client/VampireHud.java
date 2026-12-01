@@ -61,7 +61,8 @@ public final class VampireHud {
     final boolean vampire = Vampires.isVampire(player);
     final boolean mends =
         BloodMetabolism.mends(
-            BloodMetabolism.mayHeal(true, false, Wounds.bleeding(player), SunFire.burning(player)),
+            BloodMetabolism.mayHeal(
+                true, visible.downed(), Wounds.bleeding(player), SunFire.burning(player)),
             BloodAttachment.get(player));
     for (final BodyPart part : body.missingParts()) {
       if (part.limb()) {

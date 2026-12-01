@@ -28,6 +28,10 @@ public record Regrow(int left, int total) {
     left = Math.clamp(left, 0, total);
   }
 
+  public static Regrow whole() {
+    return new Regrow(0, 1);
+  }
+
   public static Regrow start(final int total) {
     return new Regrow(total, total);
   }
