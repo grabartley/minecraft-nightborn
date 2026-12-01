@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.dismember;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.batform.BatForm;
+import com.grahambartley.nightborn.levitation.Levitation;
 import com.grahambartley.nightborn.occult.MistForm;
 import com.grahambartley.nightborn.vampire.Modifiers;
 import net.minecraft.entity.LivingEntity;
@@ -23,7 +24,7 @@ public final class LimbPenalties {
             LimbLosses.of(
                 Dismemberment.state(entity),
                 Handedness.natural(entity),
-                BatForm.isBat(entity) || MistForm.on(entity)));
+                BatForm.isBat(entity) || MistForm.on(entity) || Levitation.isLevitating(entity)));
   }
 
   public static void apply(final LivingEntity entity) {

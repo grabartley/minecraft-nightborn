@@ -179,6 +179,17 @@ public class DismembermentGameTest implements FabricGameTest {
     context.complete();
   }
 
+  @GameTest(templateName = GoreGameTest.ARENA)
+  public void aOneArmedCrossbowHunterNoLongerStandsOffToShoot(final TestContext context) {
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(3, 2, 3));
+    hunter.setAiDisabled(true);
+    hunter.arm("nightborn:crossbow");
+    context.assertTrue(hunter.standsOff(), "a whole crossbow hunter stands off to shoot");
+    Dismemberment.sever(hunter, BodyPart.LEFT_ARM);
+    context.assertFalse(hunter.standsOff(), "a one-armed crossbow hunter closes to fight");
+    context.complete();
+  }
+
   private static ServerPlayerEntity swordAt(
       final TestContext context, final HunterEntity hunter, final double side) {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();

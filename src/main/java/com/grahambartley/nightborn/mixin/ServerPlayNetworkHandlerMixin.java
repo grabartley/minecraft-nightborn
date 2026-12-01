@@ -20,7 +20,15 @@ abstract class ServerPlayNetworkHandlerMixin {
 
   @Shadow public ServerPlayerEntity player;
 
-  @Inject(method = "onPlayerAction", at = @At("HEAD"), cancellable = true)
+  @Inject(
+      method = "onPlayerAction",
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lnet/minecraft/network/NetworkThreadUtils;forceMainThread(Lnet/minecraft/network/packet/Packet;Lnet/minecraft/network/listener/PacketListener;Lnet/minecraft/server/world/ServerWorld;)V",
+              shift = At.Shift.AFTER),
+      cancellable = true)
   private void nightborn$noSwapWithoutTwoHands(
       final PlayerActionC2SPacket packet, final CallbackInfo ci) {
     if (packet.getAction() == PlayerActionC2SPacket.Action.SWAP_ITEM_WITH_OFFHAND

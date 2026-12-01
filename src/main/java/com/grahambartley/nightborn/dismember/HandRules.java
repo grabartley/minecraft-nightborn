@@ -6,7 +6,31 @@ import net.minecraft.util.UseAction;
 
 public final class HandRules {
 
+  public enum Grip {
+    KEEP,
+    DRAW,
+    EMPTY
+  }
+
   private HandRules() {}
+
+  public static Grip grip(
+      final boolean armed,
+      final boolean holding,
+      final boolean wieldsHeld,
+      final boolean wieldsKit) {
+    if (!armed || (holding && wieldsHeld)) {
+      return Grip.KEEP;
+    }
+    if (wieldsKit) {
+      return Grip.DRAW;
+    }
+    return holding ? Grip.EMPTY : Grip.KEEP;
+  }
+
+  public static boolean holdsOffHand(final BodyState body, final boolean emptying) {
+    return emptying || bothArms(body);
+  }
 
   public static Arm mainArm(final Arm natural, final BodyState body) {
     return fightsOffHand(natural, body) ? natural.getOpposite() : natural;

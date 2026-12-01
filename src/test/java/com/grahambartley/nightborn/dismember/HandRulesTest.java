@@ -107,4 +107,35 @@ class HandRulesTest {
       final boolean player, final Hand lost, final String missing, final boolean carries) {
     assertEquals(carries, HandRules.carriesAcross(player, lost, LimbLossesTest.body(missing)));
   }
+
+  @ParameterizedTest(name = "armed {0}, holding {1}, wields it {2}, wields kit {3}: {4}")
+  @CsvSource({
+    "false, false, false, true, KEEP",
+    "true, true, true, true, KEEP",
+    "true, false, false, true, DRAW",
+    "true, true, false, true, DRAW",
+    "true, true, false, false, EMPTY",
+    "true, false, false, false, KEEP"
+  })
+  @DisplayName("an armed hunter draws its kit weapon in a hand that can wield it, or fights bare")
+  void grip(
+      final boolean armed,
+      final boolean holding,
+      final boolean wieldsHeld,
+      final boolean wieldsKit,
+      final HandRules.Grip grip) {
+    assertEquals(grip, HandRules.grip(armed, holding, wieldsHeld, wieldsKit));
+  }
+
+  @ParameterizedTest(name = "lost {0}, emptying {1}: {2}")
+  @CsvSource({
+    "'', false, true",
+    "RIGHT_ARM, false, false",
+    "RIGHT_ARM, true, true",
+    "RIGHT_ARM LEFT_ARM, false, false"
+  })
+  @DisplayName("only a body with both arms takes something into the off hand")
+  void holdsOffHand(final String lost, final boolean emptying, final boolean holds) {
+    assertEquals(holds, HandRules.holdsOffHand(LimbLossesTest.body(lost), emptying));
+  }
 }

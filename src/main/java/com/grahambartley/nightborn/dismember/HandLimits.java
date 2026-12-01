@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.TypedActionResult;
@@ -35,6 +36,11 @@ public final class HandLimits {
 
   public static boolean wields(final LivingEntity entity, final ItemStack stack) {
     return HandRules.wields(Dismemberment.state(entity), twoHanded(stack));
+  }
+
+  public static boolean wields(final LivingEntity entity, final Item item) {
+    return HandRules.wields(
+        Dismemberment.state(entity), item.getRegistryEntry().isIn(GearTags.TWO_HANDED));
   }
 
   public static boolean armless(final LivingEntity entity) {
