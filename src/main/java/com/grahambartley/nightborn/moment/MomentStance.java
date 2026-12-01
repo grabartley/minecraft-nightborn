@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
@@ -13,6 +14,7 @@ public final class MomentStance {
   static final float FULL_TURN = 360.0F;
   static final float HALF_TURN = 180.0F;
   static final double TOO_CLOSE = 1.0E-4;
+  static final double FLOOR_DEPTH = 0.25;
 
   public record Place(Vec3d spot, float subjectYaw, float officiantYaw) {}
 
@@ -51,6 +53,10 @@ public final class MomentStance {
       final double distance,
       final Predicate<Place> fits) {
     return around(subject, officiant, fallbackYaw, distance).stream().filter(fits).findFirst();
+  }
+
+  public static Box floor(final Box body) {
+    return new Box(body.minX, body.minY - FLOOR_DEPTH, body.minZ, body.maxX, body.minY, body.maxZ);
   }
 
   static float turn(final int step) {

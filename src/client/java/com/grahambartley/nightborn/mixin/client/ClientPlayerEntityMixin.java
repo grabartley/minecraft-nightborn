@@ -28,7 +28,7 @@ abstract class ClientPlayerEntityMixin {
               target = "Lnet/minecraft/client/input/Input;tick(ZF)V",
               shift = At.Shift.AFTER))
   private void nightborn$standStillInAMoment(final CallbackInfo info) {
-    if (Moments.locked((ClientPlayerEntity) (Object) this)) {
+    if (Moments.playing((ClientPlayerEntity) (Object) this)) {
       input.movementForward = 0.0F;
       input.movementSideways = 0.0F;
       input.pressingForward = false;

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
@@ -85,5 +86,19 @@ class MomentStanceTest {
     assertTrue(
         MomentStance.find(Vec3d.ZERO, new Vec3d(0.0, 0.0, 3.0), 0.0F, distance, place -> false)
             .isEmpty());
+  }
+
+  @ParameterizedTest(name = "feet at y {0}")
+  @ValueSource(doubles = {0.0, 64.0, 64.5, -12.0})
+  @DisplayName("the floor checked is a thin slab right under the officiant's feet")
+  void floor(final double feet) {
+    final Box body = new Box(-0.3, feet, -0.3, 0.3, feet + 1.8, 0.3);
+    final Box floor = MomentStance.floor(body);
+    assertEquals(feet, floor.maxY, NEAR);
+    assertEquals(feet - MomentStance.FLOOR_DEPTH, floor.minY, NEAR);
+    assertEquals(body.minX, floor.minX, NEAR);
+    assertEquals(body.maxX, floor.maxX, NEAR);
+    assertEquals(body.minZ, floor.minZ, NEAR);
+    assertEquals(body.maxZ, floor.maxZ, NEAR);
   }
 }

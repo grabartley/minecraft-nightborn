@@ -34,7 +34,6 @@ public final class Moments {
   static final Identifier STILL = Identifier.of(Nightborn.MOD_ID, "moment_still");
   static final Identifier GROUNDED = Identifier.of(Nightborn.MOD_ID, "moment_grounded");
   static final int TICKS_PER_SECOND = 20;
-  static final double FLOOR_DEPTH = 0.25;
 
   private static final MomentRuns RUNS = new MomentRuns();
 
@@ -70,7 +69,11 @@ public final class Moments {
   }
 
   public static boolean locked(final LivingEntity entity) {
-    return MomentAttachment.get(entity) != null || RUNS.officiating(entity);
+    return playing(entity) || RUNS.officiating(entity);
+  }
+
+  public static boolean playing(final LivingEntity entity) {
+    return MomentAttachment.get(entity) != null;
   }
 
   public static MomentState begin(final ServerPlayerEntity player, final Moment moment) {
@@ -101,12 +104,19 @@ public final class Moments {
         script
             .officiant()
             .filter(role -> officiant instanceof MomentOfficiant && !RUNS.officiating(officiant))
-            .flatMap(role -> place(player, officiant, role.distance()));
+            .flatMap(
+                role ->
+                    place(player, officiant, role.distance())
+                        .map(
+                            found -> {
+                              ((MomentOfficiant) officiant)
+                                  .officiate(player, found, role.settleTicks());
+                              return found;
+                            }));
     final boolean led = place.isPresent();
-    if (place.isPresent() && officiant instanceof MomentOfficiant leading) {
+    if (led) {
       yaw = place.get().subjectYaw();
       player.networkHandler.requestTeleport(player.getX(), player.getY(), player.getZ(), yaw, 0.0F);
-      leading.officiate(player, place.get(), script.officiant().get().settleTicks());
     }
     final MomentState state =
         new MomentState(
@@ -137,10 +147,8 @@ public final class Moments {
         place -> {
           final Box box =
               officiant.getBoundingBox().offset(place.spot().subtract(officiant.getPos()));
-          final Box floor =
-              new Box(box.minX, box.minY - FLOOR_DEPTH, box.minZ, box.maxX, box.minY, box.maxZ);
           return player.getServerWorld().isSpaceEmpty(officiant, box)
-              && !player.getServerWorld().isSpaceEmpty(officiant, floor);
+              && !player.getServerWorld().isSpaceEmpty(officiant, MomentStance.floor(box));
         });
   }
 
