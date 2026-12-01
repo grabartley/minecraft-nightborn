@@ -36,4 +36,12 @@ class NewCutsTest {
     final BodyState after = before.cut(BodyPart.RIGHT_ARM, 500L, 0);
     assertEquals(List.of(BodyPart.RIGHT_ARM), NewCuts.of(before, after, 500L));
   }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"RIGHT_ARM", "LEFT_LEG"})
+  @DisplayName("a silver limb cut off is not a new cut, since nothing of the body flies")
+  void silverCut(final BodyPart part) {
+    final BodyState before = BodyState.WHOLE.fit(part, 0L);
+    assertEquals(List.of(), NewCuts.of(before, before.cut(part, 500L, 0), 500L));
+  }
 }

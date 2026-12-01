@@ -65,6 +65,26 @@ class RigBodyTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("rigs")
+  @DisplayName("every limb of a rig has a silver limb that hangs from the same joint")
+  void silverLimbsFit(final String rig) throws IOException {
+    final BakedGeoModel model = BakedRigs.load(rig);
+    final BakedGeoModel silver = BakedRigs.load("silver_limb");
+    read(rig).parts().entrySet().stream()
+        .filter(entry -> entry.getKey().limb())
+        .forEach(
+            entry -> {
+              final GeoBone limb = BakedRigs.bone(model, entry.getValue().bone());
+              final GeoBone worn =
+                  BakedRigs.bone(silver, entry.getValue().silverBone(entry.getKey()));
+              assertTrue(!worn.getCubes().isEmpty(), worn.getName());
+              assertEquals(limb.getPivotX(), worn.getPivotX(), worn.getName());
+              assertEquals(limb.getPivotY(), worn.getPivotY(), worn.getName());
+              assertEquals(limb.getPivotZ(), worn.getPivotZ(), worn.getName());
+            });
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("rigs")
   @DisplayName("every wound and cut piece of a rig has something to draw")
   void piecesHaveCubes(final String rig) throws IOException {
     final BakedGeoModel model = BakedRigs.load(rig);

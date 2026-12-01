@@ -19,7 +19,8 @@ public final class GuildWheel {
         .add(new GuildJournalOrder())
         .add(new GuildTrialOrder())
         .add(new GuildRumour())
-        .add(new GuildRiteOrder());
+        .add(new GuildRiteOrder())
+        .add(new GuildLimbOrder());
     CommandWheel.subject(HunterEntity.class, SkillTree.HUNTER)
         .titled(
             hunter ->

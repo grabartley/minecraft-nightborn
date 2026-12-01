@@ -21,7 +21,7 @@ import org.lwjgl.glfw.GLFW;
 
 public final class SkillKeys {
 
-  static final String CATEGORY = "key.category.nightborn";
+  public static final String CATEGORY = "key.category.nightborn";
   static final int[] POWER_DEFAULTS = {
     GLFW.GLFW_KEY_R, GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_B, GLFW.GLFW_KEY_N
   };

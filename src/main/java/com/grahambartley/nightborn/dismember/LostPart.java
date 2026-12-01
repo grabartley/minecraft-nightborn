@@ -39,6 +39,10 @@ public record LostPart(
     return new LostPart(LimbCondition.MISSING, now, bleedTicks, Optional.empty());
   }
 
+  public static LostPart replaced(final long now) {
+    return new LostPart(LimbCondition.REPLACED, now, 0, Optional.empty());
+  }
+
   public boolean bleeding(final long now) {
     return condition == LimbCondition.MISSING && now >= lostAt && now < lostAt + bleedTicks;
   }

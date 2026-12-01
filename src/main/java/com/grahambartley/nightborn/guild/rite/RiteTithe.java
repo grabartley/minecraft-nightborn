@@ -15,7 +15,7 @@ public final class RiteTithe {
     return hunter.getInventory().count(Items.EMERALD);
   }
 
-  static boolean pay(final ServerPlayerEntity hunter, final int price) {
+  public static boolean pay(final ServerPlayerEntity hunter, final int price) {
     if (!affords(held(hunter), price)) {
       return false;
     }

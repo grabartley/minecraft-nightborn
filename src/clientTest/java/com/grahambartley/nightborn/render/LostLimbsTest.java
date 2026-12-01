@@ -43,4 +43,24 @@ class LostLimbsTest {
     assertTrue(model.body.visible);
     assertTrue(model.jacket.visible);
   }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = BodyPart.class,
+      names = {"RIGHT_ARM", "LEFT_ARM", "RIGHT_LEG", "LEFT_LEG"})
+  @DisplayName("a silver limb hides the flesh limb only where the silver is drawn instead")
+  void silverHidesOnlyThePlayerLimb(final BodyPart part) {
+    final PlayerEntityModel<LivingEntity> hidden = player();
+    hidden.setVisible(true);
+    LostLimbs.hideNotWhole(hidden, BodyState.WHOLE.fit(part, 0L));
+    assertEquals(part != BodyPart.RIGHT_ARM, hidden.rightArm.visible, "right arm");
+    assertEquals(part != BodyPart.LEFT_ARM, hidden.leftArm.visible, "left arm");
+    assertEquals(part != BodyPart.RIGHT_LEG, hidden.rightLeg.visible, "right leg");
+    assertEquals(part != BodyPart.LEFT_LEG, hidden.leftLeg.visible, "left leg");
+    final PlayerEntityModel<LivingEntity> armour = player();
+    armour.setVisible(true);
+    LostLimbs.hide(armour, BodyState.WHOLE.fit(part, 0L));
+    assertTrue(armour.rightArm.visible && armour.leftArm.visible);
+    assertTrue(armour.rightLeg.visible && armour.leftLeg.visible);
+  }
 }

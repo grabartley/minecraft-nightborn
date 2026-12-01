@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.guild.build;
 
+import com.grahambartley.nightborn.dismember.SilverLimbs;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
@@ -20,6 +21,7 @@ public final class HunterBuildTicker {
     final boolean begun = !HunterSkills.built(mob);
     if (begun) {
       HunterSkills.begin(mob, odds, fixedRank, kit);
+      SilverLimbs.atMuster(mob, HunterSkills.rank(mob));
     }
     return HunterSkills.trickle(mob, kit) || begun;
   }

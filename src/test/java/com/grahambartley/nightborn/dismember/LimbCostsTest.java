@@ -18,9 +18,14 @@ class LimbCostsTest {
     "MAIN_ARM, 0, 0, -0.25, true",
     "ONE_LEG MAIN_ARM, -0.4, -0.1, -0.25, false",
     "OFF_ARM, 0, 0, 0, true",
-    "BOTH_ARMS ONE_LEG, -0.4, -0.1, 0, false"
+    "BOTH_ARMS ONE_LEG, -0.4, -0.1, 0, false",
+    "SILVER_LEG, -0.15, 0, 0, true",
+    "SILVER_ARM, 0, 0, -0.15, true",
+    "SILVER_LEG SILVER_ARM, -0.15, 0, -0.15, true",
+    "MAIN_ARM SILVER_ARM, 0, 0, -0.4, true"
   })
-  @DisplayName("the shipped costs slow a one-legged body and a fighter on the off hand")
+  @DisplayName(
+      "the shipped costs slow a one-legged body, a fighter on the off hand, and silver a little")
   void total(
       final String losses,
       final float speed,
@@ -31,7 +36,7 @@ class LimbCostsTest {
   }
 
   @ParameterizedTest(name = "{0}")
-  @CsvSource({"ONE_LEG", "MAIN_ARM", "OFF_ARM", "BOTH_ARMS"})
+  @CsvSource({"ONE_LEG", "MAIN_ARM", "OFF_ARM", "BOTH_ARMS", "SILVER_LEG", "SILVER_ARM"})
   @DisplayName("a loss the table leaves out costs nothing")
   void leftOut(final LimbLoss loss) {
     assertEquals(LimbCost.NONE, new LimbCosts(Map.of()).total(List.of(loss)));

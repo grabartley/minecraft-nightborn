@@ -26,9 +26,18 @@ class LimbLossesTest {
     "RIGHT_ARM LEFT_ARM, RIGHT, false, BOTH_ARMS",
     "RIGHT_ARM LEFT_ARM LEFT_LEG, RIGHT, true, BOTH_ARMS",
     "RIGHT_ARM LEFT_LEG, RIGHT, true, MAIN_ARM",
-    "RIGHT_ARM LEFT_LEG, RIGHT, false, ONE_LEG MAIN_ARM"
+    "RIGHT_ARM LEFT_LEG, RIGHT, false, ONE_LEG MAIN_ARM",
+    "RIGHT_LEG*, RIGHT, false, SILVER_LEG",
+    "RIGHT_LEG* LEFT_LEG*, RIGHT, false, SILVER_LEG",
+    "RIGHT_LEG*, RIGHT, true, ''",
+    "RIGHT_ARM*, RIGHT, false, SILVER_ARM",
+    "LEFT_ARM*, RIGHT, false, ''",
+    "LEFT_ARM*, LEFT, false, SILVER_ARM",
+    "RIGHT_ARM LEFT_ARM*, RIGHT, false, MAIN_ARM SILVER_ARM",
+    "RIGHT_ARM* LEFT_LEG, RIGHT, false, ONE_LEG SILVER_ARM"
   })
-  @DisplayName("a lost leg slows a body on the ground, and a lost sword arm moves the fight across")
+  @DisplayName(
+      "a lost leg slows a body on the ground, a lost sword arm moves the fight across, and silver costs a little")
   void losses(final String lost, final Arm natural, final boolean flying, final String expected) {
     assertEquals(losses(expected), LimbLosses.of(body(lost), natural, flying));
   }
@@ -36,7 +45,9 @@ class LimbLossesTest {
   static BodyState body(final String lost) {
     BodyState body = BodyState.WHOLE;
     for (final String part : lost.split(" ")) {
-      if (!part.isEmpty()) {
+      if (part.endsWith("*")) {
+        body = body.fit(BodyPart.valueOf(part.substring(0, part.length() - 1)), 0L);
+      } else if (!part.isEmpty()) {
         body = body.cut(BodyPart.valueOf(part), 0L, 0);
       }
     }

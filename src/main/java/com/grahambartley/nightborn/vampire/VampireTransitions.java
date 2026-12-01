@@ -11,6 +11,7 @@ import com.grahambartley.nightborn.blood.StarvingAttachment;
 import com.grahambartley.nightborn.coffin.CoffinOwnership;
 import com.grahambartley.nightborn.coffin.Rested;
 import com.grahambartley.nightborn.core.VampireCore;
+import com.grahambartley.nightborn.dismember.SilverLimbs;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.faction.Faction;
 import com.grahambartley.nightborn.faction.FactionAttachment;
@@ -53,6 +54,7 @@ public final class VampireTransitions {
       return false;
     }
     FactionAttachment.set(player, Faction.VAMPIRE);
+    SilverLimbs.onTurned(player);
     Nemeses.forget(player);
     MilestoneCriterion.reach(player, Milestone.TURNED);
     BloodAttachment.set(player, BloodCapacity.of(player));

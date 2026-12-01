@@ -44,6 +44,8 @@ public final class Dismemberment {
     WoundSearing.register();
     LimbCostData.register();
     RegrowStageData.register();
+    SilverLimbData.register();
+    SilverLimbs.register();
     HandLimits.register();
     Headless.register();
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
@@ -113,15 +115,22 @@ public final class Dismemberment {
 
   static void sever(final LivingEntity victim, final BodyPart part, final float yaw) {
     final BodyState before = state(victim);
+    final boolean silver = before.replaced(part);
     victim.setAttached(
         TYPE,
         before.cut(
             part,
             victim.getWorld().getTime(),
-            BleedRules.bleedTicks(
-                ServerConfigService.current().dismemberment(), Vampires.isVampire(victim))));
+            silver
+                ? 0
+                : BleedRules.bleedTicks(
+                    ServerConfigService.current().dismemberment(), Vampires.isVampire(victim))));
     LostHands.onCut(victim, before, part);
     LimbPenalties.apply(victim);
+    if (silver) {
+      SilverLimbs.shed(victim, part);
+      return;
+    }
     GoreEvents.spray(victim, Gore.SEVER, yaw);
     victim
         .getWorld()
@@ -132,6 +141,10 @@ public final class Dismemberment {
   public static void restore(final LivingEntity entity) {
     entity.removeAttached(TYPE);
     LimbPenalties.apply(entity);
+  }
+
+  public static void heal(final LivingEntity entity, final BodyPart part) {
+    keep(entity, state(entity).heal(part));
   }
 
   public static void tick(final LivingEntity entity) {

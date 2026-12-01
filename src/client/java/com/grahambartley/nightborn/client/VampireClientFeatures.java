@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.blood.BloodItems;
 import com.grahambartley.nightborn.client.accessory.InsightReadout;
 import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.client.gore.BloodFx;
+import com.grahambartley.nightborn.client.limb.TakeOffLimbKey;
 import com.grahambartley.nightborn.client.mirror.MirrorScreen;
 import com.grahambartley.nightborn.client.moment.CeremonyView;
 import com.grahambartley.nightborn.client.name.StageNameView;
@@ -13,6 +14,7 @@ import com.grahambartley.nightborn.client.smoke.SmokeFx;
 import com.grahambartley.nightborn.client.sun.ParasolHeldModel;
 import com.grahambartley.nightborn.client.sun.ParasolRenderer;
 import com.grahambartley.nightborn.client.vomit.VomitFx;
+import com.grahambartley.nightborn.client.wound.PlayerSilverLimbFeature;
 import com.grahambartley.nightborn.client.wound.PlayerWoundFeature;
 import com.grahambartley.nightborn.network.ToggleLevitationPayload;
 import com.grahambartley.nightborn.network.ToggleTurningBitePayload;
@@ -40,6 +42,7 @@ public final class VampireClientFeatures {
           if (renderer instanceof PlayerEntityRenderer players) {
             helper.register(new VampireEyesFeatureRenderer(players));
             helper.register(new PlayerWoundFeature(players));
+            helper.register(new PlayerSilverLimbFeature(players));
           }
         });
     HudRenderCallback.EVENT.register(VampireHud::render);
@@ -50,6 +53,7 @@ public final class VampireClientFeatures {
         "key.nightborn.levitate", GLFW.GLFW_KEY_H, ToggleLevitationPayload.INSTANCE);
     PayloadKey.register(
         "key.nightborn.turning_bite", GLFW.GLFW_KEY_J, ToggleTurningBitePayload.INSTANCE);
+    TakeOffLimbKey.register();
     BatHangInput.register();
     BatHangView.register();
     CeremonyView.register();

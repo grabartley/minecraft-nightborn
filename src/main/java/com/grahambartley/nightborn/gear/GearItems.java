@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.gear;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.dismember.LimbKind;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
@@ -45,6 +46,11 @@ public final class GearItems {
                   settings.attributeModifiers(
                       AxeItem.createAttributeModifiers(SilverMaterial.SILVER, 6.0F, -3.1F))));
 
+  public static final Item SILVER_ARM =
+      item("silver_arm", settings -> new SilverLimbItem(LimbKind.ARM, settings.maxCount(1)));
+  public static final Item SILVER_LEG =
+      item("silver_leg", settings -> new SilverLimbItem(LimbKind.LEG, settings.maxCount(1)));
+
   public static final FoodComponent GARLIC_FOOD =
       new FoodComponent.Builder().nutrition(2).saturationModifier(0.3F).build();
 
@@ -71,6 +77,7 @@ public final class GearItems {
               entries.addAfter(Items.IRON_AXE, SILVER_AXE);
               entries.addAfter(Items.NETHERITE_AXE, WOODEN_STAKE, SILVER_STAKE);
               entries.addAfter(SILVER_STAKE, GOLD_CRUCIFIX, SILVER_CRUCIFIX);
+              entries.addAfter(SILVER_CRUCIFIX, SILVER_ARM, SILVER_LEG);
             });
     ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS)
         .register(entries -> entries.addAfter(Items.IRON_HOE, SILVER_AXE));

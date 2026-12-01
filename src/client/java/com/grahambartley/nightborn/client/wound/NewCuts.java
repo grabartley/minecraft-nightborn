@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.client.wound;
 
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.BodyState;
+import com.grahambartley.nightborn.dismember.LimbCondition;
 import java.util.Arrays;
 import java.util.List;
 import org.jetbrains.annotations.Nullable;
@@ -20,7 +21,7 @@ public final class NewCuts {
             part ->
                 before == null
                     ? time - now.parts().get(part).lostAt() <= FRESH_TICKS
-                    : !before.missing(part))
+                    : before.condition(part) == LimbCondition.WHOLE)
         .toList();
   }
 }

@@ -2,6 +2,8 @@ package com.grahambartley.nightborn.render;
 
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.BodyState;
+import com.grahambartley.nightborn.dismember.LimbCondition;
+import java.util.function.Predicate;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 
@@ -10,20 +12,32 @@ public final class LostLimbs {
   private LostLimbs() {}
 
   public static void hide(final BipedEntityModel<?> model, final BodyState body) {
-    if (body.missing(BodyPart.HEAD)) {
+    hideWhere(model, body, body::missing);
+  }
+
+  public static void hideNotWhole(final BipedEntityModel<?> model, final BodyState body) {
+    hideWhere(model, body, part -> body.condition(part) != LimbCondition.WHOLE);
+  }
+
+  private static void hideWhere(
+      final BipedEntityModel<?> model, final BodyState body, final Predicate<BodyPart> gone) {
+    if (body.whole()) {
+      return;
+    }
+    if (gone.test(BodyPart.HEAD)) {
       model.head.visible = false;
       model.hat.visible = false;
     }
-    if (body.missing(BodyPart.RIGHT_ARM)) {
+    if (gone.test(BodyPart.RIGHT_ARM)) {
       model.rightArm.visible = false;
     }
-    if (body.missing(BodyPart.LEFT_ARM)) {
+    if (gone.test(BodyPart.LEFT_ARM)) {
       model.leftArm.visible = false;
     }
-    if (body.missing(BodyPart.RIGHT_LEG)) {
+    if (gone.test(BodyPart.RIGHT_LEG)) {
       model.rightLeg.visible = false;
     }
-    if (body.missing(BodyPart.LEFT_LEG)) {
+    if (gone.test(BodyPart.LEFT_LEG)) {
       model.leftLeg.visible = false;
     }
     if (model instanceof PlayerEntityModel<?> player) {
