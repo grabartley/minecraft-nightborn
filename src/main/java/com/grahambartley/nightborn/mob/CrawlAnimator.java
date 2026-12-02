@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.mob;
 
 import com.grahambartley.nightborn.dismember.BodyPart;
+import com.grahambartley.nightborn.dismember.BodyRuleData;
 import com.grahambartley.nightborn.dismember.BodyState;
 import com.grahambartley.nightborn.dismember.CrawlRules;
 import com.grahambartley.nightborn.dismember.Dismemberment;
@@ -32,7 +33,8 @@ public final class CrawlAnimator {
       boolean hurt,
       float turn,
       boolean rightArm,
-      boolean leftArm) {
+      boolean leftArm,
+      boolean bites) {
 
     public static Body of(final LivingEntity entity) {
       final BodyState body = Dismemberment.state(entity);
@@ -45,16 +47,14 @@ public final class CrawlAnimator {
           entity.hurtTime > 0,
           MathHelper.wrapDegrees(entity.bodyYaw - entity.prevBodyYaw),
           !body.missing(BodyPart.RIGHT_ARM),
-          !body.missing(BodyPart.LEFT_ARM));
+          !body.missing(BodyPart.LEFT_ARM),
+          BodyRuleData.rule(entity.getWorld().getRegistryManager(), entity.getType())
+              .bitesWithoutArms());
     }
   }
 
   public Optional<CrawlClip> pick(
-      final Body body,
-      final float limbSwing,
-      final boolean swinging,
-      final boolean feeding,
-      final boolean bites) {
+      final Body body, final float limbSwing, final boolean swinging, final boolean feeding) {
     fall.started(body.crawling());
     rise.ended(body.crawling());
     strike.started(swinging);
@@ -72,7 +72,7 @@ public final class CrawlAnimator {
                 body.turn(),
                 body.rightArm(),
                 body.leftArm(),
-                bites));
+                body.bites()));
     return picked;
   }
 
@@ -92,10 +92,9 @@ public final class CrawlAnimator {
       final AnimationState<T> state,
       final T entity,
       final boolean feeding,
-      final boolean bites,
       final Supplier<RawAnimation> otherwise) {
     final Optional<CrawlClip> clip =
-        pick(Body.of(entity), state.getLimbSwingAmount(), entity.handSwinging, feeding, bites);
+        pick(Body.of(entity), state.getLimbSwingAmount(), entity.handSwinging, feeding);
     final PlayState play = state.setAndContinue(clip.map(CrawlClip::clip).orElseGet(otherwise));
     shown(true, state.getController().hasAnimationFinished());
     return play;

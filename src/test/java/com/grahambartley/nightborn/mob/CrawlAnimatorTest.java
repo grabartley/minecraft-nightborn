@@ -13,11 +13,20 @@ class CrawlAnimatorTest {
 
   private static final Map<Character, CrawlAnimator.Body> BODIES =
       Map.of(
-          'S', new CrawlAnimator.Body(false, true, true, false, false, false, 0.0F, true, true),
-          'C', new CrawlAnimator.Body(true, false, true, false, true, false, 0.0F, true, true),
-          'D', new CrawlAnimator.Body(false, false, false, false, true, false, 0.0F, true, true),
-          'B', new CrawlAnimator.Body(false, true, true, true, true, false, 0.0F, true, true),
-          'L', new CrawlAnimator.Body(true, false, true, false, true, false, 0.0F, false, true));
+          'S',
+              new CrawlAnimator.Body(
+                  false, true, true, false, false, false, 0.0F, true, true, true),
+          'C',
+              new CrawlAnimator.Body(true, false, true, false, true, false, 0.0F, true, true, true),
+          'D',
+              new CrawlAnimator.Body(
+                  false, false, false, false, true, false, 0.0F, true, true, true),
+          'B', new CrawlAnimator.Body(false, true, true, true, true, false, 0.0F, true, true, true),
+          'L',
+              new CrawlAnimator.Body(
+                  true, false, true, false, true, false, 0.0F, false, true, true),
+          'H',
+              new CrawlAnimator.Body(true, false, true, false, true, true, 0.0F, true, true, true));
 
   @ParameterizedTest(name = "{0}: {1}")
   @CsvSource({
@@ -32,7 +41,9 @@ class CrawlAnimatorTest {
         + " STRIKE_RIGHT STRIKE_RIGHT IDLE",
     "a held swing strikes once, C W Wx W, IDLE STRIKE_RIGHT STRIKE_RIGHT IDLE",
     "a body with only its left arm strikes with it, L V Lx L, IDLE_LEFT_ARM STRIKE_LEFT STRIKE_LEFT"
-        + " IDLE_LEFT_ARM"
+        + " IDLE_LEFT_ARM",
+    "a flinch does not swallow a strike thrown while it plays, C H X H Hx C, IDLE HURT STRIKE_RIGHT"
+        + " STRIKE_RIGHT STRIKE_RIGHT IDLE"
   })
   @DisplayName(
       "the crawl follows the synced pose and body: a fall when crawling starts, a rise only once"
@@ -42,9 +53,10 @@ class CrawlAnimatorTest {
     final List<String> seen = new ArrayList<>();
     for (final String tick : ticks.split(" ")) {
       final char kind = tick.charAt(0);
-      final boolean swinging = kind == 'W' || kind == 'V';
-      final CrawlAnimator.Body body = BODIES.get(kind == 'W' ? 'C' : kind == 'V' ? 'L' : kind);
-      seen.add(animator.pick(body, 0.0F, swinging, false, true).map(CrawlClip::name).orElse("-"));
+      final boolean swinging = kind == 'W' || kind == 'V' || kind == 'X';
+      final CrawlAnimator.Body body =
+          BODIES.get(kind == 'W' ? 'C' : kind == 'V' ? 'L' : kind == 'X' ? 'H' : kind);
+      seen.add(animator.pick(body, 0.0F, swinging, false).map(CrawlClip::name).orElse("-"));
       animator.shown(!tick.contains("h"), tick.contains("x"));
     }
     assertEquals(expected, String.join(" ", seen));
@@ -55,7 +67,7 @@ class CrawlAnimatorTest {
   @DisplayName("the crawl counts as showing only while its clip is the one drawn")
   void showing(final boolean shown, final boolean showing) {
     final CrawlAnimator animator = new CrawlAnimator();
-    animator.pick(BODIES.get('C'), 0.0F, false, false, true);
+    animator.pick(BODIES.get('C'), 0.0F, false, false);
     animator.shown(shown, false);
     assertEquals(showing, animator.showing());
   }

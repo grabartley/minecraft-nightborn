@@ -96,11 +96,12 @@ class VampirePoseTest {
     ", false, false, true, 0.0, CRAWL",
     "COFFIN_SLEEP, false, false, false, 0.0, COFFIN_SLEEP",
     ", true, false, false, 0.0, DOWNED",
-    ", false, true, false, 0.0, RISE"
+    ", false, true, false, 0.0, CRAWL"
   })
   @DisplayName(
-      "a vampire with no legs lies in its crawl over standing, walking and floating, but a coffin,"
-          + " lying downed or getting up from it still wins, and the crawl holds its arms and head")
+      "a vampire with no legs lies in its crawl over standing, walking, floating and getting up"
+          + " from downed, but a coffin or lying downed still wins, and the crawl holds its arms and"
+          + " head")
   void crawl(
       final VampirePose coffin,
       final boolean downed,

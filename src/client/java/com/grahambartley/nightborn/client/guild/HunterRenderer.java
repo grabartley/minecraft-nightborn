@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.client.wound.PieceScale;
 import com.grahambartley.nightborn.client.wound.SilverLimbLayer;
 import com.grahambartley.nightborn.client.wound.WoundLayer;
 import com.grahambartley.nightborn.client.wound.WoundedRigs;
+import com.grahambartley.nightborn.dismember.Crawling;
 import com.grahambartley.nightborn.guild.HunterLooking;
 import com.grahambartley.nightborn.render.BustShape;
 import com.grahambartley.nightborn.render.HandItemGeoLayer;
@@ -37,7 +38,9 @@ public class HunterRenderer<T extends LivingEntity & GeoEntity & HunterLooking>
 
   @Override
   protected float getDeathMaxRotation(final T animatable) {
-    return animatable.fallsOnDeath() ? super.getDeathMaxRotation(animatable) : 0.0F;
+    return animatable.fallsOnDeath()
+        ? Crawling.deathRoll(animatable, super.getDeathMaxRotation(animatable))
+        : 0.0F;
   }
 
   @Override

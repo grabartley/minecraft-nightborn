@@ -23,7 +23,8 @@ class CrawlClipTest {
     "false, false, false, true, false, false, false, 0.0, 0.0, false, true, false, IDLE_LEFT_ARM",
     "false, false, false, true, false, false, false, 0.0, 0.0, false, false, true, LIMBLESS_IDLE",
     "true, true, false, false, true, true, true, 0.9, 9.0, true, true, true, FALL",
-    "true, false, false, false, true, true, true, 0.9, 9.0, true, true, true, HURT",
+    "true, false, false, false, true, true, true, 0.9, 9.0, true, true, true, STRIKE_RIGHT",
+    "true, false, false, false, true, false, true, 0.9, 9.0, true, true, true, HURT",
     "true, false, false, false, false, true, true, 0.9, 0.0, true, true, true, STRIKE_RIGHT",
     "true, false, false, false, false, true, false, 0.0, 0.0, true, false, false, STRIKE_RIGHT",
     "true, false, false, false, false, true, false, 0.0, 0.0, false, true, false, STRIKE_LEFT",
@@ -44,8 +45,8 @@ class CrawlClipTest {
     "true, false, false, false, false, false, false, 0.0, 0.0, false, false, true, LIMBLESS_IDLE"
   })
   @DisplayName(
-      "getting up wins, a body dying on the ground stays down, then the fall, a flinch, a strike"
-          + " with the arm it still has or a bite, feeding, and then crawling or lying still on"
+      "getting up wins, a body dying on the ground stays down, then the fall, a strike with the"
+          + " arm it still has or a bite, a flinch, feeding, and then crawling or lying still on"
           + " whichever arms are left")
   void picks(
       final boolean crawling,

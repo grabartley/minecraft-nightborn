@@ -24,7 +24,7 @@ public final class BodyRuleData {
   private BodyRuleData() {}
 
   static void register() {
-    DynamicRegistries.register(RULES, BodyRule.CODEC);
+    DynamicRegistries.registerSynced(RULES, BodyRule.CODEC);
     ServerLifecycleEvents.SERVER_STARTED.register(
         server ->
             server

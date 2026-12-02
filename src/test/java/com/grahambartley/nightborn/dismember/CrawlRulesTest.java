@@ -98,4 +98,11 @@ class CrawlRulesTest {
   void mayRide(final boolean crawls, final boolean living, final boolean rides) {
     assertEquals(rides, CrawlRules.mayRide(crawls, living));
   }
+
+  @ParameterizedTest(name = "low when dying {0}, roll {1}: {2}")
+  @CsvSource({"true, 90.0, 0.0", "false, 90.0, 90.0", "false, 0.0, 0.0", "true, 0.0, 0.0"})
+  @DisplayName("a body that dies lying low stays face down instead of rolling onto its side")
+  void deathRoll(final boolean low, final float roll, final float expected) {
+    assertEquals(expected, CrawlRules.deathRoll(low, roll));
+  }
 }

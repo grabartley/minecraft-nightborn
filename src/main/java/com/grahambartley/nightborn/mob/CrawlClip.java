@@ -58,13 +58,13 @@ public enum CrawlClip {
     if (cue.falling()) {
       return Optional.of(FALL);
     }
-    if (cue.hurt()) {
-      return Optional.of(HURT);
-    }
     final Optional<CrawlClip> strike =
         cue.striking() ? strike(cue.rightArm(), cue.leftArm(), cue.bites()) : Optional.empty();
     if (strike.isPresent()) {
       return strike;
+    }
+    if (cue.hurt()) {
+      return Optional.of(HURT);
     }
     if (cue.feeding() && cue.bites()) {
       return Optional.of(BITE);

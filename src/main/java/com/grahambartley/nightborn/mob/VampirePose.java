@@ -129,11 +129,11 @@ public enum VampirePose {
     if (cue.downed()) {
       return DOWNED;
     }
-    if (cue.rising() && !cue.dying()) {
-      return RISE;
-    }
     if (cue.crawling()) {
       return CRAWL;
+    }
+    if (cue.rising() && !cue.dying()) {
+      return RISE;
     }
     if (cue.levitation().isPresent()) {
       return cue.levitation().get();

@@ -69,8 +69,7 @@ public final class VampireAnimator {
                       CrawlAnimator.Body.of(vampire),
                       state.getLimbSwingAmount(),
                       vampire.handSwinging,
-                      visible.feeding(),
-                      true);
+                      visible.feeding());
               final VampirePose pose =
                   VampirePose.of(
                       new VampirePose.Cue(

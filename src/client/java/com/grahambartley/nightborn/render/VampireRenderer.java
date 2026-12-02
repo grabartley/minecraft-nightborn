@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.client.wound.DrawScale;
 import com.grahambartley.nightborn.client.wound.PieceScale;
 import com.grahambartley.nightborn.client.wound.WoundLayer;
 import com.grahambartley.nightborn.client.wound.WoundedRigs;
+import com.grahambartley.nightborn.dismember.Crawling;
 import com.grahambartley.nightborn.gear.StakedFall;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.look.VampireSize;
@@ -63,7 +64,9 @@ public class VampireRenderer extends GeoEntityRenderer<VampireEntity> implements
 
   @Override
   protected float getDeathMaxRotation(final VampireEntity vampire) {
-    return StakedFall.deathRoll(StakedFall.staked(vampire), super.getDeathMaxRotation(vampire));
+    return Crawling.deathRoll(
+        vampire,
+        StakedFall.deathRoll(StakedFall.staked(vampire), super.getDeathMaxRotation(vampire)));
   }
 
   @Override

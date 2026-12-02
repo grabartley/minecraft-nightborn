@@ -11,9 +11,7 @@ import com.grahambartley.nightborn.guild.party.PartyMember;
 import com.grahambartley.nightborn.guild.raiding.RaidConduct;
 import com.grahambartley.nightborn.guild.raiding.RaidDoorGoal;
 import com.grahambartley.nightborn.guild.raiding.RaidOrders;
-import com.grahambartley.nightborn.mob.CrawlAnimator;
 import com.grahambartley.nightborn.mob.MobSounds;
-import com.grahambartley.nightborn.mob.ShownAction;
 import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.combat.JoinedMoves;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
@@ -71,8 +69,6 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class HunterEntity extends PathAwareEntity
@@ -120,12 +116,10 @@ public class HunterEntity extends PathAwareEntity
   private final MobFighting fighting =
       new MobFighting(PowerCasting.underTell(), new JoinedMoves(tactics, this::extraMoves));
   private final WornLook worn = new WornLook();
-  private final ShownAction shownPower = new ShownAction();
   private final HunterBuildTicker building = new HunterBuildTicker();
   private String kitId = "";
   private HunterKit kit;
-  private final ShownHunterAction shown = new ShownHunterAction();
-  private final CrawlAnimator crawl = new CrawlAnimator();
+  private final HunterAnimator animator = new HunterAnimator();
   private final StallWatch stall = new StallWatch();
   private WanderAroundFarGoal wander;
   private final HunterWares wares = new HunterWares(this);
@@ -578,46 +572,20 @@ public class HunterEntity extends PathAwareEntity
 
   @Override
   public void registerControllers(final AnimatableManager.ControllerRegistrar controllers) {
-    controllers.add(
-        new AnimationController<>(
-            this,
-            "pose",
-            ANIMATION_BLEND_TICKS,
-            state ->
-                crawl.play(
-                    state,
-                    this,
-                    false,
-                    false,
-                    () ->
-                        HunterPose.of(
-                                handSwinging,
-                                false,
-                                isSprinting() || isAttacking(),
-                                state.getLimbSwingAmount(),
-                                armed())
-                            .clip())));
-    controllers.add(
-        new AnimationController<>(
-            this,
-            "action",
-            ANIMATION_BLEND_TICKS,
-            state -> shown.play(state, crawl.showing() ? HunterAction.NONE : action())));
-    controllers.add(
-        new AnimationController<>(
-            this,
-            "power",
-            ANIMATION_BLEND_TICKS,
-            state ->
-                crawl.showing()
-                    ? PlayState.STOP
-                    : shownPower.play(
-                        state, dataTracker.get(POWER_SEQUENCE), dataTracker.get(POWER))));
+    animator.register(
+        this,
+        controllers,
+        new HunterAnimator.Cues(
+            () -> false,
+            this::armed,
+            this::action,
+            () -> dataTracker.get(POWER_SEQUENCE),
+            () -> dataTracker.get(POWER)));
   }
 
   @Override
   public boolean holdsHead() {
-    return crawl.showing();
+    return animator.holdsHead();
   }
 
   @Override
