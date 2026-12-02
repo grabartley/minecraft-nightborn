@@ -75,7 +75,7 @@ with what it has left, slower, one-handed or crawling. A human can strap on a si
 be made whole.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/grabartley/minecraft-nightborn/main/docs/images/limbs.png" alt="A vampire growing back an arm of bare bone, a hunter with a silver arm, a vampire lord with a severed arm, a hunter on one leg and a headless vampire reaching out" width="800">
+<img src="https://raw.githubusercontent.com/grabartley/minecraft-nightborn/main/docs/images/limbs.png" alt="A vampire growing back an arm of bare bone, a hunter with a silver arm, a vampire lord with a severed arm, a hunter fitting a silver leg and a headless vampire reaching out" width="800">
 </p>
 
 ## Households and villages
