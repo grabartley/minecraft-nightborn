@@ -74,6 +74,10 @@ tithe of emeralds, the Guild Master can send you to the nearest house by a holy 
 with what it has left, slower, one-handed or crawling. A human can strap on a silver arm or leg, or ask a cleric to
 be made whole.
 
+<p align="center">
+<img src="https://raw.githubusercontent.com/grabartley/minecraft-nightborn/main/docs/images/limbs.png" alt="A vampire growing back an arm of bare bone, a hunter with a silver arm, a vampire lord with a severed arm, a hunter on one leg and a headless vampire reaching out" width="800">
+</p>
+
 ## Households and villages
 
 Vampires are rare, and each one is someone, with a name, a title and a temper. They live together in households that
