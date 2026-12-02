@@ -93,10 +93,11 @@ public final class PlayerClipState {
       final Optional<VampirePose> pose,
       final boolean powerPlaying,
       final boolean thrustPlaying,
+      final boolean hobbling,
       final boolean swinging,
       final boolean using,
       final boolean rightArm) {
-    if (!pose.map(VampirePose::allowsActions).orElse(powerPlaying || thrustPlaying)) {
+    if (!pose.map(VampirePose::allowsActions).orElse(powerPlaying || thrustPlaying || hobbling)) {
       return Optional.empty();
     }
     return VampirePose.action(swinging && !powerPlaying && !thrustPlaying, using, rightArm);

@@ -32,6 +32,7 @@ public enum VampirePose {
   FINISHER_BITE("finisher_bite", Play.ONCE, Hold.ARMS_AND_HEAD),
   RISE("rise", Play.ONCE, Hold.ARMS_AND_HEAD),
   CRAWL("crawl_idle", Play.LOOP, Hold.ARMS_AND_HEAD),
+  HOBBLE("hobble_idle_left_leg", Play.LOOP),
   SMALL_FLINCH("idle_look", Play.ONCE, Hold.NOTHING, Gesture.YIELDING),
   RECOIL_GARLIC("recoil_garlic", Play.ONCE, Hold.HEAD, Gesture.YIELDING),
   RECOIL_CRUCIFIX("recoil_crucifix", Play.ONCE, Hold.HEAD, Gesture.YIELDING),
@@ -80,6 +81,7 @@ public enum VampirePose {
       boolean rising,
       boolean dying,
       boolean crawling,
+      boolean hobbling,
       Optional<VampirePose> levitation,
       boolean landing,
       float limbSwing,
@@ -147,6 +149,9 @@ public enum VampirePose {
     final Gait gait = Gait.of(cue.limbSwing());
     if (gait != Gait.RUN && cue.sunBurning()) {
       return SUN_BURN;
+    }
+    if (cue.hobbling()) {
+      return HOBBLE;
     }
     return switch (gait) {
       case RUN -> RUN;

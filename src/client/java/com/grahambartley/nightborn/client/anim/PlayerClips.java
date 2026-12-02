@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.gear.GearTags;
 import com.grahambartley.nightborn.gear.StakedFall;
 import com.grahambartley.nightborn.levitation.Levitation;
+import com.grahambartley.nightborn.mob.Hobbling;
 import com.grahambartley.nightborn.mob.LevitationGait;
 import com.grahambartley.nightborn.mob.VampirePose;
 import com.grahambartley.nightborn.network.PlayerCue;
@@ -71,7 +72,10 @@ public final class PlayerClips {
   }
 
   public static boolean shown(final PlayerEntity player) {
-    return clip(player).isPresent() || power(player).isPresent() || thrust(player).isPresent();
+    return clip(player).isPresent()
+        || Hobbling.hobbles(player)
+        || power(player).isPresent()
+        || thrust(player).isPresent();
   }
 
   public static Optional<VampirePose> thrust(final PlayerEntity player) {
@@ -95,7 +99,7 @@ public final class PlayerClips {
                 LevitationGait.horizontalSpeed(player),
                 visible.downed(),
                 visible.feeding(),
-                visible.isWeakened() && staggersOnFoot(player),
+                visible.isWeakened() && staggersOnFoot(player) && !Hobbling.hobbles(player),
                 CoffinRise.pose(player),
                 StakedFall.staked(player) && !player.isAlive(),
                 SunFire.burning(player)),
@@ -157,6 +161,7 @@ public final class PlayerClips {
         clip(player),
         power(player).isPresent(),
         thrust(player).isPresent(),
+        Hobbling.hobbles(player),
         player.handSwinging,
         player.isUsingItem(),
         (player.getActiveHand() == Hand.MAIN_HAND) == (player.getMainArm() == Arm.RIGHT));

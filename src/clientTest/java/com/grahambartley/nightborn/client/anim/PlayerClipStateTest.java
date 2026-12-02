@@ -509,7 +509,8 @@ class PlayerClipStateTest {
       final String expected) {
     assertEquals(
         expected,
-        PlayerClipState.action(Optional.ofNullable(pose), power, false, swinging, using, true)
+        PlayerClipState.action(
+                Optional.ofNullable(pose), power, false, false, swinging, using, true)
             .map(Enum::name)
             .orElse("NONE"));
   }
@@ -533,7 +534,26 @@ class PlayerClipStateTest {
       final String expected) {
     assertEquals(
         expected,
-        PlayerClipState.action(Optional.ofNullable(pose), power, true, swinging, using, true)
+        PlayerClipState.action(Optional.ofNullable(pose), power, true, false, swinging, using, true)
+            .map(Enum::name)
+            .orElse("NONE"));
+  }
+
+  @ParameterizedTest(name = "pose {0}, swinging {1}, using {2}: {3}")
+  @CsvSource({
+    ", true, false, ATTACK",
+    ", false, true, USE_ITEM_RIGHT",
+    ", false, false, NONE",
+    "FEED, true, false, NONE",
+    "WEAKENED_WALK, true, false, ATTACK"
+  })
+  @DisplayName(
+      "a player hobbling on one leg with no other clip still swings and holds items up on the rig")
+  void actionsWhileHobbling(
+      final VampirePose pose, final boolean swinging, final boolean using, final String expected) {
+    assertEquals(
+        expected,
+        PlayerClipState.action(Optional.ofNullable(pose), false, false, true, swinging, using, true)
             .map(Enum::name)
             .orElse("NONE"));
   }
