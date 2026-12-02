@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "nightborn:item/blood_bottle_villager",
-    "layer1": "minecraft:item/potion"
-  }
-}

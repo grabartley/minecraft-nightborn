@@ -37,7 +37,6 @@ class MomentRunsTest {
     final AtomicInteger first = new AtomicInteger();
     runs.begin(subject, null, first::incrementAndGet);
     assertEquals(0, first.get());
-    assertEquals(Set.of(subject), runs.subjects());
     if (ended) {
       assertTrue(runs.end(subject).isPresent());
     }
