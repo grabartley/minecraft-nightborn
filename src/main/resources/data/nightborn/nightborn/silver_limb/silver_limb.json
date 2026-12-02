@@ -6,5 +6,12 @@
   "spawn_chance": {
     "nightborn:veteran": 0.1,
     "nightborn:master": 0.25
+  },
+  "land_ticks": {
+    "limb_fit_arm": 16,
+    "limb_fit_leg": 19,
+    "limb_take_off_arm": 18,
+    "limb_take_off_leg": 20,
+    "limb_fitted": 20
   }
 }

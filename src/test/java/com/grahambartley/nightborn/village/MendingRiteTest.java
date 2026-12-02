@@ -1,12 +1,17 @@
 package com.grahambartley.nightborn.village;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.nightborn.dismember.BodyPart;
+import com.grahambartley.nightborn.mob.ShippedClips;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class MendingRiteTest {
 
@@ -71,5 +76,18 @@ class MendingRiteTest {
       final MendingRite.Offer expected) {
     assertEquals(
         expected, MendingRite.offer(adultCleric, holdsApple, vampire, busy, mendable, silver));
+  }
+
+  static Stream<Arguments> clips() {
+    return Stream.of(
+        Arguments.of(MendingRite.KNEEL, MendingRite.TICKS), Arguments.of(MendingRite.RISE, 10));
+  }
+
+  @ParameterizedTest(name = "{0} lasts at least {1} ticks")
+  @MethodSource("clips")
+  @DisplayName("the kneel outlasts the rite, so the player never stands before the limb is back")
+  void clipsCoverTheRite(final String clip, final int ticks) {
+    final double seconds = ShippedClips.seconds("player", clip);
+    assertTrue(seconds * 20.0 >= ticks, clip + " is " + seconds + "s");
   }
 }

@@ -3,11 +3,17 @@ package com.grahambartley.nightborn.village;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.Handedness;
+import com.grahambartley.nightborn.dismember.LimbMoments;
 import com.grahambartley.nightborn.dismember.SilverFit;
+import com.grahambartley.nightborn.dismember.StillHold;
+import com.grahambartley.nightborn.skill.ClipShow;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -40,13 +46,18 @@ public final class ClericMending {
   static final int PARTICLE_EVERY = 4;
 
   private static final List<MendingRite> RITES = new ArrayList<>();
+  private static final Map<UUID, StillHold> KNEELING = new HashMap<>();
 
   private ClericMending() {}
 
   static void register() {
     UseEntityCallback.EVENT.register(ClericMending::onUse);
     ServerTickEvents.END_SERVER_TICK.register(ClericMending::tick);
-    ServerLifecycleEvents.SERVER_STOPPED.register(server -> RITES.clear());
+    ServerLifecycleEvents.SERVER_STOPPED.register(
+        server -> {
+          RITES.clear();
+          KNEELING.clear();
+        });
   }
 
   public static ActionResult onUse(
@@ -65,7 +76,8 @@ public final class ClericMending {
         !cleric.isBaby() && cleric.getVillagerData().getProfession() == VillagerProfession.CLERIC,
         player.getStackInHand(hand).isOf(Items.GOLDEN_APPLE),
         Vampires.isVampire(player),
-        RITES.stream().anyMatch(rite -> rite.player().equals(player.getUuid())),
+        LimbMoments.busy(player)
+            || RITES.stream().anyMatch(rite -> rite.player().equals(player.getUuid())),
         part.isPresent(),
         !Dismemberment.state(player).replacedParts().isEmpty())) {
       case PASS -> ActionResult.PASS;
@@ -88,6 +100,10 @@ public final class ClericMending {
             SoundEvents.ENTITY_VILLAGER_WORK_CLERIC,
             SoundCategory.NEUTRAL);
         player.sendMessage(Text.translatable(BEGUN), true);
+        if (player instanceof ServerPlayerEntity kneeler) {
+          KNEELING.put(kneeler.getUuid(), new StillHold(kneeler.getPos(), kneeler.hurtTime));
+          ClipShow.show(kneeler, MendingRite.KNEEL);
+        }
         yield ActionResult.SUCCESS;
       }
     };
@@ -114,12 +130,24 @@ public final class ClericMending {
                     || player.getInventory().count(Items.GOLDEN_APPLE) > 0),
             world == null ? 0L : world.getTime());
     return switch (step) {
-      case DROP -> true;
+      case DROP -> {
+        KNEELING.remove(rite.player());
+        yield true;
+      }
       case PRAY -> {
+        final StillHold hold = KNEELING.get(rite.player());
+        if (hold != null && LimbMoments.busy(player)) {
+          KNEELING.remove(rite.player());
+        } else if (hold != null && hold.breaksOn(player.getPos(), player.hurtTime)) {
+          stand(player);
+        }
         pray(world, player, cleric);
         yield false;
       }
       case MEND -> {
+        if (KNEELING.remove(rite.player()) != null) {
+          ClipShow.show(player, MendingRite.RISE);
+        }
         if (!player.isInCreativeMode()) {
           player
               .getInventory()
@@ -135,14 +163,22 @@ public final class ClericMending {
         yield true;
       }
       case NO_APPLE -> {
+        stand(player);
         player.sendMessage(Text.translatable(NO_APPLE), true);
         yield true;
       }
       case BREAK -> {
+        stand(player);
         player.sendMessage(Text.translatable(BROKEN), true);
         yield true;
       }
     };
+  }
+
+  private static void stand(final ServerPlayerEntity player) {
+    if (KNEELING.remove(player.getUuid()) != null) {
+      ClipShow.stop(player);
+    }
   }
 
   private static void pray(

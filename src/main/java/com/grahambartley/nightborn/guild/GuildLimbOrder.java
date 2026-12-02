@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.dismember.LimbKind;
+import com.grahambartley.nightborn.dismember.LimbMoments;
 import com.grahambartley.nightborn.dismember.SilverLimbData;
 import com.grahambartley.nightborn.dismember.SilverLimbs;
 import com.grahambartley.nightborn.faction.GuildMembership;
@@ -67,13 +68,26 @@ public final class GuildLimbOrder implements WheelAction<GuildMasterEntity> {
       case NONE -> {}
       case TOO_POOR -> player.sendMessage(Text.translatable(TOO_POOR, price), true);
       case FIT ->
-          SilverLimbs.fit(player, kind)
+          SilverLimbs.fits(player, kind)
+              .filter(part -> !LimbMoments.busy(player))
               .ifPresent(
-                  fitted -> {
-                    RiteTithe.pay(player, price);
-                    player.sendMessage(Text.translatable(FITTED), true);
+                  part -> {
+                    master.getLookControl().lookAt(player);
+                    LimbMoments.beginFitted(player, master, part, () -> seat(player, kind, price));
                   });
     }
+  }
+
+  private static void seat(final ServerPlayerEntity player, final LimbKind kind, final int price) {
+    if (!RiteTithe.affords(RiteTithe.held(player), price)) {
+      return;
+    }
+    SilverLimbs.fit(player, kind)
+        .ifPresent(
+            fitted -> {
+              RiteTithe.pay(player, price);
+              player.sendMessage(Text.translatable(FITTED), true);
+            });
   }
 
   private static int price(final ServerPlayerEntity player) {

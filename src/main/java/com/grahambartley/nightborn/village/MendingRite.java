@@ -6,6 +6,8 @@ import java.util.UUID;
 public record MendingRite(UUID player, UUID cleric, BodyPart part, long endsAt) {
 
   public static final int TICKS = 60;
+  public static final String KNEEL = "rite_kneel";
+  public static final String RISE = "rite_rise";
   public static final double REACH = 6.0;
 
   public enum Offer {

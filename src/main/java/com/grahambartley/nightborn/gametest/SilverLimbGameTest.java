@@ -33,6 +33,7 @@ public class SilverLimbGameTest implements FabricGameTest {
 
   static final long HEALED_LONG_AGO = 1000L;
   static final int RITE_WAIT = 80;
+  static final int CLIP_WAIT = 30;
   static final Vec3d PLAYER_SPOT = new Vec3d(1.5, 2.0, 1.5);
 
   @GameTest(templateName = GoreGameTest.ARENA)
@@ -42,14 +43,25 @@ public class SilverLimbGameTest implements FabricGameTest {
     GearItems.SILVER_ARM.use(context.getWorld(), player, Hand.MAIN_HAND);
     GearItems.SILVER_ARM.use(context.getWorld(), player, Hand.MAIN_HAND);
     context.assertTrue(
-        Dismemberment.state(player).replaced(BodyPart.RIGHT_ARM), "the arm should be silver");
-    context.assertEquals(count(player, GearItems.SILVER_ARM), 1, "silver arms after fitting");
-    SilverLimbs.takeOff(player);
-    SilverLimbs.takeOff(player);
-    context.assertTrue(
-        Dismemberment.missing(player, BodyPart.RIGHT_ARM), "the arm should be missing again");
-    context.assertEquals(count(player, GearItems.SILVER_ARM), 2, "silver arms after taking off");
-    context.complete();
+        Dismemberment.missing(player, BodyPart.RIGHT_ARM), "the arm seats later in the clip");
+    context.runAtTick(
+        CLIP_WAIT,
+        () -> {
+          context.assertTrue(
+              Dismemberment.state(player).replaced(BodyPart.RIGHT_ARM), "the arm should be silver");
+          context.assertEquals(count(player, GearItems.SILVER_ARM), 1, "silver arms after fitting");
+          SilverLimbs.startTakeOff(player);
+          SilverLimbs.startTakeOff(player);
+        });
+    context.runAtTick(
+        2 * CLIP_WAIT,
+        () -> {
+          context.assertTrue(
+              Dismemberment.missing(player, BodyPart.RIGHT_ARM), "the arm should be missing again");
+          context.assertEquals(
+              count(player, GearItems.SILVER_ARM), 2, "silver arms after taking off");
+          context.complete();
+        });
   }
 
   @GameTest(templateName = GoreGameTest.ARENA)
@@ -91,13 +103,21 @@ public class SilverLimbGameTest implements FabricGameTest {
     order.perform(rich, master, arm);
     order.perform(rich, master, arm);
     order.perform(poor, master, arm);
-    context.assertEquals(count(rich, Items.EMERALD), 10, "emeralds left after one fitting");
-    context.assertTrue(
-        Dismemberment.state(rich).replaced(BodyPart.RIGHT_ARM), "the paying player is fitted");
-    context.assertEquals(count(poor, Items.EMERALD), 30, "a player who cannot pay keeps it all");
-    context.assertTrue(
-        Dismemberment.missing(poor, BodyPart.RIGHT_ARM), "a player who cannot pay is not fitted");
-    context.complete();
+    context.assertEquals(count(rich, Items.EMERALD), 50, "nothing is paid before the limb seats");
+    context.runAtTick(
+        CLIP_WAIT,
+        () -> {
+          context.assertEquals(count(rich, Items.EMERALD), 10, "emeralds left after one fitting");
+          context.assertTrue(
+              Dismemberment.state(rich).replaced(BodyPart.RIGHT_ARM),
+              "the paying player is fitted");
+          context.assertEquals(
+              count(poor, Items.EMERALD), 30, "a player who cannot pay keeps it all");
+          context.assertTrue(
+              Dismemberment.missing(poor, BodyPart.RIGHT_ARM),
+              "a player who cannot pay is not fitted");
+          context.complete();
+        });
   }
 
   @GameTest(templateName = GoreGameTest.ARENA, tickLimit = RITE_WAIT + 20)
