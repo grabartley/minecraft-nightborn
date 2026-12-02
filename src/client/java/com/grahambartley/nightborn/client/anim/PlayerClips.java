@@ -57,11 +57,6 @@ public final class PlayerClips {
                                 LevitationGait.horizontalSpeed(player))));
     ClientTickEvents.END_WORLD_TICK.register(
         world -> world.getPlayers().forEach(PlayerClips::followSwing));
-    ClientTickEvents.END_WORLD_TICK.register(
-        world ->
-            world
-                .getPlayers()
-                .forEach(player -> reach(player).tick(player.handSwinging, player.handSwingTicks)));
     ClientPlayNetworking.registerGlobalReceiver(
         PlayerCuePayload.ID,
         (payload, context) ->
@@ -121,7 +116,8 @@ public final class PlayerClips {
             VampireClips::seconds);
   }
 
-  public static Optional<HeadlessClip> headless(final PlayerEntity player, final float limbSwing) {
+  public static Optional<HeadlessClip> headlessClip(
+      final PlayerEntity player, final float limbSwing) {
     return HeadlessBody.clip(player, limbSwing, reach(player).striking());
   }
 
@@ -200,6 +196,7 @@ public final class PlayerClips {
   }
 
   private static void followSwing(final PlayerEntity player) {
+    reach(player).tick(player.handSwinging, player.handSwingTicks);
     final Hand hand = ThrustState.swingingHand(player.preferredHand);
     thrustState(player)
         .swing(

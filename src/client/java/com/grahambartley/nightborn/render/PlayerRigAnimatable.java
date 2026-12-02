@@ -64,7 +64,7 @@ public final class PlayerRigAnimatable implements GeoReplacedEntity {
                                     .map(HobbleClip::clip))
                         .or(
                             () ->
-                                PlayerClips.headless(player, state.getLimbSwingAmount())
+                                PlayerClips.headlessClip(player, state.getLimbSwingAmount())
                                     .map(HeadlessClip::clip))
                         .map(state::setAndContinue)
                         .orElse(PlayState.STOP)
