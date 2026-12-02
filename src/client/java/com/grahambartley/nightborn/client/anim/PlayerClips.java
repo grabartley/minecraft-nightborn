@@ -5,7 +5,6 @@ import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.gear.GearTags;
 import com.grahambartley.nightborn.gear.StakedFall;
 import com.grahambartley.nightborn.levitation.Levitation;
-import com.grahambartley.nightborn.mob.HobbleClip;
 import com.grahambartley.nightborn.mob.Hobbling;
 import com.grahambartley.nightborn.mob.LevitationGait;
 import com.grahambartley.nightborn.mob.VampirePose;
@@ -77,10 +76,6 @@ public final class PlayerClips {
         || Hobbling.hobbles(player)
         || power(player).isPresent()
         || thrust(player).isPresent();
-  }
-
-  public static Optional<HobbleClip> hobble(final PlayerEntity player, final float limbSwing) {
-    return Hobbling.clip(player, limbSwing);
   }
 
   public static Optional<VampirePose> thrust(final PlayerEntity player) {

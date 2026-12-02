@@ -183,20 +183,22 @@ class VampirePoseTest {
 
   @ParameterizedTest(
       name =
-          "coffin {0}, downed {1}, crawling {2}, levitating {3}, swing {4}, seated {5}, burning {6}: {7}")
+          "coffin {0}, downed {1}, crawling {2}, levitating {3}, swing {4}, seated {5},"
+              + " reading {6}, burning {7}: {8}")
   @CsvSource({
-    ", false, false, false, 0.0, false, false, HOBBLE",
-    ", false, false, false, 0.3, false, false, HOBBLE",
-    ", false, false, false, 0.9, false, false, HOBBLE",
-    ", false, false, false, 0.0, false, true, SUN_BURN",
-    ", false, false, false, 0.0, true, false, SIT",
-    ", false, false, true, 0.3, false, false, LEVITATE",
-    ", false, true, false, 0.3, false, false, CRAWL",
-    ", true, false, false, 0.0, false, false, DOWNED",
-    "COFFIN_SLEEP, false, false, false, 0.0, false, false, COFFIN_SLEEP"
+    ", false, false, false, 0.0, false, false, false, HOBBLE",
+    ", false, false, false, 0.3, false, false, false, HOBBLE",
+    ", false, false, false, 0.9, false, false, false, HOBBLE",
+    ", false, false, false, 0.0, false, true, false, HOBBLE",
+    ", false, false, false, 0.0, false, false, true, SUN_BURN",
+    ", false, false, false, 0.0, true, false, false, SIT",
+    ", false, false, true, 0.3, false, false, false, LEVITATE",
+    ", false, true, false, 0.3, false, false, false, CRAWL",
+    ", true, false, false, 0.0, false, false, false, DOWNED",
+    "COFFIN_SLEEP, false, false, false, 0.0, false, false, false, COFFIN_SLEEP"
   })
   @DisplayName(
-      "a vampire on one leg hobbles in place of standing, walking or running, but a coffin, lying"
+      "a vampire on one leg hobbles in place of standing, walking, running or reading, but a coffin, lying"
           + " downed, crawling, floating, sitting or burning in the sun still wins, and its arms"
           + " stay free to strike")
   void hobble(
@@ -206,6 +208,7 @@ class VampirePoseTest {
       final boolean levitating,
       final float swing,
       final boolean seated,
+      final boolean reading,
       final boolean burning,
       final VampirePose pose) {
     assertEquals(
@@ -223,7 +226,7 @@ class VampirePoseTest {
                 false,
                 swing,
                 seated,
-                false,
+                reading,
                 burning)));
     assertTrue(VampirePose.HOBBLE.allowsActions());
   }
