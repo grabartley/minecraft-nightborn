@@ -13,6 +13,7 @@ import com.grahambartley.nightborn.guild.raiding.RaidDoorGoal;
 import com.grahambartley.nightborn.guild.raiding.RaidOrders;
 import com.grahambartley.nightborn.mob.MobSounds;
 import com.grahambartley.nightborn.mob.ShownAction;
+import com.grahambartley.nightborn.mob.StrikeHold;
 import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.combat.JoinedMoves;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
@@ -115,6 +116,7 @@ public class HunterEntity extends PathAwareEntity
 
   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
   private final HunterTactics<HunterEntity> tactics = new HunterTactics<>(this);
+  private final StrikeHold strike = new StrikeHold(HunterPose.STRIKE_TICKS);
   private final MobFighting fighting =
       new MobFighting(new PowerCasting(), new JoinedMoves(tactics, this::extraMoves));
   private final WornLook worn = new WornLook();
@@ -300,6 +302,7 @@ public class HunterEntity extends PathAwareEntity
   @Override
   public void tickMovement() {
     tickHandSwing();
+    strike.tick(handSwinging, handSwingTicks);
     super.tickMovement();
   }
 
@@ -589,7 +592,7 @@ public class HunterEntity extends PathAwareEntity
             state ->
                 state.setAndContinue(
                     HunterPose.of(
-                            handSwinging,
+                            strike.striking(),
                             false,
                             isSprinting() || isAttacking(),
                             state.getLimbSwingAmount(),

@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.skill;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
@@ -19,36 +20,27 @@ public final class MobClipCheck {
       final String rig,
       final Set<String> clips) {
     final List<String> problems = new ArrayList<>();
-    new TreeMap<>(skills)
-        .forEach(
-            (id, skill) -> {
-              final SkillBranch branch = branches.get(skill.branch());
-              if (branch == null || branch.tree() != tree) {
-                return;
-              }
-              skill
-                  .power()
-                  .ifPresent(
-                      power ->
-                          power
-                              .mob()
-                              .ifPresent(
-                                  mob ->
-                                      Stream.concat(
-                                              Stream.of(mob.tellClip()), power.clip().stream())
-                                          .distinct()
-                                          .filter(clip -> !clip.isEmpty())
-                                          .filter(clip -> !clips.contains(clip))
-                                          .forEach(
-                                              clip ->
-                                                  problems.add(
-                                                      id
-                                                          + " plays "
-                                                          + clip
-                                                          + ", which the "
-                                                          + rig
-                                                          + " rig does not have"))));
-            });
+    for (final Map.Entry<Identifier, Skill> entry : new TreeMap<>(skills).entrySet()) {
+      final Skill skill = entry.getValue();
+      final SkillBranch branch = branches.get(skill.branch());
+      final Optional<MobPowerUse> mob = skill.power().flatMap(SkillPower::mob);
+      if (branch == null || branch.tree() != tree || mob.isEmpty()) {
+        continue;
+      }
+      Stream.concat(
+              Stream.of(mob.get().tellClip()), skill.power().flatMap(SkillPower::clip).stream())
+          .distinct()
+          .filter(clip -> !clip.isEmpty() && !clips.contains(clip))
+          .forEach(
+              clip ->
+                  problems.add(
+                      entry.getKey()
+                          + " plays "
+                          + clip
+                          + ", which the "
+                          + rig
+                          + " rig does not have"));
+    }
     return problems;
   }
 }
