@@ -116,7 +116,7 @@ public class HunterEntity extends PathAwareEntity
   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
   private final HunterTactics<HunterEntity> tactics = new HunterTactics<>(this);
   private final MobFighting fighting =
-      new MobFighting(PowerCasting.underTell(), new JoinedMoves(tactics, this::extraMoves));
+      new MobFighting(new PowerCasting(), new JoinedMoves(tactics, this::extraMoves));
   private final WornLook worn = new WornLook();
   private final ShownAction shownPower = new ShownAction();
   private final HunterBuildTicker building = new HunterBuildTicker();
@@ -295,6 +295,12 @@ public class HunterEntity extends PathAwareEntity
   @Override
   public float bust() {
     return dataTracker.get(BUST);
+  }
+
+  @Override
+  public void tickMovement() {
+    tickHandSwing();
+    super.tickMovement();
   }
 
   @Override

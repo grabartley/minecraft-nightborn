@@ -117,7 +117,7 @@ public class GuildMasterEntity extends MerchantEntity
   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
   private final WornLook worn = new WornLook();
   private final HunterTactics<GuildMasterEntity> tactics = new HunterTactics<>(this);
-  private final MobFighting fighting = new MobFighting(PowerCasting.underTell(), tactics);
+  private final MobFighting fighting = new MobFighting(new PowerCasting(), tactics);
   private final ShownHunterAction shown = new ShownHunterAction();
   private final ShownAction shownPower = new ShownAction();
   private final StallWatch stall = new StallWatch();
@@ -380,6 +380,12 @@ public class GuildMasterEntity extends MerchantEntity
       getOffers();
       lastRestock = day;
     }
+  }
+
+  @Override
+  public void tickMovement() {
+    tickHandSwing();
+    super.tickMovement();
   }
 
   @Override

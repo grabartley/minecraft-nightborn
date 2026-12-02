@@ -50,10 +50,6 @@ public final class PowerCasting {
     this.cast = cast;
   }
 
-  public static PowerCasting underTell() {
-    return new PowerCasting(Powers::castUnderOwnClip);
-  }
-
   public static boolean thinks(
       final boolean engaged, final long now, final long nextThink, final long nextAid) {
     return now >= (engaged ? nextThink : nextAid);

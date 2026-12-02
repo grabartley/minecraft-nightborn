@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.recipe.RecipeType;
@@ -60,6 +61,28 @@ public class HuntGameTest implements FabricGameTest {
                       item -> item.getStack().isOf(HuntItems.GUILD_MASTERS_SEAL));
           context.assertEquals(seals.size(), 1, "one seal drops");
           TestPlayers.finish(context, killer);
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = 20)
+  public void aHuntersHandSwingWindsDown(final TestContext context) {
+    swingWindsDown(context, context.spawnEntity(GuildMobs.HUNTER, new BlockPos(3, 2, 3)));
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = 20)
+  public void aGuildMastersHandSwingWindsDown(final TestContext context) {
+    swingWindsDown(context, context.spawnEntity(GuildMobs.GUILD_MASTER, new BlockPos(3, 2, 3)));
+  }
+
+  private static void swingWindsDown(final TestContext context, final MobEntity mob) {
+    mob.setAiDisabled(true);
+    mob.swingHand(Hand.MAIN_HAND);
+    context.assertTrue(mob.handSwinging, "the swing starts");
+    context.runAtTick(
+        10,
+        () -> {
+          context.assertFalse(mob.handSwinging, "the swing winds down");
+          context.complete();
         });
   }
 
