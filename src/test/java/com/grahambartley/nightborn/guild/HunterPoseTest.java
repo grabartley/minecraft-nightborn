@@ -3,9 +3,12 @@ package com.grahambartley.nightborn.guild;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.nightborn.mob.HobbleClip;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -13,24 +16,28 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class HunterPoseTest {
 
-  @ParameterizedTest(name = "swing {0}, trade {1}, sprint {2}, limb swing {3}, armed {4}: {5}")
+  @ParameterizedTest(
+      name = "swing {0}, trade {1}, sprint {2}, limb swing {3}, armed {4}, left-handed {5}: {6}")
   @CsvSource({
-    "true, true, true, 0.5, true, STAKE_STRIKE",
-    "true, false, false, 0.0, false, STAKE_STRIKE",
-    "false, true, false, 0.5, false, TRADE",
-    "false, false, false, 0.0, true, IDLE",
-    "false, false, true, 0.0, true, IDLE",
-    "false, false, true, 0.05, true, IDLE",
-    "false, false, false, 0.3, true, WALK",
-    "false, false, false, 0.55, true, WALK",
-    "false, false, true, 0.3, true, RUN",
-    "false, false, false, 0.8, true, WALK",
-    "false, false, true, 0.8, true, RUN",
-    "false, false, false, 0.0, false, IDLE_CALM",
-    "false, false, true, 0.05, false, IDLE_CALM",
-    "false, false, false, 0.3, false, WALK_CALM",
-    "false, false, false, 0.8, false, WALK_CALM",
-    "false, false, true, 0.3, false, RUN"
+    "true, true, true, 0.5, true, false, STAKE_STRIKE",
+    "true, true, true, 0.5, true, true, STAKE_STRIKE_LEFT",
+    "true, false, false, 0.0, false, true, STAKE_STRIKE_LEFT",
+    "false, false, false, 0.3, true, true, WALK",
+    "true, false, false, 0.0, false, false, STAKE_STRIKE",
+    "false, true, false, 0.5, false, false, TRADE",
+    "false, false, false, 0.0, true, false, IDLE",
+    "false, false, true, 0.0, true, false, IDLE",
+    "false, false, true, 0.05, true, false, IDLE",
+    "false, false, false, 0.3, true, false, WALK",
+    "false, false, false, 0.55, true, false, WALK",
+    "false, false, true, 0.3, true, false, RUN",
+    "false, false, false, 0.8, true, false, WALK",
+    "false, false, true, 0.8, true, false, RUN",
+    "false, false, false, 0.0, false, false, IDLE_CALM",
+    "false, false, true, 0.05, false, false, IDLE_CALM",
+    "false, false, false, 0.3, false, false, WALK_CALM",
+    "false, false, false, 0.8, false, false, WALK_CALM",
+    "false, false, true, 0.3, false, false, RUN"
   })
   void picksTheClipForWhatTheHunterIsDoing(
       final boolean swinging,
@@ -38,8 +45,30 @@ class HunterPoseTest {
       final boolean sprinting,
       final float limbSwing,
       final boolean armed,
+      final boolean leftHanded,
       final HunterPose pose) {
-    assertEquals(pose, HunterPose.of(swinging, trading, sprinting, limbSwing, armed));
+    assertEquals(pose, HunterPose.of(swinging, trading, sprinting, limbSwing, armed, leftHanded));
+  }
+
+  @ParameterizedTest(name = "{0} with hobble {1}: {2}")
+  @CsvSource({
+    "IDLE, IDLE_LEFT_LEG, hobble_idle_left_leg",
+    "IDLE_CALM, IDLE_RIGHT_LEG, hobble_idle_right_leg",
+    "WALK, WALK_LEFT_LEG, hobble_walk_left_leg",
+    "WALK_CALM, HURT_RIGHT_LEG, hobble_hurt_right_leg",
+    "RUN, WALK_RIGHT_LEG, hobble_walk_right_leg",
+    "STAKE_STRIKE, WALK_LEFT_LEG, stake_strike",
+    "STAKE_STRIKE_LEFT, IDLE_RIGHT_LEG, stake_strike_left",
+    "TRADE, IDLE_LEFT_LEG, trade",
+    "IDLE, , idle",
+    "WALK_CALM, , walk_calm"
+  })
+  @DisplayName(
+      "a hunter on one leg hobbles in place of standing, walking or running, while a strike or a"
+          + " trade still plays its own clip")
+  void hobblesOnlyOnFoot(final HunterPose pose, final HobbleClip hobble, final String clip) {
+    assertEquals(
+        clip, pose.clip(Optional.ofNullable(hobble)).getAnimationStages().get(0).animationName());
   }
 
   @ParameterizedTest(name = "{0} plays {1}")
@@ -48,6 +77,7 @@ class HunterPoseTest {
     "WALK, walk",
     "RUN, run",
     "STAKE_STRIKE, stake_strike",
+    "STAKE_STRIKE_LEFT, stake_strike_left",
     "TRADE, trade",
     "IDLE_CALM, idle_calm",
     "WALK_CALM, walk_calm"
