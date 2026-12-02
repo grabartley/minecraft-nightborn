@@ -15,7 +15,7 @@ class LimbModelTest {
   @CsvSource({"silver_limb", "regrowing_limb"})
   @DisplayName("a limb model is named after its geometry and texture, and both ship")
   void ships(final String name) {
-    final LimbModel model = LimbModel.named(name);
+    final LimbModel model = new LimbModel(name);
     assertEquals("geo/entity/" + name + ".geo.json", model.geo().getPath());
     assertEquals("textures/entity/" + name + ".png", model.texture().getPath());
     assertTrue(

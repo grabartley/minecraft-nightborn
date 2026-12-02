@@ -2,7 +2,6 @@ package com.grahambartley.nightborn.client.wound;
 
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.render.PlayerRigModel;
-import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -25,12 +24,6 @@ public final class PlayerLimbFeature
     super(context);
   }
 
-  public static List<LimbPass> passes(final AbstractClientPlayerEntity player) {
-    return Stream.concat(
-            WoundedRigs.silver(player).stream(), WoundedRigs.regrowing(player).stream())
-        .toList();
-  }
-
   @Override
   public void render(
       final MatrixStack matrices,
@@ -47,7 +40,9 @@ public final class PlayerLimbFeature
       return;
     }
     final int overlay = LivingEntityRenderer.getOverlay(player, 0.0F);
-    for (final LimbPass pass : passes(player)) {
+    for (final LimbPass pass :
+        Stream.concat(WoundedRigs.silver(player).stream(), WoundedRigs.regrowing(player).stream())
+            .toList()) {
       for (final BodyPart part : pass.parts()) {
         draw(matrices, vertexConsumers, player, pass, part, limb(part), light, overlay);
       }

@@ -60,7 +60,8 @@ public final class Regrowth {
               vampire.getSoundCategory(),
               1.0F,
               WHOLE_PITCH);
-      RegrownClip.of(outcome.regrown()).ifPresent(clip -> ClipShow.show(vampire, clip));
+      RegrownClip.of(outcome.regrown(), vampire.isSleeping())
+          .ifPresent(clip -> ClipShow.show(vampire, clip));
     }
   }
 

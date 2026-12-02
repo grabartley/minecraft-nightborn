@@ -10,7 +10,10 @@ public final class RegrownClip {
 
   private RegrownClip() {}
 
-  public static Optional<String> of(final Set<BodyPart> regrown) {
+  public static Optional<String> of(final Set<BodyPart> regrown, final boolean asleep) {
+    if (asleep) {
+      return Optional.empty();
+    }
     return Arrays.stream(BodyPart.values())
         .filter(regrown::contains)
         .findFirst()

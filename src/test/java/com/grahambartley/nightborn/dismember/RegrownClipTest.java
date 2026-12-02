@@ -26,21 +26,26 @@ class RegrownClipTest {
             .collect(Collectors.toCollection(() -> EnumSet.noneOf(BodyPart.class)));
   }
 
-  @ParameterizedTest(name = "regrown [{0}]: {1}")
+  @ParameterizedTest(name = "regrown [{0}], asleep {1}: {2}")
   @CsvSource({
-    "'', ''",
-    "HEAD, regrown_head",
-    "RIGHT_ARM, regrown_arm_right",
-    "LEFT_ARM, regrown_arm_left",
-    "RIGHT_LEG, regrown_leg_right",
-    "LEFT_LEG, regrown_leg_left",
-    "LEFT_LEG RIGHT_ARM, regrown_arm_right",
-    "LEFT_LEG LEFT_ARM RIGHT_LEG RIGHT_ARM HEAD, regrown_head"
+    "'', false, ''",
+    "HEAD, false, regrown_head",
+    "RIGHT_ARM, false, regrown_arm_right",
+    "LEFT_ARM, false, regrown_arm_left",
+    "RIGHT_LEG, false, regrown_leg_right",
+    "LEFT_LEG, false, regrown_leg_left",
+    "LEFT_LEG RIGHT_ARM, false, regrown_arm_right",
+    "LEFT_LEG LEFT_ARM RIGHT_LEG RIGHT_ARM HEAD, false, regrown_head",
+    "HEAD, true, ''",
+    "LEFT_LEG RIGHT_ARM, true, ''"
   })
-  @DisplayName("one clip plays for what came back, the head before an arm and an arm before a leg")
-  void of(final String regrown, final String clip) {
+  @DisplayName(
+      "one clip plays for what came back, the head before an arm and an arm before a leg, and"
+          + " none while the body sleeps")
+  void of(final String regrown, final boolean asleep, final String clip) {
     assertEquals(
-        clip.isEmpty() ? Optional.empty() : Optional.of(clip), RegrownClip.of(parts(regrown)));
+        clip.isEmpty() ? Optional.empty() : Optional.of(clip),
+        RegrownClip.of(parts(regrown), asleep));
   }
 
   static Stream<Arguments> shipped() {

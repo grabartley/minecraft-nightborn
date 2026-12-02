@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.client.wound.LimbPass;
 import com.grahambartley.nightborn.client.wound.PlayerLimbFeature;
+import com.grahambartley.nightborn.client.wound.WoundedRigs;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.occult.MistForm;
@@ -83,7 +84,7 @@ abstract class PlayerEntityRendererMixin {
               target =
                   "Lnet/minecraft/client/model/ModelPart;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumer;II)V",
               ordinal = 0))
-  private void nightborn$fittedArmInFirstPerson(
+  private void nightborn$silverArmInFirstPerson(
       final ModelPart arm,
       final MatrixStack matrices,
       final VertexConsumer buffer,
@@ -95,9 +96,7 @@ abstract class PlayerEntityRendererMixin {
     final BodyPart part =
         BodyPart.arm(arm == ((PlayerEntityRenderer) (Object) this).getModel().rightArm);
     final List<LimbPass> passes =
-        PlayerLimbFeature.passes(player).stream()
-            .filter(pass -> pass.parts().contains(part))
-            .toList();
+        WoundedRigs.silver(player).stream().filter(pass -> pass.parts().contains(part)).toList();
     if (!passes.isEmpty()) {
       passes.forEach(
           pass ->

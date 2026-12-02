@@ -85,12 +85,7 @@ class RigBodyTest {
   @DisplayName("every part a limb pass can draw has a piece that hangs from the rig's own joint")
   void limbsFit(final String rig, final LimbPass pass) throws IOException {
     final BakedGeoModel model = BakedRigs.load(rig);
-    final String geo = pass.model().geo().getPath();
-    final BakedGeoModel limbs =
-        BakedRigs.load(
-            geo.substring(
-                BakedRigs.ENTITY_GEO.getFileName().toString().length() + "geo//".length(),
-                geo.length() - ".geo.json".length()));
+    final BakedGeoModel limbs = BakedRigs.load(pass.model().name());
     read(rig).parts().entrySet().stream()
         .filter(entry -> pass.parts().contains(entry.getKey()))
         .forEach(

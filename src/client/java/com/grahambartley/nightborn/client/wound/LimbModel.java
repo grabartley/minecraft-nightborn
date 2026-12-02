@@ -10,25 +10,27 @@ import software.bernie.geckolib.cache.GeckoLibCache;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 
-public record LimbModel(Identifier geo, Identifier texture) {
+public record LimbModel(String name) {
 
-  public static final LimbModel SILVER = named("silver_limb");
-  public static final LimbModel REGROWING = named("regrowing_limb");
+  public static final LimbModel SILVER = new LimbModel("silver_limb");
+  public static final LimbModel REGROWING = new LimbModel("regrowing_limb");
 
   static final float PIXEL = 16.0F;
 
-  static LimbModel named(final String name) {
-    return new LimbModel(
-        Identifier.of(Nightborn.MOD_ID, "geo/entity/" + name + ".geo.json"),
-        Identifier.of(Nightborn.MOD_ID, "textures/entity/" + name + ".png"));
+  public Identifier geo() {
+    return Identifier.of(Nightborn.MOD_ID, "geo/entity/" + name + ".geo.json");
+  }
+
+  public Identifier texture() {
+    return Identifier.of(Nightborn.MOD_ID, "textures/entity/" + name + ".png");
   }
 
   public RenderLayer layer() {
-    return RenderLayer.getEntityCutoutNoCull(texture);
+    return RenderLayer.getEntityCutoutNoCull(texture());
   }
 
   public Optional<GeoBone> bone(final String name) {
-    final BakedGeoModel model = GeckoLibCache.getBakedModels().get(geo);
+    final BakedGeoModel model = GeckoLibCache.getBakedModels().get(geo());
     return model == null ? Optional.empty() : model.getBone(name);
   }
 

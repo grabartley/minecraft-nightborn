@@ -3,26 +3,16 @@ package com.grahambartley.nightborn.client.wound;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.dismember.BodyPart;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class RegrowingLimbsTest {
-
-  private static Set<BodyPart> parts(final String names) {
-    return names.isBlank()
-        ? EnumSet.noneOf(BodyPart.class)
-        : Arrays.stream(names.split(" "))
-            .map(BodyPart::valueOf)
-            .collect(Collectors.toCollection(() -> EnumSet.noneOf(BodyPart.class)));
-  }
 
   @ParameterizedTest(name = "closed [{0}], bone [{1}], flesh [{2}], wrapped [{3}]")
   @CsvSource({
@@ -52,15 +42,16 @@ class RegrowingLimbsTest {
         .forEach(
             (look, names) -> {
               if (!names.isBlank()) {
-                looks.put(look, parts(names));
+                looks.put(look, BodyParts.parse(names));
               }
             });
-    final List<LimbPass> expected =
-        java.util.stream.Stream.of(
-                LimbPass.of(LimbModel.REGROWING, parts(boneDrawn)),
-                new LimbPass(LimbModel.REGROWING, RegrowingLimbs.FLESH_SUFFIX, parts(fleshDrawn)))
-            .filter(pass -> !pass.parts().isEmpty())
-            .toList();
+    final List<LimbPass> expected = new ArrayList<>();
+    if (!boneDrawn.isBlank()) {
+      expected.add(LimbPass.of(LimbModel.REGROWING, BodyParts.parse(boneDrawn)));
+    }
+    if (!fleshDrawn.isBlank()) {
+      expected.add(new LimbPass(LimbModel.REGROWING, "_flesh", BodyParts.parse(fleshDrawn)));
+    }
     assertEquals(expected, RegrowingLimbs.passes(looks));
   }
 }
