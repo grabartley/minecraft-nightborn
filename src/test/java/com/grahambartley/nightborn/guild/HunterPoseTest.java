@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.guild;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.nightborn.dismember.ShippedBodyRules;
 import com.grahambartley.nightborn.mob.HobbleClip;
 import java.io.IOException;
 import java.util.Arrays;
@@ -47,7 +48,27 @@ class HunterPoseTest {
       final boolean armed,
       final boolean leftHanded,
       final HunterPose pose) {
-    assertEquals(pose, HunterPose.of(swinging, trading, sprinting, limbSwing, armed, leftHanded));
+    assertEquals(
+        pose, HunterPose.of(false, swinging, trading, sprinting, limbSwing, armed, leftHanded));
+  }
+
+  @ParameterizedTest(name = "swing {0}, trade {1}, sprint {2}, limb swing {3}")
+  @CsvSource({
+    "false, false, false, 0.0",
+    "true, false, false, 0.0",
+    "false, true, false, 0.0",
+    "false, false, true, 0.9"
+  })
+  @DisplayName(
+      "a hunter dying with its head off falls in the beheaded clip over anything it was doing")
+  void fallsWhenBeheaded(
+      final boolean swinging,
+      final boolean trading,
+      final boolean sprinting,
+      final float limbSwing) {
+    assertEquals(
+        HunterPose.BEHEADED_FALL,
+        HunterPose.of(true, swinging, trading, sprinting, limbSwing, true, false));
   }
 
   @ParameterizedTest(name = "{0} with hobble {1}: {2}")
@@ -80,7 +101,8 @@ class HunterPoseTest {
     "STAKE_STRIKE_LEFT, stake_strike_left",
     "TRADE, trade",
     "IDLE_CALM, idle_calm",
-    "WALK_CALM, walk_calm"
+    "WALK_CALM, walk_calm",
+    "BEHEADED_FALL, beheaded_fall"
   })
   void playsTheClipOfTheSameName(final HunterPose pose, final String clip) {
     assertEquals(clip, pose.animation());
@@ -88,7 +110,15 @@ class HunterPoseTest {
 
   static Stream<Arguments> rigPoses() {
     return HunterRigClips.RIGS.stream()
-        .flatMap(rig -> Arrays.stream(HunterPose.values()).map(pose -> Arguments.of(rig, pose)));
+        .flatMap(
+            rig ->
+                Arrays.stream(HunterPose.values())
+                    .filter(pose -> pose != HunterPose.BEHEADED_FALL || maimable(rig))
+                    .map(pose -> Arguments.of(rig, pose)));
+  }
+
+  private static boolean maimable(final String rig) {
+    return ShippedBodyRules.of(rig).maimable();
   }
 
   @ParameterizedTest(name = "{0} has {1}")

@@ -264,6 +264,9 @@ public class VampireEntity extends HostileEntity
   @Override
   public void tick() {
     super.tick();
+    if (getWorld().isClient()) {
+      animator.tickReach(handSwinging, handSwingTicks);
+    }
     if (batShape.changed(BatForm.isBat(this))) {
       calculateDimensions();
     }

@@ -5,8 +5,11 @@ import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.gear.GearTags;
 import com.grahambartley.nightborn.gear.StakedFall;
 import com.grahambartley.nightborn.levitation.Levitation;
+import com.grahambartley.nightborn.mob.HeadlessBody;
+import com.grahambartley.nightborn.mob.HeadlessClip;
 import com.grahambartley.nightborn.mob.Hobbling;
 import com.grahambartley.nightborn.mob.LevitationGait;
+import com.grahambartley.nightborn.mob.StrikeHold;
 import com.grahambartley.nightborn.mob.VampirePose;
 import com.grahambartley.nightborn.network.PlayerCue;
 import com.grahambartley.nightborn.network.PlayerCuePayload;
@@ -34,6 +37,7 @@ public final class PlayerClips {
 
   private static final Map<PlayerEntity, PlayerClipState> STATES = new WeakHashMap<>();
   private static final Map<PlayerEntity, ThrustState> THRUSTS = new WeakHashMap<>();
+  private static final Map<PlayerEntity, StrikeHold> REACHES = new WeakHashMap<>();
 
   private PlayerClips() {}
 
@@ -74,6 +78,7 @@ public final class PlayerClips {
   public static boolean shown(final PlayerEntity player) {
     return clip(player).isPresent()
         || Hobbling.hobbles(player)
+        || HeadlessBody.gropes(player)
         || power(player).isPresent()
         || thrust(player).isPresent();
   }
@@ -99,11 +104,21 @@ public final class PlayerClips {
                 LevitationGait.horizontalSpeed(player),
                 visible.downed(),
                 visible.feeding(),
-                visible.isWeakened() && staggersOnFoot(player) && !Hobbling.hobbles(player),
+                visible.isWeakened()
+                    && staggersOnFoot(player)
+                    && !Hobbling.hobbles(player)
+                    && !HeadlessBody.gropes(player),
                 CoffinRise.pose(player),
                 StakedFall.staked(player) && !player.isAlive(),
-                SunFire.burning(player)),
+                SunFire.burning(player),
+                HeadlessBody.headless(player),
+                HeadlessBody.fallsBeheaded(player)),
             VampireClips::seconds);
+  }
+
+  public static Optional<HeadlessClip> headlessClip(
+      final PlayerEntity player, final float limbSwing) {
+    return HeadlessBody.clip(player, limbSwing, reach(player).striking());
   }
 
   public static double levitationSpread(final PlayerEntity player) {
@@ -162,6 +177,7 @@ public final class PlayerClips {
         power(player).isPresent(),
         thrust(player).isPresent(),
         Hobbling.hobbles(player),
+        HeadlessBody.gropes(player),
         player.handSwinging,
         player.isUsingItem(),
         (player.getActiveHand() == Hand.MAIN_HAND) == (player.getMainArm() == Arm.RIGHT));
@@ -180,6 +196,7 @@ public final class PlayerClips {
   }
 
   private static void followSwing(final PlayerEntity player) {
+    reach(player).tick(player.handSwinging, player.handSwingTicks);
     final Hand hand = ThrustState.swingingHand(player.preferredHand);
     thrustState(player)
         .swing(
@@ -219,6 +236,10 @@ public final class PlayerClips {
       case FINISHER -> state(player).finisher(player.age);
       default -> cue.gesture().ifPresent(pose -> state(player).gesture(pose, player.age));
     }
+  }
+
+  private static StrikeHold reach(final PlayerEntity player) {
+    return REACHES.computeIfAbsent(player, ignored -> new StrikeHold(HeadlessClip.REACH_TICKS));
   }
 
   private static ThrustState thrustState(final PlayerEntity player) {

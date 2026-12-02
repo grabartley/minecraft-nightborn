@@ -5,17 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.fight.Cutting;
 import com.mojang.serialization.JsonOps;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class BodyRuleTest {
-
-  private static final Path RULES =
-      Path.of("src/main/resources/data/nightborn/nightborn/body_rule");
 
   private static boolean loads(final String json) {
     return BodyRule.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).isSuccess();
@@ -64,15 +58,10 @@ class BodyRuleTest {
       final float chanceScale,
       final Cutting cutting,
       final boolean bitesWithoutArms,
-      final boolean standsWhenMaimed)
-      throws IOException {
+      final boolean standsWhenMaimed) {
     assertEquals(
         new BodyRule(
             maimable, onlyWhenStaggered, chanceScale, cutting, bitesWithoutArms, standsWhenMaimed),
-        BodyRule.CODEC
-            .parse(
-                JsonOps.INSTANCE,
-                JsonParser.parseString(Files.readString(RULES.resolve(id + ".json"))))
-            .getOrThrow());
+        ShippedBodyRules.of(id));
   }
 }

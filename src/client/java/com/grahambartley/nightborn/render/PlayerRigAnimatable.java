@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.render;
 
 import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.mob.Gait;
+import com.grahambartley.nightborn.mob.HeadlessClip;
 import com.grahambartley.nightborn.mob.HobbleClip;
 import com.grahambartley.nightborn.mob.Hobbling;
 import com.grahambartley.nightborn.mob.VampirePose;
@@ -61,6 +62,10 @@ public final class PlayerRigAnimatable implements GeoReplacedEntity {
                             () ->
                                 Hobbling.clip(player, state.getLimbSwingAmount())
                                     .map(HobbleClip::clip))
+                        .or(
+                            () ->
+                                PlayerClips.headlessClip(player, state.getLimbSwingAmount())
+                                    .map(HeadlessClip::clip))
                         .map(state::setAndContinue)
                         .orElse(PlayState.STOP)
                     : PlayState.STOP));

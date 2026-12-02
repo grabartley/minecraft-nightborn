@@ -81,6 +81,8 @@ class VampirePoseTest {
                 dying,
                 false,
                 false,
+                false,
+                false,
                 Optional.ofNullable(levitation),
                 landing,
                 swing,
@@ -121,6 +123,8 @@ class VampirePoseTest {
                 false,
                 true,
                 true,
+                false,
+                false,
                 levitating ? Optional.of(VampirePose.LEVITATE) : Optional.empty(),
                 false,
                 swing,
@@ -173,6 +177,8 @@ class VampirePoseTest {
                 dying,
                 false,
                 false,
+                false,
+                false,
                 levitating ? Optional.of(VampirePose.LEVITATE) : Optional.empty(),
                 false,
                 swing,
@@ -222,6 +228,8 @@ class VampirePoseTest {
                 false,
                 crawling,
                 true,
+                false,
+                false,
                 levitating ? Optional.of(VampirePose.LEVITATE) : Optional.empty(),
                 false,
                 swing,
@@ -229,6 +237,75 @@ class VampirePoseTest {
                 reading,
                 burning)));
     assertTrue(VampirePose.HOBBLE.allowsActions());
+  }
+
+  @ParameterizedTest(
+      name =
+          "coffin {0}, staked {1}, dying {2}, downed {3}, crawling {4}, hobbling {5}, groping {6},"
+              + " levitating {7}, swing {8}, seated {9}, burning {10}: {11}")
+  @CsvSource({
+    ", false, false, false, false, false, true, false, 0.0, false, false, HEADLESS",
+    ", false, false, false, false, false, true, false, 0.9, false, false, HEADLESS",
+    ", false, false, true, false, false, false, false, 0.0, false, false, DOWNED_HEADLESS",
+    ", false, false, true, false, false, true, false, 0.0, false, false, DOWNED_HEADLESS",
+    ", true, true, true, false, false, false, false, 0.0, false, false, STAKED_DEATH",
+    "COFFIN_SLEEP, false, false, true, false, false, false, false, 0.0, false, false, COFFIN_SLEEP",
+    ", false, false, false, true, false, true, false, 0.0, false, false, CRAWL",
+    ", false, false, false, false, true, true, false, 0.0, false, false, HOBBLE",
+    ", false, false, false, false, false, true, true, 0.0, false, false, LEVITATE",
+    ", false, false, false, false, false, true, false, 0.0, true, false, SIT",
+    ", false, false, false, false, false, true, false, 0.0, false, true, SUN_BURN",
+    ", false, false, false, false, false, false, false, 0.0, false, false, IDLE"
+  })
+  @DisplayName(
+      "a headless vampire gropes in place of standing or walking, falls into its downed pose in"
+          + " its own clip, and a stake, coffin, crawl, hobble, flight, seat or the sun still wins")
+  void headless(
+      final VampirePose coffin,
+      final boolean staked,
+      final boolean dying,
+      final boolean downed,
+      final boolean crawling,
+      final boolean hobbling,
+      final boolean groping,
+      final boolean levitating,
+      final float swing,
+      final boolean seated,
+      final boolean burning,
+      final VampirePose pose) {
+    assertEquals(
+        pose,
+        VampirePose.of(
+            new VampirePose.Cue(
+                Optional.ofNullable(coffin),
+                staked,
+                downed,
+                false,
+                dying,
+                crawling,
+                hobbling,
+                true,
+                groping,
+                levitating ? Optional.of(VampirePose.LEVITATE) : Optional.empty(),
+                false,
+                swing,
+                seated,
+                false,
+                burning)));
+  }
+
+  @ParameterizedTest(name = "{0}, swinging {1}: shows the swing {2}")
+  @CsvSource({
+    "IDLE, true, true",
+    "IDLE, false, false",
+    "HOBBLE, true, true",
+    "WALK, true, true",
+    "HEADLESS, true, false",
+    "HEADLESS, false, false"
+  })
+  @DisplayName("a headless body reaches in its own clip instead of playing the plain swing")
+  void showsSwing(final VampirePose pose, final boolean swinging, final boolean shows) {
+    assertEquals(shows, pose.showsSwing(swinging));
   }
 
   @ParameterizedTest(name = "{0}: gesture {1}, yields {2}")

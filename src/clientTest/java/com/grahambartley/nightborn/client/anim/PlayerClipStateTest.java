@@ -45,7 +45,17 @@ class PlayerClipStateTest {
       final boolean weakened,
       final Optional<VampirePose> coffin) {
     return new PlayerClipState.Situation(
-        levitating, sprinting, speed, downed, feeding, weakened, coffin, false, false);
+        levitating,
+        sprinting,
+        speed,
+        downed,
+        feeding,
+        weakened,
+        coffin,
+        false,
+        false,
+        false,
+        false);
   }
 
   private static PlayerClipState.Situation still() {
@@ -354,6 +364,8 @@ class PlayerClipStateTest {
                 false,
                 Optional.ofNullable(coffin),
                 true,
+                false,
+                false,
                 false)));
   }
 
@@ -397,7 +409,9 @@ class PlayerClipStateTest {
                 weakened,
                 Optional.empty(),
                 false,
-                true)));
+                true,
+                false,
+                false)));
   }
 
   @ParameterizedTest(name = "{0} ticks after a recoil while downed {1}, feeding {2}: {3}")
@@ -510,7 +524,7 @@ class PlayerClipStateTest {
     assertEquals(
         expected,
         PlayerClipState.action(
-                Optional.ofNullable(pose), power, false, false, swinging, using, true)
+                Optional.ofNullable(pose), power, false, false, false, swinging, using, true)
             .map(Enum::name)
             .orElse("NONE"));
   }
@@ -534,7 +548,8 @@ class PlayerClipStateTest {
       final String expected) {
     assertEquals(
         expected,
-        PlayerClipState.action(Optional.ofNullable(pose), power, true, false, swinging, using, true)
+        PlayerClipState.action(
+                Optional.ofNullable(pose), power, true, false, false, swinging, using, true)
             .map(Enum::name)
             .orElse("NONE"));
   }
@@ -553,8 +568,70 @@ class PlayerClipStateTest {
       final VampirePose pose, final boolean swinging, final boolean using, final String expected) {
     assertEquals(
         expected,
-        PlayerClipState.action(Optional.ofNullable(pose), false, false, true, swinging, using, true)
+        PlayerClipState.action(
+                Optional.ofNullable(pose), false, false, true, false, swinging, using, true)
             .map(Enum::name)
             .orElse("NONE"));
+  }
+
+  @ParameterizedTest(name = "pose {0}, swinging {1}, using {2}: {3}")
+  @CsvSource({
+    ", true, false, NONE",
+    ", false, true, USE_ITEM_RIGHT",
+    ", false, false, NONE",
+    "FEED, false, true, NONE"
+  })
+  @DisplayName(
+      "a headless player gropes with its own reach in place of the swing, and can still hold an"
+          + " item up on the rig")
+  void actionsWhileGroping(
+      final VampirePose pose, final boolean swinging, final boolean using, final String expected) {
+    assertEquals(
+        expected,
+        PlayerClipState.action(
+                Optional.ofNullable(pose), false, false, false, true, swinging, using, true)
+            .map(Enum::name)
+            .orElse("NONE"));
+  }
+
+  @ParameterizedTest(name = "headless {0}, beheaded {1}, downed {2}, staked {3}, coffin {4}: {5}")
+  @CsvSource({
+    "true, false, true, false, , DOWNED_HEADLESS",
+    "false, false, true, false, , DOWNED",
+    "true, true, false, false, , BEHEADED_FALL",
+    "true, true, true, false, , BEHEADED_FALL",
+    "true, true, false, true, , STAKED_DEATH",
+    "true, false, false, false, , VANILLA",
+    "true, false, true, false, COFFIN_SLEEP, COFFIN_SLEEP"
+  })
+  @DisplayName(
+      "a headless vampire falls into its downed pose without a head, a beheaded human"
+          + " falls in the beheaded clip, and a stake or a coffin still wins")
+  void headless(
+      final boolean headless,
+      final boolean beheaded,
+      final boolean downed,
+      final boolean staked,
+      final VampirePose coffin,
+      final String expected) {
+    final PlayerClipState state = new PlayerClipState();
+    state.tick(0, false, downed, false, 0.0);
+    assertEquals(
+        expected,
+        clip(
+            state,
+            1,
+            new PlayerClipState.Situation(
+                false,
+                false,
+                0.0,
+                downed,
+                false,
+                false,
+                Optional.ofNullable(coffin),
+                staked,
+                false,
+                headless,
+                beheaded)));
   }
 }

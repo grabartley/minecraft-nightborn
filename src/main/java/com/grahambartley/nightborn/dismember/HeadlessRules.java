@@ -16,6 +16,11 @@ public final class HeadlessRules {
     return beheaded ? beheadedPercent / 100.0 : 1.0;
   }
 
+  public static boolean fallsBeheaded(
+      final boolean alive, final boolean headless, final boolean vampire) {
+    return !alive && headless && !vampire;
+  }
+
   public static boolean hears(
       final double distanceSquared, final int range, final boolean quiet, final boolean struckBy) {
     return distanceSquared <= (double) range * range && (struckBy || !quiet);

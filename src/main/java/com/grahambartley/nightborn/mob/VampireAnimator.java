@@ -32,10 +32,15 @@ public final class VampireAnimator {
   private final CrawlAnimator crawl = new CrawlAnimator();
   private final ShownAction shownAction = new ShownAction();
   private final LevitationGait levitationGait = new LevitationGait();
+  private final StrikeHold reach = new StrikeHold(HeadlessClip.REACH_TICKS);
   private VampirePose shownPose = VampirePose.IDLE;
 
   public VampirePose shownPose() {
     return shownPose;
+  }
+
+  public void tickReach(final boolean swinging, final int swingTicks) {
+    reach.tick(swinging, swingTicks);
   }
 
   public double levitationSpread() {
@@ -72,6 +77,8 @@ public final class VampireAnimator {
                       visible.feeding());
               final Optional<HobbleClip> hobble =
                   Hobbling.clip(vampire, state.getLimbSwingAmount());
+              final Optional<HeadlessClip> headless =
+                  HeadlessBody.clip(vampire, state.getLimbSwingAmount(), reach.striking());
               final VampirePose pose =
                   VampirePose.of(
                       new VampirePose.Cue(
@@ -82,6 +89,8 @@ public final class VampireAnimator {
                           !vampire.isAlive(),
                           crawlClip.isPresent(),
                           hobble.isPresent(),
+                          HeadlessBody.headless(vampire),
+                          headless.isPresent(),
                           levitating ? Optional.of(levitationGait.pose()) : Optional.empty(),
                           landingEdge.ending(),
                           state.getLimbSwingAmount(),
@@ -105,10 +114,13 @@ public final class VampireAnimator {
                           ? crawlClip.get().clip()
                           : pose == VampirePose.HOBBLE
                               ? hobble.get().clip()
-                              : vampire
-                                  .poseClip(shownPose)
-                                  .orElseGet(
-                                      () -> StageClips.clip(shownPose, vampire.stage().look())));
+                              : pose == VampirePose.HEADLESS
+                                  ? headless.get().clip()
+                                  : vampire
+                                      .poseClip(shownPose)
+                                      .orElseGet(
+                                          () ->
+                                              StageClips.clip(shownPose, vampire.stage().look())));
               crawl.shown(pose == VampirePose.CRAWL, state.getController().hasAnimationFinished());
               landingEdge.shown(
                   pose == VampirePose.LAND,
@@ -127,7 +139,8 @@ public final class VampireAnimator {
                 VampirePose.playOrStop(
                     state,
                     shownPose.allowsActions()
-                        ? VampirePose.action(vampire.handSwinging, false, true)
+                        ? VampirePose.action(
+                            shownPose.showsSwing(vampire.handSwinging), false, true)
                         : Optional.empty())));
     controllers.add(
         new AnimationController<>(
