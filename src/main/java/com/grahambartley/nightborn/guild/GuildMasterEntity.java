@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.guild.build.HunterBuilds;
 import com.grahambartley.nightborn.guild.build.HunterSkills;
 import com.grahambartley.nightborn.guild.party.HunterParty;
 import com.grahambartley.nightborn.guild.party.PartyLeader;
+import com.grahambartley.nightborn.mob.CrawlAnimator;
 import com.grahambartley.nightborn.mob.MobSounds;
 import com.grahambartley.nightborn.mob.ShownAction;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
@@ -72,6 +73,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class GuildMasterEntity extends MerchantEntity
@@ -119,6 +121,7 @@ public class GuildMasterEntity extends MerchantEntity
   private final HunterTactics<GuildMasterEntity> tactics = new HunterTactics<>(this);
   private final MobFighting fighting = new MobFighting(PowerCasting.underTell(), tactics);
   private final ShownHunterAction shown = new ShownHunterAction();
+  private final CrawlAnimator crawl = new CrawlAnimator();
   private final ShownAction shownPower = new ShownAction();
   private final StallWatch stall = new StallWatch();
   private WanderAroundFarGoal wander;
@@ -600,14 +603,19 @@ public class GuildMasterEntity extends MerchantEntity
             "pose",
             ANIMATION_BLEND_TICKS,
             state ->
-                state.setAndContinue(
-                    HunterPose.of(
-                            handSwinging,
-                            dataTracker.get(TRADING),
-                            isSprinting() || isAttacking(),
-                            state.getLimbSwingAmount(),
-                            armed())
-                        .clip())));
+                crawl.play(
+                    state,
+                    this,
+                    false,
+                    false,
+                    () ->
+                        HunterPose.of(
+                                handSwinging,
+                                dataTracker.get(TRADING),
+                                isSprinting() || isAttacking(),
+                                state.getLimbSwingAmount(),
+                                armed())
+                            .clip())));
     controllers.add(
         new AnimationController<>(
             this,
@@ -615,14 +623,25 @@ public class GuildMasterEntity extends MerchantEntity
             ANIMATION_BLEND_TICKS,
             state ->
                 shown.play(
-                    state, dataTracker.get(SWEARING) ? HunterAction.RAISE_CRUCIFIX : action())));
+                    state,
+                    crawl.showing()
+                        ? HunterAction.NONE
+                        : dataTracker.get(SWEARING) ? HunterAction.RAISE_CRUCIFIX : action())));
     controllers.add(
         new AnimationController<>(
             this,
             "power",
             ANIMATION_BLEND_TICKS,
             state ->
-                shownPower.play(state, dataTracker.get(POWER_SEQUENCE), dataTracker.get(POWER))));
+                crawl.showing()
+                    ? PlayState.STOP
+                    : shownPower.play(
+                        state, dataTracker.get(POWER_SEQUENCE), dataTracker.get(POWER))));
+  }
+
+  @Override
+  public boolean holdsHead() {
+    return crawl.showing();
   }
 
   @Override
