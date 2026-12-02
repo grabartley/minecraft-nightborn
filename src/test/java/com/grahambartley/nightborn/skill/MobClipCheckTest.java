@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.mob.look.RigClipFiles;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
@@ -139,7 +140,8 @@ class MobClipCheckTest {
         Arguments.of(
             "a branch naming a rig with no clips",
             skill("ghoul", power("", "hiss")),
-            List.of("nightborn:skill plays on the nightborn:ghoul rig, which has no clips")),
+            List.of(
+                "nightborn:skill plays on the nightborn:ghoul rig, which has no animation file")),
         Arguments.of(
             "a branch naming no rig, which the server reports instead",
             skill("bare", power("", "hiss")),

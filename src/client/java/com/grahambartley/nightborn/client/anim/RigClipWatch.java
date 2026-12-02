@@ -1,8 +1,8 @@
 package com.grahambartley.nightborn.client.anim;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.mob.look.RigClipFiles;
 import com.grahambartley.nightborn.skill.MobClipCheck;
-import com.grahambartley.nightborn.skill.RigClipFiles;
 import com.grahambartley.nightborn.skill.Skills;
 import java.util.Map;
 import java.util.Optional;

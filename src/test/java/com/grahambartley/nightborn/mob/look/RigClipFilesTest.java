@@ -1,4 +1,4 @@
-package com.grahambartley.nightborn.skill;
+package com.grahambartley.nightborn.mob.look;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -31,10 +31,10 @@ class RigClipFilesTest {
         "nightborn:vampire_eldest|vampire_eldest vampire",
         "nightborn:restless_dead|restless_dead"
       })
-  void aRigReadsItsOwnFileThenAnyFileItFallsBackTo(final String rig, final String files) {
+  void aRigUsesItsOwnFileThenAnyFileItFallsBackTo(final String rig, final String files) {
     assertEquals(
         Stream.of(files.split(" ")).map(RigClipFilesTest::file).toList(),
-        RigClipFiles.read(Identifier.of(rig)));
+        RigClipFiles.files(Identifier.of(rig)));
   }
 
   @ParameterizedTest(name = "{0}")

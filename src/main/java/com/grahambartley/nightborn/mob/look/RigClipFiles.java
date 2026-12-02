@@ -1,6 +1,5 @@
-package com.grahambartley.nightborn.skill;
+package com.grahambartley.nightborn.mob.look;
 
-import com.grahambartley.nightborn.mob.look.VampireRig;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -18,7 +17,7 @@ public final class RigClipFiles {
         rig.getNamespace(), "animations/entity/" + rig.getPath() + ".animation.json");
   }
 
-  public static List<Identifier> read(final Identifier rig) {
+  public static List<Identifier> files(final Identifier rig) {
     final Identifier own = file(rig);
     return Arrays.stream(VampireRig.values())
         .filter(worn -> worn.clips().equals(own))
@@ -29,7 +28,7 @@ public final class RigClipFiles {
 
   public static Optional<Set<String>> clips(
       final Identifier rig, final Function<Identifier, Optional<Set<String>>> loaded) {
-    final List<Identifier> files = read(rig);
+    final List<Identifier> files = files(rig);
     final Optional<Set<String>> own = loaded.apply(files.getFirst());
     if (own.isEmpty()) {
       return Optional.empty();

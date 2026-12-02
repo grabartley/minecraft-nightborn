@@ -35,7 +35,8 @@ public final class MobClipCheck {
       for (final Identifier rig : branch.rigs()) {
         final Optional<Set<String>> clips = rigClips.apply(rig);
         if (clips.isEmpty()) {
-          problems.add(entry.getKey() + " plays on the " + rig + " rig, which has no clips");
+          problems.add(
+              entry.getKey() + " plays on the " + rig + " rig, which has no animation file");
           continue;
         }
         played.stream()
