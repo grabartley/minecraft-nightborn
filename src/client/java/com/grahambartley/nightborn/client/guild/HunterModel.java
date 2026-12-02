@@ -33,7 +33,7 @@ public class HunterModel<T extends LivingEntity & GeoEntity & HunterLooking> ext
   public void setCustomAnimations(
       final T hunter, final long instanceId, final AnimationState<T> animationState) {
     final GeoBone head = getAnimationProcessor().getBone(HEAD);
-    if (head == null) {
+    if (head == null || hunter.holdsHead()) {
       return;
     }
     HeadLook.apply(head, animationState.getData(DataTickets.ENTITY_MODEL_DATA));

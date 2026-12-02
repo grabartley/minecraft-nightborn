@@ -6,7 +6,6 @@ import com.grahambartley.nightborn.guild.build.HunterSkills;
 import com.grahambartley.nightborn.guild.party.HunterParty;
 import com.grahambartley.nightborn.guild.party.PartyLeader;
 import com.grahambartley.nightborn.mob.MobSounds;
-import com.grahambartley.nightborn.mob.ShownAction;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.mob.combat.PowerCasting;
@@ -71,7 +70,6 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class GuildMasterEntity extends MerchantEntity
@@ -89,7 +87,6 @@ public class GuildMasterEntity extends MerchantEntity
   static final String LAST_RESTOCK = "LastRestock";
   static final String OFFER_RANKS = "OfferRanks";
   static final int HEAD_SHAKE_TICKS = 40;
-  static final int ANIMATION_BLEND_TICKS = 4;
   static final int TENT_REACH = 3;
   static final float LOOK_TURN = 30.0F;
   static final String PARTY_KEY = "Party";
@@ -118,8 +115,7 @@ public class GuildMasterEntity extends MerchantEntity
   private final WornLook worn = new WornLook();
   private final HunterTactics<GuildMasterEntity> tactics = new HunterTactics<>(this);
   private final MobFighting fighting = new MobFighting(PowerCasting.underTell(), tactics);
-  private final ShownHunterAction shown = new ShownHunterAction();
-  private final ShownAction shownPower = new ShownAction();
+  private final HunterAnimator animator = new HunterAnimator();
   private final StallWatch stall = new StallWatch();
   private WanderAroundFarGoal wander;
   private String kitId = "";
@@ -594,35 +590,20 @@ public class GuildMasterEntity extends MerchantEntity
 
   @Override
   public void registerControllers(final AnimatableManager.ControllerRegistrar controllers) {
-    controllers.add(
-        new AnimationController<>(
-            this,
-            "pose",
-            ANIMATION_BLEND_TICKS,
-            state ->
-                state.setAndContinue(
-                    HunterPose.of(
-                            handSwinging,
-                            dataTracker.get(TRADING),
-                            isSprinting() || isAttacking(),
-                            state.getLimbSwingAmount(),
-                            armed())
-                        .clip())));
-    controllers.add(
-        new AnimationController<>(
-            this,
-            "action",
-            ANIMATION_BLEND_TICKS,
-            state ->
-                shown.play(
-                    state, dataTracker.get(SWEARING) ? HunterAction.RAISE_CRUCIFIX : action())));
-    controllers.add(
-        new AnimationController<>(
-            this,
-            "power",
-            ANIMATION_BLEND_TICKS,
-            state ->
-                shownPower.play(state, dataTracker.get(POWER_SEQUENCE), dataTracker.get(POWER))));
+    animator.register(
+        this,
+        controllers,
+        new HunterAnimator.Cues(
+            () -> dataTracker.get(TRADING),
+            this::armed,
+            () -> dataTracker.get(SWEARING) ? HunterAction.RAISE_CRUCIFIX : action(),
+            () -> dataTracker.get(POWER_SEQUENCE),
+            () -> dataTracker.get(POWER)));
+  }
+
+  @Override
+  public boolean holdsHead() {
+    return animator.holdsHead();
   }
 
   @Override

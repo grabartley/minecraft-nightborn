@@ -17,6 +17,10 @@ public interface HunterLooking extends Figure {
     return HunterRig.ANIMATION;
   }
 
+  default boolean holdsHead() {
+    return false;
+  }
+
   default boolean fallsOnDeath() {
     return true;
   }

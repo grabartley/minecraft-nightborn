@@ -29,6 +29,7 @@ public final class VampireAnimator {
 
   private final EndingEdge landingEdge = new EndingEdge();
   private final EndingEdge risingEdge = new EndingEdge();
+  private final CrawlAnimator crawl = new CrawlAnimator();
   private final ShownAction shownAction = new ShownAction();
   private final LevitationGait levitationGait = new LevitationGait();
   private VampirePose shownPose = VampirePose.IDLE;
@@ -63,6 +64,12 @@ public final class VampireAnimator {
                   levitating,
                   vampire.isSprinting(),
                   LevitationGait.horizontalSpeed(vampire));
+              final Optional<CrawlClip> crawlClip =
+                  crawl.pick(
+                      CrawlAnimator.Body.of(vampire),
+                      state.getLimbSwingAmount(),
+                      vampire.handSwinging,
+                      visible.feeding());
               final VampirePose pose =
                   VampirePose.of(
                       new VampirePose.Cue(
@@ -71,6 +78,7 @@ public final class VampireAnimator {
                           downed,
                           risingEdge.ending(),
                           !vampire.isAlive(),
+                          crawlClip.isPresent(),
                           levitating ? Optional.of(levitationGait.pose()) : Optional.empty(),
                           landingEdge.ending(),
                           state.getLimbSwingAmount(),
@@ -90,9 +98,12 @@ public final class VampireAnimator {
                       : pose;
               final PlayState play =
                   state.setAndContinue(
-                      vampire
-                          .poseClip(shownPose)
-                          .orElseGet(() -> StageClips.clip(shownPose, vampire.stage().look())));
+                      pose == VampirePose.CRAWL
+                          ? crawlClip.get().clip()
+                          : vampire
+                              .poseClip(shownPose)
+                              .orElseGet(() -> StageClips.clip(shownPose, vampire.stage().look())));
+              crawl.shown(pose == VampirePose.CRAWL, state.getController().hasAnimationFinished());
               landingEdge.shown(
                   pose == VampirePose.LAND,
                   pose == VampirePose.LAND && state.getController().hasAnimationFinished());
