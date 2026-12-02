@@ -1,8 +1,6 @@
 package com.grahambartley.nightborn.dismember;
 
-import net.minecraft.util.math.Vec3d;
-
-public record LimbLanding(Vec3d from, long landsAt) {
+public record LimbLanding(long landsAt) {
 
   public enum Step {
     WAIT,
@@ -11,11 +9,11 @@ public record LimbLanding(Vec3d from, long landsAt) {
     DROP
   }
 
-  public Step step(final boolean here, final Vec3d at, final boolean hurt, final long now) {
+  public Step step(final boolean here, final boolean broken, final long now) {
     if (!here) {
       return Step.DROP;
     }
-    if (StillHold.broken(from, at, hurt)) {
+    if (broken) {
       return Step.CUT_SHORT;
     }
     return now >= landsAt ? Step.LAND : Step.WAIT;

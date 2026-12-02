@@ -1,19 +1,19 @@
 package com.grahambartley.nightborn.dismember;
 
-import com.grahambartley.nightborn.network.PlayerCues;
-import com.grahambartley.nightborn.skill.PowerShow;
+import com.grahambartley.nightborn.skill.ClipShow;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.server.network.ServerPlayerEntity;
 
 public final class LimbMoments {
 
-  private record Pending(LimbLanding landing, Runnable land) {}
+  private record Pending(
+      StillHold hold, LimbLanding landing, Optional<LivingEntity> fitter, Runnable land) {}
 
   private static final Map<LivingEntity, Pending> PENDING = new IdentityHashMap<>();
 
@@ -30,49 +30,71 @@ public final class LimbMoments {
 
   public static void begin(
       final LivingEntity entity, final LimbClip clip, final BodyPart part, final Runnable land) {
+    begin(entity, Optional.empty(), clip, part, land);
+  }
+
+  public static void beginFitted(
+      final LivingEntity entity,
+      final LivingEntity fitter,
+      final BodyPart part,
+      final Runnable land) {
+    begin(entity, Optional.of(fitter), LimbClip.fitting(true), part, land);
+  }
+
+  private static void begin(
+      final LivingEntity entity,
+      final Optional<LivingEntity> fitter,
+      final LimbClip clip,
+      final BodyPart part,
+      final Runnable land) {
     if (busy(entity)) {
       return;
     }
     final long wait =
         SilverLimbData.terms(entity.getWorld().getRegistryManager()).landTick(clip.timing(part));
-    if (entity instanceof MobEntity mob) {
-      mob.getNavigation().stop();
-    }
-    show(entity, clip.clip(part));
+    halt(entity);
+    ClipShow.show(entity, clip.clip(part));
+    fitter.ifPresent(
+        other -> {
+          halt(other);
+          ClipShow.show(other, LimbClip.FIT_OTHER.clip(part));
+        });
     PENDING.put(
         entity,
-        new Pending(new LimbLanding(entity.getPos(), entity.getWorld().getTime() + wait), land));
+        new Pending(
+            new StillHold(entity.getPos(), entity.hurtTime),
+            new LimbLanding(entity.getWorld().getTime() + wait),
+            fitter,
+            land));
   }
 
-  public static void show(final LivingEntity entity, final String clip) {
-    if (entity instanceof ServerPlayerEntity player) {
-      PlayerCues.power(player, clip);
-    } else if (entity instanceof PowerShow show) {
-      show.showPower(clip);
+  private static void halt(final LivingEntity entity) {
+    if (entity instanceof MobEntity mob) {
+      mob.getNavigation().stop();
     }
   }
 
   private static void tick() {
     for (final Map.Entry<LivingEntity, Pending> entry : List.copyOf(PENDING.entrySet())) {
       final LivingEntity entity = entry.getKey();
+      final Pending pending = entry.getValue();
       final LimbLanding.Step step =
-          entry
-              .getValue()
+          pending
               .landing()
               .step(
                   entity.isAlive() && !entity.isRemoved(),
-                  entity.getPos(),
-                  entity.hurtTime > 0,
+                  pending.hold().broken(entity.getPos(), entity.hurtTime),
                   entity.getWorld().getTime());
       if (step == LimbLanding.Step.WAIT) {
         continue;
       }
       PENDING.remove(entity);
       if (step != LimbLanding.Step.DROP) {
-        entry.getValue().land().run();
+        pending.land().run();
       }
       if (step != LimbLanding.Step.LAND) {
-        show(entity, "");
+        ClipShow.stop(entity);
+        pending.fitter().ifPresent(ClipShow::stop);
       }
     }
   }

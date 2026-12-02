@@ -6,9 +6,17 @@ public final class StillHold {
 
   public static final double REACH = 0.5;
 
-  private StillHold() {}
+  private final Vec3d from;
+  private int hurtTime;
 
-  public static boolean broken(final Vec3d from, final Vec3d at, final boolean hurt) {
-    return hurt || from.squaredDistanceTo(at) > REACH * REACH;
+  public StillHold(final Vec3d from, final int hurtTime) {
+    this.from = from;
+    this.hurtTime = hurtTime;
+  }
+
+  public boolean broken(final Vec3d at, final int hurtNow) {
+    final boolean struck = hurtNow > hurtTime;
+    hurtTime = hurtNow;
+    return struck || from.squaredDistanceTo(at) > REACH * REACH;
   }
 }

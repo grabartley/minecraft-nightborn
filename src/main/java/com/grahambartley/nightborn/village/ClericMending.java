@@ -3,9 +3,10 @@ package com.grahambartley.nightborn.village;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.Handedness;
+import com.grahambartley.nightborn.dismember.LimbMoments;
 import com.grahambartley.nightborn.dismember.SilverFit;
 import com.grahambartley.nightborn.dismember.StillHold;
-import com.grahambartley.nightborn.network.PlayerCues;
+import com.grahambartley.nightborn.skill.ClipShow;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,7 +31,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.VillagerProfession;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -46,7 +46,7 @@ public final class ClericMending {
   static final int PARTICLE_EVERY = 4;
 
   private static final List<MendingRite> RITES = new ArrayList<>();
-  private static final Map<UUID, Vec3d> KNEELING = new HashMap<>();
+  private static final Map<UUID, StillHold> KNEELING = new HashMap<>();
 
   private ClericMending() {}
 
@@ -76,7 +76,8 @@ public final class ClericMending {
         !cleric.isBaby() && cleric.getVillagerData().getProfession() == VillagerProfession.CLERIC,
         player.getStackInHand(hand).isOf(Items.GOLDEN_APPLE),
         Vampires.isVampire(player),
-        RITES.stream().anyMatch(rite -> rite.player().equals(player.getUuid())),
+        LimbMoments.busy(player)
+            || RITES.stream().anyMatch(rite -> rite.player().equals(player.getUuid())),
         part.isPresent(),
         !Dismemberment.state(player).replacedParts().isEmpty())) {
       case PASS -> ActionResult.PASS;
@@ -100,8 +101,8 @@ public final class ClericMending {
             SoundCategory.NEUTRAL);
         player.sendMessage(Text.translatable(BEGUN), true);
         if (player instanceof ServerPlayerEntity kneeler) {
-          KNEELING.put(kneeler.getUuid(), kneeler.getPos());
-          PlayerCues.power(kneeler, MendingRite.KNEEL);
+          KNEELING.put(kneeler.getUuid(), new StillHold(kneeler.getPos(), kneeler.hurtTime));
+          ClipShow.show(kneeler, MendingRite.KNEEL);
         }
         yield ActionResult.SUCCESS;
       }
@@ -128,23 +129,24 @@ public final class ClericMending {
                 && (player.isInCreativeMode()
                     || player.getInventory().count(Items.GOLDEN_APPLE) > 0),
             world == null ? 0L : world.getTime());
-    final Vec3d knelt =
-        step == MendingRite.Step.PRAY
-            ? KNEELING.get(rite.player())
-            : KNEELING.remove(rite.player());
     return switch (step) {
-      case DROP -> true;
+      case DROP -> {
+        KNEELING.remove(rite.player());
+        yield true;
+      }
       case PRAY -> {
-        if (knelt != null && StillHold.broken(knelt, player.getPos(), player.hurtTime > 0)) {
+        final StillHold hold = KNEELING.get(rite.player());
+        if (hold != null && LimbMoments.busy(player)) {
           KNEELING.remove(rite.player());
-          PlayerCues.stopPower(player);
+        } else if (hold != null && hold.broken(player.getPos(), player.hurtTime)) {
+          stand(player);
         }
         pray(world, player, cleric);
         yield false;
       }
       case MEND -> {
-        if (knelt != null) {
-          PlayerCues.power(player, MendingRite.RISE);
+        if (KNEELING.remove(rite.player()) != null) {
+          ClipShow.show(player, MendingRite.RISE);
         }
         if (!player.isInCreativeMode()) {
           player
@@ -161,21 +163,21 @@ public final class ClericMending {
         yield true;
       }
       case NO_APPLE -> {
-        stand(player, knelt);
+        stand(player);
         player.sendMessage(Text.translatable(NO_APPLE), true);
         yield true;
       }
       case BREAK -> {
-        stand(player, knelt);
+        stand(player);
         player.sendMessage(Text.translatable(BROKEN), true);
         yield true;
       }
     };
   }
 
-  private static void stand(final ServerPlayerEntity player, @Nullable final Vec3d knelt) {
-    if (knelt != null) {
-      PlayerCues.stopPower(player);
+  private static void stand(final ServerPlayerEntity player) {
+    if (KNEELING.remove(player.getUuid()) != null) {
+      ClipShow.stop(player);
     }
   }
 

@@ -18,8 +18,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class LimbClipTest {
 
-  private static final Path PLAYER_CLIPS =
-      Path.of("src/client/resources/assets/nightborn/animations/entity/player.animation.json");
+  private static final Path TERMS =
+      Path.of("src/main/resources/data/nightborn/nightborn/silver_limb/silver_limb.json");
   private static final double TICKS_PER_SECOND = 20.0;
 
   @ParameterizedTest(name = "{0} {1}: {2}, timed as {3}")
@@ -71,22 +71,31 @@ class LimbClipTest {
   }
 
   static Stream<Arguments> landings() {
-    return Stream.of(LimbClip.FIT, LimbClip.TAKE_OFF, LimbClip.FITTED)
-        .flatMap(clip -> BodyPart.limbs().stream().map(part -> Arguments.of(clip, part)));
+    return Stream.of(
+            Arguments.of("player", LimbClip.FIT),
+            Arguments.of("player", LimbClip.TAKE_OFF),
+            Arguments.of("player", LimbClip.FITTED),
+            Arguments.of("hunter", LimbClip.FIT))
+        .flatMap(
+            rig ->
+                BodyPart.limbs().stream()
+                    .map(part -> Arguments.of(rig.get()[0], rig.get()[1], part)));
   }
 
-  @ParameterizedTest(name = "{0} {1}")
+  @ParameterizedTest(name = "{0} rig: {1} {2}")
   @MethodSource("landings")
-  @DisplayName("each limb lands part way through its clip, never on the first frame or after it")
-  void landsInsideTheClip(final LimbClip clip, final BodyPart part) throws IOException {
-    final JsonObject clips =
-        JsonParser.parseString(Files.readString(PLAYER_CLIPS))
+  @DisplayName("each limb lands part way through its clip, on the tick the shipped data gives")
+  void landsInsideTheClip(final String rig, final LimbClip clip, final BodyPart part)
+      throws IOException {
+    final JsonObject ticks =
+        JsonParser.parseString(Files.readString(TERMS))
             .getAsJsonObject()
-            .getAsJsonObject("animations");
-    final double seconds =
-        clips.getAsJsonObject(clip.clip(part)).get("animation_length").getAsDouble();
-    final int tick = SilverLimbTerms.DEFAULT.landTick(clip.timing(part));
+            .getAsJsonObject("land_ticks");
+    assertTrue(ticks.has(clip.timing(part)), clip.timing(part) + " has a tick in the data");
+    final int tick = ticks.get(clip.timing(part)).getAsInt();
     assertTrue(tick > 0, "lands after the first frame");
-    assertTrue(tick < seconds * TICKS_PER_SECOND, "lands before the clip ends");
+    assertTrue(
+        tick < ShippedClips.seconds(rig, clip.clip(part)) * TICKS_PER_SECOND,
+        "lands before the clip ends");
   }
 }

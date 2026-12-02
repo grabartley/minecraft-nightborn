@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.Nightborn;
-import com.grahambartley.nightborn.dismember.LimbClip;
 import com.grahambartley.nightborn.dismember.LimbKind;
 import com.grahambartley.nightborn.dismember.LimbMoments;
 import com.grahambartley.nightborn.dismember.SilverLimbData;
@@ -73,11 +72,8 @@ public final class GuildLimbOrder implements WheelAction<GuildMasterEntity> {
               .filter(part -> !LimbMoments.busy(player))
               .ifPresent(
                   part -> {
-                    master.getNavigation().stop();
                     master.getLookControl().lookAt(player);
-                    LimbMoments.show(master, LimbClip.FIT_OTHER.clip(part));
-                    LimbMoments.begin(
-                        player, LimbClip.fitting(true), part, () -> seat(player, kind, price));
+                    LimbMoments.beginFitted(player, master, part, () -> seat(player, kind, price));
                   });
     }
   }

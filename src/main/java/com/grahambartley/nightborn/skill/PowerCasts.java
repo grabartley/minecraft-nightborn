@@ -14,7 +14,6 @@ import com.grahambartley.nightborn.mind.Dreads;
 import com.grahambartley.nightborn.mind.Gazes;
 import com.grahambartley.nightborn.mind.Glamour;
 import com.grahambartley.nightborn.mind.MassGaze;
-import com.grahambartley.nightborn.network.PlayerCues;
 import com.grahambartley.nightborn.occult.Circles;
 import com.grahambartley.nightborn.occult.FogClouds;
 import com.grahambartley.nightborn.occult.GhostlyFamiliars;
@@ -95,17 +94,9 @@ final class PowerCasts {
       power.track().ifPresent(track -> Tracking.start(player, track));
     }
     if (showsClip) {
-      power.clip().ifPresent(clip -> show(caster, clip));
+      power.clip().ifPresent(clip -> ClipShow.show(caster, clip));
     }
     power.sound().ifPresent(sound -> sound.play(caster));
-  }
-
-  private static void show(final LivingEntity caster, final String clip) {
-    if (caster instanceof ServerPlayerEntity player) {
-      PlayerCues.power(player, clip);
-    } else if (caster instanceof PowerShow show) {
-      show.showPower(clip);
-    }
   }
 
   private static void moves(
