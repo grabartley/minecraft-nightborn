@@ -46,8 +46,8 @@ public final class CrawlRules {
         .withEyeHeight(height * EYE_HEIGHT / HEIGHT);
   }
 
-  public static float deathRoll(final boolean lowWhenDying, final float roll) {
-    return lowWhenDying ? 0.0F : roll;
+  public static boolean diesLow(final boolean crawls, final boolean riding) {
+    return crawls && !riding;
   }
 
   public static boolean mayRide(final boolean crawls, final boolean livingMount) {

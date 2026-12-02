@@ -64,9 +64,9 @@ public class VampireRenderer extends GeoEntityRenderer<VampireEntity> implements
 
   @Override
   protected float getDeathMaxRotation(final VampireEntity vampire) {
-    return Crawling.deathRoll(
-        vampire,
-        StakedFall.deathRoll(StakedFall.staked(vampire), super.getDeathMaxRotation(vampire)));
+    return StakedFall.deathRoll(
+        StakedFall.staked(vampire) || Crawling.diesLow(vampire),
+        super.getDeathMaxRotation(vampire));
   }
 
   @Override

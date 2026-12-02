@@ -13,20 +13,27 @@ class CrawlAnimatorTest {
 
   private static final Map<Character, CrawlAnimator.Body> BODIES =
       Map.of(
-          'S',
-              new CrawlAnimator.Body(
-                  false, true, true, false, false, false, 0.0F, true, true, true),
-          'C',
-              new CrawlAnimator.Body(true, false, true, false, true, false, 0.0F, true, true, true),
-          'D',
-              new CrawlAnimator.Body(
-                  false, false, false, false, true, false, 0.0F, true, true, true),
-          'B', new CrawlAnimator.Body(false, true, true, true, true, false, 0.0F, true, true, true),
-          'L',
-              new CrawlAnimator.Body(
-                  true, false, true, false, true, false, 0.0F, false, true, true),
-          'H',
-              new CrawlAnimator.Body(true, false, true, false, true, true, 0.0F, true, true, true));
+          'S', body(false, true, true, false, false, false, false, true),
+          'C', body(true, false, true, false, true, false, false, true),
+          'D', body(false, false, false, false, true, false, false, true),
+          'B', body(false, true, true, true, false, false, false, true),
+          'L', body(true, false, true, false, true, false, false, false),
+          'H', body(true, false, true, false, true, false, true, true),
+          'R', body(false, true, true, false, true, true, false, true),
+          'E', body(false, false, false, false, true, true, false, true));
+
+  private static CrawlAnimator.Body body(
+      final boolean crawling,
+      final boolean standing,
+      final boolean alive,
+      final boolean aloft,
+      final boolean crawls,
+      final boolean riding,
+      final boolean hurt,
+      final boolean rightArm) {
+    return new CrawlAnimator.Body(
+        crawling, standing, alive, aloft, crawls, riding, hurt, 0.0F, rightArm, true, true);
+  }
 
   @ParameterizedTest(name = "{0}: {1}")
   @CsvSource({
@@ -43,7 +50,9 @@ class CrawlAnimatorTest {
     "a body with only its left arm strikes with it, L V Lx L, IDLE_LEFT_ARM STRIKE_LEFT STRIKE_LEFT"
         + " IDLE_LEFT_ARM",
     "a flinch does not swallow a strike thrown while it plays, C H X H Hx C, IDLE HURT STRIKE_RIGHT"
-        + " STRIKE_RIGHT STRIKE_RIGHT IDLE"
+        + " STRIKE_RIGHT STRIKE_RIGHT IDLE",
+    "sitting down and getting off neither rises nor falls again, C R R C, IDLE - - IDLE",
+    "dying in a seat is not dying on the ground, C R E, IDLE - -"
   })
   @DisplayName(
       "the crawl follows the synced pose and body: a fall when crawling starts, a rise only once"

@@ -29,7 +29,8 @@ public final class CrawlAnimator {
       boolean standing,
       boolean alive,
       boolean aloft,
-      boolean legless,
+      boolean crawls,
+      boolean riding,
       boolean hurt,
       float turn,
       boolean rightArm,
@@ -43,7 +44,8 @@ public final class CrawlAnimator {
           entity.getPose() == EntityPose.STANDING,
           entity.isAlive(),
           LimbPenalties.aloft(entity),
-          CrawlRules.legless(body),
+          CrawlRules.crawls(body, LimbPenalties.aloft(entity)),
+          entity.hasVehicle(),
           entity.hurtTime > 0,
           MathHelper.wrapDegrees(entity.bodyYaw - entity.prevBodyYaw),
           !body.missing(BodyPart.RIGHT_ARM),
@@ -55,16 +57,17 @@ public final class CrawlAnimator {
 
   public Optional<CrawlClip> pick(
       final Body body, final float limbSwing, final boolean swinging, final boolean feeding) {
-    fall.started(body.crawling());
-    rise.ended(body.crawling());
+    final boolean low = body.crawling() || body.crawls() && body.riding();
+    fall.started(low);
+    rise.ended(low);
     strike.started(swinging);
     picked =
         CrawlClip.of(
             new CrawlClip.Cue(
                 body.crawling(),
                 fall.starting(),
-                rise.ending() && body.standing() && body.alive() && !body.aloft(),
-                !body.alive() && body.legless() && !body.aloft(),
+                rise.ending() && body.standing() && body.alive() && !body.aloft() && !body.riding(),
+                !body.alive() && CrawlRules.diesLow(body.crawls(), body.riding()),
                 body.hurt(),
                 strike.starting(),
                 feeding,

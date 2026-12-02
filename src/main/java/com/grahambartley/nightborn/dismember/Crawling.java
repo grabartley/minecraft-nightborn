@@ -44,9 +44,8 @@ public final class Crawling {
         : dimensions;
   }
 
-  public static float deathRoll(final LivingEntity entity, final float roll) {
-    return CrawlRules.deathRoll(
-        CrawlRules.crawls(Dismemberment.state(entity), LimbPenalties.aloft(entity)), roll);
+  public static boolean diesLow(final LivingEntity entity) {
+    return CrawlRules.diesLow(crawls(entity), entity.hasVehicle());
   }
 
   public static boolean mayRide(final LivingEntity rider, final Entity vehicle) {
