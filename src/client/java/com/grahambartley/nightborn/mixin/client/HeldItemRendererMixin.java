@@ -4,6 +4,8 @@ import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.client.anim.FirstPersonSway;
 import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.client.anim.ThrustState;
+import com.grahambartley.nightborn.client.wound.FirstPersonArm;
+import com.grahambartley.nightborn.client.wound.WoundedRigs;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.gear.GearTags;
@@ -19,6 +21,7 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.RotationAxis;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -63,9 +66,17 @@ abstract class HeldItemRendererMixin {
       final CallbackInfo ci) {
     final Arm arm =
         hand == Hand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
-    if (Dismemberment.missing(player, BodyPart.arm(arm))) {
-      ci.cancel();
+    final BodyPart part = BodyPart.arm(arm);
+    if (!Dismemberment.missing(player, part)) {
+      return;
     }
+    if (FirstPersonArm.showsRegrowing(
+        WoundedRigs.regrowing(player), part, player.isInvisible(), player.isUsingSpyglass())) {
+      matrices.push();
+      renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, arm);
+      matrices.pop();
+    }
+    ci.cancel();
   }
 
   @Inject(
@@ -123,18 +134,14 @@ abstract class HeldItemRendererMixin {
     }
   }
 
-  @Inject(method = "renderArmHoldingItem", at = @At("HEAD"), cancellable = true)
-  private void nightborn$noLostHand(
+  @Shadow
+  private void renderArmHoldingItem(
       final MatrixStack matrices,
       final VertexConsumerProvider vertexConsumers,
       final int light,
       final float equipProgress,
       final float swingProgress,
-      final Arm arm,
-      final CallbackInfo ci) {
-    final ClientPlayerEntity player = MinecraftClient.getInstance().player;
-    if (player != null && Dismemberment.missing(player, BodyPart.arm(arm))) {
-      ci.cancel();
-    }
+      final Arm arm) {
+    throw new AssertionError();
   }
 }
