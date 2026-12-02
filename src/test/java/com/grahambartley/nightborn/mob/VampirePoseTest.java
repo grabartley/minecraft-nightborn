@@ -79,6 +79,7 @@ class VampirePoseTest {
                 downed,
                 rising,
                 dying,
+                false,
                 Optional.ofNullable(levitation),
                 landing,
                 swing,
@@ -86,6 +87,46 @@ class VampirePoseTest {
                 reading,
                 false)));
     assertEquals(animation, pose.animation());
+  }
+
+  @ParameterizedTest(name = "coffin {0}, downed {1}, rising {2}, levitating {3}, swing {4}: {5}")
+  @CsvSource({
+    ", false, false, false, 0.0, CRAWL",
+    ", false, false, false, 0.9, CRAWL",
+    ", false, false, true, 0.0, CRAWL",
+    "COFFIN_SLEEP, false, false, false, 0.0, COFFIN_SLEEP",
+    ", true, false, false, 0.0, DOWNED",
+    ", false, true, false, 0.0, CRAWL"
+  })
+  @DisplayName(
+      "a vampire with no legs lies in its crawl over standing, walking, floating and getting up"
+          + " from downed, but a coffin or lying downed still wins, and the crawl holds its arms and"
+          + " head")
+  void crawl(
+      final VampirePose coffin,
+      final boolean downed,
+      final boolean rising,
+      final boolean levitating,
+      final float swing,
+      final VampirePose pose) {
+    assertEquals(
+        pose,
+        VampirePose.of(
+            new VampirePose.Cue(
+                Optional.ofNullable(coffin),
+                false,
+                downed,
+                rising,
+                false,
+                true,
+                levitating ? Optional.of(VampirePose.LEVITATE) : Optional.empty(),
+                false,
+                swing,
+                false,
+                false,
+                false)));
+    assertTrue(VampirePose.CRAWL.holdsHead());
+    assertEquals(false, VampirePose.CRAWL.allowsActions());
   }
 
   @ParameterizedTest(
@@ -128,6 +169,7 @@ class VampirePoseTest {
                 downed,
                 false,
                 dying,
+                false,
                 levitating ? Optional.of(VampirePose.LEVITATE) : Optional.empty(),
                 false,
                 swing,

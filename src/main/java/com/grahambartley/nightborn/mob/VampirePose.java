@@ -31,6 +31,7 @@ public enum VampirePose {
   DRAIN("drain", Play.ONCE, Hold.ARMS_AND_HEAD),
   FINISHER_BITE("finisher_bite", Play.ONCE, Hold.ARMS_AND_HEAD),
   RISE("rise", Play.ONCE, Hold.ARMS_AND_HEAD),
+  CRAWL("crawl_idle", Play.LOOP, Hold.ARMS_AND_HEAD),
   SMALL_FLINCH("idle_look", Play.ONCE, Hold.NOTHING, Gesture.YIELDING),
   RECOIL_GARLIC("recoil_garlic", Play.ONCE, Hold.HEAD, Gesture.YIELDING),
   RECOIL_CRUCIFIX("recoil_crucifix", Play.ONCE, Hold.HEAD, Gesture.YIELDING),
@@ -78,6 +79,7 @@ public enum VampirePose {
       boolean downed,
       boolean rising,
       boolean dying,
+      boolean crawling,
       Optional<VampirePose> levitation,
       boolean landing,
       float limbSwing,
@@ -126,6 +128,9 @@ public enum VampirePose {
     }
     if (cue.downed()) {
       return DOWNED;
+    }
+    if (cue.crawling()) {
+      return CRAWL;
     }
     if (cue.rising() && !cue.dying()) {
       return RISE;

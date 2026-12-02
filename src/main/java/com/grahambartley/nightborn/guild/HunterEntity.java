@@ -12,8 +12,6 @@ import com.grahambartley.nightborn.guild.raiding.RaidConduct;
 import com.grahambartley.nightborn.guild.raiding.RaidDoorGoal;
 import com.grahambartley.nightborn.guild.raiding.RaidOrders;
 import com.grahambartley.nightborn.mob.MobSounds;
-import com.grahambartley.nightborn.mob.ShownAction;
-import com.grahambartley.nightborn.mob.StrikeHold;
 import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.combat.JoinedMoves;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
@@ -71,7 +69,6 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class HunterEntity extends PathAwareEntity
@@ -116,15 +113,13 @@ public class HunterEntity extends PathAwareEntity
 
   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
   private final HunterTactics<HunterEntity> tactics = new HunterTactics<>(this);
-  private final StrikeHold strike = new StrikeHold(HunterPose.STRIKE_TICKS);
   private final MobFighting fighting =
       new MobFighting(new PowerCasting(), new JoinedMoves(tactics, this::extraMoves));
   private final WornLook worn = new WornLook();
-  private final ShownAction shownPower = new ShownAction();
   private final HunterBuildTicker building = new HunterBuildTicker();
   private String kitId = "";
   private HunterKit kit;
-  private final ShownHunterAction shown = new ShownHunterAction();
+  private final HunterAnimator animator = new HunterAnimator();
   private final StallWatch stall = new StallWatch();
   private WanderAroundFarGoal wander;
   private final HunterWares wares = new HunterWares(this);
@@ -302,7 +297,7 @@ public class HunterEntity extends PathAwareEntity
   @Override
   public void tickMovement() {
     tickHandSwing();
-    strike.tick(handSwinging, handSwingTicks);
+    animator.tickStrike(handSwinging, handSwingTicks);
     super.tickMovement();
   }
 
@@ -584,30 +579,20 @@ public class HunterEntity extends PathAwareEntity
 
   @Override
   public void registerControllers(final AnimatableManager.ControllerRegistrar controllers) {
-    controllers.add(
-        new AnimationController<>(
-            this,
-            "pose",
-            ANIMATION_BLEND_TICKS,
-            state ->
-                state.setAndContinue(
-                    HunterPose.of(
-                            strike.striking(),
-                            false,
-                            isSprinting() || isAttacking(),
-                            state.getLimbSwingAmount(),
-                            armed())
-                        .clip())));
-    controllers.add(
-        new AnimationController<>(
-            this, "action", ANIMATION_BLEND_TICKS, state -> shown.play(state, action())));
-    controllers.add(
-        new AnimationController<>(
-            this,
-            "power",
-            ANIMATION_BLEND_TICKS,
-            state ->
-                shownPower.play(state, dataTracker.get(POWER_SEQUENCE), dataTracker.get(POWER))));
+    animator.register(
+        this,
+        controllers,
+        new HunterAnimator.Cues(
+            () -> false,
+            this::armed,
+            this::action,
+            () -> dataTracker.get(POWER_SEQUENCE),
+            () -> dataTracker.get(POWER)));
+  }
+
+  @Override
+  public boolean holdsHead() {
+    return animator.holdsHead();
   }
 
   @Override

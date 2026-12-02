@@ -98,4 +98,16 @@ class CrawlRulesTest {
   void mayRide(final boolean crawls, final boolean living, final boolean rides) {
     assertEquals(rides, CrawlRules.mayRide(crawls, living));
   }
+
+  @ParameterizedTest(name = "crawls {0}, riding {1}: dies low {2}")
+  @CsvSource({
+    "true, false, true",
+    "true, true, false",
+    "false, false, false",
+    "false, true, false"
+  })
+  @DisplayName("a crawling body dies lying low unless it sits on a mount or in a seat")
+  void diesLow(final boolean crawls, final boolean riding, final boolean low) {
+    assertEquals(low, CrawlRules.diesLow(crawls, riding));
+  }
 }

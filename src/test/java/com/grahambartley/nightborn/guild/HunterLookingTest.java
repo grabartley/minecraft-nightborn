@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.guild;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.util.Identifier;
@@ -13,8 +14,8 @@ class HunterLookingTest {
   @ParameterizedTest(name = "{0}")
   @EnumSource(HunterRig.class)
   @DisplayName(
-      "a hunter is drawn with its rig's model and the shared hunter clips, and falls when it dies,"
-          + " unless it says otherwise")
+      "a hunter is drawn with its rig's model and the shared hunter clips, turns its head to look,"
+          + " and falls when it dies, unless it says otherwise")
   void defaults(final HunterRig rig) {
     final HunterLooking looking =
         new HunterLooking() {
@@ -35,6 +36,7 @@ class HunterLookingTest {
         };
     assertEquals(rig.geo(), looking.geo());
     assertEquals(HunterRig.ANIMATION, looking.animation());
+    assertFalse(looking.holdsHead());
     assertTrue(looking.fallsOnDeath());
   }
 }

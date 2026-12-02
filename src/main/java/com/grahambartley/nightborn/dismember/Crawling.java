@@ -44,6 +44,10 @@ public final class Crawling {
         : dimensions;
   }
 
+  public static boolean diesLow(final LivingEntity entity) {
+    return CrawlRules.diesLow(crawls(entity), entity.hasVehicle());
+  }
+
   public static boolean mayRide(final LivingEntity rider, final Entity vehicle) {
     return CrawlRules.mayRide(crawls(rider), vehicle instanceof LivingEntity);
   }
