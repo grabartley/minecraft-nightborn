@@ -3,7 +3,11 @@ package com.grahambartley.nightborn.mob;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.nightborn.dismember.BodyPart;
+import com.grahambartley.nightborn.dismember.BodyState;
 import java.util.Optional;
+import net.minecraft.entity.EntityPose;
+import net.minecraft.util.Arm;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -39,6 +43,44 @@ class HobbleClipTest {
     assertEquals(
         Optional.ofNullable(expected),
         HobbleClip.of(new HobbleClip.Cue(oneLeg, leftLeg, upright, limbSwing, hurt)));
+  }
+
+  @ParameterizedTest(
+      name = "lost {0} and {1}, natural {2}, aloft {3}, pose {4}, riding {5}, hurt time {6}: {7}")
+  @CsvSource({
+    ", , RIGHT, false, STANDING, false, 0, ",
+    "RIGHT_LEG, , RIGHT, false, STANDING, false, 0, IDLE_LEFT_LEG",
+    "LEFT_LEG, , LEFT, false, STANDING, false, 0, IDLE_RIGHT_LEG",
+    "RIGHT_LEG, RIGHT_ARM, RIGHT, false, STANDING, false, 0, IDLE_LEFT_LEG",
+    "LEFT_LEG, , RIGHT, false, STANDING, false, 3, HURT_RIGHT_LEG",
+    "RIGHT_LEG, LEFT_LEG, RIGHT, false, STANDING, false, 0, ",
+    "RIGHT_LEG, , RIGHT, true, STANDING, false, 0, ",
+    "RIGHT_LEG, , RIGHT, false, CROUCHING, false, 0, ",
+    "RIGHT_LEG, , RIGHT, false, SLEEPING, false, 0, ",
+    "RIGHT_LEG, , RIGHT, false, STANDING, true, 0, ",
+    "RIGHT_ARM, , RIGHT, false, STANDING, false, 0, "
+  })
+  @DisplayName(
+      "only a body missing exactly one leg, upright on foot and not riding or flying, hobbles,"
+          + " and it stands on the leg it still has")
+  void readsTheBody(
+      final BodyPart first,
+      final BodyPart second,
+      final Arm natural,
+      final boolean aloft,
+      final EntityPose pose,
+      final boolean riding,
+      final int hurtTime,
+      final HobbleClip expected) {
+    BodyState body = BodyState.WHOLE;
+    for (final BodyPart part : new BodyPart[] {first, second}) {
+      if (part != null) {
+        body = body.cut(part, 0L, 0);
+      }
+    }
+    assertEquals(
+        Optional.ofNullable(expected),
+        HobbleClip.of(HobbleClip.Cue.of(body, natural, aloft, pose, riding, 0.0F, hurtTime)));
   }
 
   @ParameterizedTest(name = "{0}")

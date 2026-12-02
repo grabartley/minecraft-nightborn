@@ -1,6 +1,12 @@
 package com.grahambartley.nightborn.mob;
 
+import com.grahambartley.nightborn.dismember.BodyPart;
+import com.grahambartley.nightborn.dismember.BodyState;
+import com.grahambartley.nightborn.dismember.LimbLoss;
+import com.grahambartley.nightborn.dismember.LimbLosses;
 import java.util.Optional;
+import net.minecraft.entity.EntityPose;
+import net.minecraft.util.Arm;
 import software.bernie.geckolib.animation.RawAnimation;
 
 public enum HobbleClip {
@@ -12,7 +18,24 @@ public enum HobbleClip {
   HURT_RIGHT_LEG("hobble_hurt_right_leg", false);
 
   public record Cue(
-      boolean oneLeg, boolean leftLeg, boolean upright, float limbSwing, boolean hurt) {}
+      boolean oneLeg, boolean leftLeg, boolean upright, float limbSwing, boolean hurt) {
+
+    public static Cue of(
+        final BodyState body,
+        final Arm natural,
+        final boolean aloft,
+        final EntityPose pose,
+        final boolean riding,
+        final float limbSwing,
+        final int hurtTime) {
+      return new Cue(
+          LimbLosses.of(body, natural, aloft).contains(LimbLoss.ONE_LEG),
+          !body.missing(BodyPart.LEFT_LEG),
+          pose == EntityPose.STANDING && !riding,
+          limbSwing,
+          hurtTime > 0);
+    }
+  }
 
   private final String animation;
   private final RawAnimation clip;
