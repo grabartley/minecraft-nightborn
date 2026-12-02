@@ -71,7 +71,7 @@ abstract class HeldItemRendererMixin {
       return;
     }
     if (FirstPersonArm.showsRegrowing(
-        WoundedRigs.regrowing(player), part, hand == Hand.MAIN_HAND, player.isInvisible())) {
+        WoundedRigs.regrowing(player), part, player.isInvisible(), player.isUsingSpyglass())) {
       matrices.push();
       renderArmHoldingItem(matrices, vertexConsumers, light, 0.0F, 0.0F, arm);
       matrices.pop();

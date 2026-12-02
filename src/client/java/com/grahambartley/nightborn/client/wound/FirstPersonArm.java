@@ -16,9 +16,9 @@ public final class FirstPersonArm {
   public static boolean showsRegrowing(
       final List<LimbPass> regrowing,
       final BodyPart arm,
-      final boolean mainHand,
-      final boolean invisible) {
-    return mainHand && !invisible && !on(regrowing, arm).isEmpty();
+      final boolean invisible,
+      final boolean scoping) {
+    return !invisible && !scoping && !on(regrowing, arm).isEmpty();
   }
 
   private static List<LimbPass> on(final List<LimbPass> passes, final BodyPart arm) {
