@@ -1,12 +1,14 @@
 package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.mob.CrawlAnimator;
+import com.grahambartley.nightborn.mob.Hobbling;
 import com.grahambartley.nightborn.mob.ShownAction;
 import com.grahambartley.nightborn.mob.StrikeHold;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.util.Arm;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -52,8 +54,9 @@ public final class HunterAnimator {
                                 cues.trading().getAsBoolean(),
                                 hunter.isSprinting() || hunter.isAttacking(),
                                 state.getLimbSwingAmount(),
-                                cues.armed().getAsBoolean())
-                            .clip())));
+                                cues.armed().getAsBoolean(),
+                                hunter.getMainArm() == Arm.LEFT)
+                            .clip(Hobbling.clip(hunter, state.getLimbSwingAmount())))));
     controllers.add(
         new AnimationController<>(
             hunter,

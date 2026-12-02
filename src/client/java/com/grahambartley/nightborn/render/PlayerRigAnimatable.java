@@ -2,6 +2,8 @@ package com.grahambartley.nightborn.render;
 
 import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.mob.Gait;
+import com.grahambartley.nightborn.mob.HobbleClip;
+import com.grahambartley.nightborn.mob.Hobbling;
 import com.grahambartley.nightborn.mob.VampirePose;
 import java.util.Optional;
 import net.minecraft.entity.EntityType;
@@ -54,7 +56,12 @@ public final class PlayerRigAnimatable implements GeoReplacedEntity {
             state ->
                 state.getData(DataTickets.ENTITY) instanceof PlayerEntity player
                     ? PlayerClips.clip(player)
-                        .map(pose -> state.setAndContinue(pose.clip()))
+                        .map(VampirePose::clip)
+                        .or(
+                            () ->
+                                Hobbling.clip(player, state.getLimbSwingAmount())
+                                    .map(HobbleClip::clip))
+                        .map(state::setAndContinue)
                         .orElse(PlayState.STOP)
                     : PlayState.STOP));
     controllers.add(
