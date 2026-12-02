@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.mob.CrawlAnimator;
+import com.grahambartley.nightborn.mob.HeadlessBody;
 import com.grahambartley.nightborn.mob.Hobbling;
 import com.grahambartley.nightborn.mob.ShownAction;
 import com.grahambartley.nightborn.mob.StrikeHold;
@@ -50,6 +51,7 @@ public final class HunterAnimator {
                     false,
                     () ->
                         HunterPose.of(
+                                !hunter.isAlive() && HeadlessBody.headless(hunter),
                                 strike.striking(),
                                 cues.trading().getAsBoolean(),
                                 hunter.isSprinting() || hunter.isAttacking(),

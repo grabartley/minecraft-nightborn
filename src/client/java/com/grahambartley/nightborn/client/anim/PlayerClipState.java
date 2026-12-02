@@ -17,7 +17,9 @@ public final class PlayerClipState {
       boolean weakened,
       Optional<VampirePose> coffin,
       boolean staked,
-      boolean sunBurning) {}
+      boolean sunBurning,
+      boolean headless,
+      boolean dead) {}
 
   @FunctionalInterface
   public interface Lengths {
@@ -94,13 +96,16 @@ public final class PlayerClipState {
       final boolean powerPlaying,
       final boolean thrustPlaying,
       final boolean hobbling,
+      final boolean groping,
       final boolean swinging,
       final boolean using,
       final boolean rightArm) {
-    if (!pose.map(VampirePose::allowsActions).orElse(powerPlaying || thrustPlaying || hobbling)) {
+    if (!pose.map(VampirePose::allowsActions)
+        .orElse(powerPlaying || thrustPlaying || hobbling || groping)) {
       return Optional.empty();
     }
-    return VampirePose.action(swinging && !powerPlaying && !thrustPlaying, using, rightArm);
+    return VampirePose.action(
+        swinging && !powerPlaying && !thrustPlaying && !groping, using, rightArm);
   }
 
   public static boolean upright(final EntityPose pose, final boolean riding) {
@@ -125,11 +130,14 @@ public final class PlayerClipState {
     if (situation.staked()) {
       return Optional.of(VampirePose.STAKED_DEATH);
     }
+    if (situation.headless() && situation.dead()) {
+      return Optional.of(VampirePose.BEHEADED_FALL);
+    }
     if (vomit.playing(lengths.seconds(VampirePose.VOMIT.animation()), age)) {
       return Optional.of(VampirePose.VOMIT);
     }
     if (situation.downed()) {
-      return Optional.of(VampirePose.DOWNED);
+      return Optional.of(situation.headless() ? VampirePose.DOWNED_HEADLESS : VampirePose.DOWNED);
     }
     if (rise.playing(lengths.seconds(VampirePose.RISE.animation()), age)) {
       return Optional.of(VampirePose.RISE);

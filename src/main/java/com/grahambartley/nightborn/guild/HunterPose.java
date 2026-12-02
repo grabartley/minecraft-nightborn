@@ -6,26 +6,37 @@ import java.util.Optional;
 import software.bernie.geckolib.animation.RawAnimation;
 
 public enum HunterPose {
-  IDLE("idle", true, true),
-  IDLE_CALM("idle_calm", true, true),
-  WALK_CALM("walk_calm", true, true),
-  WALK("walk", true, true),
-  RUN("run", true, true),
-  STAKE_STRIKE("stake_strike", false, false),
-  STAKE_STRIKE_LEFT("stake_strike_left", false, false),
-  TRADE("trade", true, false);
+  IDLE("idle", Play.LOOP, true),
+  IDLE_CALM("idle_calm", Play.LOOP, true),
+  WALK_CALM("walk_calm", Play.LOOP, true),
+  WALK("walk", Play.LOOP, true),
+  RUN("run", Play.LOOP, true),
+  STAKE_STRIKE("stake_strike", Play.ONCE, false),
+  STAKE_STRIKE_LEFT("stake_strike_left", Play.ONCE, false),
+  TRADE("trade", Play.LOOP, false),
+  BEHEADED_FALL("beheaded_fall", Play.HOLD, false);
 
   public static final int STRIKE_TICKS = 10;
+
+  private enum Play {
+    LOOP,
+    ONCE,
+    HOLD
+  }
 
   private final String animation;
   private final RawAnimation clip;
   private final boolean onFoot;
 
-  HunterPose(final String animation, final boolean loops, final boolean onFoot) {
+  HunterPose(final String animation, final Play play, final boolean onFoot) {
     this.animation = animation;
     this.onFoot = onFoot;
     this.clip =
-        loops ? RawAnimation.begin().thenLoop(animation) : RawAnimation.begin().thenPlay(animation);
+        switch (play) {
+          case LOOP -> RawAnimation.begin().thenLoop(animation);
+          case ONCE -> RawAnimation.begin().thenPlay(animation);
+          case HOLD -> RawAnimation.begin().thenPlayAndHold(animation);
+        };
   }
 
   public String animation() {
@@ -41,12 +52,16 @@ public enum HunterPose {
   }
 
   public static HunterPose of(
+      final boolean beheaded,
       final boolean swinging,
       final boolean trading,
       final boolean sprinting,
       final float limbSwing,
       final boolean armed,
       final boolean leftHanded) {
+    if (beheaded) {
+      return BEHEADED_FALL;
+    }
     if (swinging) {
       return leftHanded ? STAKE_STRIKE_LEFT : STAKE_STRIKE;
     }

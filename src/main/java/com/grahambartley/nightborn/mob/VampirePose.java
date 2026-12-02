@@ -18,6 +18,7 @@ public enum VampirePose {
   RUN("run", Play.LOOP),
   ATTACK("attack", Play.HOLD),
   DOWNED("downed", "downed_rest", Hold.ARMS_AND_HEAD),
+  DOWNED_HEADLESS("downed_headless", "downed_rest", Hold.ARMS_AND_HEAD),
   LEVITATE("levitate", Play.LOOP),
   LEVITATE_MOVE("levitate_move", Play.LOOP),
   LEVITATE_SPRINT("levitate_sprint", Play.LOOP),
@@ -33,6 +34,7 @@ public enum VampirePose {
   RISE("rise", Play.ONCE, Hold.ARMS_AND_HEAD),
   CRAWL("crawl_idle", Play.LOOP, Hold.ARMS_AND_HEAD),
   HOBBLE("hobble_idle_left_leg", Play.LOOP),
+  HEADLESS("headless_idle", Play.LOOP),
   SMALL_FLINCH("idle_look", Play.ONCE, Hold.NOTHING, Gesture.YIELDING),
   RECOIL_GARLIC("recoil_garlic", Play.ONCE, Hold.HEAD, Gesture.YIELDING),
   RECOIL_CRUCIFIX("recoil_crucifix", Play.ONCE, Hold.HEAD, Gesture.YIELDING),
@@ -45,6 +47,7 @@ public enum VampirePose {
   READ("read", Play.LOOP, Hold.ARMS_AND_HEAD),
   SUN_BURN("sun_burn", Play.LOOP, Hold.HEAD),
   STAKED_DEATH("staked_death", Play.HOLD, Hold.ARMS_AND_HEAD),
+  BEHEADED_FALL("beheaded_fall", Play.HOLD, Hold.ARMS_AND_HEAD),
   ADJUST_CLOTHES("adjust_clothes", Play.ONCE, Hold.HEAD),
   WAKE_STRETCH("wake_stretch", Play.ONCE, Hold.HEAD, Gesture.SENT),
   LIGHT_CANDLE("light_candle", Play.ONCE, Hold.HEAD, Gesture.SENT),
@@ -82,6 +85,8 @@ public enum VampirePose {
       boolean dying,
       boolean crawling,
       boolean hobbling,
+      boolean headless,
+      boolean groping,
       Optional<VampirePose> levitation,
       boolean landing,
       float limbSwing,
@@ -129,7 +134,7 @@ public enum VampirePose {
       return STAKED_DEATH;
     }
     if (cue.downed()) {
-      return DOWNED;
+      return cue.headless() ? DOWNED_HEADLESS : DOWNED;
     }
     if (cue.crawling()) {
       return CRAWL;
@@ -152,6 +157,9 @@ public enum VampirePose {
     }
     if (cue.hobbling()) {
       return HOBBLE;
+    }
+    if (cue.groping()) {
+      return HEADLESS;
     }
     return switch (gait) {
       case RUN -> RUN;
@@ -200,6 +208,10 @@ public enum VampirePose {
       return Optional.of(rightArm ? USE_ITEM_RIGHT : USE_ITEM_LEFT);
     }
     return swinging ? Optional.of(ATTACK) : Optional.empty();
+  }
+
+  public boolean showsSwing(final boolean swinging) {
+    return swinging && this != HEADLESS;
   }
 
   public static VampirePose thrust(final boolean rightArm) {

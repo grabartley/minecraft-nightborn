@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.client.wound.SilverLimbLayer;
 import com.grahambartley.nightborn.client.wound.WoundLayer;
 import com.grahambartley.nightborn.client.wound.WoundedRigs;
 import com.grahambartley.nightborn.gear.StakedFall;
+import com.grahambartley.nightborn.mob.HeadlessBody;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -46,7 +47,8 @@ public final class PlayerRigRenderer
   @Override
   protected float getDeathMaxRotation(final PlayerRigAnimatable animatable) {
     return StakedFall.deathRoll(
-        getCurrentEntity() != null && StakedFall.staked(getCurrentEntity()),
+        getCurrentEntity() != null
+            && (StakedFall.staked(getCurrentEntity()) || HeadlessBody.headless(getCurrentEntity())),
         super.getDeathMaxRotation(animatable));
   }
 

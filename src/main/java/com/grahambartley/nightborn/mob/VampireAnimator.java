@@ -72,6 +72,8 @@ public final class VampireAnimator {
                       visible.feeding());
               final Optional<HobbleClip> hobble =
                   Hobbling.clip(vampire, state.getLimbSwingAmount());
+              final Optional<HeadlessClip> headless =
+                  HeadlessBody.clip(vampire, state.getLimbSwingAmount());
               final VampirePose pose =
                   VampirePose.of(
                       new VampirePose.Cue(
@@ -82,6 +84,8 @@ public final class VampireAnimator {
                           !vampire.isAlive(),
                           crawlClip.isPresent(),
                           hobble.isPresent(),
+                          HeadlessBody.headless(vampire),
+                          headless.isPresent(),
                           levitating ? Optional.of(levitationGait.pose()) : Optional.empty(),
                           landingEdge.ending(),
                           state.getLimbSwingAmount(),
@@ -105,10 +109,13 @@ public final class VampireAnimator {
                           ? crawlClip.get().clip()
                           : pose == VampirePose.HOBBLE
                               ? hobble.get().clip()
-                              : vampire
-                                  .poseClip(shownPose)
-                                  .orElseGet(
-                                      () -> StageClips.clip(shownPose, vampire.stage().look())));
+                              : pose == VampirePose.HEADLESS
+                                  ? headless.get().clip()
+                                  : vampire
+                                      .poseClip(shownPose)
+                                      .orElseGet(
+                                          () ->
+                                              StageClips.clip(shownPose, vampire.stage().look())));
               crawl.shown(pose == VampirePose.CRAWL, state.getController().hasAnimationFinished());
               landingEdge.shown(
                   pose == VampirePose.LAND,
@@ -127,7 +134,8 @@ public final class VampireAnimator {
                 VampirePose.playOrStop(
                     state,
                     shownPose.allowsActions()
-                        ? VampirePose.action(vampire.handSwinging, false, true)
+                        ? VampirePose.action(
+                            shownPose.showsSwing(vampire.handSwinging), false, true)
                         : Optional.empty())));
     controllers.add(
         new AnimationController<>(
