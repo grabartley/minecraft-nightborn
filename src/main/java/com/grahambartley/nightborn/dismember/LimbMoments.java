@@ -38,7 +38,9 @@ public final class LimbMoments {
       final LivingEntity fitter,
       final BodyPart part,
       final Runnable land) {
-    begin(entity, Optional.of(fitter), LimbClip.fitting(true), part, land);
+    if (PENDING.values().stream().noneMatch(pending -> pending.fitter().orElse(null) == fitter)) {
+      begin(entity, Optional.of(fitter), LimbClip.fitting(true), part, land);
+    }
   }
 
   private static void begin(
@@ -83,7 +85,7 @@ public final class LimbMoments {
               .landing()
               .step(
                   entity.isAlive() && !entity.isRemoved(),
-                  pending.hold().broken(entity.getPos(), entity.hurtTime),
+                  pending.hold().breaksOn(entity.getPos(), entity.hurtTime),
                   entity.getWorld().getTime());
       if (step == LimbLanding.Step.WAIT) {
         continue;

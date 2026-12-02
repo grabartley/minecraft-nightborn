@@ -35,15 +35,15 @@ class StillHoldTest {
       final int hurtAtStart,
       final int hurtNow,
       final boolean broken) {
-    assertEquals(broken, new StillHold(FROM, hurtAtStart).broken(FROM.add(x, y, z), hurtNow));
+    assertEquals(broken, new StillHold(FROM, hurtAtStart).breaksOn(FROM.add(x, y, z), hurtNow));
   }
 
   @Test
   @DisplayName("a blow that fades and a second blow that follows it breaks the hold once more")
   void aLaterBlowStillCounts() {
     final StillHold hold = new StillHold(FROM, 9);
-    assertFalse(hold.broken(FROM, 8));
-    assertFalse(hold.broken(FROM, 0));
-    assertTrue(hold.broken(FROM, 10));
+    assertFalse(hold.breaksOn(FROM, 8));
+    assertFalse(hold.breaksOn(FROM, 0));
+    assertTrue(hold.breaksOn(FROM, 10));
   }
 }

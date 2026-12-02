@@ -14,7 +14,7 @@ public final class StillHold {
     this.hurtTime = hurtTime;
   }
 
-  public boolean broken(final Vec3d at, final int hurtNow) {
+  public boolean breaksOn(final Vec3d at, final int hurtNow) {
     final boolean struck = hurtNow > hurtTime;
     hurtTime = hurtNow;
     return struck || from.squaredDistanceTo(at) > REACH * REACH;

@@ -138,7 +138,7 @@ public final class ClericMending {
         final StillHold hold = KNEELING.get(rite.player());
         if (hold != null && LimbMoments.busy(player)) {
           KNEELING.remove(rite.player());
-        } else if (hold != null && hold.broken(player.getPos(), player.hurtTime)) {
+        } else if (hold != null && hold.breaksOn(player.getPos(), player.hurtTime)) {
           stand(player);
         }
         pray(world, player, cleric);

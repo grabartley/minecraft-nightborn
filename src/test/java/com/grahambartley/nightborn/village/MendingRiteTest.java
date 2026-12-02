@@ -80,7 +80,7 @@ class MendingRiteTest {
 
   static Stream<Arguments> clips() {
     return Stream.of(
-        Arguments.of(MendingRite.KNEEL, MendingRite.TICKS), Arguments.of(MendingRite.RISE, 1));
+        Arguments.of(MendingRite.KNEEL, MendingRite.TICKS), Arguments.of(MendingRite.RISE, 10));
   }
 
   @ParameterizedTest(name = "{0} lasts at least {1} ticks")
