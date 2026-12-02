@@ -9,13 +9,15 @@
       "bone": "right_arm",
       "stump": "right_arm_stump",
       "wound": "right_arm_wound",
-      "cut": "right_arm_cut"
+      "cut": "right_arm_cut",
+      "limb": "right_arm_slim"
     },
     "left_arm": {
       "bone": "left_arm",
       "stump": "left_arm_stump",
       "wound": "left_arm_wound",
-      "cut": "left_arm_cut"
+      "cut": "left_arm_cut",
+      "limb": "left_arm_slim"
     },
     "right_leg": {
       "bone": "right_leg",

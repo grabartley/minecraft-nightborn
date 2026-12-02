@@ -2,8 +2,9 @@ package com.grahambartley.nightborn.mixin.client;
 
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.client.anim.PlayerClips;
-import com.grahambartley.nightborn.client.wound.PlayerSilverLimbFeature;
-import com.grahambartley.nightborn.client.wound.SilverLimbModel;
+import com.grahambartley.nightborn.client.wound.LimbPass;
+import com.grahambartley.nightborn.client.wound.PlayerLimbFeature;
+import com.grahambartley.nightborn.client.wound.WoundedRigs;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.occult.MistForm;
@@ -14,6 +15,7 @@ import com.grahambartley.nightborn.render.PlayerRigRenderer;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import java.util.List;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumer;
@@ -93,15 +95,13 @@ abstract class PlayerEntityRendererMixin {
       @Local(argsOnly = true) final AbstractClientPlayerEntity player) {
     final BodyPart part =
         BodyPart.arm(arm == ((PlayerEntityRenderer) (Object) this).getModel().rightArm);
-    if (Dismemberment.state(player).replaced(part)) {
-      PlayerSilverLimbFeature.draw(
-          matrices,
-          vertexConsumers.getBuffer(SilverLimbModel.layer()),
-          player,
-          part,
-          arm,
-          light,
-          overlay);
+    final List<LimbPass> passes =
+        WoundedRigs.silver(player).stream().filter(pass -> pass.parts().contains(part)).toList();
+    if (!passes.isEmpty()) {
+      passes.forEach(
+          pass ->
+              PlayerLimbFeature.draw(
+                  matrices, vertexConsumers, player, pass, part, arm, light, overlay));
     } else {
       original.call(arm, matrices, buffer, light, overlay);
     }

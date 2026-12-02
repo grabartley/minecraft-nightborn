@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.dismember;
 
 import com.grahambartley.nightborn.config.DismembermentSettings;
 import com.grahambartley.nightborn.server.ServerConfigService;
+import com.grahambartley.nightborn.skill.ClipShow;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -59,6 +60,8 @@ public final class Regrowth {
               vampire.getSoundCategory(),
               1.0F,
               WHOLE_PITCH);
+      RegrownClip.of(outcome.regrown(), vampire.isSleeping())
+          .ifPresent(clip -> ClipShow.show(vampire, clip));
     }
   }
 

@@ -1,8 +1,8 @@
 package com.grahambartley.nightborn.client.guild;
 
 import com.grahambartley.nightborn.client.wound.DrawScale;
+import com.grahambartley.nightborn.client.wound.LimbLayer;
 import com.grahambartley.nightborn.client.wound.PieceScale;
-import com.grahambartley.nightborn.client.wound.SilverLimbLayer;
 import com.grahambartley.nightborn.client.wound.WoundLayer;
 import com.grahambartley.nightborn.client.wound.WoundedRigs;
 import com.grahambartley.nightborn.dismember.Crawling;
@@ -34,7 +34,7 @@ public class HunterRenderer<T extends LivingEntity & GeoEntity & HunterLooking>
     withScale(VILLAGER_SCALE);
     addRenderLayer(new HandItemGeoLayer<>(this));
     addRenderLayer(new WoundLayer<>(this, this::getAnimatable));
-    addRenderLayer(new SilverLimbLayer<>(this, this::getAnimatable));
+    addRenderLayer(new LimbLayer<>(this, this::getAnimatable, WoundedRigs::silver));
   }
 
   @Override
@@ -90,7 +90,7 @@ public class HunterRenderer<T extends LivingEntity & GeoEntity & HunterLooking>
       final int colour) {
     final Identifier geo = getGeoModel().getModelResource(getAnimatable());
     if (WoundedRigs.drawsCubes(getAnimatable(), geo, bone)
-        && !WoundedRigs.drawsSilver(geo, bone, poseStack, buffer, packedLight, packedOverlay)) {
+        && !WoundedRigs.drawsLimb(geo, bone, poseStack, buffer, packedLight, packedOverlay)) {
       super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
     }
   }

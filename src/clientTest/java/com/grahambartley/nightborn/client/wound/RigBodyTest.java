@@ -11,8 +11,10 @@ import java.nio.file.Files;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -63,19 +65,34 @@ class RigBodyTest {
             });
   }
 
-  @ParameterizedTest(name = "{0}")
-  @MethodSource("rigs")
-  @DisplayName("every limb of a rig has a silver limb that hangs from the same joint")
-  void silverLimbsFit(final String rig) throws IOException {
+  static Stream<Arguments> limbPasses() {
+    return rigs().stream()
+        .flatMap(
+            rig ->
+                Stream.of(
+                    Arguments.of(rig, LimbPass.of(LimbModel.SILVER, Set.copyOf(BodyPart.limbs()))),
+                    Arguments.of(rig, LimbPass.of(LimbModel.REGROWING, Set.of(BodyPart.values()))),
+                    Arguments.of(
+                        rig,
+                        new LimbPass(
+                            LimbModel.REGROWING,
+                            RegrowingLimbs.FLESH_SUFFIX,
+                            Set.of(BodyPart.values())))));
+  }
+
+  @ParameterizedTest(name = "{0}: {1}")
+  @MethodSource("limbPasses")
+  @DisplayName("every part a limb pass can draw has a piece that hangs from the rig's own joint")
+  void limbsFit(final String rig, final LimbPass pass) throws IOException {
     final BakedGeoModel model = BakedRigs.load(rig);
-    final BakedGeoModel silver = BakedRigs.load("silver_limb");
+    final BakedGeoModel limbs = BakedRigs.load(pass.model().name());
     read(rig).parts().entrySet().stream()
-        .filter(entry -> entry.getKey().limb())
+        .filter(entry -> pass.parts().contains(entry.getKey()))
         .forEach(
             entry -> {
               final GeoBone limb = BakedRigs.bone(model, entry.getValue().bone());
               final GeoBone worn =
-                  BakedRigs.bone(silver, entry.getValue().silverBone(entry.getKey()));
+                  BakedRigs.bone(limbs, pass.boneName(entry.getValue(), entry.getKey()));
               assertTrue(!worn.getCubes().isEmpty(), worn.getName());
               assertEquals(limb.getPivotX(), worn.getPivotX(), worn.getName());
               assertEquals(limb.getPivotY(), worn.getPivotY(), worn.getName());

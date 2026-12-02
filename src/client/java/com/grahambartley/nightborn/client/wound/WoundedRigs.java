@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.dismember.BodyState;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.RegrowStageData;
 import com.grahambartley.nightborn.vampire.Vampires;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.render.VertexConsumer;
@@ -17,7 +18,7 @@ import software.bernie.geckolib.cache.object.GeoBone;
 public final class WoundedRigs {
 
   private static Set<BodyPart> woundParts = null;
-  private static Set<BodyPart> silverParts = null;
+  private static LimbPass limbPass = null;
 
   private WoundedRigs() {}
 
@@ -26,26 +27,27 @@ public final class WoundedRigs {
     if (woundParts != null) {
       return RigBoneRule.wound(body, woundParts, bone.getName());
     }
-    if (silverParts != null) {
-      return RigBoneRule.silver(body, silverParts, bone.getName());
+    if (limbPass != null) {
+      return RigBoneRule.limb(body, limbPass.parts(), bone.getName());
     }
     return RigBoneRule.body(body, missing(entity), replaced(entity), bone.getName());
   }
 
-  public static boolean drawsSilver(
+  public static boolean drawsLimb(
       final Identifier geo,
       final GeoBone bone,
       final MatrixStack stack,
       final VertexConsumer buffer,
       final int light,
       final int overlay) {
-    if (silverParts == null) {
+    final LimbPass pass = limbPass;
+    if (pass == null) {
       return false;
     }
     RigBodies.of(geo)
         .owner(bone.getName())
-        .flatMap(owner -> SilverLimbModel.bone(owner.getValue().silverBone(owner.getKey())))
-        .ifPresent(silver -> SilverLimbModel.drawAt(stack, bone, silver, buffer, light, overlay));
+        .flatMap(owner -> pass.bone(owner.getValue(), owner.getKey()))
+        .ifPresent(limb -> LimbModel.drawAt(stack, bone, limb, buffer, light, overlay));
     return true;
   }
 
@@ -62,6 +64,15 @@ public final class WoundedRigs {
     return entity == null ? Set.of() : Dismemberment.state(entity).replacedParts();
   }
 
+  public static List<LimbPass> silver(final LivingEntity entity) {
+    final Set<BodyPart> parts = replaced(entity);
+    return parts.isEmpty() ? List.of() : List.of(LimbPass.of(LimbModel.SILVER, parts));
+  }
+
+  public static List<LimbPass> regrowing(final LivingEntity entity) {
+    return RegrowingLimbs.passes(looks(entity));
+  }
+
   public static Map<WoundLook, Set<BodyPart>> looks(final LivingEntity entity) {
     final BodyState body = entity == null ? BodyState.WHOLE : Dismemberment.state(entity);
     if (body.whole()) {
@@ -75,12 +86,12 @@ public final class WoundedRigs {
         ClientStateService.current().gore());
   }
 
-  public static void inSilverPass(final Set<BodyPart> parts, final Runnable draw) {
-    silverParts = parts;
+  public static void inLimbPass(final LimbPass pass, final Runnable draw) {
+    limbPass = pass;
     try {
       draw.run();
     } finally {
-      silverParts = null;
+      limbPass = null;
     }
   }
 

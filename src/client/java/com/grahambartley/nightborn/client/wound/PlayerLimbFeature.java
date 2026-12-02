@@ -2,10 +2,9 @@ package com.grahambartley.nightborn.client.wound;
 
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.render.PlayerRigModel;
-import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
@@ -14,11 +13,11 @@ import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.util.SkinTextures;
 import net.minecraft.client.util.math.MatrixStack;
 
-public final class PlayerSilverLimbFeature
+public final class PlayerLimbFeature
     extends FeatureRenderer<
         AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
 
-  public PlayerSilverLimbFeature(
+  public PlayerLimbFeature(
       final FeatureRendererContext<
               AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>>
           context) {
@@ -37,21 +36,24 @@ public final class PlayerSilverLimbFeature
       final float animationProgress,
       final float headYaw,
       final float headPitch) {
-    final Set<BodyPart> replaced = WoundedRigs.replaced(player);
-    if (replaced.isEmpty() || player.isInvisible()) {
+    if (player.isInvisible()) {
       return;
     }
-    final VertexConsumer buffer = vertexConsumers.getBuffer(SilverLimbModel.layer());
     final int overlay = LivingEntityRenderer.getOverlay(player, 0.0F);
-    for (final BodyPart part : replaced) {
-      draw(matrices, buffer, player, part, limb(part), light, overlay);
+    for (final LimbPass pass :
+        Stream.concat(WoundedRigs.silver(player).stream(), WoundedRigs.regrowing(player).stream())
+            .toList()) {
+      for (final BodyPart part : pass.parts()) {
+        draw(matrices, vertexConsumers, player, pass, part, limb(part), light, overlay);
+      }
     }
   }
 
   public static void draw(
       final MatrixStack matrices,
-      final VertexConsumer buffer,
+      final VertexConsumerProvider vertexConsumers,
       final AbstractClientPlayerEntity player,
+      final LimbPass pass,
       final BodyPart part,
       final ModelPart limb,
       final int light,
@@ -59,12 +61,18 @@ public final class PlayerSilverLimbFeature
     final boolean slim = player.getSkinTextures().model() == SkinTextures.Model.SLIM;
     RigBodies.of(PlayerRigModel.geo(slim))
         .part(part)
-        .flatMap(rig -> SilverLimbModel.bone(rig.silverBone(part)))
+        .flatMap(rig -> pass.bone(rig, part))
         .ifPresent(
-            silver -> {
+            bone -> {
               matrices.push();
               VanillaRigSpace.onPart(matrices, limb);
-              GeoCubes.draw(matrices, silver, buffer, light, overlay, -1);
+              GeoCubes.draw(
+                  matrices,
+                  bone,
+                  vertexConsumers.getBuffer(pass.model().layer()),
+                  light,
+                  overlay,
+                  -1);
               matrices.pop();
             });
   }

@@ -11,7 +11,7 @@ public record RigPart(
     Optional<String> stump,
     String wound,
     String cut,
-    Optional<String> silver,
+    Optional<String> limb,
     List<String> joints) {
 
   public static final Codec<RigPart> CODEC =
@@ -23,7 +23,7 @@ public record RigPart(
                       Codec.STRING.optionalFieldOf("stump").forGetter(RigPart::stump),
                       Codec.STRING.fieldOf("wound").forGetter(RigPart::wound),
                       Codec.STRING.fieldOf("cut").forGetter(RigPart::cut),
-                      Codec.STRING.optionalFieldOf("silver").forGetter(RigPart::silver),
+                      Codec.STRING.optionalFieldOf("limb").forGetter(RigPart::limb),
                       Codec.STRING
                           .listOf()
                           .optionalFieldOf("joints", List.of())
@@ -38,8 +38,8 @@ public record RigPart(
         || stump.filter(name::equals).isPresent();
   }
 
-  public String silverBone(final BodyPart part) {
-    return silver.orElse(part.asString());
+  public String limbBone(final BodyPart part) {
+    return limb.orElse(part.asString());
   }
 
   public boolean cutEnd(final String bone, final boolean insideCut) {
