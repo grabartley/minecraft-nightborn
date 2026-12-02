@@ -96,4 +96,21 @@ class HunterPoseTest {
   void everyHunterRigHoldsEveryPose(final String rig, final HunterPose pose) throws IOException {
     assertTrue(HunterRigClips.of(rig).has(pose.animation()));
   }
+
+  @ParameterizedTest(name = "{0} strike clip lasts as long as the strike is held")
+  @MethodSource("rigs")
+  void holdsTheStrikeForTheLengthOfItsClip(final String rig) throws IOException {
+    assertEquals(
+        HunterPose.STRIKE_TICKS,
+        Math.round(
+            HunterRigClips.of(rig)
+                    .getAsJsonObject(HunterPose.STAKE_STRIKE.animation())
+                    .get("animation_length")
+                    .getAsFloat()
+                * 20));
+  }
+
+  static Stream<String> rigs() {
+    return HunterRigClips.RIGS.stream();
+  }
 }

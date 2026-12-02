@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.client;
 import com.grahambartley.nightborn.blood.BloodItems;
 import com.grahambartley.nightborn.client.accessory.InsightReadout;
 import com.grahambartley.nightborn.client.anim.PlayerClips;
+import com.grahambartley.nightborn.client.anim.RigClipWatch;
 import com.grahambartley.nightborn.client.gore.BloodFx;
 import com.grahambartley.nightborn.client.limb.TakeOffLimbKey;
 import com.grahambartley.nightborn.client.mirror.MirrorScreen;
@@ -60,6 +61,7 @@ public final class VampireClientFeatures {
     CeremonyView.register();
     CeremonyFx.register();
     PlayerClips.register();
+    RigClipWatch.register();
     StageNameView.register();
     MirrorScreen.register();
     BuiltinItemRendererRegistry.INSTANCE.register(ParasolItems.PARASOL, new ParasolRenderer());

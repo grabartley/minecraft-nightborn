@@ -29,30 +29,12 @@ import org.jetbrains.annotations.Nullable;
 
 public final class PowerCasting {
 
-  @FunctionalInterface
-  interface Cast {
-    PowerUse.Verdict apply(LivingEntity caster, Identifier power, CastAim aim);
-  }
-
-  private final Cast cast;
   private final TargetMotion motion = new TargetMotion();
   private final FormHold hold = new FormHold();
   @Nullable private Tell telling;
   @Nullable private Think lastThink;
   private long nextThink;
   private long nextAid;
-
-  public PowerCasting() {
-    this(Powers::cast);
-  }
-
-  private PowerCasting(final Cast cast) {
-    this.cast = cast;
-  }
-
-  public static PowerCasting underTell() {
-    return new PowerCasting(Powers::castUnderOwnClip);
-  }
 
   public static boolean thinks(
       final boolean engaged, final long now, final long nextThink, final long nextAid) {
@@ -84,7 +66,7 @@ public final class PowerCasting {
         if (aim.isPresent()) {
           final int holdTicks = holdTicks(caster, power);
           final Vec3d course = holdTicks > 0 ? RouteEnd.course(caster) : null;
-          if (cast.apply(caster, power, aim.get()) == PowerUse.Verdict.READY && holdTicks > 0) {
+          if (Powers.cast(caster, power, aim.get()) == PowerUse.Verdict.READY && holdTicks > 0) {
             hold.take(now, holdTicks, course);
           }
         } else {
@@ -144,7 +126,7 @@ public final class PowerCasting {
     lastThink = think.get();
     final PowerChoice.Scored scored = chosen.get();
     return CastAims.resolve(caster, scored.use().aimed())
-        .map(aim -> cast.apply(caster, scored.option().id(), aim) == PowerUse.Verdict.READY)
+        .map(aim -> Powers.cast(caster, scored.option().id(), aim) == PowerUse.Verdict.READY)
         .orElse(false);
   }
 

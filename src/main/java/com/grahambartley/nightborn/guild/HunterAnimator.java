@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.guild;
 import com.grahambartley.nightborn.mob.CrawlAnimator;
 import com.grahambartley.nightborn.mob.Hobbling;
 import com.grahambartley.nightborn.mob.ShownAction;
+import com.grahambartley.nightborn.mob.StrikeHold;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
@@ -18,6 +19,7 @@ public final class HunterAnimator {
   private final CrawlAnimator crawl = new CrawlAnimator();
   private final ShownHunterAction shown = new ShownHunterAction();
   private final ShownAction shownPower = new ShownAction();
+  private final StrikeHold strike = new StrikeHold(HunterPose.STRIKE_TICKS);
 
   public record Cues(
       BooleanSupplier trading,
@@ -25,6 +27,10 @@ public final class HunterAnimator {
       Supplier<HunterAction> action,
       IntSupplier powerSequence,
       Supplier<String> power) {}
+
+  public void tickStrike(final boolean swinging, final int swingTicks) {
+    strike.tick(swinging, swingTicks);
+  }
 
   public boolean holdsHead() {
     return crawl.showing();
@@ -44,7 +50,7 @@ public final class HunterAnimator {
                     false,
                     () ->
                         HunterPose.of(
-                                hunter.handSwinging,
+                                strike.striking(),
                                 cues.trading().getAsBoolean(),
                                 hunter.isSprinting() || hunter.isAttacking(),
                                 state.getLimbSwingAmount(),

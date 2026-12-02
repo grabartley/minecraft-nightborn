@@ -209,12 +209,7 @@ public final class Powers {
 
   public static PowerUse.Verdict castUnderOwnClip(
       final LivingEntity caster, @Nullable final Identifier id) {
-    return castUnderOwnClip(caster, id, CastAim.OWN_TARGET);
-  }
-
-  public static PowerUse.Verdict castUnderOwnClip(
-      final LivingEntity caster, @Nullable final Identifier id, final CastAim cast) {
-    return cast(caster, id, PowerHeading.NONE, cast, false);
+    return cast(caster, id, PowerHeading.NONE, CastAim.OWN_TARGET, false);
   }
 
   private static PowerUse.Verdict cast(

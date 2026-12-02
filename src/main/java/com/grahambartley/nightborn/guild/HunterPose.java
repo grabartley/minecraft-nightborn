@@ -15,6 +15,8 @@ public enum HunterPose {
   STAKE_STRIKE_LEFT("stake_strike_left", false, false),
   TRADE("trade", true, false);
 
+  public static final int STRIKE_TICKS = 10;
+
   private final String animation;
   private final RawAnimation clip;
   private final boolean onFoot;
