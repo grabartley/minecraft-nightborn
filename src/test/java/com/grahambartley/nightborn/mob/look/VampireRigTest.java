@@ -8,6 +8,7 @@ import com.grahambartley.nightborn.clothing.ClothingCut;
 import com.mojang.serialization.JsonOps;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -103,5 +104,22 @@ class VampireRigTest {
     assertTrue(
         Files.exists(asset("src/main/resources/assets", rig.eyes(blazing))),
         rig.eyes(blazing).toString());
+  }
+
+  @ParameterizedTest(name = "{0} reads {1}")
+  @CsvSource({
+    "MALE, vampire",
+    "FEMALE, vampire",
+    "LORD, vampire_lord vampire",
+    "ELDEST_MALE, vampire_eldest vampire"
+  })
+  @DisplayName("a rig reads its own clips first, then the clips every rig falls back to")
+  void readsItsClipFiles(final VampireRig rig, final String files) {
+    assertEquals(
+        Arrays.stream(files.split(" "))
+            .map(
+                name -> Identifier.of("nightborn", "animations/entity/" + name + ".animation.json"))
+            .toList(),
+        rig.clipFiles());
   }
 }

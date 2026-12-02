@@ -53,10 +53,32 @@ class SkillDataCheckTest {
                 .getOrThrow()));
   }
 
+  static Skill mobPower(final String branch) {
+    return new Skill(
+        id(branch),
+        List.of(),
+        id("icon"),
+        0,
+        0,
+        Optional.empty(),
+        Optional.empty(),
+        List.of(SkillRank.costing(1)),
+        Optional.of(
+            SkillPower.CODEC
+                .parse(
+                    JsonOps.INSTANCE,
+                    JsonParser.parseString(
+                        "{\"blood\":0,\"cooldown_ticks\":0,\"mob\":{\"max_range\":16.0,"
+                            + "\"tell_ticks\":10,\"tell_sound\":\"minecraft:block.bell.use\","
+                            + "\"tell_clip\":\"hiss\"}}"))
+                .getOrThrow()));
+  }
+
   static final Map<Identifier, SkillBranch> BRANCHES =
       Map.of(
           id("core"), new SkillBranch(SkillTree.VAMPIRE, false, 0),
-          id("tracking"), new SkillBranch(SkillTree.HUNTER, false, 0));
+          id("tracking"), new SkillBranch(SkillTree.HUNTER, false, 0),
+          id("beast"), new SkillBranch(SkillTree.VAMPIRE, false, 0, true, List.of(id("vampire"))));
 
   static Stream<Arguments> cases() {
     return Stream.of(
@@ -184,6 +206,14 @@ class SkillDataCheckTest {
             "a hunter power that needs nothing of the head",
             Map.of(id("tracking/shot"), power("tracking", "[]")),
             List.of()),
+        Arguments.of(
+            "a mob power in a branch that names a rig",
+            Map.of(id("beast/hiss"), mobPower("beast")),
+            List.of()),
+        Arguments.of(
+            "a mob power in a branch that names no rig",
+            Map.of(id("core/hiss"), mobPower("core")),
+            List.of("nightborn:core/hiss is used by mobs, but its branch names no rig")),
         Arguments.of(
             "a hunter power that claims to need the voice",
             Map.of(id("tracking/shout"), power("tracking", "[\"voice\"]")),

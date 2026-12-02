@@ -5,7 +5,9 @@ import com.grahambartley.nightborn.clothing.ClothingCut;
 import com.mojang.serialization.Codec;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.MathHelper;
@@ -81,6 +83,14 @@ public enum VampireRig implements StringIdentifiable {
 
   public Identifier clips() {
     return Identifier.of(Nightborn.MOD_ID, "animations/entity/" + clips + ".animation.json");
+  }
+
+  public static List<Identifier> clipFallbacks() {
+    return List.of(sharedClips());
+  }
+
+  public List<Identifier> clipFiles() {
+    return Stream.concat(Stream.of(clips()), clipFallbacks().stream()).distinct().toList();
   }
 
   @Override

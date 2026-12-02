@@ -40,6 +40,9 @@ public final class SkillDataCheck {
         problems.add(id + " is in unknown branch " + skill.branch());
         continue;
       }
+      if (branch.rigs().isEmpty() && skill.power().flatMap(SkillPower::mob).isPresent()) {
+        problems.add(id + " is used by mobs, but its branch names no rig");
+      }
       if (branch.tree() != SkillTree.VAMPIRE
           && skill.power().map(power -> power.body().needsAHead()).orElse(false)) {
         problems.add(

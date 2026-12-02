@@ -1,0 +1,40 @@
+package com.grahambartley.nightborn.mob.look;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import net.minecraft.util.Identifier;
+
+public final class RigClipFiles {
+
+  private RigClipFiles() {}
+
+  public static Identifier file(final Identifier rig) {
+    return Identifier.of(
+        rig.getNamespace(), "animations/entity/" + rig.getPath() + ".animation.json");
+  }
+
+  public static List<Identifier> files(final Identifier rig) {
+    final Identifier own = file(rig);
+    return Arrays.stream(VampireRig.values())
+        .filter(worn -> worn.clips().equals(own))
+        .findFirst()
+        .map(VampireRig::clipFiles)
+        .orElse(List.of(own));
+  }
+
+  public static Optional<Set<String>> clips(
+      final Identifier rig, final Function<Identifier, Optional<Set<String>>> loaded) {
+    final List<Identifier> files = files(rig);
+    final Optional<Set<String>> own = loaded.apply(files.getFirst());
+    if (own.isEmpty()) {
+      return Optional.empty();
+    }
+    final Set<String> clips = new HashSet<>(own.get());
+    files.stream().skip(1).map(loaded).flatMap(Optional::stream).forEach(clips::addAll);
+    return Optional.of(clips);
+  }
+}

@@ -198,7 +198,7 @@ Nothing hides from a Seeker.
 
 ## How Mobs Use A Power
 
-Vampire and hunter mobs use powers through one shared brain (ADR 0018). A power that mobs should use has a `mob` block with its tell and, optionally, a list of `uses`. A power with no uses is used in a fight, or while closing in, whenever its target is inside `min_range` to `max_range`. Every power the mod ships lists its own uses. A power that mobs should never use has no `mob` block and sets `"mobs_never_use": true` in its `power` block. The server reports at start any power that has neither. A passive has no power, so it needs neither: it works for a mob that holds it as it does for a player.
+Vampire and hunter mobs use powers through one shared brain (ADR 0018). A power that mobs should use has a `mob` block with its tell and, optionally, a list of `uses`. Its branch lists the rigs that play it in `rigs`. A rig is named by its clip file, so `nightborn:vampire_lord` means `assets/nightborn/animations/entity/vampire_lord.animation.json`, and a vampire rig also counts the clips in the shared `vampire` file. Every one of those rigs must hold the tell clip and the cast clip, or the game logs the skill when a world is joined. The server reports at start a mob power whose branch names no rig. A power with no uses is used in a fight, or while closing in, whenever its target is inside `min_range` to `max_range`. Every power the mod ships lists its own uses. A power that mobs should never use has no `mob` block and sets `"mobs_never_use": true` in its `power` block. The server reports at start any power that has neither. A passive has no power, so it needs neither: it works for a mob that holds it as it does for a player.
 
 Each use says:
 
