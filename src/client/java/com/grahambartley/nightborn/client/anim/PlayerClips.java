@@ -6,8 +6,10 @@ import com.grahambartley.nightborn.gear.GearTags;
 import com.grahambartley.nightborn.gear.StakedFall;
 import com.grahambartley.nightborn.levitation.Levitation;
 import com.grahambartley.nightborn.mob.HeadlessBody;
+import com.grahambartley.nightborn.mob.HeadlessClip;
 import com.grahambartley.nightborn.mob.Hobbling;
 import com.grahambartley.nightborn.mob.LevitationGait;
+import com.grahambartley.nightborn.mob.StrikeHold;
 import com.grahambartley.nightborn.mob.VampirePose;
 import com.grahambartley.nightborn.network.PlayerCue;
 import com.grahambartley.nightborn.network.PlayerCuePayload;
@@ -35,6 +37,7 @@ public final class PlayerClips {
 
   private static final Map<PlayerEntity, PlayerClipState> STATES = new WeakHashMap<>();
   private static final Map<PlayerEntity, ThrustState> THRUSTS = new WeakHashMap<>();
+  private static final Map<PlayerEntity, StrikeHold> REACHES = new WeakHashMap<>();
 
   private PlayerClips() {}
 
@@ -54,6 +57,11 @@ public final class PlayerClips {
                                 LevitationGait.horizontalSpeed(player))));
     ClientTickEvents.END_WORLD_TICK.register(
         world -> world.getPlayers().forEach(PlayerClips::followSwing));
+    ClientTickEvents.END_WORLD_TICK.register(
+        world ->
+            world
+                .getPlayers()
+                .forEach(player -> reach(player).tick(player.handSwinging, player.handSwingTicks)));
     ClientPlayNetworking.registerGlobalReceiver(
         PlayerCuePayload.ID,
         (payload, context) ->
@@ -109,8 +117,12 @@ public final class PlayerClips {
                 StakedFall.staked(player) && !player.isAlive(),
                 SunFire.burning(player),
                 HeadlessBody.headless(player),
-                !player.isAlive()),
+                HeadlessBody.fallsBeheaded(player)),
             VampireClips::seconds);
+  }
+
+  public static Optional<HeadlessClip> headless(final PlayerEntity player, final float limbSwing) {
+    return HeadlessBody.clip(player, limbSwing, reach(player).striking());
   }
 
   public static double levitationSpread(final PlayerEntity player) {
@@ -227,6 +239,10 @@ public final class PlayerClips {
       case FINISHER -> state(player).finisher(player.age);
       default -> cue.gesture().ifPresent(pose -> state(player).gesture(pose, player.age));
     }
+  }
+
+  private static StrikeHold reach(final PlayerEntity player) {
+    return REACHES.computeIfAbsent(player, ignored -> new StrikeHold(HeadlessClip.REACH_TICKS));
   }
 
   private static ThrustState thrustState(final PlayerEntity player) {

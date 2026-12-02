@@ -51,7 +51,7 @@ public final class HunterAnimator {
                     false,
                     () ->
                         HunterPose.of(
-                                !hunter.isAlive() && HeadlessBody.headless(hunter),
+                                HeadlessBody.fallsBeheaded(hunter),
                                 strike.striking(),
                                 cues.trading().getAsBoolean(),
                                 hunter.isSprinting() || hunter.isAttacking(),

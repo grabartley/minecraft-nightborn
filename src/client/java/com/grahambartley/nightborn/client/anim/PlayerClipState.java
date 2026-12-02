@@ -19,7 +19,7 @@ public final class PlayerClipState {
       boolean staked,
       boolean sunBurning,
       boolean headless,
-      boolean dead) {}
+      boolean beheaded) {}
 
   @FunctionalInterface
   public interface Lengths {
@@ -130,7 +130,7 @@ public final class PlayerClipState {
     if (situation.staked()) {
       return Optional.of(VampirePose.STAKED_DEATH);
     }
-    if (situation.headless() && situation.dead()) {
+    if (situation.beheaded()) {
       return Optional.of(VampirePose.BEHEADED_FALL);
     }
     if (vomit.playing(lengths.seconds(VampirePose.VOMIT.animation()), age)) {

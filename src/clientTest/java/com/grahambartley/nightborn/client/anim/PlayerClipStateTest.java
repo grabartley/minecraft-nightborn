@@ -594,23 +594,22 @@ class PlayerClipStateTest {
             .orElse("NONE"));
   }
 
-  @ParameterizedTest(name = "headless {0}, dead {1}, downed {2}, staked {3}, coffin {4}: {5}")
+  @ParameterizedTest(name = "headless {0}, beheaded {1}, downed {2}, staked {3}, coffin {4}: {5}")
   @CsvSource({
     "true, false, true, false, , DOWNED_HEADLESS",
     "false, false, true, false, , DOWNED",
     "true, true, false, false, , BEHEADED_FALL",
     "true, true, true, false, , BEHEADED_FALL",
-    "false, true, false, false, , VANILLA",
     "true, true, false, true, , STAKED_DEATH",
     "true, false, false, false, , VANILLA",
     "true, false, true, false, COFFIN_SLEEP, COFFIN_SLEEP"
   })
   @DisplayName(
-      "a headless vampire falls into its downed pose without a head, a player who dies headless"
+      "a headless vampire falls into its downed pose without a head, a beheaded human"
           + " falls in the beheaded clip, and a stake or a coffin still wins")
   void headless(
       final boolean headless,
-      final boolean dead,
+      final boolean beheaded,
       final boolean downed,
       final boolean staked,
       final VampirePose coffin,
@@ -633,6 +632,6 @@ class PlayerClipStateTest {
                 staked,
                 false,
                 headless,
-                dead)));
+                beheaded)));
   }
 }

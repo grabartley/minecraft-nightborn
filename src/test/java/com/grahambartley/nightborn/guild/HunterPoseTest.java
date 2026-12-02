@@ -3,12 +3,9 @@ package com.grahambartley.nightborn.guild;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.JsonParser;
+import com.grahambartley.nightborn.dismember.ShippedBodyRules;
 import com.grahambartley.nightborn.mob.HobbleClip;
 import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -19,9 +16,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class HunterPoseTest {
-
-  private static final Path BODY_RULES =
-      Path.of("src/main/resources/data/nightborn/nightborn/body_rule");
 
   @ParameterizedTest(
       name = "swing {0}, trade {1}, sprint {2}, limb swing {3}, armed {4}, left-handed {5}: {6}")
@@ -124,14 +118,7 @@ class HunterPoseTest {
   }
 
   private static boolean maimable(final String rig) {
-    try {
-      return JsonParser.parseString(Files.readString(BODY_RULES.resolve(rig + ".json")))
-          .getAsJsonObject()
-          .get("maimable")
-          .getAsBoolean();
-    } catch (final IOException e) {
-      throw new UncheckedIOException(e);
-    }
+    return ShippedBodyRules.of(rig).maimable();
   }
 
   @ParameterizedTest(name = "{0} has {1}")

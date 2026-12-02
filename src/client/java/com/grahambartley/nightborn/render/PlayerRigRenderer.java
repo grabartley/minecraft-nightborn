@@ -48,7 +48,8 @@ public final class PlayerRigRenderer
   protected float getDeathMaxRotation(final PlayerRigAnimatable animatable) {
     return StakedFall.deathRoll(
         getCurrentEntity() != null
-            && (StakedFall.staked(getCurrentEntity()) || HeadlessBody.headless(getCurrentEntity())),
+            && (StakedFall.staked(getCurrentEntity())
+                || HeadlessBody.fallsBeheaded(getCurrentEntity())),
         super.getDeathMaxRotation(animatable));
   }
 

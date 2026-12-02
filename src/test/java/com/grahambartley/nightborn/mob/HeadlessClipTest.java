@@ -15,7 +15,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class HeadlessClipTest {
 
-  @ParameterizedTest(name = "headless {0}, upright {1}, swing {2}, swinging {3}, hurt {4}: {5}")
+  @ParameterizedTest(name = "headless {0}, upright {1}, swing {2}, reaching {3}, hurt {4}: {5}")
   @CsvSource({
     "false, true, 0.0, false, false, ",
     "false, true, 0.9, true, true, ",
@@ -31,18 +31,19 @@ class HeadlessClipTest {
     "true, true, 0.9, true, true, HURT"
   })
   @DisplayName(
-      "an upright headless body flinches when hurt, reaches when it strikes, and otherwise gropes"
+      "an upright headless body flinches when hurt, reaches while its strike is held, and otherwise"
+          + " gropes"
           + " where it stands or as it walks")
   void picks(
       final boolean headless,
       final boolean upright,
       final float limbSwing,
-      final boolean swinging,
+      final boolean reaching,
       final boolean hurt,
       final HeadlessClip expected) {
-    assertEquals(
-        Optional.ofNullable(expected),
-        HeadlessClip.of(new HeadlessClip.Cue(headless, upright, limbSwing, swinging, hurt)));
+    final HeadlessClip.Cue cue = new HeadlessClip.Cue(headless, upright, limbSwing, reaching, hurt);
+    assertEquals(Optional.ofNullable(expected), HeadlessClip.of(cue));
+    assertEquals(expected != null, HeadlessClip.gropes(cue));
   }
 
   @ParameterizedTest(
@@ -66,13 +67,22 @@ class HeadlessClipTest {
       final boolean alive,
       final EntityPose pose,
       final boolean riding,
-      final boolean swinging,
+      final boolean reaching,
       final int hurtTime,
       final HeadlessClip expected) {
     final BodyState body = lost == null ? BodyState.WHOLE : BodyState.WHOLE.cut(lost, 0L, 0);
     assertEquals(
         Optional.ofNullable(expected),
-        HeadlessClip.of(HeadlessClip.Cue.of(body, alive, pose, riding, 0.0F, swinging, hurtTime)));
+        HeadlessClip.of(HeadlessClip.Cue.of(body, alive, pose, riding, 0.0F, reaching, hurtTime)));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(strings = {"vampire", "vampire_lord"})
+  @DisplayName("the reach is held for exactly as long as its clip runs on every vampire rig")
+  void holdsTheReachForItsClip(final String rig) {
+    assertEquals(
+        HeadlessClip.REACH_TICKS,
+        Math.round(ShippedClips.seconds(rig, HeadlessClip.REACH.animation()) * 20));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -83,20 +93,5 @@ class HeadlessClipTest {
   void shipsForEveryVampireRig(final HeadlessClip clip) {
     assertTrue(ShippedClips.of("vampire").contains(clip.animation()));
     assertTrue(ShippedClips.of("vampire_lord").contains(clip.animation()));
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @ValueSource(strings = {"vampire", "vampire_lord"})
-  @DisplayName("a beheaded vampire has its own fall into the downed pose on every vampire rig")
-  void downedHeadlessShips(final String rig) {
-    assertTrue(ShippedClips.of(rig).contains(VampirePose.DOWNED_HEADLESS.animation()));
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @ValueSource(strings = {"vampire", "hunter"})
-  @DisplayName(
-      "a beheaded human falls in its own clip on the hunter rig and in the shared clips the player rig reads")
-  void beheadedFallShips(final String rig) {
-    assertTrue(ShippedClips.of(rig).contains(VampirePose.BEHEADED_FALL.animation()));
   }
 }

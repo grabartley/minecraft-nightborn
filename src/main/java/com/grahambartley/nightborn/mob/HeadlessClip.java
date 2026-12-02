@@ -12,8 +12,10 @@ public enum HeadlessClip {
   REACH("headless_reach", false),
   HURT("headless_hurt", false);
 
+  public static final int REACH_TICKS = 12;
+
   public record Cue(
-      boolean headless, boolean upright, float limbSwing, boolean swinging, boolean hurt) {
+      boolean headless, boolean upright, float limbSwing, boolean reaching, boolean hurt) {
 
     public static Cue of(
         final BodyState body,
@@ -21,13 +23,13 @@ public enum HeadlessClip {
         final EntityPose pose,
         final boolean riding,
         final float limbSwing,
-        final boolean swinging,
+        final boolean reaching,
         final int hurtTime) {
       return new Cue(
           alive && HeadlessRules.headless(body),
           pose == EntityPose.STANDING && !riding,
           limbSwing,
-          swinging,
+          reaching,
           hurtTime > 0);
     }
   }
@@ -42,16 +44,20 @@ public enum HeadlessClip {
   }
 
   public static Optional<HeadlessClip> of(final Cue cue) {
-    if (!cue.headless() || !cue.upright()) {
+    if (!gropes(cue)) {
       return Optional.empty();
     }
     if (cue.hurt()) {
       return Optional.of(HURT);
     }
-    if (cue.swinging()) {
+    if (cue.reaching()) {
       return Optional.of(REACH);
     }
     return Optional.of(Gait.of(cue.limbSwing()) == Gait.STILL ? IDLE : WALK);
+  }
+
+  public static boolean gropes(final Cue cue) {
+    return cue.headless() && cue.upright();
   }
 
   public String animation() {

@@ -41,7 +41,7 @@ public class HunterRenderer<T extends LivingEntity & GeoEntity & HunterLooking>
   protected float getDeathMaxRotation(final T animatable) {
     return animatable.fallsOnDeath()
             && !Crawling.diesLow(animatable)
-            && !HeadlessBody.headless(animatable)
+            && !HeadlessBody.fallsBeheaded(animatable)
         ? super.getDeathMaxRotation(animatable)
         : 0.0F;
   }

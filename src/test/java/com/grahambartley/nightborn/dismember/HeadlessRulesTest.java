@@ -48,4 +48,20 @@ class HeadlessRulesTest {
   void weakenedAtCap(final boolean downed, final boolean headless, final boolean capped) {
     assertEquals(capped, HeadlessRules.weakenedAtCap(downed, headless));
   }
+
+  @ParameterizedTest(name = "alive {0}, headless {1}, vampire {2}: falls beheaded {3}")
+  @CsvSource({
+    "false, true, false, true",
+    "true, true, false, false",
+    "false, false, false, false",
+    "false, true, true, false",
+    "true, true, true, false"
+  })
+  @DisplayName(
+      "only a human who dies with no head falls in the beheaded clip; a headless vampire dies its"
+          + " own way")
+  void fallsBeheaded(
+      final boolean alive, final boolean headless, final boolean vampire, final boolean falls) {
+    assertEquals(falls, HeadlessRules.fallsBeheaded(alive, headless, vampire));
+  }
 }
