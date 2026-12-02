@@ -13,6 +13,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -31,7 +32,7 @@ public final class SilverLimbs {
 
   static void register() {
     ServerPlayNetworking.registerGlobalReceiver(
-        TakeOffLimbPayload.ID, (payload, context) -> takeOff(context.player()));
+        TakeOffLimbPayload.ID, (payload, context) -> startTakeOff(context.player()));
   }
 
   public static Optional<BodyPart> fits(final LivingEntity entity, final LimbKind kind) {
@@ -53,6 +54,37 @@ public final class SilverLimbs {
           sound(entity, FIT_SOUND, 1.0F);
         });
     return part;
+  }
+
+  public static Optional<BodyPart> startFit(final PlayerEntity player, final LimbKind kind) {
+    final Optional<BodyPart> part = fits(player, kind);
+    part.ifPresent(
+        fitted -> LimbMoments.begin(player, LimbClip.FIT, fitted, () -> fitFromPack(player, kind)));
+    return part;
+  }
+
+  static void fitFromPack(final PlayerEntity player, final LimbKind kind) {
+    final Item limb = item(kind).getItem();
+    final boolean free = player.isInCreativeMode();
+    if (!free && player.getInventory().count(limb) == 0) {
+      return;
+    }
+    fit(player, kind)
+        .filter(fitted -> !free)
+        .ifPresent(
+            fitted ->
+                player
+                    .getInventory()
+                    .remove(
+                        stack -> stack.isOf(limb),
+                        1,
+                        player.playerScreenHandler.getCraftingInput()));
+  }
+
+  public static void startTakeOff(final PlayerEntity player) {
+    SilverFit.takesOff(Dismemberment.state(player), Handedness.natural(player))
+        .ifPresent(
+            part -> LimbMoments.begin(player, LimbClip.TAKE_OFF, part, () -> takeOff(player)));
   }
 
   public static Optional<BodyPart> takeOff(final PlayerEntity player) {
@@ -84,7 +116,8 @@ public final class SilverLimbs {
   public static void atCamp(
       final LivingEntity mob, final Supplier<Optional<BlockPos>> camp, final int reach) {
     final BodyState body = Dismemberment.state(mob);
-    if (body.missingParts().isEmpty()
+    if (LimbMoments.busy(mob)
+        || body.missingParts().isEmpty()
         || camp.get().filter(home -> home.isWithinDistance(mob.getPos(), reach)).isEmpty()) {
       return;
     }
@@ -98,9 +131,16 @@ public final class SilverLimbs {
     if (fitted.isEmpty()) {
       return;
     }
-    BodyState next = body;
-    for (final BodyPart part : fitted) {
-      next = next.fit(part, now);
+    LimbMoments.begin(mob, LimbClip.FIT, fitted.getFirst(), () -> fitAll(mob, fitted));
+  }
+
+  private static void fitAll(final LivingEntity mob, final List<BodyPart> parts) {
+    final long now = mob.getWorld().getTime();
+    BodyState next = Dismemberment.state(mob);
+    for (final BodyPart part : parts) {
+      if (SilverFit.closedWound(next, part, now)) {
+        next = next.fit(part, now);
+      }
     }
     Dismemberment.keep(mob, next);
     sound(mob, FIT_SOUND, 1.0F);

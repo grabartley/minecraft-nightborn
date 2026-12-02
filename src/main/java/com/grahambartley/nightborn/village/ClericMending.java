@@ -4,10 +4,15 @@ import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.Handedness;
 import com.grahambartley.nightborn.dismember.SilverFit;
+import com.grahambartley.nightborn.dismember.StillHold;
+import com.grahambartley.nightborn.network.PlayerCues;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -25,6 +30,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.VillagerProfession;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -40,13 +46,18 @@ public final class ClericMending {
   static final int PARTICLE_EVERY = 4;
 
   private static final List<MendingRite> RITES = new ArrayList<>();
+  private static final Map<UUID, Vec3d> KNEELING = new HashMap<>();
 
   private ClericMending() {}
 
   static void register() {
     UseEntityCallback.EVENT.register(ClericMending::onUse);
     ServerTickEvents.END_SERVER_TICK.register(ClericMending::tick);
-    ServerLifecycleEvents.SERVER_STOPPED.register(server -> RITES.clear());
+    ServerLifecycleEvents.SERVER_STOPPED.register(
+        server -> {
+          RITES.clear();
+          KNEELING.clear();
+        });
   }
 
   public static ActionResult onUse(
@@ -88,6 +99,10 @@ public final class ClericMending {
             SoundEvents.ENTITY_VILLAGER_WORK_CLERIC,
             SoundCategory.NEUTRAL);
         player.sendMessage(Text.translatable(BEGUN), true);
+        if (player instanceof ServerPlayerEntity kneeler) {
+          KNEELING.put(kneeler.getUuid(), kneeler.getPos());
+          PlayerCues.power(kneeler, MendingRite.KNEEL);
+        }
         yield ActionResult.SUCCESS;
       }
     };
@@ -113,13 +128,24 @@ public final class ClericMending {
                 && (player.isInCreativeMode()
                     || player.getInventory().count(Items.GOLDEN_APPLE) > 0),
             world == null ? 0L : world.getTime());
+    final Vec3d knelt =
+        step == MendingRite.Step.PRAY
+            ? KNEELING.get(rite.player())
+            : KNEELING.remove(rite.player());
     return switch (step) {
       case DROP -> true;
       case PRAY -> {
+        if (knelt != null && StillHold.broken(knelt, player.getPos(), player.hurtTime > 0)) {
+          KNEELING.remove(rite.player());
+          PlayerCues.stopPower(player);
+        }
         pray(world, player, cleric);
         yield false;
       }
       case MEND -> {
+        if (knelt != null) {
+          PlayerCues.power(player, MendingRite.RISE);
+        }
         if (!player.isInCreativeMode()) {
           player
               .getInventory()
@@ -135,14 +161,22 @@ public final class ClericMending {
         yield true;
       }
       case NO_APPLE -> {
+        stand(player, knelt);
         player.sendMessage(Text.translatable(NO_APPLE), true);
         yield true;
       }
       case BREAK -> {
+        stand(player, knelt);
         player.sendMessage(Text.translatable(BROKEN), true);
         yield true;
       }
     };
+  }
+
+  private static void stand(final ServerPlayerEntity player, @Nullable final Vec3d knelt) {
+    if (knelt != null) {
+      PlayerCues.stopPower(player);
+    }
   }
 
   private static void pray(

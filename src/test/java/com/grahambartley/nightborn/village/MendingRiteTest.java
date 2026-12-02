@@ -1,8 +1,14 @@
 package com.grahambartley.nightborn.village;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.dismember.BodyPart;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -71,5 +77,24 @@ class MendingRiteTest {
       final MendingRite.Offer expected) {
     assertEquals(
         expected, MendingRite.offer(adultCleric, holdsApple, vampire, busy, mendable, silver));
+  }
+
+  @ParameterizedTest(name = "{0} lasts at least {1} ticks")
+  @CsvSource({"rite_kneel, 62", "rite_rise, 10"})
+  @DisplayName("the kneel outlasts the rite, so the player never stands before the limb is back")
+  void clipsCoverTheRite(final String clip, final int ticks) throws IOException {
+    assertTrue(List.of(MendingRite.KNEEL, MendingRite.RISE).contains(clip));
+    assertTrue(MendingRite.TICKS <= 62);
+    final double seconds =
+        JsonParser.parseString(
+                Files.readString(
+                    Path.of(
+                        "src/client/resources/assets/nightborn/animations/entity/player.animation.json")))
+            .getAsJsonObject()
+            .getAsJsonObject("animations")
+            .getAsJsonObject(clip)
+            .get("animation_length")
+            .getAsDouble();
+    assertTrue(seconds * 20.0 >= ticks, clip + " is " + seconds + "s");
   }
 }

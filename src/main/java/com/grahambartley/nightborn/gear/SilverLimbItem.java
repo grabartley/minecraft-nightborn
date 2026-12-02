@@ -36,12 +36,11 @@ public final class SilverLimbItem extends Item {
           ? TypedActionResult.success(stack)
           : TypedActionResult.fail(stack);
     }
-    if (SilverLimbs.fit(user, kind).isEmpty()) {
+    if (SilverLimbs.startFit(user, kind).isEmpty()) {
       user.sendMessage(
           Text.translatable(Vampires.isVampire(user) ? VAMPIRE : NOTHING_TO_FIT), true);
       return TypedActionResult.fail(stack);
     }
-    stack.decrementUnlessCreative(1, user);
     return TypedActionResult.success(stack);
   }
 }

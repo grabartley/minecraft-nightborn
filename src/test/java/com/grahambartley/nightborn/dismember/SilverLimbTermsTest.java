@@ -32,4 +32,19 @@ class SilverLimbTermsTest {
         SilverLimbTerms.DEFAULT.spawnChance(
             rank.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(rank))));
   }
+
+  @ParameterizedTest(name = "{0}: tick {1}")
+  @CsvSource({
+    "limb_fit_arm, 16",
+    "limb_fit_leg, 19",
+    "limb_take_off_arm, 18",
+    "limb_take_off_leg, 20",
+    "limb_fitted, 20",
+    "limb_fit_other, 0",
+    "unknown, 0"
+  })
+  @DisplayName("each moment lands on its own tick, and one with no timing lands at once")
+  void landTick(final String timing, final int tick) {
+    assertEquals(tick, SilverLimbTerms.DEFAULT.landTick(timing));
+  }
 }

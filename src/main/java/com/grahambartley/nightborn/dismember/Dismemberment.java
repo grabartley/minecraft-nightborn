@@ -46,6 +46,7 @@ public final class Dismemberment {
     RegrowStageData.register();
     SilverLimbData.register();
     SilverLimbs.register();
+    LimbMoments.register();
     HandLimits.register();
     Headless.register();
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
