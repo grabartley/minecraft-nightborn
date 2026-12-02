@@ -1,12 +1,15 @@
 package com.grahambartley.nightborn.client.anim;
 
 import com.grahambartley.nightborn.Nightborn;
-import com.grahambartley.nightborn.guild.HunterRig;
 import com.grahambartley.nightborn.skill.MobClipCheck;
-import com.grahambartley.nightborn.skill.SkillTree;
+import com.grahambartley.nightborn.skill.RigClipFiles;
 import com.grahambartley.nightborn.skill.Skills;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.util.Identifier;
 import software.bernie.geckolib.cache.GeckoLibCache;
 import software.bernie.geckolib.loading.object.BakedAnimations;
 
@@ -20,16 +23,16 @@ public final class RigClipWatch {
   }
 
   private static void check(final DynamicRegistryManager registries) {
-    final BakedAnimations hunter = GeckoLibCache.getBakedAnimations().get(HunterRig.ANIMATION);
-    if (hunter == null) {
-      return;
-    }
     MobClipCheck.problems(
             Skills.allSkills(registries),
             Skills.allBranches(registries),
-            SkillTree.HUNTER,
-            "hunter",
-            hunter.animations().keySet())
+            rig -> RigClipFiles.clips(rig, RigClipWatch::baked))
         .forEach(problem -> Nightborn.LOGGER.error("Bad rig clips: {}", problem));
+  }
+
+  private static Optional<Set<String>> baked(final Identifier file) {
+    return Optional.ofNullable(GeckoLibCache.getBakedAnimations().get(file))
+        .map(BakedAnimations::animations)
+        .map(Map::keySet);
   }
 }

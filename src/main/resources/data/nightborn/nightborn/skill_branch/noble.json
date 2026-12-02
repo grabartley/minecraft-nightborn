@@ -1,1 +1,1 @@
-{ "tree": "vampire", "line": true, "order": 1 }
+{ "tree": "vampire", "line": true, "order": 1, "rigs": ["nightborn:vampire", "nightborn:vampire_lord"] }
