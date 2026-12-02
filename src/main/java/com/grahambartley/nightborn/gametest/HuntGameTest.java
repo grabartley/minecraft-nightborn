@@ -23,7 +23,6 @@ import net.minecraft.util.math.BlockPos;
 public class HuntGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
-  static final int CHECKS = 20;
 
   @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
   public void aVampireWhoKillsAHunterGainsNotoriety(final TestContext context) {

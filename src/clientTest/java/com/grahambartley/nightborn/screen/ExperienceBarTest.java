@@ -23,9 +23,7 @@ class ExperienceBarTest {
     final ExperienceBar bar = new ExperienceBar(left, top, 120);
     assertEquals(left + 2, bar.innerLeft());
     assertEquals(top + 2, bar.innerTop());
-    assertEquals(left + 118, bar.innerRight());
     assertEquals(top + ExperienceBar.HEIGHT - 2, bar.innerBottom());
-    assertEquals(bar.innerRight() - bar.innerLeft(), bar.filled(1.0F));
   }
 
   @ParameterizedTest(name = "{0} shown as {1}")

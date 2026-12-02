@@ -318,24 +318,15 @@ A heal a healthy hunter gives the worst hurt ally beside it:
 }
 ```
 
-## Skills The Mod Already Has
+## Skills Only Mobs Have
 
-Nothing built is lost. Every skill a player can learn today keeps its name and effect as rank 1 or as the power above, except these, which become ranks of another skill with the same effect. Their costs change to the ones in the tables above:
+Bat Swarm and Call To Arms belong to vampire mobs and cannot be learned by a player.
 
-| Old skill | Becomes |
-|---|---|
-| Steeled Blood | Rank 2 of Bite Ward |
-| Devotion | Rank 2 of Faith |
-| Clear Mind | Rank 2 of Iron Will |
+## Older Worlds
 
-Hunter skills bought in an older world are reset and their points given back (HUNT-3).
+Hunter skills bought in a world from before the four paths are reset and their points given back (HUNT-3).
 
-The skills only vampire mobs have, Bat Swarm and Call To Arms, stay as they are and cannot be learned by a player.
-
-## New Art These Skills Need
-
-- A net, a snare and a flash trap.
-- An icon for every skill a player can learn, at `textures/gui/sprites/skills/icon/<id>.png`. The id is the skill's name in lower case with spaces as underscores and apostrophes dropped, such as `sovereigns_gaze`.
+Every skill a player can learn has an icon at `textures/gui/sprites/skills/icon/<id>.png`. The id is the skill's name in lower case with spaces as underscores and apostrophes dropped, such as `sovereigns_gaze`.
 
 ## Art And Feel
 

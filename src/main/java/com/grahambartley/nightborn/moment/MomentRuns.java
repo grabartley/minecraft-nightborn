@@ -71,8 +71,4 @@ public final class MomentRuns {
   public boolean officiating(final LivingEntity entity) {
     return runs.values().stream().anyMatch(run -> run.officiant == entity);
   }
-
-  public Set<UUID> subjects() {
-    return Set.copyOf(runs.keySet());
-  }
 }

@@ -40,10 +40,6 @@ public record ExperienceBar(int left, int top, int width) {
     return top + BORDER;
   }
 
-  public int innerRight() {
-    return right() - BORDER;
-  }
-
   public int innerBottom() {
     return bottom() - BORDER;
   }

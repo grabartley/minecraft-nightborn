@@ -1,5 +1,5 @@
 <p align="center">
-<img src="https://github.com/grabartley/minecraft-nightborn/raw/main/docs/banner.png" alt="Nightborn banner" width="800">
+<img src="https://github.com/grabartley/minecraft-nightborn/raw/main/docs/banner.png" alt="The Eldest with its wings spread, between two vampires and two hunters, above the Nightborn title" width="800">
 </p>
 
 <a href="https://modrinth.com/mod/nightborn"><img src="https://img.shields.io/modrinth/dt/nightborn?logo=modrinth&label=Modrinth%20downloads&color=00AF5C" alt="Modrinth downloads"></a>
@@ -38,7 +38,8 @@ sickness can be cured while it lasts. After that, there is no way back.
 - **Feed.** Blood is all you live on now. Sip or drain animals, villagers and other players, bottle it for later, and
 finish a badly hurt enemy with a single bite.
 - **Fear the sun.** Sleep out the day in a coffin that is yours alone, or walk out under a parasol until it wears
-through. Only the sun or a stake can end you. Anything else just brings you down for a while.
+through. Only the sun or a stake can end you. Anything else just brings you down for a while, and a lost arm, leg or
+even head grows back once you have fed.
 - **Choose your blood.** Pick two of three bloodlines. A Noble stares a crowd still, charms villagers and binds thralls.
 A Beast takes bat form, pounces on its prey and becomes a great winged terror. An Occult summons a ghostly familiar,
 drifts through doors as mist and raises the dead.
@@ -60,27 +61,33 @@ your coffin by day. Then hold it against any member who challenges you for it.
 - **Folklore works.** Stakes, silver, garlic, crucifixes and holy water all do what the old stories say. Coat a blade,
 string up garlic, and load a crossbow with stake, silver or holy water bolts.
 - **Find the one among you.** A hand mirror shows no vampire, and garlic or a raised crucifix makes one flinch.
-- **Join the guild.** Stake a vampire to prove yourself and a Guild Master swears you in and hands you a hunter's
-journal. Rise from Initiate to Hunter, Veteran and Master. The guild's own hunters hold ranks too, and grow
-sharper the longer they live.
+- **Join the guild.** Stake a vampire to prove yourself, then kneel before a Guild Master to be knighted with a silver
+sword and handed a hunter's journal. Rise from Initiate to Hunter, Veteran and Master. The guild's own hunters hold
+ranks and walk paths too, and grow sharper the longer they live.
 - **Walk two of four paths.** The Faithful pray, bless blades and call down holy light. Slayers dodge, lunge and throw
 stakes. Trappers lay snares and bait and net bats out of the air. Seekers read a kill for the vampire behind it and
 see through every veil.
 - **Take contracts.** Find a hunter camp and its Guild Master sells gear and writes contracts, each with a rough map
-of where the house lies. Earn the rank of Hunter and, for a tithe of emeralds, he can send you to the nearest house by a holy rite.
+of where the house lies. Hunters on the road sell the tools of their own paths. Earn the rank of Hunter and, for a
+tithe of emeralds, the Guild Master can send you to the nearest house by a holy rite.
+- **Keep your limbs.** A strong blow can take an arm, a leg or a head off a vampire, a hunter or you. A body fights on
+with what it has left, slower, one-handed or crawling. A human can strap on a silver arm or leg, or ask a cleric to
+be made whole.
 
 ## Households and villages
 
 Vampires are rare, and each one is someone, with a name, a title and a temper. They live together in households that
 wake at dusk, light the candles, talk, quarrel, read and play the gramophone, then sleep out the day in their coffins
-with a thrall or two on guard.
+with a thrall or two on guard. Vampires and hunters fight with the same powers you can learn, and the older ones use
+them better.
 
 - **Five kinds of house.** Crypts under village churches, hidden lairs off deep caves, walled castles in dark woods,
-overgrown manors, and a rare pale castle on a mountain top.
+grand decaying manors, and a rare pale castle on a mountain top. The books left on their lecterns were written by the
+vampires who live there.
 - **Villages remember.** Feed where you can be seen and a village learns your face, shuts its doors after dark, hangs
 garlic and sends for hunters.
-- **Enemies remember too.** A named vampire or hunter who gets away from you may come back as your nemesis, stronger each
-time.
+- **Enemies remember too.** A named vampire or hunter who gets away from you may come back as your nemesis, stronger
+each time.
 - **Make it yours.** Coffins, candlelit furniture, a gramophone with gothic music discs, gothic building blocks,
 clothing you can dye and enchant, and accessories in eight slots.
 
@@ -96,10 +103,10 @@ At night the game's music gives way to organ, harpsichord, strings and choir.
 <img src="https://raw.githubusercontent.com/grabartley/minecraft-nightborn/main/docs/images/bosses.png" alt="The Eldest and the Grand Inquisitor" width="800">
 </p>
 
-- **The Eldest.** The oldest vampire of all, with every power of every bloodline. Anyone who gathers the relics hidden in
-four kinds of house can build an altar and call it with a chalice of blood at night, and it turns on a vampire who
-dares to. It fights on foot, then in the air, then
-enraged with its eyes blazing. One also waits at the top of every mountain castle.
+- **The Eldest.** The oldest vampire of all, with every power of every bloodline. Anyone who gathers the relics hidden
+in four kinds of house can build an altar and call it with a chalice of blood at night, and it turns on a vampire who
+dares to. It fights on foot, then in the air, then enraged with its eyes blazing. One also waits at the top of every
+mountain castle.
 - **The Grand Inquisitor.** Kill too many hunters and the head of the guild comes for you. A bell tolls nearer each
 dusk, then he seals you in a ring of holy light and fights through the Hunt, the Faith and the Pyre until one of you
 falls.
@@ -116,13 +123,14 @@ Both leave weapons, armour and keepsakes found nowhere else.
 
 Nightborn works in singleplayer and on servers, on Minecraft `1.21.1`. Its keys are under
 `Options > Controls > Key Binds`, in the Nightborn section: `K` opens your skills, `R` `G` `V` `B` `N` use your five
-powers, `H` levitates and `J` switches to the turning bite.
+powers, `H` levitates, `J` switches to the turning bite and holding `U` takes off a silver limb.
 
 ## Settings
 
 Almost every number in the mod is a setting, from how much the sun hurts to how often vampire houses appear. Change
-them on the settings screen in Mod Menu, or with `/nightborn config`. On a server, only operators can. How much blood
-and gore you see is your own choice, and every player can set it on that same screen.
+them on the settings screen in Mod Menu, or with `/nightborn config`. On a server, only operators can, and that
+includes whether limbs can be cut off at all. How much blood and gore you see is your own choice, and every player can
+set it on that same screen.
 
 <details>
 <summary><b>Commands</b></summary>
