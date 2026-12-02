@@ -1,7 +1,7 @@
 package com.grahambartley.nightborn.client.wound;
 
-import com.grahambartley.nightborn.dismember.BodyPart;
-import java.util.Set;
+import java.util.List;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -13,13 +13,18 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
-public final class SilverLimbLayer<T extends GeoAnimatable> extends GeoRenderLayer<T> {
+public final class LimbLayer<T extends GeoAnimatable> extends GeoRenderLayer<T> {
 
   private final Supplier<LivingEntity> body;
+  private final Function<LivingEntity, List<LimbPass>> passes;
 
-  public SilverLimbLayer(final GeoRenderer<T> renderer, final Supplier<LivingEntity> body) {
+  public LimbLayer(
+      final GeoRenderer<T> renderer,
+      final Supplier<LivingEntity> body,
+      final Function<LivingEntity, List<LimbPass>> passes) {
     super(renderer);
     this.body = body;
+    this.passes = passes;
   }
 
   @Override
@@ -37,25 +42,23 @@ public final class SilverLimbLayer<T extends GeoAnimatable> extends GeoRenderLay
     if (entity == null || entity.isInvisible()) {
       return;
     }
-    final Set<BodyPart> parts = WoundedRigs.replaced(entity);
-    if (parts.isEmpty()) {
-      return;
+    for (final LimbPass pass : passes.apply(entity)) {
+      final RenderLayer layer = pass.model().layer();
+      WoundedRigs.inLimbPass(
+          pass,
+          () ->
+              getRenderer()
+                  .reRender(
+                      bakedModel,
+                      poseStack,
+                      bufferSource,
+                      animatable,
+                      layer,
+                      bufferSource.getBuffer(layer),
+                      partialTick,
+                      packedLight,
+                      packedOverlay,
+                      -1));
     }
-    final RenderLayer layer = SilverLimbModel.layer();
-    WoundedRigs.inSilverPass(
-        parts,
-        () ->
-            getRenderer()
-                .reRender(
-                    bakedModel,
-                    poseStack,
-                    bufferSource,
-                    animatable,
-                    layer,
-                    bufferSource.getBuffer(layer),
-                    partialTick,
-                    packedLight,
-                    packedOverlay,
-                    -1));
   }
 }

@@ -78,9 +78,9 @@ class RigBoneRuleTest {
     "RIGHT_ARM, item_right, CHILDREN",
     "'', right_arm, CHILDREN"
   })
-  @DisplayName("the silver pass draws only the bones of the silver parts it was given")
-  void silver(final String drawn, final String bone, final RigDraw expected) {
-    assertEquals(expected, RigBoneRule.silver(BODY, parts(drawn), bone));
+  @DisplayName("a limb pass draws only the bones of the parts it was given")
+  void limb(final String drawn, final String bone, final RigDraw expected) {
+    assertEquals(expected, RigBoneRule.limb(BODY, parts(drawn), bone));
   }
 
   @ParameterizedTest(name = "drawing [{0}], bone {1}: {2}")
@@ -122,7 +122,7 @@ class RigBoneRuleTest {
                     Optional.empty(),
                     List.of("right_shin"))));
     assertEquals(expected, RigBoneRule.body(bending, parts(lost), parts(silver), bone));
-    assertEquals(RigDraw.SKIP, RigBoneRule.silver(bending, parts(silver), "right_shin"));
+    assertEquals(RigDraw.SKIP, RigBoneRule.limb(bending, parts(silver), "right_shin"));
     assertEquals(RigDraw.SKIP, RigBoneRule.wound(bending, parts(lost), "right_shin"));
   }
 }

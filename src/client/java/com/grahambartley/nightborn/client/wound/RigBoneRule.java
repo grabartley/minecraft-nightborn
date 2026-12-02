@@ -32,7 +32,7 @@ public final class RigBoneRule {
     return RigDraw.SKIP;
   }
 
-  public static RigDraw silver(final RigBody body, final Set<BodyPart> drawn, final String bone) {
+  public static RigDraw limb(final RigBody body, final Set<BodyPart> drawn, final String bone) {
     final Optional<Map.Entry<BodyPart, RigPart>> owner = body.owner(bone);
     if (owner.isEmpty()) {
       return RigDraw.CHILDREN;

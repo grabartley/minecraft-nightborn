@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.render;
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.client.sight.UnseenBodies;
 import com.grahambartley.nightborn.client.wound.DrawScale;
+import com.grahambartley.nightborn.client.wound.LimbLayer;
 import com.grahambartley.nightborn.client.wound.PieceScale;
 import com.grahambartley.nightborn.client.wound.WoundLayer;
 import com.grahambartley.nightborn.client.wound.WoundedRigs;
@@ -39,6 +40,7 @@ public class VampireRenderer extends GeoEntityRenderer<VampireEntity> implements
     addRenderLayer(new RigArmorLayer<>(this, this::getAnimatable));
     addRenderLayer(new HandItemGeoLayer<>(this));
     addRenderLayer(new WoundLayer<>(this, this::getAnimatable));
+    addRenderLayer(new LimbLayer<>(this, this::getAnimatable, WoundedRigs::regrowing));
   }
 
   @Override
@@ -202,8 +204,9 @@ public class VampireRenderer extends GeoEntityRenderer<VampireEntity> implements
       final int packedLight,
       final int packedOverlay,
       final int colour) {
-    if (WoundedRigs.drawsCubes(
-        getAnimatable(), getGeoModel().getModelResource(getAnimatable()), bone)) {
+    final Identifier geo = getGeoModel().getModelResource(getAnimatable());
+    if (WoundedRigs.drawsCubes(getAnimatable(), geo, bone)
+        && !WoundedRigs.drawsLimb(geo, bone, poseStack, buffer, packedLight, packedOverlay)) {
       super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
     }
   }

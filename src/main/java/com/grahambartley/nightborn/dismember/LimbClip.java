@@ -6,7 +6,8 @@ public enum LimbClip {
   FIT("limb_fit", true),
   TAKE_OFF("limb_take_off", true),
   FITTED("limb_fitted", false),
-  FIT_OTHER("limb_fit_other", false);
+  FIT_OTHER("limb_fit_other", false),
+  REGROWN("regrown", true);
 
   private final String prefix;
   private final boolean ownHand;

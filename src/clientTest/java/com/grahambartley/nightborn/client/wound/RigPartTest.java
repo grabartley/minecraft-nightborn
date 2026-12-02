@@ -54,14 +54,14 @@ class RigPartTest {
     assertEquals(expected, part.cutEnd(bone, inside));
   }
 
-  @ParameterizedTest(name = "{0}, silver bone {1}: {2}")
+  @ParameterizedTest(name = "{0}, limb bone {1}: {2}")
   @CsvSource({
     "RIGHT_ARM, '', right_arm",
     "LEFT_LEG, '', left_leg",
     "RIGHT_ARM, right_arm_slim, right_arm_slim"
   })
-  @DisplayName("a part wears the silver bone named after it unless the rig names another")
-  void silverBone(final BodyPart part, final String named, final String expected) {
+  @DisplayName("a part wears the limb bone named after it unless the rig names another")
+  void limbBone(final BodyPart part, final String named, final String expected) {
     final RigPart rig =
         new RigPart(
             "bone",
@@ -70,7 +70,7 @@ class RigPartTest {
             "cut",
             named.isEmpty() ? Optional.empty() : Optional.of(named),
             List.of());
-    assertEquals(expected, rig.silverBone(part));
+    assertEquals(expected, rig.limbBone(part));
   }
 
   @ParameterizedTest(name = "bone {0}: {1}")

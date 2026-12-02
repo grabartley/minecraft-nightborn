@@ -35,7 +35,9 @@ class LimbClipTest {
     "FITTED, RIGHT_ARM, limb_fitted, limb_fitted",
     "FITTED, LEFT_LEG, limb_fitted, limb_fitted",
     "FIT_OTHER, LEFT_ARM, limb_fit_other, limb_fit_other",
-    "FIT_OTHER, RIGHT_LEG, limb_fit_other, limb_fit_other"
+    "FIT_OTHER, RIGHT_LEG, limb_fit_other, limb_fit_other",
+    "REGROWN, RIGHT_ARM, regrown_arm_right, regrown_arm",
+    "REGROWN, LEFT_LEG, regrown_leg_left, regrown_leg"
   })
   @DisplayName("a body working on itself plays a clip for that limb and side, another's does not")
   void clip(final LimbClip clip, final BodyPart part, final String name, final String timing) {
