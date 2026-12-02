@@ -35,7 +35,7 @@ public class VampireModel extends GeoModel<VampireEntity> {
 
   @Override
   public Identifier[] getAnimationResourceFallbacks(final VampireEntity vampire) {
-    return new Identifier[] {VampireRig.sharedClips()};
+    return VampireRig.clipFallbacks().toArray(Identifier[]::new);
   }
 
   @Override

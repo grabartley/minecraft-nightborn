@@ -141,12 +141,8 @@ class MobClipCheckTest {
             skill("ghoul", power("", "hiss")),
             List.of("nightborn:skill plays on the nightborn:ghoul rig, which has no clips")),
         Arguments.of(
-            "a branch naming no rig",
+            "a branch naming no rig, which the server reports instead",
             skill("bare", power("", "hiss")),
-            List.of("nightborn:skill is used by mobs, but its branch names no rig")),
-        Arguments.of(
-            "a branch naming no rig, for a skill mobs never use",
-            skill("bare", "{\"blood\":0,\"cooldown_ticks\":0,\"clip\":\"leap\"}"),
             List.of()),
         Arguments.of(
             "a skill of an unknown branch",

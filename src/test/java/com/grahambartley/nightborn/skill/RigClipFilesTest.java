@@ -3,7 +3,6 @@ package com.grahambartley.nightborn.skill;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -83,12 +82,5 @@ class RigClipFilesTest {
         clips,
         RigClipFiles.clips(
             Identifier.of("nightborn", rig), file -> Optional.ofNullable(loaded.get(file))));
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @CsvSource({"vampire", "vampire_lord", "vampire_eldest"})
-  void everyVampireRigEndsOnTheSharedClips(final String rig) {
-    assertEquals(
-        file("vampire"), List.copyOf(RigClipFiles.read(Identifier.of("nightborn", rig))).getLast());
   }
 }

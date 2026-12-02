@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
 
 public final class RigClipFiles {
@@ -21,9 +20,11 @@ public final class RigClipFiles {
 
   public static List<Identifier> read(final Identifier rig) {
     final Identifier own = file(rig);
-    final boolean vampire =
-        Arrays.stream(VampireRig.values()).anyMatch(worn -> worn.clips().equals(own));
-    return vampire ? Stream.of(own, VampireRig.sharedClips()).distinct().toList() : List.of(own);
+    return Arrays.stream(VampireRig.values())
+        .filter(worn -> worn.clips().equals(own))
+        .findFirst()
+        .map(VampireRig::clipFiles)
+        .orElse(List.of(own));
   }
 
   public static Optional<Set<String>> clips(

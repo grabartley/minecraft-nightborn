@@ -26,10 +26,6 @@ public final class MobClipCheck {
       if (branch == null || mob.isEmpty()) {
         continue;
       }
-      if (branch.rigs().isEmpty()) {
-        problems.add(entry.getKey() + " is used by mobs, but its branch names no rig");
-        continue;
-      }
       final List<String> played =
           Stream.concat(
                   Stream.of(mob.get().tellClip()), skill.power().flatMap(SkillPower::clip).stream())
