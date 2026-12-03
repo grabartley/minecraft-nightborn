@@ -16,7 +16,7 @@ This starts a dedicated server on a fresh flat world in `build/balance`, fights 
 
 It writes two files to `build/balance`:
 
-- `balance-report.md`: a section for each scene, how each side fights, the tier grid, results by kit, path and bloodline, powers used, damage by source, the win share of every kit, path, bloodline, temperament and power, and the pass table.
+- `balance-report.md`: the Fight Balance Report, with a section for each scene, how each side fights, the tier grid, results by kit, path and bloodline, powers used, damage by source, the win share of every kit, path, bloodline, temperament and power, and the pass table.
 - `balance-results.jsonl`: one line per round with the winner, the length, the hits on each side, downs and stakes, the winner's health and every measure below, and the tags of everyone who fought.
 
 ## Rounds
@@ -35,7 +35,7 @@ It writes two files to `build/balance`:
 | Scene | Build | Rule |
 |---|---|---|
 | Open ground at night | A walled stone arena 21 by 21, roofed at 5 high | Midnight |
-| Prepared ground | The same arena, at night | Hunters spawn first. Vampires spawn 30 seconds later at the far end. Hunters may set traps and wards in that time. The round clock starts when the vampires arrive |
+| Prepared ground | The same arena, at night | Hunters spawn first and have the ground to themselves for 30 seconds. Vampires then spawn at the far end. The round clock starts when the vampires arrive |
 | A vampire's house | A roofed building 21 by 21 with four rooms, doorways two blocks wide, ceiling three blocks high and no light | Vampires spawn inside with the house as their home. Hunters spawn at the one outside door. Midnight |
 | Sunlight in reach | The open arena with no roof over the third nearest the hunters | Noon, clear weather. Vampires that stand in the open third burn as the game already burns them |
 
@@ -61,7 +61,7 @@ Every fighter is sampled every tick.
 |---|---|
 | Health at spawn | `getMaxHealth()` when the fighter spawns |
 | Damage healed back | Health gained while standing, as a share of damage taken. A downed vampire's rise is not healing |
-| Hunter damage inside a window | Damage a hunter deals with a direct blow while `Holds.still(victim)` is true, as a share of all hunter damage |
+| Hunter damage inside a window | Damage a hunter deals with a direct blow while `Holds.still(victim)` is true just before the blow lands, as a share of all hunter damage |
 | Time weakened | Ticks a standing vampire has `Weakened.sources(v).level(false)` above 0, and separately at 50 or more, as a share of its standing ticks |
 | Time in reach | Ticks a standing fighter is within 3 blocks of its target |
 | Attackers on one target | Fighters with a target divided by distinct targets, for teams of 3 and 5 |
@@ -80,7 +80,7 @@ A player-like fighter is a real player body, so a player's own rules apply to it
 - A hunter holds a melee weapon from the hunter kits, picked by kit weight, and carries 4 spares that it draws when one breaks.
 - One script drives both sides: walk at the nearest foe, attack whenever the attack cooldown is full and the foe is in reach, and use each power on the bar when it is ready and its own check allows.
 - `skill` is the share of its ready attacks and powers it uses on time. The rest it uses half a second late.
-- A game test, `BalancePlayerGameTest`, checks that its max health, its blow against an NPC of the other side and its attack interval equal a real server player's of the same tier and build.
+- A game test, `BalancePlayerGameTest`, checks that its max health, its attack interval, its blow against an NPC of the other side and the blow it takes from that NPC equal a real server player's of the same tier and build.
 
 ## Pass Rule
 

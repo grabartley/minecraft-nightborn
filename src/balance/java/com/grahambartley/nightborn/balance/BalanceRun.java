@@ -1,15 +1,18 @@
 package com.grahambartley.nightborn.balance;
 
 import com.google.gson.Gson;
+import com.grahambartley.nightborn.hold.Holds;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.UUID;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.server.MinecraftServer;
@@ -25,6 +28,7 @@ final class BalanceRun {
   private final List<Arena> arenas = new ArrayList<>();
   private final List<Integer> phases;
   private final long started = System.currentTimeMillis();
+  private final Map<UUID, Boolean> heldBefore = new HashMap<>();
   private int phase;
   private boolean finished;
 
@@ -66,8 +70,13 @@ final class BalanceRun {
     }
   }
 
+  void beforeDamage(final LivingEntity victim) {
+    heldBefore.put(victim.getUuid(), Holds.still(victim));
+  }
+
   void afterDamage(final LivingEntity victim, final DamageSource source, final float taken) {
-    arenas.stream().filter(Arena::isOpen).forEach(arena -> arena.hurt(victim, source, taken));
+    final boolean held = Boolean.TRUE.equals(heldBefore.remove(victim.getUuid()));
+    arenas.stream().filter(Arena::isOpen).forEach(arena -> arena.hurt(victim, source, taken, held));
   }
 
   void cast(final LivingEntity caster, final String power) {

@@ -27,7 +27,7 @@ final class Fighters {
 
   private Fighters() {}
 
-  static MobEntity create(
+  static MobEntity spawn(
       final ServerWorld world, final Roster roster, final Vec3d at, final float yaw) {
     final MobEntity mob = type(roster).create(world);
     mob.refreshPositionAndAngles(at.x, at.y, at.z, yaw, 0.0F);
@@ -47,12 +47,6 @@ final class Fighters {
               }
             });
     mob.setPersistent();
-    return mob;
-  }
-
-  static MobEntity spawn(
-      final ServerWorld world, final Roster roster, final Vec3d at, final float yaw) {
-    final MobEntity mob = create(world, roster, at, yaw);
     world.spawnEntity(mob);
     return mob;
   }

@@ -32,6 +32,13 @@ public final class NightbornBalance implements ModInitializer {
             run.tick();
           }
         });
+    ServerLivingEntityEvents.ALLOW_DAMAGE.register(
+        (entity, source, amount) -> {
+          if (run != null) {
+            run.beforeDamage(entity);
+          }
+          return true;
+        });
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
         (entity, source, baseDamage, taken, blocked) -> {
           if (run != null) {

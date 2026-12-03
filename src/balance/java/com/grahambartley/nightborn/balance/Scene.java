@@ -3,19 +3,17 @@ package com.grahambartley.nightborn.balance;
 import java.util.Locale;
 
 public enum Scene {
-  OPEN(18000, 0, false),
-  PREPARED(18000, 20 * 30, false),
-  HOUSE(18000, 0, true),
-  SUNLIGHT(6000, 0, false);
+  OPEN(18000, 0),
+  PREPARED(18000, 20 * 30),
+  HOUSE(18000, 0),
+  SUNLIGHT(6000, 0);
 
   private final int timeOfDay;
   private final int vampireDelayTicks;
-  private final boolean vampiresAtHome;
 
-  Scene(final int timeOfDay, final int vampireDelayTicks, final boolean vampiresAtHome) {
+  Scene(final int timeOfDay, final int vampireDelayTicks) {
     this.timeOfDay = timeOfDay;
     this.vampireDelayTicks = vampireDelayTicks;
-    this.vampiresAtHome = vampiresAtHome;
   }
 
   public int timeOfDay() {
@@ -24,10 +22,6 @@ public enum Scene {
 
   public int vampireDelayTicks() {
     return vampireDelayTicks;
-  }
-
-  public boolean vampiresAtHome() {
-    return vampiresAtHome;
   }
 
   public String label() {

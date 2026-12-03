@@ -18,10 +18,6 @@ public final class Reflex {
     this.rolls = rolls;
   }
 
-  public int skill() {
-    return skill;
-  }
-
   public boolean act(final String action, final boolean ready) {
     if (!ready) {
       late.remove(action);

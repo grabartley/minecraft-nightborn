@@ -24,7 +24,12 @@ class LeaveReturnTest {
     for (final String distance : distances.split(" ")) {
       seen += trips.update(Double.parseDouble(distance)) ? 1 : 0;
     }
-    assertEquals(returns, trips.returns());
     assertEquals(returns, seen);
+  }
+
+  @ParameterizedTest(name = "{0} blocks is in reach: {1}")
+  @CsvSource({"0.5, true", "3.0, true", "3.01, false", "NaN, false"})
+  void near(final double distance, final boolean want) {
+    assertEquals(want, LeaveReturn.near(distance));
   }
 }

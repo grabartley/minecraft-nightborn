@@ -55,7 +55,6 @@ class SideStatsTest {
     final SideStats none = SideStats.NONE;
     assertEquals(zero, none.averageSpawnHealth());
     assertEquals(zero, none.healedShare());
-    assertEquals(zero, none.castsPerFighter());
     assertEquals(zero, none.castsPerFighterMinute());
     assertEquals(zero, none.returnsPerFighter());
   }

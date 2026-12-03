@@ -38,9 +38,9 @@ class ReflexTest {
     assertEquals(false, reflex.act("attack", false));
   }
 
-  @ParameterizedTest(name = "skill {0} is held as {1}")
-  @CsvSource({"70, 70", "-1, 0", "101, 100"})
-  void clamps(final int skill, final int held) {
-    assertEquals(held, new Reflex(skill, () -> 0.0).skill());
+  @ParameterizedTest(name = "skill {0} with a roll of {1} acts on time {2}")
+  @CsvSource({"101, 0.999, true", "-1, 0.0, false"})
+  void clamps(final int skill, final double roll, final boolean onTime) {
+    assertEquals(onTime, new Reflex(skill, () -> roll).act("attack", true));
   }
 }

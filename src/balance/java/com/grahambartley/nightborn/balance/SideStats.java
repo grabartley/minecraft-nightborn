@@ -88,10 +88,6 @@ public record SideStats(
     return share(windowDamage, dealt);
   }
 
-  public double castsPerFighter() {
-    return share(casts, fighters);
-  }
-
   public double castsPerFighterMinute() {
     return share(casts, standingTicks / TICKS_A_MINUTE);
   }

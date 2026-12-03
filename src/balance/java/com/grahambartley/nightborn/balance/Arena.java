@@ -115,12 +115,16 @@ final class Arena {
     }
   }
 
-  void hurt(final LivingEntity victim, final DamageSource source, final float taken) {
+  void hurt(
+      final LivingEntity victim,
+      final DamageSource source,
+      final float taken,
+      final boolean heldBefore) {
     final Optional<Side> victimSide = sideOf(victim);
     if (victimSide.isPresent() && source != null) {
       final Optional<Side> attacker =
           source.getAttacker() == null ? Optional.empty() : sideOf(source.getAttacker());
-      watch.hurt(victimSide.get(), attacker, victim, source, taken);
+      watch.hurt(victimSide.get(), attacker, source, taken, heldBefore);
     }
   }
 

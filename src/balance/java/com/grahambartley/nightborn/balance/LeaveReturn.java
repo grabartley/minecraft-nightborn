@@ -12,27 +12,23 @@ public final class LeaveReturn {
   }
 
   private State state = State.APART;
-  private int returns;
+
+  public static boolean near(final double distance) {
+    return distance <= NEAR;
+  }
 
   public boolean update(final double distance) {
     if (Double.isNaN(distance)) {
       return false;
     }
-    if (distance <= NEAR) {
+    if (near(distance)) {
       final boolean back = state == State.LEFT;
       state = State.NEAR;
-      if (back) {
-        returns++;
-      }
       return back;
     }
     if (distance > FAR && state == State.NEAR) {
       state = State.LEFT;
     }
     return false;
-  }
-
-  public int returns() {
-    return returns;
   }
 }

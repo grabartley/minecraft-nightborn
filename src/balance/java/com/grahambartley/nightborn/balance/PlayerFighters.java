@@ -19,7 +19,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -102,14 +101,13 @@ public final class PlayerFighters {
       return;
     }
     final PlayerInventory inventory = player.getInventory();
-    for (int slot = 0; slot < inventory.main.size(); slot++) {
-      final ItemStack spare = inventory.main.get(slot);
-      if (slot != inventory.selectedSlot && !spare.isEmpty()) {
-        inventory.main.set(slot, ItemStack.EMPTY);
-        player.setStackInHand(Hand.MAIN_HAND, spare);
-        return;
-      }
-    }
+    Spares.next(inventory.main, inventory.selectedSlot)
+        .ifPresent(
+            slot -> {
+              final ItemStack spare = inventory.main.get(slot);
+              inventory.main.set(slot, ItemStack.EMPTY);
+              player.setStackInHand(Hand.MAIN_HAND, spare);
+            });
   }
 
   private static void arm(final ServerPlayerEntity player, final HunterKit kit) {
@@ -123,12 +121,11 @@ public final class PlayerFighters {
     return roster.vampire() ? SkillTree.VAMPIRE : SkillTree.HUNTER;
   }
 
-  public static void leave(final BalancePlayer player) {
+  public static void leave(final ServerPlayerEntity player) {
     final MinecraftServer server = player.getServer();
     if (server != null) {
-      server.getPlayerManager().getPlayerList().remove(player);
+      server.getPlayerManager().remove(player);
     }
-    player.getServerWorld().removePlayer(player, Entity.RemovalReason.DISCARDED);
   }
 
   private static void run(final ServerPlayerEntity player, final String order) {

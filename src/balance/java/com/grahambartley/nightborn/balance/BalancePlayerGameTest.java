@@ -65,41 +65,50 @@ public class BalancePlayerGameTest implements FabricGameTest {
     context.runAtTick(
         READY_TICK,
         () -> {
-          context.assertTrue(
-              Math.abs(real.getMaxHealth() - stand.getMaxHealth()) < SAME,
-              "max health " + real.getMaxHealth() + " against " + stand.getMaxHealth());
-          context.assertTrue(
-              Math.abs(
-                      real.getAttackCooldownProgressPerTick()
-                          - stand.getAttackCooldownProgressPerTick())
-                  < SAME,
-              "attack interval "
-                  + real.getAttackCooldownProgressPerTick()
-                  + " against "
-                  + stand.getAttackCooldownProgressPerTick());
-          final String before = facts(real, target);
-          final float realBlow = blow(real, target);
-          final float standBlow = blow(stand, target);
-          context.assertTrue(
-              realBlow > 0.0F,
-              "the real player's blow lands: real "
-                  + realBlow
-                  + ", stand-in "
-                  + standBlow
-                  + ", "
-                  + before);
-          context.assertTrue(
-              Math.abs(realBlow - standBlow) < SAME,
-              "damage " + realBlow + " against " + standBlow);
-          final float realHurt = hurt(target, real);
-          final float standHurt = hurt(target, stand);
-          context.assertTrue(realHurt > 0.0F, "the real player takes the blow");
-          context.assertTrue(
-              Math.abs(realHurt - standHurt) < SAME,
-              "damage taken " + realHurt + " against " + standHurt);
-          PlayerFighters.leave(stand);
+          try {
+            compare(context, real, stand, target);
+          } finally {
+            PlayerFighters.leave(stand);
+            PlayerFighters.leave(real);
+          }
           context.complete();
         });
+  }
+
+  private static void compare(
+      final TestContext context,
+      final ServerPlayerEntity real,
+      final BalancePlayer stand,
+      final MobEntity target) {
+    context.assertTrue(
+        Math.abs(real.getMaxHealth() - stand.getMaxHealth()) < SAME,
+        "max health " + real.getMaxHealth() + " against " + stand.getMaxHealth());
+    context.assertTrue(
+        Math.abs(real.getAttackCooldownProgressPerTick() - stand.getAttackCooldownProgressPerTick())
+            < SAME,
+        "attack interval "
+            + real.getAttackCooldownProgressPerTick()
+            + " against "
+            + stand.getAttackCooldownProgressPerTick());
+    final String before = facts(real, target);
+    final float realBlow = blow(real, target);
+    final float standBlow = blow(stand, target);
+    context.assertTrue(
+        realBlow > 0.0F,
+        "the real player's blow lands: real "
+            + realBlow
+            + ", stand-in "
+            + standBlow
+            + ", "
+            + before);
+    context.assertTrue(
+        Math.abs(realBlow - standBlow) < SAME, "damage " + realBlow + " against " + standBlow);
+    final float realHurt = hurt(target, real);
+    final float standHurt = hurt(target, stand);
+    context.assertTrue(realHurt > 0.0F, "the real player takes the blow");
+    context.assertTrue(
+        Math.abs(realHurt - standHurt) < SAME,
+        "damage taken " + realHurt + " against " + standHurt);
   }
 
   private static String facts(final ServerPlayerEntity player, final MobEntity target) {

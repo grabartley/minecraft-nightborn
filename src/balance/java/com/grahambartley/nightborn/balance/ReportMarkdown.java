@@ -11,7 +11,7 @@ public final class ReportMarkdown {
   private ReportMarkdown() {}
 
   public static String render(final BalanceReport report) {
-    final StringBuilder out = new StringBuilder("# NPC Fight Balance Report\n");
+    final StringBuilder out = new StringBuilder("# Fight Balance Report\n");
     for (final Scene scene : Scene.values()) {
       scene(out, scene, report.rows());
     }
@@ -133,6 +133,14 @@ public final class ReportMarkdown {
 
   private static void splits(final StringBuilder out, final List<SplitRows.Row> splits) {
     out.append("\n## By Kit, Path and Bloodline\n\n");
+    if (splits.stream().noneMatch(SplitRows.Row::measured)) {
+      out.append(
+          String.format(
+              Locale.ROOT,
+              "No split reached %d rounds, so none is judged. Run more rounds to judge kits,"
+                  + " paths and bloodlines.%n%n",
+              SplitRows.MIN_ROUNDS));
+    }
     out.append("| Matchup | Split | Rounds | Vampire share | Avg seconds | Judged |\n");
     out.append("|---|---|---|---|---|---|\n");
     for (final SplitRows.Row split : splits) {
