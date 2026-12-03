@@ -41,6 +41,7 @@ public final class FeedingSessions {
   private FeedingSessions() {}
 
   public static void register() {
+    Struggling.register();
     UseEntityCallback.EVENT.register(Lancet::onUse);
     UseEntityCallback.EVENT.register(FeedingInteraction::onUse);
     AttackEntityCallback.EVENT.register(
@@ -95,6 +96,7 @@ public final class FeedingSessions {
     if (victim.getServer() == null) {
       return;
     }
+    BiteGrips.clear(victim);
     SESSIONS.entrySet().stream()
         .filter(entry -> entry.getValue().victim().equals(victim.getUuid()))
         .map(Map.Entry::getKey)
@@ -107,6 +109,25 @@ public final class FeedingSessions {
                 end(feeder);
               } else {
                 SESSIONS.remove(vampire);
+              }
+            });
+  }
+
+  static void struggle(final ServerPlayerEntity victim) {
+    SESSIONS.entrySet().stream()
+        .filter(entry -> entry.getValue().victim().equals(victim.getUuid()))
+        .findFirst()
+        .ifPresent(
+            entry -> {
+              final ServerPlayerEntity vampire =
+                  victim.getServer().getPlayerManager().getPlayer(entry.getKey());
+              if (vampire != null && Struggling.struggles(victim, entry.getValue())) {
+                Struggling.press(
+                    vampire,
+                    victim,
+                    entry.getValue().meter(),
+                    ServerConfigService.current().feeding(),
+                    victim.getServerWorld().getTime());
               }
             });
   }
@@ -201,6 +222,7 @@ public final class FeedingSessions {
         }
       }
       VictimHold.apply(victim, session.anchorAt(victim.getPos()));
+      Struggling.tick(vampire, victim, session, config.feeding(), now);
     }
   }
 
@@ -217,6 +239,9 @@ public final class FeedingSessions {
       final FeedingSession session,
       final NightbornConfig config) {
     fed(vampire, vampire.getServerWorld().getTime());
+    if (victim != null) {
+      BiteGrips.clear(victim);
+    }
     Feeder.finish(vampire, victim, session, config);
   }
 

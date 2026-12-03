@@ -50,6 +50,7 @@ public final class VampireClientFeatures {
     HudRenderCallback.EVENT.register(VampireHud::render);
     HudRenderCallback.EVENT.register(InsightReadout::render);
     HudRenderCallback.EVENT.register(PowerBarHud::render);
+    HudRenderCallback.EVENT.register(StruggleHud::render);
     SkillKeys.register();
     PayloadKey.register(
         "key.nightborn.levitate", GLFW.GLFW_KEY_H, ToggleLevitationPayload.INSTANCE);
@@ -57,6 +58,7 @@ public final class VampireClientFeatures {
         "key.nightborn.turning_bite", GLFW.GLFW_KEY_J, ToggleTurningBitePayload.INSTANCE);
     TakeOffLimbKey.register();
     BatHangInput.register();
+    StruggleInput.register();
     BatHangView.register();
     CeremonyView.register();
     CeremonyFx.register();

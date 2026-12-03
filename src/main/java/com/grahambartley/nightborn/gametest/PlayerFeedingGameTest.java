@@ -50,7 +50,8 @@ public class PlayerFeedingGameTest implements FabricGameTest {
     FeedingSessions.clearAll();
     BatchPvp.set(world.getServer(), true);
     ServerConfigService.update(
-        world.getServer(), ServerConfigService.current().with(FeedingSettings.RESIST_CHANCE, 0));
+        world.getServer(),
+        ServerConfigService.current().with(FeedingSettings.NPC_STRUGGLE_PRESSES, 0));
   }
 
   @AfterBatch(batchId = HELD_BITE)
@@ -60,7 +61,9 @@ public class PlayerFeedingGameTest implements FabricGameTest {
     ServerConfigService.update(
         world.getServer(),
         ServerConfigService.current()
-            .with(FeedingSettings.RESIST_CHANCE, FeedingSettings.RESIST_CHANCE.defaultValue()));
+            .with(
+                FeedingSettings.NPC_STRUGGLE_PRESSES,
+                FeedingSettings.NPC_STRUGGLE_PRESSES.defaultValue()));
   }
 
   @GameTest(templateName = ARENA, batchId = HELD_BITE, tickLimit = TestPlayers.READY + 80)

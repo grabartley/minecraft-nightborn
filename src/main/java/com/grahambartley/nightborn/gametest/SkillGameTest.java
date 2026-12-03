@@ -63,7 +63,7 @@ public class SkillGameTest implements FabricGameTest {
     ServerConfigService.update(
         world.getServer(),
         ServerConfigService.current()
-            .with(FeedingSettings.RESIST_CHANCE, 0)
+            .with(FeedingSettings.NPC_STRUGGLE_PRESSES, 0)
             .with(
                 SkillSettings.BLOOD_EXPERIENCE, SkillSettings.FIRST_POINT_EXPERIENCE.defaultValue())
             .with(
@@ -78,7 +78,9 @@ public class SkillGameTest implements FabricGameTest {
     ServerConfigService.update(
         world.getServer(),
         ServerConfigService.current()
-            .with(FeedingSettings.RESIST_CHANCE, FeedingSettings.RESIST_CHANCE.defaultValue())
+            .with(
+                FeedingSettings.NPC_STRUGGLE_PRESSES,
+                FeedingSettings.NPC_STRUGGLE_PRESSES.defaultValue())
             .with(SkillSettings.BLOOD_EXPERIENCE, SkillSettings.BLOOD_EXPERIENCE.defaultValue())
             .with(
                 SkillSettings.DRAIN_BONUS_EXPERIENCE,

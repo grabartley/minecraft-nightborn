@@ -20,6 +20,7 @@ public final class FeedingSession {
   private final Optional<Identifier> gift;
   private final long finisherEndsAt;
   private final Set<UUID> alertedWitnesses = new HashSet<>();
+  private final StruggleMeter meter = new StruggleMeter();
   private Vec3d anchor;
   private Vec3d biterAnchor;
   private long lastHeldTick;
@@ -80,6 +81,10 @@ public final class FeedingSession {
       biterAnchor = position;
     }
     return biterAnchor;
+  }
+
+  StruggleMeter meter() {
+    return meter;
   }
 
   public UUID victim() {

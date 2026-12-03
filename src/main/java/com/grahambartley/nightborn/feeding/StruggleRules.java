@@ -1,0 +1,65 @@
+package com.grahambartley.nightborn.feeding;
+
+public final class StruggleRules {
+
+  static final float REFERENCE_HEALTH = 20.0F;
+  static final float MOST_SIZE = 2.0F;
+  static final float LEAST_VIGOUR = 0.5F;
+  static final int TICKS_PER_SECOND = 20;
+  static final int BREAK_CURVE = 3;
+
+  private StruggleRules() {}
+
+  public static float strength(
+      final float health,
+      final float maxHealth,
+      final double biteResistance,
+      final double biteEscape,
+      final double victimStruggle,
+      final int feeblePercent,
+      final boolean helpless) {
+    if (helpless || maxHealth <= 0.0F || health <= 0.0F) {
+      return 0.0F;
+    }
+    final float size = Math.min(MOST_SIZE, maxHealth / REFERENCE_HEALTH);
+    final float vigour =
+        LEAST_VIGOUR + (1.0F - LEAST_VIGOUR) * Math.min(health, maxHealth) / maxHealth;
+    final double resisting = 1.0 + BiteResistance.clamp(biteResistance);
+    return (float)
+        (size
+            * vigour
+            * resisting
+            * Math.max(0.0, biteEscape)
+            * Math.max(0.0, victimStruggle)
+            * feeblePercent
+            / 100.0);
+  }
+
+  public static int feeblePercent(final boolean feeble, final int feebleStrugglePercent) {
+    return feeble ? feebleStrugglePercent : 100;
+  }
+
+  public static float push(final int strugglePush, final float strength) {
+    return strugglePush / 100.0F * Math.max(0.0F, strength);
+  }
+
+  public static float gripPerTick(
+      final int gripPerSecond, final int stageGripPercent, final int stage) {
+    final float perSecond =
+        gripPerSecond / 100.0F * (1.0F + stageGripPercent / 100.0F * Math.max(0, stage));
+    return Math.min(1.0F, perSecond / TICKS_PER_SECOND);
+  }
+
+  public static boolean npcPresses(final float roll, final int pressesPerSecond) {
+    return roll < pressesPerSecond / (float) TICKS_PER_SECOND;
+  }
+
+  public static float breakChance(final float fill) {
+    final float clamped = Math.max(0.0F, Math.min(1.0F, fill));
+    return (float) Math.pow(clamped, BREAK_CURVE);
+  }
+
+  public static boolean breaks(final float roll, final float fill) {
+    return roll < breakChance(fill);
+  }
+}

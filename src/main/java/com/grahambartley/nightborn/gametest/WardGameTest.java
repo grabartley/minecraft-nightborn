@@ -59,7 +59,7 @@ public class WardGameTest implements FabricGameTest {
     BatchPvp.set(world.getServer(), true);
     beforeBites = ServerConfigService.current();
     ServerConfigService.update(
-        world.getServer(), beforeBites.with(FeedingSettings.RESIST_CHANCE, 0));
+        world.getServer(), beforeBites.with(FeedingSettings.NPC_STRUGGLE_PRESSES, 0));
   }
 
   @AfterBatch(batchId = BITES)
