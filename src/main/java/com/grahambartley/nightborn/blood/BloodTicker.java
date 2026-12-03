@@ -2,15 +2,11 @@ package com.grahambartley.nightborn.blood;
 
 import com.grahambartley.nightborn.accessory.GiftAttributes;
 import com.grahambartley.nightborn.accessory.WornStores;
-import com.grahambartley.nightborn.age.AgeGifts;
-import com.grahambartley.nightborn.age.StageRanks;
 import com.grahambartley.nightborn.batform.BatForm;
-import com.grahambartley.nightborn.clothing.WornAttributes;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.dismember.Regrowth;
 import com.grahambartley.nightborn.levitation.Levitation;
-import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.VampireAttributes;
 import com.grahambartley.nightborn.weakened.Weakened;
 import net.minecraft.entity.LivingEntity;
@@ -39,7 +35,7 @@ public final class BloodTicker {
       final float exhaustion,
       final int drainSeconds,
       final NightbornConfig config) {
-    final double drainRate = drainRate(vampire, config);
+    final double drainRate = BloodDrain.rate(vampire, config);
     final double healingSpeed = VampireAttributes.value(vampire, VampireAttributes.HEALING_SPEED);
     final BloodMetabolism.Outcome outcome =
         BloodMetabolism.tick(
@@ -70,17 +66,6 @@ public final class BloodTicker {
     Regrowth.tick(vampire, outcome.mends(), healingSpeed);
     starve(vampire, outcome.blood(), config);
     return outcome.exhaustion();
-  }
-
-  public static double drainRate(final LivingEntity vampire, final NightbornConfig config) {
-    return WornAttributes.value(vampire, WornAttributes.BLOOD_DRAIN)
-        * AgeGifts.drainShare(StageRanks.of(vampire), config.age().stageDrainSlower());
-  }
-
-  public static float actionCost(final LivingEntity vampire, final float exhaustion) {
-    final NightbornConfig config = ServerConfigService.current();
-    return BloodMetabolism.actionCost(
-        exhaustion, config.blood().actionDrainPercent(), drainRate(vampire, config));
   }
 
   private static void starve(

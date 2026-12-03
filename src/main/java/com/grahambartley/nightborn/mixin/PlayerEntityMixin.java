@@ -5,7 +5,7 @@ import com.grahambartley.nightborn.accessory.GiftAttributes;
 import com.grahambartley.nightborn.accessory.WornDigging;
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.batform.BatShape;
-import com.grahambartley.nightborn.blood.BloodTicker;
+import com.grahambartley.nightborn.blood.BloodDrain;
 import com.grahambartley.nightborn.clothing.WornAttributes;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.coffin.RestRules;
@@ -72,7 +72,7 @@ abstract class PlayerEntityMixin {
   private float nightborn$actionsCostLessBlood(final float exhaustion) {
     final PlayerEntity self = (PlayerEntity) (Object) this;
     return !self.getWorld().isClient && Vampires.isVampire(self)
-        ? BloodTicker.actionCost(self, exhaustion)
+        ? BloodDrain.actionCost(self, exhaustion, ServerConfigService.current())
         : exhaustion;
   }
 
