@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.client.anim.VampireClips;
 import com.grahambartley.nightborn.client.state.ClientStateService;
 import com.grahambartley.nightborn.mob.VampirePose;
+import com.grahambartley.nightborn.sound.NightbornSounds;
 import com.grahambartley.nightborn.vomit.VomitEffects;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -72,7 +73,7 @@ public final class VomitFx {
             VomitEffects.retch(PlayerSkin.slim(player)),
             SoundCategory.PLAYERS,
             1.0F,
-            0.9F + player.getRandom().nextFloat() * 0.2F,
+            NightbornSounds.variedPitch(player.getRandom()),
             false);
     final VomitBurst burst =
         VomitBurst.of(

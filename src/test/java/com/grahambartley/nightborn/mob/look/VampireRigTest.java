@@ -31,6 +31,13 @@ class VampireRigTest {
     assertEquals(id, rig.asString());
   }
 
+  @ParameterizedTest(name = "slim={0} -> {1}")
+  @CsvSource({"true, FEMALE", "false, MALE"})
+  @DisplayName("a slim player skin speaks with the female rig's voice, a wide one with the male")
+  void ofSkin(final boolean slim, final VampireRig rig) {
+    assertEquals(rig, VampireRig.ofSkin(slim));
+  }
+
   @ParameterizedTest(name = "{0}")
   @EnumSource(VampireRig.class)
   @DisplayName("every rig's model, eye glow and clips ship with the mod")

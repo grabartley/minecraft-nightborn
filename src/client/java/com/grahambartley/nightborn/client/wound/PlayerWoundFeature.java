@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.client.wound;
 
+import com.grahambartley.nightborn.client.PlayerSkin;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.render.PlayerRigModel;
 import java.util.Set;
@@ -10,7 +11,6 @@ import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
-import net.minecraft.client.util.SkinTextures;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.cache.GeckoLibCache;
@@ -44,15 +44,15 @@ public final class PlayerWoundFeature
     if (missing.isEmpty() || player.isInvisible()) {
       return;
     }
-    final SkinTextures skin = player.getSkinTextures();
-    final Identifier geo = PlayerRigModel.geo(skin.model() == SkinTextures.Model.SLIM);
+    final Identifier geo = PlayerRigModel.geo(PlayerSkin.slim(player));
     final BakedGeoModel model = GeckoLibCache.getBakedModels().get(geo);
     if (model == null) {
       return;
     }
     final RigBody body = RigBodies.of(geo);
     final int overlay = LivingEntityRenderer.getOverlay(player, 0.0F);
-    final RenderLayer skinLayer = RenderLayer.getEntityTranslucent(skin.texture());
+    final RenderLayer skinLayer =
+        RenderLayer.getEntityTranslucent(player.getSkinTextures().texture());
     for (final BodyPart part : missing) {
       body.part(part)
           .flatMap(RigPart::stump)

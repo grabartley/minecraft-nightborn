@@ -10,6 +10,6 @@ public final class DrainHiss {
   private DrainHiss() {}
 
   public static SoundEvent of(final boolean slim) {
-    return MobSounds.vampire(slim ? VampireRig.FEMALE : VampireRig.MALE, VampireVoice.HISS);
+    return MobSounds.vampire(VampireRig.ofSkin(slim), VampireVoice.HISS);
   }
 }
