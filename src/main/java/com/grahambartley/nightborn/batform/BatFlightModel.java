@@ -48,7 +48,7 @@ public final class BatFlightModel {
   }
 
   public static Vec3d next(final Vec3d velocity, final boolean onGround, final Controls controls) {
-    return onGround ? crawl(velocity, controls) : fly(velocity, controls);
+    return onGround ? walk(velocity, controls) : fly(velocity, controls);
   }
 
   static Vec3d fly(final Vec3d velocity, final Controls controls) {
@@ -102,7 +102,7 @@ public final class BatFlightModel {
     return heading.dotProduct(look) < ABOUT_FACE ? look : heading.lerp(look, STEER).normalize();
   }
 
-  static Vec3d crawl(final Vec3d velocity, final Controls controls) {
+  static Vec3d walk(final Vec3d velocity, final Controls controls) {
     if (controls.jumping()) {
       return new Vec3d(velocity.x, TAKE_OFF, velocity.z);
     }
