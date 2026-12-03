@@ -19,6 +19,7 @@ public class BalancePlayerGameTest implements FabricGameTest {
   private static final String ARENA = "nightborn:vampire_arena";
   private static final int READY_TICK = 40;
   private static final float SAME = 1.0E-4F;
+  private static final float MOB_BLOW = 4.0F;
 
   @CustomTestProvider
   public Collection<TestFunction> standsInForARealPlayer() {
@@ -108,7 +109,7 @@ public class BalancePlayerGameTest implements FabricGameTest {
     victim.setHealth(victim.getMaxHealth());
     victim.timeUntilRegen = 0;
     victim.hurtTime = 0;
-    attacker.tryAttack(victim);
+    victim.damage(attacker.getDamageSources().mobAttack(attacker), MOB_BLOW);
     return victim.getMaxHealth() - victim.getHealth();
   }
 }
