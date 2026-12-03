@@ -35,6 +35,14 @@ abstract class MobEntityMixin {
     }
   }
 
+  @Inject(method = "tickNewAi", at = @At("HEAD"))
+  private void nightborn$dropGoalsWhileHeldFromFighting(final CallbackInfo ci) {
+    final MobEntity self = (MobEntity) (Object) this;
+    if (Holds.stopsAttacks(self)) {
+      Holds.stillGoals(self);
+    }
+  }
+
   @WrapWithCondition(
       method = "tickNewAi",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/ai/goal/GoalSelector;tick()V"))

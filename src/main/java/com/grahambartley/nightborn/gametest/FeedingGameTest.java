@@ -22,9 +22,11 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
+import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.PillagerEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -251,7 +253,37 @@ public class FeedingGameTest implements FabricGameTest {
               useItem(context, victim), ActionResult.PASS, "a freed player can use items");
           context.assertEquals(
               strike(context, victim, vampire), ActionResult.PASS, "a freed player can strike");
+          context.assertTrue(
+              vampire.damage(victim.getDamageSources().playerAttack(victim), 2.0F),
+              "a freed player's blow lands");
           TestPlayers.finish(context, vampire, victim);
+        });
+  }
+
+  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 20)
+  public void aHeldMobDropsItsFightUntilFree(final TestContext context) {
+    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(2, 2, 4));
+    final PillagerEntity pillager = context.spawnEntity(EntityType.PILLAGER, new BlockPos(3, 2, 4));
+    BloodAttachment.set(vampire, 10);
+    context.runAtEveryTick(
+        () -> {
+          if (context.getTick() >= TestPlayers.READY
+              && context.getTick() <= TestPlayers.READY + 10) {
+            pillager.setTarget(vampire);
+            hold(context, vampire, pillager);
+          }
+        });
+    context.runAtTick(
+        TestPlayers.READY + 10,
+        () -> {
+          context.assertTrue(BiteGrips.heldBy(pillager).isPresent(), "the pillager is held");
+          context.assertTrue(
+              pillager.goalSelector.getGoals().stream().noneMatch(PrioritizedGoal::isRunning),
+              "a held mob runs no goals");
+          context.assertFalse(pillager.isAttacking(), "a held mob is not attacking");
+          context.assertFalse(pillager.isUsingItem(), "a held mob drops its crossbow charge");
+          FeedingSessions.end(vampire);
+          TestPlayers.finish(context, vampire);
         });
   }
 

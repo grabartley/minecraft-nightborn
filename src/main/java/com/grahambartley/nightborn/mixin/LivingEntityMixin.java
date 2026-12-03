@@ -95,12 +95,11 @@ abstract class LivingEntityMixin {
     }
   }
 
-  @Inject(method = "stopUsingItem", at = @At("HEAD"), cancellable = true)
-  private void nightborn$noReleaseWhileHeldFromFighting(final CallbackInfo ci) {
+  @Inject(method = "tick", at = @At("TAIL"))
+  private void nightborn$dropItemUseWhileHeldFromFighting(final CallbackInfo ci) {
     final LivingEntity self = (LivingEntity) (Object) this;
-    if (Holds.stopsAttacks(self)) {
+    if (self.isUsingItem() && Holds.stopsAttacks(self)) {
       self.clearActiveItem();
-      ci.cancel();
     }
   }
 

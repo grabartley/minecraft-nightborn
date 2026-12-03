@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.entity.Entity;
@@ -52,11 +53,15 @@ public final class Holds {
     AttackEntityCallback.EVENT.register(
         BatFormLimits.BEFORE_OTHERS, (player, world, hand, entity, hit) -> refuseWhileHeld(player));
     UseItemCallback.EVENT.register(
+        BatFormLimits.BEFORE_OTHERS,
         (player, world, hand) ->
             stopsAttacks(player)
                 ? TypedActionResult.fail(player.getStackInHand(hand))
                 : TypedActionResult.pass(player.getStackInHand(hand)));
-    UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> refuseWhileHeld(player));
+    UseEntityCallback.EVENT.register(
+        BatFormLimits.BEFORE_OTHERS, (player, world, hand, entity, hit) -> refuseWhileHeld(player));
+    UseBlockCallback.EVENT.register(
+        BatFormLimits.BEFORE_OTHERS, (player, world, hand, hit) -> refuseWhileHeld(player));
     ServerLivingEntityEvents.ALLOW_DAMAGE.register(
         (entity, source, amount) ->
             !(source.getAttacker() != null

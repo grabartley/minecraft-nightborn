@@ -12,10 +12,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Brain.class)
 abstract class BrainMixin<E extends LivingEntity> {
 
+  @SuppressWarnings("unchecked")
   @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
   private void nightborn$noBrainWhileHeldFromFighting(
       final ServerWorld world, final E entity, final CallbackInfo ci) {
     if (Holds.stopsAttacks(entity)) {
+      ((Brain<E>) (Object) this).stopAllTasks(world, entity);
       ci.cancel();
     }
   }
