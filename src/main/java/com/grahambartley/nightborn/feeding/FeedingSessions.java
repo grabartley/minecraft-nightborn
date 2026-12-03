@@ -7,10 +7,14 @@ import com.grahambartley.nightborn.network.PlayerCue;
 import com.grahambartley.nightborn.network.PlayerCues;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.ward.Wards;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -41,6 +45,7 @@ public final class FeedingSessions {
   private FeedingSessions() {}
 
   public static void register() {
+    VictimStruggles.register();
     UseEntityCallback.EVENT.register(Lancet::onUse);
     UseEntityCallback.EVENT.register(FeedingInteraction::onUse);
     AttackEntityCallback.EVENT.register(
@@ -95,6 +100,7 @@ public final class FeedingSessions {
     if (victim.getServer() == null) {
       return;
     }
+    BiteGrips.clear(victim);
     SESSIONS.entrySet().stream()
         .filter(entry -> entry.getValue().victim().equals(victim.getUuid()))
         .map(Map.Entry::getKey)
@@ -109,6 +115,21 @@ public final class FeedingSessions {
                 SESSIONS.remove(vampire);
               }
             });
+  }
+
+  public static void struggle(final ServerPlayerEntity victim) {
+    final List<VictimStruggles.Hold> holds = new ArrayList<>();
+    SESSIONS.forEach(
+        (vampire, session) -> {
+          final ServerPlayerEntity holder =
+              victim.getServer().getPlayerManager().getPlayer(vampire);
+          if (holder != null && session.victim().equals(victim.getUuid())) {
+            holds.add(new VictimStruggles.Hold(holder, session));
+          }
+        });
+    if (!holds.isEmpty()) {
+      VictimStruggles.press(victim, holds, ServerConfigService.current().feeding());
+    }
   }
 
   static void hold(
@@ -154,10 +175,9 @@ public final class FeedingSessions {
   }
 
   private static void tick(final MinecraftServer server) {
-    if (SESSIONS.isEmpty()) {
-      return;
-    }
     final NightbornConfig config = ServerConfigService.current();
+    final Map<LivingEntity, List<VictimStruggles.Hold>> held = new HashMap<>();
+    final Set<UUID> brokeFree = new HashSet<>();
     final Iterator<Map.Entry<UUID, FeedingSession>> sessions = SESSIONS.entrySet().iterator();
     while (sessions.hasNext()) {
       final Map.Entry<UUID, FeedingSession> entry = sessions.next();
@@ -169,8 +189,14 @@ public final class FeedingSessions {
       }
       final ServerWorld world = vampire.getServerWorld();
       final long now = world.getTime();
-      final LivingEntity victim = victimOf(world, session);
+      final LivingEntity victim = victimOf(server, session);
+      if (brokeFree.contains(session.victim())) {
+        sessions.remove();
+        shakenOff(vampire, victim, session, config, now);
+        continue;
+      }
       if (victim == null
+          || victim.getWorld() != world
           || !victim.isAlive()
           || session.released(now)
           || Wards.wards(victim)
@@ -191,24 +217,65 @@ public final class FeedingSessions {
       }
       if (session.drinkDue(now)) {
         final Feeder.Result result = Feeder.drink(world, vampire, victim, session, config);
+        if (result == Feeder.Result.RESISTED) {
+          sessions.remove();
+          brokeFree.add(victim.getUuid());
+          shakenOff(vampire, victim, session, config, now);
+          continue;
+        }
         if (result != Feeder.Result.CONTINUE) {
           sessions.remove();
           finish(vampire, victim, session, config);
-          if (result == Feeder.Result.RESISTED) {
-            SHAKEN_OFF_UNTIL.put(vampire.getUuid(), now + RESIST_COOLDOWN_TICKS);
-          }
           continue;
         }
       }
       VictimHold.apply(victim, session.anchorAt(victim.getPos()));
+      held.computeIfAbsent(victim, key -> new ArrayList<>())
+          .add(new VictimStruggles.Hold(vampire, session));
     }
+    if (!brokeFree.isEmpty()) {
+      releaseBrokenFree(server, brokeFree, held, config);
+    }
+    VictimStruggles.tick(server, held, config.feeding());
+  }
+
+  private static void releaseBrokenFree(
+      final MinecraftServer server,
+      final Set<UUID> brokeFree,
+      final Map<LivingEntity, List<VictimStruggles.Hold>> held,
+      final NightbornConfig config) {
+    held.keySet().removeIf(victim -> brokeFree.contains(victim.getUuid()));
+    final Iterator<Map.Entry<UUID, FeedingSession>> sessions = SESSIONS.entrySet().iterator();
+    while (sessions.hasNext()) {
+      final Map.Entry<UUID, FeedingSession> entry = sessions.next();
+      final ServerPlayerEntity vampire = server.getPlayerManager().getPlayer(entry.getKey());
+      if (vampire != null && brokeFree.contains(entry.getValue().victim())) {
+        sessions.remove();
+        shakenOff(
+            vampire,
+            victimOf(server, entry.getValue()),
+            entry.getValue(),
+            config,
+            vampire.getServerWorld().getTime());
+      }
+    }
+  }
+
+  private static void shakenOff(
+      final ServerPlayerEntity vampire,
+      @Nullable final LivingEntity victim,
+      final FeedingSession session,
+      final NightbornConfig config,
+      final long now) {
+    finish(vampire, victim, session, config);
+    SHAKEN_OFF_UNTIL.put(vampire.getUuid(), now + RESIST_COOLDOWN_TICKS);
   }
 
   private static void finish(
       final ServerPlayerEntity vampire,
       final FeedingSession session,
       final NightbornConfig config) {
-    finish(vampire, victimOf(vampire.getServerWorld(), session), session, config);
+    finish(vampire, victimOf(vampire.getServer(), session), session, config);
   }
 
   private static void finish(
@@ -221,8 +288,8 @@ public final class FeedingSessions {
   }
 
   @Nullable
-  private static LivingEntity victimOf(final ServerWorld world, final FeedingSession session) {
-    return world.getEntity(session.victim()) instanceof LivingEntity living ? living : null;
+  private static LivingEntity victimOf(final MinecraftServer server, final FeedingSession session) {
+    return Victims.find(server, session.victim()).orElse(null);
   }
 
   private static boolean inReach(final ServerPlayerEntity vampire, final LivingEntity victim) {
@@ -232,6 +299,7 @@ public final class FeedingSessions {
 
   public static void clearAll() {
     SESSIONS.clear();
+    VictimStruggles.clearAll();
     LAST_FED.clear();
     SHAKEN_OFF_UNTIL.clear();
   }

@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.config.FeedingSettings;
+import com.grahambartley.nightborn.feeding.BiteGrips;
 import com.grahambartley.nightborn.feeding.FeedingSessions;
 import com.grahambartley.nightborn.feeding.TurningBite;
 import com.grahambartley.nightborn.server.ServerConfigService;
@@ -22,6 +23,7 @@ public class PlayerFeedingGameTest implements FabricGameTest {
   static final String PVP_OFF = "pvp-off";
   static final String PVP_ON = "pvp-on";
   static final String HELD_BITE = "pvp-on-held-bite";
+  static final String STRUGGLING_FREE = "pvp-on-struggling-free";
   static final int FIRST_DRINK = TestPlayers.READY + 25;
   static final String ARENA = "nightborn:vampire_arena";
 
@@ -50,7 +52,8 @@ public class PlayerFeedingGameTest implements FabricGameTest {
     FeedingSessions.clearAll();
     BatchPvp.set(world.getServer(), true);
     ServerConfigService.update(
-        world.getServer(), ServerConfigService.current().with(FeedingSettings.RESIST_CHANCE, 0));
+        world.getServer(),
+        ServerConfigService.current().with(FeedingSettings.NPC_STRUGGLE_PRESSES, 0));
   }
 
   @AfterBatch(batchId = HELD_BITE)
@@ -60,7 +63,9 @@ public class PlayerFeedingGameTest implements FabricGameTest {
     ServerConfigService.update(
         world.getServer(),
         ServerConfigService.current()
-            .with(FeedingSettings.RESIST_CHANCE, FeedingSettings.RESIST_CHANCE.defaultValue()));
+            .with(
+                FeedingSettings.NPC_STRUGGLE_PRESSES,
+                FeedingSettings.NPC_STRUGGLE_PRESSES.defaultValue()));
   }
 
   @GameTest(templateName = ARENA, batchId = HELD_BITE, tickLimit = TestPlayers.READY + 80)
@@ -85,6 +90,62 @@ public class PlayerFeedingGameTest implements FabricGameTest {
           context.assertTrue(FeedingSessions.isFeeding(vampire), "the same bite held on");
           context.assertFalse(
               OldBloodSicknessAttachment.isSick(human), "a bite that began feeding never turns");
+          TestPlayers.finish(context, vampire, human);
+        });
+  }
+
+  @BeforeBatch(batchId = STRUGGLING_FREE)
+  public void pvpOnAndEveryPressBreaksFree(final ServerWorld world) {
+    FeedingSessions.clearAll();
+    BatchPvp.set(world.getServer(), true);
+    ServerConfigService.update(
+        world.getServer(),
+        ServerConfigService.current()
+            .with(FeedingSettings.STRUGGLE_PUSH, FeedingSettings.STRUGGLE_PUSH.max())
+            .with(FeedingSettings.GRIP_PER_SECOND, 0));
+  }
+
+  @AfterBatch(batchId = STRUGGLING_FREE)
+  public void restoreAfterStrugglingFree(final ServerWorld world) {
+    FeedingSessions.clearAll();
+    BatchPvp.restore(world.getServer());
+    ServerConfigService.update(
+        world.getServer(),
+        ServerConfigService.current()
+            .with(FeedingSettings.STRUGGLE_PUSH, FeedingSettings.STRUGGLE_PUSH.defaultValue())
+            .with(FeedingSettings.GRIP_PER_SECOND, FeedingSettings.GRIP_PER_SECOND.defaultValue()));
+  }
+
+  @GameTest(templateName = ARENA, batchId = STRUGGLING_FREE, tickLimit = TestPlayers.READY + 60)
+  public void aBittenPlayerWhoStrugglesBreaksFreeAfterTheFirstSip(final TestContext context) {
+    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
+    final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
+    context.runAtEveryTick(
+        () -> {
+          if (context.getTick() >= TestPlayers.READY
+              && context.getTick() <= TestPlayers.READY + 40) {
+            hold(context, vampire, human);
+          }
+          if (context.getTick() == TestPlayers.READY + 2) {
+            FeedingSessions.struggle(human);
+          }
+        });
+    context.runAtTick(
+        TestPlayers.READY + 12,
+        () -> {
+          context.assertTrue(
+              FeedingSessions.isFeeding(vampire),
+              "a full struggle bar never breaks the bite before the first sip");
+          context.assertTrue(
+              BiteGrips.of(human).map(grip -> grip.struggle() == 100).orElse(false),
+              "one press with the strongest push fills the bar");
+        });
+    context.runAtTick(
+        FIRST_DRINK + 5,
+        () -> {
+          context.assertFalse(
+              FeedingSessions.isFeeding(vampire), "the player tore free on the first sip");
+          context.assertTrue(BiteGrips.of(human).isEmpty(), "a player who tore free is not held");
           TestPlayers.finish(context, vampire, human);
         });
   }

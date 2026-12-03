@@ -5,6 +5,8 @@ import com.grahambartley.nightborn.blood.BloodBottleItem;
 import com.grahambartley.nightborn.blood.BloodItems;
 import com.grahambartley.nightborn.blood.BloodQuality;
 import com.grahambartley.nightborn.config.FeedingSettings;
+import com.grahambartley.nightborn.feeding.BiteGrip;
+import com.grahambartley.nightborn.feeding.BiteGrips;
 import com.grahambartley.nightborn.feeding.FeedingSessions;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.VisibleStateAttachment;
@@ -50,7 +52,8 @@ public class FeedingGameTest implements FabricGameTest {
     FeedingSessions.clearAll();
     WitnessReports.clear();
     ServerConfigService.update(
-        world.getServer(), ServerConfigService.current().with(FeedingSettings.RESIST_CHANCE, 0));
+        world.getServer(),
+        ServerConfigService.current().with(FeedingSettings.NPC_STRUGGLE_PRESSES, 0));
   }
 
   @AfterBatch(batchId = BATCH)
@@ -59,19 +62,33 @@ public class FeedingGameTest implements FabricGameTest {
     ServerConfigService.update(
         world.getServer(),
         ServerConfigService.current()
-            .with(FeedingSettings.RESIST_CHANCE, FeedingSettings.RESIST_CHANCE.defaultValue()));
+            .with(
+                FeedingSettings.NPC_STRUGGLE_PRESSES,
+                FeedingSettings.NPC_STRUGGLE_PRESSES.defaultValue()));
   }
 
   @BeforeBatch(batchId = RESISTING)
   public void alwaysResist(final ServerWorld world) {
     FeedingSessions.clearAll();
     ServerConfigService.update(
-        world.getServer(), ServerConfigService.current().with(FeedingSettings.RESIST_CHANCE, 100));
+        world.getServer(),
+        ServerConfigService.current()
+            .with(FeedingSettings.NPC_STRUGGLE_PRESSES, FeedingSettings.NPC_STRUGGLE_PRESSES.max())
+            .with(FeedingSettings.STRUGGLE_PUSH, FeedingSettings.STRUGGLE_PUSH.max())
+            .with(FeedingSettings.GRIP_PER_SECOND, 0));
   }
 
   @AfterBatch(batchId = RESISTING)
   public void restoreResistAfterResisting(final ServerWorld world) {
-    restoreResist(world);
+    FeedingSessions.clearAll();
+    ServerConfigService.update(
+        world.getServer(),
+        ServerConfigService.current()
+            .with(
+                FeedingSettings.NPC_STRUGGLE_PRESSES,
+                FeedingSettings.NPC_STRUGGLE_PRESSES.defaultValue())
+            .with(FeedingSettings.STRUGGLE_PUSH, FeedingSettings.STRUGGLE_PUSH.defaultValue())
+            .with(FeedingSettings.GRIP_PER_SECOND, FeedingSettings.GRIP_PER_SECOND.defaultValue()));
   }
 
   @GameTest(templateName = ARENA, batchId = RESISTING, tickLimit = 60)
@@ -99,9 +116,16 @@ public class FeedingGameTest implements FabricGameTest {
                 "the cow is held before it resists but moved "
                     + cow.getPos().distanceTo(start[0])));
     context.runAtTick(
+        18,
+        () ->
+            context.assertTrue(
+                BiteGrips.of(cow).map(BiteGrip::struggles).orElse(false),
+                "a held cow shows the grip it struggles against"));
+    context.runAtTick(
         41,
         () -> {
           context.assertFalse(FeedingSessions.isFeeding(vampire), "the cow broke free");
+          context.assertTrue(BiteGrips.of(cow).isEmpty(), "a cow that broke free is not gripped");
           context.assertTrue(
               cow.getPos().distanceTo(start[0]) > 1.0,
               "a cow that broke free walks off but moved " + cow.getPos().distanceTo(start[0]));
@@ -177,12 +201,16 @@ public class FeedingGameTest implements FabricGameTest {
               free.getPos().distanceTo(start[1]) > 3.0,
               "the same walk takes a free cow away, it moved "
                   + free.getPos().distanceTo(start[1]));
+          context.assertTrue(
+              BiteGrips.of(held).isPresent(), "a held cow carries the grip clients draw");
         });
     context.runAtTick(
         60,
         () -> {
           context.assertFalse(
               held.hasStatusEffect(StatusEffects.SLOWNESS), "the hold is gone after the bite");
+          context.assertTrue(
+              BiteGrips.of(held).isEmpty(), "the grip is cleared once the vampire lets go");
           TestPlayers.finish(context, vampire);
         });
   }

@@ -38,7 +38,8 @@ public class BloodGiftGameTest implements FabricGameTest {
   public void neverResist(final ServerWorld world) {
     FeedingSessions.clearAll();
     ServerConfigService.update(
-        world.getServer(), ServerConfigService.current().with(FeedingSettings.RESIST_CHANCE, 0));
+        world.getServer(),
+        ServerConfigService.current().with(FeedingSettings.NPC_STRUGGLE_PRESSES, 0));
   }
 
   @AfterBatch(batchId = BATCH)
@@ -47,7 +48,9 @@ public class BloodGiftGameTest implements FabricGameTest {
     ServerConfigService.update(
         world.getServer(),
         ServerConfigService.current()
-            .with(FeedingSettings.RESIST_CHANCE, FeedingSettings.RESIST_CHANCE.defaultValue()));
+            .with(
+                FeedingSettings.NPC_STRUGGLE_PRESSES,
+                FeedingSettings.NPC_STRUGGLE_PRESSES.defaultValue()));
   }
 
   private static double speedBonus(final ServerPlayerEntity vampire) {

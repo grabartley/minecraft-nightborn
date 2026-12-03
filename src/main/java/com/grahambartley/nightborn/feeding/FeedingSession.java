@@ -19,6 +19,7 @@ public final class FeedingSession {
   private final BloodQuality quality;
   private final Optional<Identifier> gift;
   private final long finisherEndsAt;
+  private final long started;
   private final Set<UUID> alertedWitnesses = new HashSet<>();
   private Vec3d anchor;
   private Vec3d biterAnchor;
@@ -41,6 +42,7 @@ public final class FeedingSession {
     this.victim = victim;
     this.quality = quality;
     this.gift = gift;
+    this.started = now;
     this.lastHeldTick = now;
     this.nextDrinkTick = now + DRINK_INTERVAL_TICKS;
     this.finisherEndsAt = finisherEndsAt;
@@ -80,6 +82,10 @@ public final class FeedingSession {
       biterAnchor = position;
     }
     return biterAnchor;
+  }
+
+  long started() {
+    return started;
   }
 
   public UUID victim() {
