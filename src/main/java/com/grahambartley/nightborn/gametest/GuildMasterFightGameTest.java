@@ -93,6 +93,26 @@ public class GuildMasterFightGameTest implements FabricGameTest {
         });
   }
 
+  @GameTest(templateName = ARENA, tickLimit = START + 5)
+  public void theGuildDefendsASwornPlayerFromAZombieButNotAStranger(final TestContext context) {
+    final GuildMasterEntity master = master(context);
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(1, 2, 5));
+    hunter.setAiDisabled(true);
+    final ZombieEntity zombie = context.spawnEntity(EntityType.ZOMBIE, new BlockPos(4, 2, 4));
+    zombie.setAiDisabled(true);
+    final PlayerEntity human = context.createMockPlayer(GameMode.SURVIVAL);
+    context.runAtTick(
+        START,
+        () -> {
+          zombie.setTarget(human);
+          context.assertFalse(hunter.canTarget(zombie), "a stranger is left to the zombie");
+          GuildMembership.swear(human);
+          context.assertTrue(hunter.canTarget(zombie), "a hunter defends a sworn player");
+          context.assertTrue(master.canTarget(zombie), "and so does the Guild Master");
+          context.complete();
+        });
+  }
+
   @GameTest(templateName = ARENA, tickLimit = START + 10)
   public void aFightClosesTheGuildMastersCounter(final TestContext context) {
     final GuildMasterEntity master = master(context);
