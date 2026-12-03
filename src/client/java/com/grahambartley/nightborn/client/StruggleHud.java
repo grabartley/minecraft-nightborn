@@ -14,9 +14,6 @@ public final class StruggleHud {
 
   static final Identifier BACKGROUND = Identifier.ofVanilla("boss_bar/red_background");
   static final Identifier PROGRESS = Identifier.ofVanilla("boss_bar/red_progress");
-  static final String HELD = "nightborn.feeding.held";
-  static final String PROMPT = "nightborn.feeding.struggle_prompt";
-  static final String VICTIM_STRUGGLES = "nightborn.feeding.victim_struggles";
 
   private StruggleHud() {}
 
@@ -27,28 +24,27 @@ public final class StruggleHud {
       return;
     }
     final Optional<BiteGrip> own = BiteGrips.heldBy(player);
-    if (own.isPresent()) {
-      final BiteGrip grip = own.get();
-      draw(
-          context,
-          client,
-          grip.struggles()
-              ? Text.translatable(PROMPT, client.options.jumpKey.getBoundKeyLocalizedText())
-              : Text.translatable(HELD),
-          grip.struggles(),
-          grip.share());
+    final Optional<HeldGrips.Held> victim = HeldGrips.heldByMe();
+    final Optional<StruggleLabel> label =
+        StruggleLabel.of(own.map(BiteGrip::struggles), victim.map(held -> held.grip().struggles()));
+    if (label.isEmpty()) {
       return;
     }
-    HeldGrips.heldByMe()
-        .filter(shown -> shown.grip().struggles())
-        .ifPresent(
-            shown ->
-                draw(
-                    context,
-                    client,
-                    Text.translatable(VICTIM_STRUGGLES, shown.victim().getDisplayName()),
-                    true,
-                    shown.grip().share()));
+    final Text text =
+        switch (label.get()) {
+          case PROMPT ->
+              Text.translatable(
+                  label.get().key(), client.options.jumpKey.getBoundKeyLocalizedText());
+          case HELD -> Text.translatable(label.get().key());
+          case VICTIM_STRUGGLES ->
+              Text.translatable(label.get().key(), victim.orElseThrow().victim().getDisplayName());
+        };
+    draw(
+        context,
+        client,
+        text,
+        label.get().bar(),
+        own.map(BiteGrip::share).orElseGet(() -> victim.orElseThrow().grip().share()));
   }
 
   private static void draw(

@@ -129,8 +129,8 @@ final class Feeder {
       }
       return Result.DRAINED;
     }
-    if (Struggling.struggles(victim, session)
-        && StruggleRules.breaks(world.getRandom().nextFloat(), session.meter().fill())) {
+    if (VictimStruggles.struggles(victim, session.finisher())
+        && VictimStruggles.breaks(victim, world.getRandom().nextFloat())) {
       breakFree(world, vampire, victim);
       return Result.RESISTED;
     }

@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
@@ -38,30 +39,32 @@ public final class HeldGrips {
   private static void tick(final ClientWorld world) {
     final MinecraftClient client = MinecraftClient.getInstance();
     final long now = world.getTime();
-    final Map<Integer, Long> stillHeld = new HashMap<>();
-    HELD.clear();
+    final List<Held> found = new ArrayList<>();
     heldByMe = -1;
-    if (client.player == null) {
-      HELD_SINCE.clear();
-      return;
-    }
-    for (final Entity entity : world.getEntities()) {
-      if (!(entity instanceof LivingEntity victim) || !victim.isAlive()) {
-        continue;
-      }
-      final Optional<BiteGrip> grip = BiteGrips.of(victim);
-      final Entity biter = grip.map(held -> world.getEntityById(held.biter())).orElse(null);
-      if (biter == null) {
-        continue;
-      }
-      final long since = HELD_SINCE.getOrDefault(victim.getId(), now);
-      stillHeld.put(victim.getId(), since);
-      HELD.add(new Held(victim, grip.get(), biter, now - since));
-      if (biter == client.player) {
-        heldByMe = victim.getId();
+    if (client.player != null) {
+      for (final Entity entity : world.getEntities()) {
+        if (entity instanceof LivingEntity victim && victim.isAlive()) {
+          BiteGrips.heldBy(victim)
+              .ifPresent(
+                  grip -> found.add(new Held(victim, grip, world.getEntityById(grip.biter()), 0L)));
+        }
       }
     }
+    final Map<Integer, Long> since =
+        HeldSince.next(
+            HELD_SINCE,
+            found.stream().map(held -> held.victim().getId()).collect(Collectors.toSet()),
+            now);
     HELD_SINCE.clear();
-    HELD_SINCE.putAll(stillHeld);
+    HELD_SINCE.putAll(since);
+    HELD.clear();
+    for (final Held held : found) {
+      HELD.add(
+          new Held(
+              held.victim(), held.grip(), held.biter(), now - since.get(held.victim().getId())));
+      if (held.biter() == client.player) {
+        heldByMe = held.victim().getId();
+      }
+    }
   }
 }
