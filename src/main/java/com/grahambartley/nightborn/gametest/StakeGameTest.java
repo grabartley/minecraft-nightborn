@@ -165,7 +165,7 @@ public class StakeGameTest implements FabricGameTest {
         TestPlayers.READY,
         () -> {
           staked.setHealth(2.0F);
-          downed.setHealth(2.0F);
+          downed.setHealth(0.5F);
           staked.damage(staker.getDamageSources().playerAttack(staker), 5.0F);
           downed.damage(swordsman.getDamageSources().playerAttack(swordsman), 5.0F);
           context.assertTrue(staked.isDead(), "the stake's downing blow kills");

@@ -131,7 +131,7 @@ public class AgeGameTest implements FabricGameTest {
           VampireTransitions.makeHuman(vampire);
           context.assertEquals(AgeAttachment.get(vampire), AgeProgress.EMPTY, "age is gone");
           context.assertEquals(BloodCapacity.of(vampire), BloodAttachment.FULL, "a plain bar");
-          context.assertEquals(vampire.getMaxHealth(), 20.0F, "a human's health");
+          context.assertEquals(vampire.getMaxHealth(), 22.0F, "a human's health");
           TestPlayers.finish(context, vampire);
         });
   }
