@@ -81,19 +81,16 @@ public final class GuildRumour implements WheelAction<GuildMasterEntity> {
   static Text tale(final Text teller, final BlockPos from, final Optional<Found> nearest) {
     return nearest
         .<Text>map(
-            house -> {
-              final double dx = house.pos().getX() - from.getX();
-              final double dz = house.pos().getZ() - from.getZ();
-              return Text.translatable(
-                  "nightborn.guild.rumour.told",
-                  teller,
-                  ScoutTrip.placeName(house.structure()),
-                  (int) Math.round(Math.sqrt(dx * dx + dz * dz)),
-                  Text.translatable(Bearing.of(dx, dz).translationKey()),
-                  house.pos().getX(),
-                  house.pos().getY(),
-                  house.pos().getZ());
-            })
+            house ->
+                Text.translatable(
+                    "nightborn.guild.rumour.told",
+                    teller,
+                    ScoutTrip.placeName(house.structure()),
+                    Bearing.blocks(from, house.pos()),
+                    Text.translatable(Bearing.between(from, house.pos()).translationKey()),
+                    house.pos().getX(),
+                    house.pos().getY(),
+                    house.pos().getZ()))
         .orElseGet(() -> Text.translatable("nightborn.guild.rumour.none", teller));
   }
 }

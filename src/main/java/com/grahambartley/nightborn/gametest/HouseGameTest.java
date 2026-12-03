@@ -20,6 +20,7 @@ import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.servant.Stance;
 import com.grahambartley.nightborn.structure.HouseholdRoll;
+import com.grahambartley.nightborn.wheel.WheelEntry;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -224,7 +225,10 @@ public final class HouseGameTest implements FabricGameTest {
               "a new member lives in the nearest structure");
           MemberLife.sendOut(guest, true);
           context.assertTrue(
-              WheelUse.pick(lord, guest, MemberSeatOrder.ID, 1), "the lord sends it away");
+              WheelUse.pick(lord, guest, MemberSeatOrder.ID, WheelEntry.NO_ARGUMENT),
+              "the lord asks where it should live");
+          context.assertTrue(
+              WheelUse.forge(lord, guest, MemberSeatOrder.ID, 1), "the lord sends it away");
           context.assertTrue(guest.householdTie().provider(), "it still brings blood home");
           context.assertEquals(
               houses.ledBy(lord.getUuid()).flatMap(house -> house.homeOf(guest.getUuid())),

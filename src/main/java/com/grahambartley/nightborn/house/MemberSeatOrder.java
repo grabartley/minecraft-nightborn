@@ -3,8 +3,13 @@ package com.grahambartley.nightborn.house;
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.look.VampireVoice;
+import com.grahambartley.nightborn.network.OpenWheelPayload;
+import com.grahambartley.nightborn.servant.job.Bearing;
+import com.grahambartley.nightborn.skill.SkillTree;
+import com.grahambartley.nightborn.wheel.CommandWheel;
 import com.grahambartley.nightborn.wheel.WheelAction;
 import com.grahambartley.nightborn.wheel.WheelEntry;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -17,8 +22,13 @@ public final class MemberSeatOrder implements WheelAction<VampireEntity> {
 
   public static final Identifier ID = Identifier.of(Nightborn.MOD_ID, "house_seat");
   static final Identifier ICON = WheelEntry.icon("place");
+  static final Identifier FURTHER_ICON = WheelEntry.icon("scout");
+  static final String ELSEWHERE = "nightborn.house.order.live_elsewhere";
+  static final String WHERE = "nightborn.house.where";
   static final String LABEL = "nightborn.house.order.live_at";
+  static final String FURTHER = "nightborn.house.further";
   static final String CUE = "nightborn.house.ordered.live_at";
+  static final int FIRST_PAGE = -2;
 
   @Override
   public Identifier id() {
@@ -34,19 +44,15 @@ public final class MemberSeatOrder implements WheelAction<VampireEntity> {
 
   @Override
   public List<WheelEntry> entries(final ServerPlayerEntity player, final VampireEntity member) {
-    return led(player, member).map(house -> choices(house, member)).orElse(List.of()).stream()
-        .map(
-            choice ->
-                new WheelEntry(
-                    ID,
-                    choice.index(),
-                    ICON,
-                    Text.translatable(
-                        LABEL,
-                        Text.translatable(choice.bearing().translationKey()),
-                        choice.blocks()),
-                    choice.current()))
-        .toList();
+    return List.of(WheelEntry.of(ID, ICON, Text.translatable(ELSEWHERE), false));
+  }
+
+  public static int pageArgument(final int page) {
+    return FIRST_PAGE - page;
+  }
+
+  public static int pageOf(final int argument) {
+    return argument == WheelEntry.NO_ARGUMENT ? 0 : FIRST_PAGE - argument;
   }
 
   @Override
@@ -56,14 +62,16 @@ public final class MemberSeatOrder implements WheelAction<VampireEntity> {
     if (house.isEmpty() || !(member.getWorld() instanceof ServerWorld world)) {
       return;
     }
-    final Optional<HouseSeats.Choice> choice =
-        choices(house.get(), member).stream()
-            .filter(found -> found.index() == chosen.argument())
-            .findFirst();
-    if (choice.isEmpty()) {
+    final List<HouseSeats.Choice> choices = choices(house.get(), member);
+    if (chosen.argument() < 0) {
+      show(player, member, choices, pageOf(chosen.argument()));
       return;
     }
-    final House moved = house.get().housedAt(member.getUuid(), choice.get().seat());
+    final Optional<GlobalPos> target = HouseSeats.moveTo(choices, chosen.argument());
+    if (target.isEmpty()) {
+      return;
+    }
+    final House moved = house.get().housedAt(member.getUuid(), target.get());
     Houses.get(world.getServer()).put(moved);
     member.householdTie().moveHome();
     member.homeLife().release(world, member);
@@ -74,8 +82,44 @@ public final class MemberSeatOrder implements WheelAction<VampireEntity> {
         Text.translatable(
             CUE,
             member.getDisplayName(),
-            Text.translatable(choice.get().bearing().translationKey())),
+            Text.translatable(
+                Bearing.between(member.getBlockPos(), target.get().pos()).translationKey())),
         true);
+  }
+
+  private static void show(
+      final ServerPlayerEntity player,
+      final VampireEntity member,
+      final List<HouseSeats.Choice> choices,
+      final int page) {
+    final HouseSeats.Page shown = HouseSeats.page(choices, page, OpenWheelPayload.MOST_ENTRIES);
+    if (shown.shown().isEmpty()) {
+      return;
+    }
+    final List<WheelEntry> entries = new ArrayList<>();
+    for (final HouseSeats.Choice choice : shown.shown()) {
+      entries.add(
+          new WheelEntry(
+              ID,
+              choice.index(),
+              ICON,
+              Text.translatable(
+                  LABEL, Text.translatable(choice.bearing().translationKey()), choice.blocks()),
+              choice.current()));
+    }
+    shown
+        .next()
+        .ifPresent(
+            next ->
+                entries.add(
+                    new WheelEntry(
+                        ID, pageArgument(next), FURTHER_ICON, Text.translatable(FURTHER), false)));
+    CommandWheel.show(
+        player,
+        member,
+        SkillTree.VAMPIRE,
+        Text.translatable(WHERE, member.getDisplayName()),
+        entries);
   }
 
   private static Optional<House> led(final ServerPlayerEntity player, final VampireEntity member) {

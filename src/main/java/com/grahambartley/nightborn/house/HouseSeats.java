@@ -13,6 +13,8 @@ public final class HouseSeats {
 
   public record Choice(int index, GlobalPos seat, Bearing bearing, int blocks, boolean current) {}
 
+  public record Page(List<Choice> shown, Optional<Integer> next) {}
+
   public static Optional<GlobalPos> nearest(final List<GlobalPos> seats, final GlobalPos from) {
     return seats.stream()
         .filter(seat -> seat.dimension().equals(from.dimension()))
@@ -28,7 +30,30 @@ public final class HouseSeats {
     return IntStream.range(0, seats.size())
         .filter(index -> seats.get(index).dimension().equals(from.dimension()))
         .mapToObj(index -> choice(index, seats.get(index), lived, from))
+        .sorted(Comparator.comparingInt(Choice::blocks))
         .toList();
+  }
+
+  public static Optional<GlobalPos> moveTo(final List<Choice> choices, final int index) {
+    return choices.stream()
+        .filter(choice -> choice.index() == index && !choice.current())
+        .map(Choice::seat)
+        .findFirst();
+  }
+
+  public static boolean inWorldOf(final List<GlobalPos> places, final GlobalPos from) {
+    return nearest(places, from).isPresent();
+  }
+
+  public static Page page(final List<Choice> choices, final int page, final int room) {
+    if (page < 0 || room < 2) {
+      return new Page(List.of(), Optional.empty());
+    }
+    final int fits = choices.size() - page * (room - 1) <= room ? room : room - 1;
+    final int from = Math.min(choices.size(), page * (room - 1));
+    final int to = Math.min(choices.size(), from + fits);
+    return new Page(
+        choices.subList(from, to), to < choices.size() ? Optional.of(page + 1) : Optional.empty());
   }
 
   public static boolean offersMove(final List<Choice> choices) {
@@ -37,13 +62,11 @@ public final class HouseSeats {
 
   private static Choice choice(
       final int index, final GlobalPos seat, final GlobalPos lived, final GlobalPos from) {
-    final double dx = seat.pos().getX() - from.pos().getX();
-    final double dz = seat.pos().getZ() - from.pos().getZ();
     return new Choice(
         index,
         seat,
-        Bearing.of(dx, dz),
-        (int) Math.round(Math.sqrt(dx * dx + dz * dz)),
+        Bearing.between(from.pos(), seat.pos()),
+        Bearing.blocks(from.pos(), seat.pos()),
         seat.equals(lived));
   }
 }

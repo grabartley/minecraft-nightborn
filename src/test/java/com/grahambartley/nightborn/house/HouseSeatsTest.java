@@ -45,27 +45,28 @@ class HouseSeatsTest {
     return Stream.of(
         Arguments.of(List.of(), Optional.empty(), here, List.of()),
         Arguments.of(List.of(NORTH), Optional.of(NORTH), here, List.of()),
-        Arguments.of(List.of(NORTH, EAST), Optional.empty(), here, List.of(north, east)),
-        Arguments.of(List.of(NORTH, EAST), Optional.of(NORTH), here, List.of(north, east)),
+        Arguments.of(List.of(NORTH, EAST), Optional.empty(), here, List.of(east, north)),
+        Arguments.of(List.of(NORTH, EAST), Optional.of(NORTH), here, List.of(east, north)),
         Arguments.of(
             List.of(NORTH, EAST),
             Optional.of(EAST),
             here,
             List.of(
-                new HouseSeats.Choice(0, NORTH, Bearing.NORTH, 300, false),
-                new HouseSeats.Choice(1, EAST, Bearing.EAST, 120, true))),
+                new HouseSeats.Choice(1, EAST, Bearing.EAST, 120, true),
+                new HouseSeats.Choice(0, NORTH, Bearing.NORTH, 300, false))),
         Arguments.of(
             List.of(NORTH, NETHER, EAST),
             Optional.of(NETHER),
             here,
             List.of(
-                new HouseSeats.Choice(0, NORTH, Bearing.NORTH, 300, false),
-                new HouseSeats.Choice(2, EAST, Bearing.EAST, 120, false))));
+                new HouseSeats.Choice(2, EAST, Bearing.EAST, 120, false),
+                new HouseSeats.Choice(0, NORTH, Bearing.NORTH, 300, false))));
   }
 
   @ParameterizedTest(name = "{index}")
   @MethodSource("choices")
-  @DisplayName("the wheel offers every structure in the member's world, marking where it lives")
+  @DisplayName(
+      "the wheel offers every structure in the member's world, nearest first, marking where it lives")
   void choices(
       final List<GlobalPos> seats,
       final Optional<GlobalPos> home,
@@ -89,5 +90,72 @@ class HouseSeatsTest {
         Arguments.of(List.of(lived), false),
         Arguments.of(List.of(other), true),
         Arguments.of(List.of(lived, other), true));
+  }
+
+  static Stream<Arguments> moves() {
+    final HouseSeats.Choice lived = new HouseSeats.Choice(0, NORTH, Bearing.NORTH, 300, true);
+    final HouseSeats.Choice other = new HouseSeats.Choice(1, EAST, Bearing.EAST, 120, false);
+    return Stream.of(
+        Arguments.of(List.of(lived, other), 1, Optional.of(EAST)),
+        Arguments.of(List.of(lived, other), 0, Optional.empty()),
+        Arguments.of(List.of(lived, other), 2, Optional.empty()),
+        Arguments.of(List.of(), 0, Optional.empty()));
+  }
+
+  @ParameterizedTest(name = "{index}: pick {1} -> {2}")
+  @MethodSource("moves")
+  @DisplayName("picking where the member already lives moves nothing")
+  void moveTo(
+      final List<HouseSeats.Choice> choices, final int index, final Optional<GlobalPos> target) {
+    assertEquals(target, HouseSeats.moveTo(choices, index));
+  }
+
+  @ParameterizedTest(name = "{index}: -> {2}")
+  @MethodSource("worlds")
+  @DisplayName("a guest is near the house when it holds a place in the guest's world")
+  void inWorldOf(final List<GlobalPos> places, final GlobalPos from, final boolean near) {
+    assertEquals(near, HouseSeats.inWorldOf(places, from));
+  }
+
+  static Stream<Arguments> worlds() {
+    return Stream.of(
+        Arguments.of(List.of(), at(0, 64, 0), false),
+        Arguments.of(List.of(NETHER), at(0, 64, 0), false),
+        Arguments.of(List.of(NETHER, NORTH), at(0, 64, 0), true),
+        Arguments.of(List.of(NORTH), at(World.NETHER, 0, 64, 0), false));
+  }
+
+  static Stream<Arguments> pages() {
+    return Stream.of(
+        Arguments.of(0, 0, 16, 0, -1, -1),
+        Arguments.of(3, 0, 16, 3, 0, -1),
+        Arguments.of(16, 0, 16, 16, 0, -1),
+        Arguments.of(17, 0, 16, 15, 0, 1),
+        Arguments.of(17, 1, 16, 2, 15, -1),
+        Arguments.of(40, 0, 16, 15, 0, 1),
+        Arguments.of(40, 1, 16, 15, 15, 2),
+        Arguments.of(40, 2, 16, 10, 30, -1),
+        Arguments.of(40, 3, 16, 0, -1, -1),
+        Arguments.of(5, -1, 16, 0, -1, -1));
+  }
+
+  @ParameterizedTest(name = "{0} structures, page {1} -> {3} shown, next {5}")
+  @MethodSource("pages")
+  @DisplayName("every structure is reachable, a page at a time, with one slot kept to go further")
+  void page(
+      final int count,
+      final int page,
+      final int room,
+      final int shown,
+      final int firstIndex,
+      final int next) {
+    final List<HouseSeats.Choice> choices =
+        java.util.stream.IntStream.range(0, count)
+            .mapToObj(i -> new HouseSeats.Choice(i, at(i, 64, 0), Bearing.EAST, i, false))
+            .toList();
+    final HouseSeats.Page result = HouseSeats.page(choices, page, room);
+    assertEquals(shown, result.shown().size());
+    assertEquals(firstIndex, result.shown().isEmpty() ? -1 : result.shown().getFirst().index());
+    assertEquals(next < 0 ? Optional.empty() : Optional.of(next), result.next());
   }
 }

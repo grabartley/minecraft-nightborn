@@ -10,6 +10,7 @@ import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.math.GlobalPos;
 
 public final class Lordship {
 
@@ -38,12 +39,10 @@ public final class Lordship {
                 && house
                     .filter(
                         led ->
-                            HousePlace.all(lord.getServer(), led).stream()
-                                .anyMatch(
-                                    place ->
-                                        place
-                                            .dimension()
-                                            .equals(guest.getWorld().getRegistryKey())))
+                            HouseSeats.inWorldOf(
+                                HousePlace.all(lord.getServer(), led),
+                                GlobalPos.create(
+                                    guest.getWorld().getRegistryKey(), guest.getBlockPos())))
                     .isPresent()));
   }
 }
