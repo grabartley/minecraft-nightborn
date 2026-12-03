@@ -62,12 +62,14 @@ public final class HouseFounding {
                             .holding(structure)
                             .filter(house -> !house.lord().equals(self))
                             .isPresent(),
-                        led.flatMap(House::seat).filter(structure::equals).isPresent())));
+                        led.filter(house -> house.holds(structure)).isPresent())));
     switch (verdict) {
       case FOUND -> houses.put(House.founded(self, coffin));
       case CLAIM ->
           houses.put(
-              led.orElseGet(() -> House.founded(self, coffin)).anchoredAt(coffin).seatedAt(home));
+              home.map(
+                      led.orElseGet(() -> House.founded(self, coffin)).anchoredAt(coffin)::withSeat)
+                  .orElseThrow());
       case NONE, LIVED_IN, CLAIMED -> {}
     }
     if (HouseRules.founds(verdict, led.isPresent())) {

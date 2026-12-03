@@ -29,8 +29,8 @@ public final class NightDeeds {
                 DeedKinds.CASTLE_FULL,
                 full
                     && house
-                        .flatMap(House::seat)
-                        .filter(seat -> inCastle(server, seat))
+                        .filter(
+                            led -> led.seats().stream().anyMatch(seat -> inCastle(server, seat)))
                         .isPresent());
     for (int night = 0; night < nights; night++) {
       Deeds.record(vampire, deed);
