@@ -3,7 +3,6 @@ package com.grahambartley.nightborn.house;
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.look.VampireVoice;
-import com.grahambartley.nightborn.network.OpenWheelPayload;
 import com.grahambartley.nightborn.servant.job.Bearing;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.wheel.CommandWheel;
@@ -29,6 +28,7 @@ public final class MemberSeatOrder implements WheelAction<VampireEntity> {
   static final String FURTHER = "nightborn.house.further";
   static final String CUE = "nightborn.house.ordered.live_at";
   static final int FIRST_PAGE = -2;
+  static final int PAGE_SLOTS = 8;
 
   @Override
   public Identifier id() {
@@ -92,7 +92,7 @@ public final class MemberSeatOrder implements WheelAction<VampireEntity> {
       final VampireEntity member,
       final List<HouseSeats.Choice> choices,
       final int page) {
-    final HouseSeats.Page shown = HouseSeats.page(choices, page, OpenWheelPayload.MOST_ENTRIES);
+    final HouseSeats.Page shown = HouseSeats.page(choices, page, PAGE_SLOTS);
     if (shown.shown().isEmpty()) {
       return;
     }

@@ -158,4 +158,28 @@ class HouseSeatsTest {
     assertEquals(firstIndex, result.shown().isEmpty() ? -1 : result.shown().getFirst().index());
     assertEquals(next < 0 ? Optional.empty() : Optional.of(next), result.next());
   }
+
+  static Stream<Arguments> spreads() {
+    return Stream.of(
+        Arguments.of(List.of(900, 15, 300, 40, 2000, 7, 650, 120, 75, 1500, 3, 410)),
+        Arguments.of(List.of(5, 4, 3, 2, 1)),
+        Arguments.of(List.of(60, 60, 10, 800, 10)));
+  }
+
+  @ParameterizedTest(name = "{index}")
+  @MethodSource("spreads")
+  @DisplayName("page after page, the structures run from the closest to the furthest")
+  void closestFirst(final List<Integer> eastward) {
+    final GlobalPos here = at(0, 64, 0);
+    final List<GlobalPos> seats = eastward.stream().map(x -> at(x, 64, 0)).toList();
+    final List<HouseSeats.Choice> choices = HouseSeats.choices(seats, Optional.empty(), here);
+    final List<Integer> walked = new java.util.ArrayList<>();
+    Optional<Integer> page = Optional.of(0);
+    while (page.isPresent()) {
+      final HouseSeats.Page shown = HouseSeats.page(choices, page.get(), 8);
+      shown.shown().forEach(choice -> walked.add(choice.blocks()));
+      page = shown.next();
+    }
+    assertEquals(eastward.stream().sorted().toList(), walked);
+  }
 }

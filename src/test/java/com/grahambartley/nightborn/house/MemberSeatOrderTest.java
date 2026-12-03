@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.house;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.nightborn.network.OpenWheelPayload;
 import com.grahambartley.nightborn.wheel.WheelEntry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,5 +25,13 @@ class MemberSeatOrderTest {
   @DisplayName("choosing Live Elsewhere opens the first page")
   void pageOf(final int argument, final int page) {
     assertEquals(page, MemberSeatOrder.pageOf(argument));
+  }
+
+  @ParameterizedTest(name = "{index}")
+  @ValueSource(ints = {0})
+  @DisplayName("a page of structures is small enough to read and fits the wheel")
+  void pageSlots(final int unused) {
+    assertEquals(8, MemberSeatOrder.PAGE_SLOTS);
+    assertEquals(true, MemberSeatOrder.PAGE_SLOTS <= OpenWheelPayload.MOST_ENTRIES);
   }
 }
