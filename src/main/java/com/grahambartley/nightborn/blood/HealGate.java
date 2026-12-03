@@ -3,7 +3,7 @@ package com.grahambartley.nightborn.blood;
 import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.feeding.BiteGrips;
-import com.grahambartley.nightborn.mixin.DamageTrackerAccessor;
+import com.grahambartley.nightborn.mixin.LivingEntityAccessor;
 import com.grahambartley.nightborn.sun.SunFire;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.world.GameRules;
@@ -35,14 +35,13 @@ public final class HealGate {
             SunFire.burning(vampire),
             BiteGrips.heldBy(vampire).isPresent(),
             paused(
-                vampire.age
-                    - ((DamageTrackerAccessor) vampire.getDamageTracker())
-                        .nightborn$ageOnLastDamage(),
+                vampire.getWorld().getTime()
+                    - ((LivingEntityAccessor) vampire).nightborn$lastDamageTime(),
                 pauseSeconds))
         .open();
   }
 
-  public static boolean paused(final int ticksSinceHurt, final int pauseSeconds) {
+  public static boolean paused(final long ticksSinceHurt, final int pauseSeconds) {
     return ticksSinceHurt < pauseSeconds * TICKS_PER_SECOND;
   }
 }

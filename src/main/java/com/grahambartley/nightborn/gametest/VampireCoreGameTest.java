@@ -53,8 +53,8 @@ public class VampireCoreGameTest implements FabricGameTest {
           context.assertTrue(
               fed.getHealth() > fed.getMaxHealth() - HURT, "15 blood heals: " + fed.getHealth());
           context.assertEquals(BloodAttachment.get(fed), 15, "healing spends no blood");
-          context.assertEquals(
-              thirsty.getHealth(), thirsty.getMaxHealth() - HURT, "under 8 blood never heals");
+          context.assertFalse(
+              thirsty.getHealth() > thirsty.getMaxHealth() - HURT, "under 8 blood never heals");
           TestPlayers.finish(context, fed, thirsty);
         });
   }

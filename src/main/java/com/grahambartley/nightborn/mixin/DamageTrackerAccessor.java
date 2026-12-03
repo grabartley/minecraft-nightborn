@@ -11,7 +11,4 @@ public interface DamageTrackerAccessor {
 
   @Accessor("recentDamage")
   List<DamageRecord> nightborn$recentDamage();
-
-  @Accessor("ageOnLastDamage")
-  int nightborn$ageOnLastDamage();
 }
