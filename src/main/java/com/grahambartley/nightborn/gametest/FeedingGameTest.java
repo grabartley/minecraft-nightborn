@@ -8,13 +8,14 @@ import com.grahambartley.nightborn.config.FeedingSettings;
 import com.grahambartley.nightborn.feeding.BiteGrip;
 import com.grahambartley.nightborn.feeding.BiteGrips;
 import com.grahambartley.nightborn.feeding.FeedingSessions;
-import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.VisibleStateAttachment;
 import com.grahambartley.nightborn.village.VillageRecord;
 import com.grahambartley.nightborn.village.Villages;
 import com.grahambartley.nightborn.village.WitnessReports;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
@@ -35,6 +36,7 @@ import net.minecraft.test.AfterBatch;
 import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.GlobalPos;
@@ -216,36 +218,55 @@ public class FeedingGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 60)
-  public void aHeldVictimCannotStrikeBackUntilFree(final TestContext context) {
+  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 40)
+  public void aHeldPlayerCannotStrikeOrUseItemsUntilFree(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(2, 2, 4));
+    final ServerPlayerEntity victim = TestPlayers.human(context, new BlockPos(3, 2, 4));
     BloodAttachment.set(vampire, 10);
-    final VillagerEntity victim =
-        still(context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 2, 4)));
+    victim.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.BOW));
     context.runAtEveryTick(
         () -> {
-          if (context.getTick() >= 5 && context.getTick() <= 12) {
+          if (context.getTick() >= TestPlayers.READY
+              && context.getTick() <= TestPlayers.READY + 8) {
             hold(context, vampire, victim);
           }
         });
     context.runAtTick(
-        12,
+        TestPlayers.READY + 8,
         () -> {
-          context.assertTrue(Holds.stopsAttacks(victim), "a held victim cannot fight");
+          context.assertTrue(BiteGrips.heldBy(victim).isPresent(), "the player is held");
+          context.assertEquals(
+              useItem(context, victim), ActionResult.FAIL, "a held player cannot draw a bow");
+          context.assertEquals(
+              strike(context, victim, vampire), ActionResult.FAIL, "a held player cannot strike");
           context.assertFalse(
-              vampire.damage(victim.getDamageSources().mobAttack(victim), 2.0F),
-              "a held victim's blow does not land");
+              vampire.damage(victim.getDamageSources().playerAttack(victim), 2.0F),
+              "a held player's blow does not land");
           FeedingSessions.end(vampire);
         });
     context.runAtTick(
-        40,
+        TestPlayers.READY + 30,
         () -> {
-          context.assertFalse(Holds.stopsAttacks(victim), "a freed victim can fight again");
-          context.assertTrue(
-              vampire.damage(victim.getDamageSources().mobAttack(victim), 2.0F),
-              "a freed victim's blow lands");
-          TestPlayers.finish(context, vampire);
+          context.assertEquals(
+              useItem(context, victim), ActionResult.PASS, "a freed player can use items");
+          context.assertEquals(
+              strike(context, victim, vampire), ActionResult.PASS, "a freed player can strike");
+          TestPlayers.finish(context, vampire, victim);
         });
+  }
+
+  private static ActionResult useItem(final TestContext context, final ServerPlayerEntity player) {
+    return UseItemCallback.EVENT
+        .invoker()
+        .interact(player, context.getWorld(), Hand.MAIN_HAND)
+        .getResult();
+  }
+
+  private static ActionResult strike(
+      final TestContext context, final ServerPlayerEntity player, final LivingEntity target) {
+    return AttackEntityCallback.EVENT
+        .invoker()
+        .interact(player, context.getWorld(), Hand.MAIN_HAND, target, null);
   }
 
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 80)

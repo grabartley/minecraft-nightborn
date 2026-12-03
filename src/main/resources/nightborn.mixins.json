@@ -8,6 +8,7 @@
 		"ArrowEntityMixin",
 		"BedBlockMixin",
 		"BlockItemMixin",
+		"BrainMixin",
 		"BlockStateCollisionMixin",
 		"CobwebBlockMixin",
 		"CreeperEntityMixin",

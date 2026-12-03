@@ -87,7 +87,9 @@ class HoldRulesTest {
     "PIN, false, false, false",
     "PIN, false, true, true",
     "PIN, true, false, true",
-    "STAGGER, false, false, true"
+    "STAGGER, false, false, true",
+    "STAGGER, false, true, true",
+    "STAGGER, true, false, true"
   })
   @DisplayName("a victim held in a bite can cast no power, whatever the power")
   void stopsPower(

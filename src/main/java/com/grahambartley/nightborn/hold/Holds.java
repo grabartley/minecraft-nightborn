@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
@@ -49,22 +50,29 @@ public final class Holds {
 
   public static void register() {
     AttackEntityCallback.EVENT.register(
-        BatFormLimits.BEFORE_OTHERS,
-        (player, world, hand, entity, hit) ->
-            stopsAttacks(player) ? ActionResult.FAIL : ActionResult.PASS);
+        BatFormLimits.BEFORE_OTHERS, (player, world, hand, entity, hit) -> refuseWhileHeld(player));
     UseItemCallback.EVENT.register(
         (player, world, hand) ->
             stopsAttacks(player)
                 ? TypedActionResult.fail(player.getStackInHand(hand))
                 : TypedActionResult.pass(player.getStackInHand(hand)));
-    UseEntityCallback.EVENT.register(
-        (player, world, hand, entity, hit) ->
-            stopsAttacks(player) ? ActionResult.FAIL : ActionResult.PASS);
+    UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> refuseWhileHeld(player));
     ServerLivingEntityEvents.ALLOW_DAMAGE.register(
         (entity, source, amount) ->
             !(source.getAttacker() != null
                 && source.getAttacker() == source.getSource()
                 && stopsAttacks(source.getAttacker())));
+  }
+
+  private static ActionResult refuseWhileHeld(final Entity player) {
+    return stopsAttacks(player) ? ActionResult.FAIL : ActionResult.PASS;
+  }
+
+  public static void stillGoals(final MobEntity mob) {
+    mob.goalSelector.getGoals().stream()
+        .filter(PrioritizedGoal::isRunning)
+        .forEach(PrioritizedGoal::stop);
+    mob.setAttacking(false);
   }
 
   public static HoldState state(final Entity entity) {
@@ -96,7 +104,7 @@ public final class Holds {
   }
 
   private static boolean bitten(final Entity entity) {
-    return BiteGrips.of(entity).isPresent();
+    return BiteGrips.heldBy(entity).isPresent();
   }
 
   public static boolean opened(final Entity entity) {
