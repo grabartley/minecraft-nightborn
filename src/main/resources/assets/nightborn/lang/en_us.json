@@ -2897,6 +2897,7 @@
   "nightborn.house.ordered.bring_blood": "%s will bring blood home each night",
   "nightborn.house.ordered.leave": "%s leaves your house",
   "nightborn.house.order.live_at": "Live %s (%s blocks)",
+  "nightborn.house.order.lives_here": "Where It Lives Now",
   "nightborn.house.order.live_elsewhere": "Live Elsewhere",
   "nightborn.house.where": "Where should %s live?",
   "nightborn.house.further": "Further Away",

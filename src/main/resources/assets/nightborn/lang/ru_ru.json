@@ -2897,6 +2897,7 @@
   "nightborn.house.ordered.bring_blood": "%s будет приносить кровь домой каждую ночь",
   "nightborn.house.ordered.leave": "%s покидает ваш дом",
   "nightborn.house.order.live_at": "Жить %s (%s блоков)",
+  "nightborn.house.order.lives_here": "Где живёт сейчас",
   "nightborn.house.order.live_elsewhere": "Жить в другом месте",
   "nightborn.house.where": "Где жить %s?",
   "nightborn.house.further": "Дальше",

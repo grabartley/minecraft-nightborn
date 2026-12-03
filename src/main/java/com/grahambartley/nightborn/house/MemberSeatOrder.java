@@ -25,6 +25,7 @@ public final class MemberSeatOrder implements WheelAction<VampireEntity> {
   static final String ELSEWHERE = "nightborn.house.order.live_elsewhere";
   static final String WHERE = "nightborn.house.where";
   static final String LABEL = "nightborn.house.order.live_at";
+  static final String LIVES_HERE = "nightborn.house.order.lives_here";
   static final String FURTHER = "nightborn.house.further";
   static final String CUE = "nightborn.house.ordered.live_at";
   static final int FIRST_PAGE = -2;
@@ -103,8 +104,10 @@ public final class MemberSeatOrder implements WheelAction<VampireEntity> {
               ID,
               choice.index(),
               ICON,
-              Text.translatable(
-                  LABEL, Text.translatable(choice.bearing().translationKey()), choice.blocks()),
+              choice.current()
+                  ? Text.translatable(LIVES_HERE)
+                  : Text.translatable(
+                      LABEL, Text.translatable(choice.bearing().translationKey()), choice.blocks()),
               choice.current()));
     }
     shown
