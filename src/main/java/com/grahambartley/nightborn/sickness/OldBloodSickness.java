@@ -24,7 +24,7 @@ import net.minecraft.util.math.random.Random;
 public final class OldBloodSickness {
 
   public static final TagKey<Item> CURES =
-      TagKey.of(RegistryKeys.ITEM, Identifier.of(Nightborn.MOD_ID, "cures_old_blood_sickness"));
+      TagKey.of(RegistryKeys.ITEM, Identifier.of(Nightborn.MOD_ID, "cures_old_blood"));
 
   private OldBloodSickness() {}
 

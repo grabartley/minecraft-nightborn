@@ -15,7 +15,7 @@ public final class OldBloodSicknessEffect extends StatusEffect {
   public static final RegistryEntry<StatusEffect> ENTRY =
       Registry.registerReference(
           Registries.STATUS_EFFECT,
-          Identifier.of(Nightborn.MOD_ID, "old_blood_sickness"),
+          Identifier.of(Nightborn.MOD_ID, "old_blood"),
           new OldBloodSicknessEffect());
 
   private OldBloodSicknessEffect() {

@@ -194,7 +194,7 @@ public class OldBloodSicknessGameTest implements FabricGameTest {
     context.assertTrue(Vampires.isVampire(vampire), "a golden apple does not cure a vampire");
     context.assertFalse(
         OldBloodSickness.start(vampire, ServerConfigService.current().turning()),
-        "a vampire cannot catch old blood sickness");
+        "a vampire cannot catch the old blood");
     TestPlayers.finish(context, vampire);
   }
 

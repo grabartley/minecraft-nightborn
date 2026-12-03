@@ -2,7 +2,7 @@
 
 ## Context
 
-Every player is a vampire or a human, and later features add more state per player: old blood sickness, blood, the downed state, skills and bloodlines. The persistence grid in the PRD says what each piece does on death, disconnect and world reload. The PRD also says this state is synced only to its own player, apart from the few things other players can see, such as glowing eyes.
+Every player is a vampire or a human, and later features add more state per player: the old blood sickness, blood, the downed state, skills and bloodlines. The persistence grid in the PRD says what each piece does on death, disconnect and world reload. The PRD also says this state is synced only to its own player, apart from the few things other players can see, such as glowing eyes.
 
 ## Decision
 
