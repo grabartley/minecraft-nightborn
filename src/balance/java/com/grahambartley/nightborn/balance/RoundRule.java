@@ -5,6 +5,9 @@ import java.util.Optional;
 public final class RoundRule {
 
   public static final int TIME_LIMIT_TICKS = 20 * 180;
+  public static final int FALLEN_LIMIT_TICKS = 20 * 10;
+
+  public record Count(int vampiresAlive, int vampiresStanding, int huntersAlive) {}
 
   public enum Verdict {
     ONGOING,
@@ -27,15 +30,20 @@ public final class RoundRule {
 
   private RoundRule() {}
 
-  public static Verdict judge(
-      final int vampiresStanding, final int huntersStanding, final int ticks) {
-    if (vampiresStanding == 0 && huntersStanding == 0) {
+  public static int fallenTicks(final int before, final int vampiresStanding) {
+    return vampiresStanding > 0 ? 0 : before + 1;
+  }
+
+  public static Verdict judge(final Count count, final int fallenTicks, final int ticks) {
+    final boolean vampiresLost = count.vampiresAlive() == 0 || fallenTicks >= FALLEN_LIMIT_TICKS;
+    final boolean huntersLost = count.huntersAlive() == 0;
+    if (vampiresLost && huntersLost) {
       return Verdict.DRAW;
     }
-    if (vampiresStanding == 0) {
+    if (vampiresLost) {
       return Verdict.HUNTERS;
     }
-    if (huntersStanding == 0) {
+    if (huntersLost) {
       return Verdict.VAMPIRES;
     }
     return ticks >= TIME_LIMIT_TICKS ? Verdict.DRAW : Verdict.ONGOING;

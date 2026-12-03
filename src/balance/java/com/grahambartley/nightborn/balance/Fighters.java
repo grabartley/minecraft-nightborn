@@ -8,11 +8,14 @@ import com.grahambartley.nightborn.skill.Skill;
 import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.Skills;
+import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -24,7 +27,7 @@ final class Fighters {
 
   private Fighters() {}
 
-  static MobEntity spawn(
+  static MobEntity create(
       final ServerWorld world, final Roster roster, final Vec3d at, final float yaw) {
     final MobEntity mob = type(roster).create(world);
     mob.refreshPositionAndAngles(at.x, at.y, at.z, yaw, 0.0F);
@@ -44,43 +47,71 @@ final class Fighters {
               }
             });
     mob.setPersistent();
+    return mob;
+  }
+
+  static MobEntity spawn(
+      final ServerWorld world, final Roster roster, final Vec3d at, final float yaw) {
+    final MobEntity mob = create(world, roster, at, yaw);
     world.spawnEntity(mob);
     return mob;
   }
 
-  static Set<String> tags(final MobEntity mob) {
+  static Set<String> tags(final LivingEntity fighter) {
     final Set<String> tags = new LinkedHashSet<>();
-    if (mob instanceof VampireEntity vampire) {
+    if (fighter instanceof VampireEntity vampire) {
       tags.add(
           "vampire temperament "
               + vampire
                   .householdLife()
-                  .temperamentId(mob.getRegistryManager(), mob.getRandom()::nextDouble));
-      skills(mob, SkillTree.VAMPIRE, "vampire bloodline ", "vampire power ", tags);
+                  .temperamentId(fighter.getRegistryManager(), fighter.getRandom()::nextDouble));
+    }
+    if (fighter instanceof VampireEntity || Vampires.isVampire(fighter)) {
+      skills(fighter, SkillTree.VAMPIRE, "vampire bloodline ", "vampire power ", tags);
+      tags.add(SplitRows.pair(SplitRows.VAMPIRE_BLOODLINES, lines(fighter, SkillTree.VAMPIRE)));
     } else {
-      tags.add(
-          "hunter kit "
-              + (mob instanceof HunterEntity hunter && !hunter.kit().isBlank()
-                  ? hunter.kit()
-                  : EntityType.getId(mob.getType()).getPath()));
-      skills(mob, SkillTree.HUNTER, "hunter path ", "hunter skill ", tags);
+      tags.add(SplitRows.HUNTER_KIT + kit(fighter));
+      skills(fighter, SkillTree.HUNTER, "hunter path ", "hunter skill ", tags);
+      tags.add(SplitRows.pair(SplitRows.HUNTER_PATHS, lines(fighter, SkillTree.HUNTER)));
+    }
+    if (fighter instanceof BalancePlayer) {
+      tags.add("player-like fighter");
     }
     return tags;
   }
 
+  private static String kit(final LivingEntity fighter) {
+    if (fighter instanceof HunterEntity hunter && !hunter.kit().isBlank()) {
+      return hunter.kit();
+    }
+    if (fighter instanceof BalancePlayer player) {
+      return "player " + player.kit();
+    }
+    return EntityType.getId(fighter.getType()).getPath();
+  }
+
+  private static Set<String> lines(final LivingEntity fighter, final SkillTree tree) {
+    final Set<String> lines = new TreeSet<>();
+    for (final Identifier id : SkillAttachment.get(fighter, tree).ownedInOrder()) {
+      Skills.lineOf(fighter.getRegistryManager(), id).ifPresent(line -> lines.add(line.toString()));
+    }
+    return lines;
+  }
+
   private static void skills(
-      final MobEntity mob,
+      final LivingEntity fighter,
       final SkillTree tree,
       final String linePrefix,
       final String skillPrefix,
       final Set<String> tags) {
-    final List<Identifier> owned = SkillAttachment.get(mob, tree).ownedInOrder();
+    final List<Identifier> owned = SkillAttachment.get(fighter, tree).ownedInOrder();
     if (owned.isEmpty()) {
       tags.add(skillPrefix + "none");
     }
     for (final Identifier id : owned) {
-      final Skill skill = Skills.skill(mob.getRegistryManager(), id);
-      Skills.lineOf(mob.getRegistryManager(), id).ifPresent(line -> tags.add(linePrefix + line));
+      final Skill skill = Skills.skill(fighter.getRegistryManager(), id);
+      Skills.lineOf(fighter.getRegistryManager(), id)
+          .ifPresent(line -> tags.add(linePrefix + line));
       if (skill != null && skill.power().isPresent()) {
         tags.add(skillPrefix + id);
       }

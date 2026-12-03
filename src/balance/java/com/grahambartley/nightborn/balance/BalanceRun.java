@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.balance;
 
 import com.google.gson.Gson;
-import com.grahambartley.nightborn.vampire.NightbornDamage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -10,10 +9,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.entity.Entity;
+import java.util.TreeSet;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.Difficulty;
@@ -21,22 +19,31 @@ import net.minecraft.world.GameRules;
 
 final class BalanceRun {
 
-  private static final int TIME_OF_NIGHT = 18000;
   private static final Gson GSON = new Gson();
 
   private final MinecraftServer server;
   private final List<Arena> arenas = new ArrayList<>();
+  private final List<Integer> phases;
   private final long started = System.currentTimeMillis();
+  private int phase;
   private boolean finished;
 
-  BalanceRun(final MinecraftServer server, final List<Matchup> matchups, final int rounds) {
+  BalanceRun(
+      final MinecraftServer server,
+      final List<Matchup> matchups,
+      final int rounds,
+      final int skill) {
     this.server = server;
     final ServerWorld world = server.getOverworld();
     quiet(server, world);
     for (int i = 0; i < matchups.size(); i++) {
-      arenas.add(new Arena(world, matchups.get(i), i, rounds));
+      arenas.add(new Arena(world, matchups.get(i), i, rounds, skill));
     }
-    arenas.forEach(Arena::open);
+    phases =
+        new ArrayList<>(
+            new TreeSet<>(matchups.stream().map(m -> m.scene().timeOfDay()).toList())
+                .descendingSet());
+    openPhase();
     server.getTickManager().startSprint(Integer.MAX_VALUE);
   }
 
@@ -44,34 +51,44 @@ final class BalanceRun {
     if (finished) {
       return;
     }
-    server.getOverworld().setTimeOfDay(TIME_OF_NIGHT);
+    server.getOverworld().setTimeOfDay(phases.isEmpty() ? 0 : phases.get(phase));
     arenas.forEach(Arena::tick);
-    if (arenas.stream().allMatch(Arena::done)) {
-      finished = true;
-      write();
-      server.stop(false);
-    }
-  }
-
-  void afterDamage(final LivingEntity victim, final DamageSource source, final float taken) {
-    final Entity attacker = source.getAttacker();
-    if (attacker == null) {
-      return;
-    }
-    for (final Arena arena : arenas) {
-      final Side side = arena.sideOf(attacker);
-      if (side != null && arena.sideOf(victim) == side.other()) {
-        arena.tally().hit(side, melee(source), taken);
-        return;
+    if (current().stream().allMatch(Arena::done)) {
+      current().forEach(Arena::close);
+      phase++;
+      if (phase < phases.size()) {
+        openPhase();
+      } else {
+        finished = true;
+        write();
+        server.stop(false);
       }
     }
   }
 
-  private static boolean melee(final DamageSource source) {
-    return source.isDirect()
-        && (source.isOf(DamageTypes.MOB_ATTACK)
-            || source.isOf(DamageTypes.MOB_ATTACK_NO_AGGRO)
-            || source.isOf(NightbornDamage.BITE));
+  void afterDamage(final LivingEntity victim, final DamageSource source, final float taken) {
+    arenas.stream().filter(Arena::isOpen).forEach(arena -> arena.hurt(victim, source, taken));
+  }
+
+  void cast(final LivingEntity caster, final String power) {
+    arenas.stream().filter(Arena::isOpen).forEach(arena -> arena.cast(caster, power));
+  }
+
+  void staked(final LivingEntity vampire) {
+    arenas.stream().filter(Arena::isOpen).forEach(arena -> arena.staked(vampire));
+  }
+
+  private List<Arena> current() {
+    if (phases.isEmpty()) {
+      return List.of();
+    }
+    final int time = phases.get(phase);
+    return arenas.stream().filter(arena -> arena.matchup().scene().timeOfDay() == time).toList();
+  }
+
+  private void openPhase() {
+    server.getOverworld().setTimeOfDay(phases.isEmpty() ? 0 : phases.get(phase));
+    current().forEach(Arena::open);
   }
 
   private static void quiet(final MinecraftServer server, final ServerWorld world) {
@@ -82,9 +99,9 @@ final class BalanceRun {
     rules.get(GameRules.DO_PATROL_SPAWNING).set(false, server);
     rules.get(GameRules.DO_TRADER_SPAWNING).set(false, server);
     rules.get(GameRules.DO_MOB_LOOT).set(false, server);
+    rules.get(GameRules.SHOW_DEATH_MESSAGES).set(false, server);
     server.setDifficulty(Difficulty.NORMAL, true);
     world.setWeather(Integer.MAX_VALUE, 0, false, false);
-    world.setTimeOfDay(TIME_OF_NIGHT);
   }
 
   private static Map<String, Object> json(final RoundResult result) {
@@ -94,6 +111,12 @@ final class BalanceRun {
     out.put("ticks", result.ticks());
     out.put("blows", result.blows());
     out.put("tags", result.tags());
+    out.put("downed", result.downs().downed());
+    out.put("staked", result.downs().staked());
+    out.put("rose", result.downs().rose());
+    result.downs().secondsToStake().ifPresent(seconds -> out.put("secondsToStake", seconds));
+    result.winnerHealth().ifPresent(health -> out.put("winnerHealth", health));
+    out.put("measures", result.stats());
     return out;
   }
 
