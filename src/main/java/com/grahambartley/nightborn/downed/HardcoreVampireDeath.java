@@ -14,7 +14,7 @@ import com.grahambartley.nightborn.house.HouseSuccession;
 import com.grahambartley.nightborn.hunt.Hunts;
 import com.grahambartley.nightborn.nemesis.Nemeses;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.sickness.BiteSicknessAttachment;
+import com.grahambartley.nightborn.sickness.OldBloodSicknessAttachment;
 import com.grahambartley.nightborn.skill.PowerCooldownAttachment;
 import com.grahambartley.nightborn.skill.PowerCooldowns;
 import com.grahambartley.nightborn.skill.SkillAttachment;
@@ -53,7 +53,7 @@ public final class HardcoreVampireDeath {
     OathAttachment.set(player, Oath.NONE);
     Ageing.clear(player);
     Hunts.clear(player);
-    BiteSicknessAttachment.clear(player);
+    OldBloodSicknessAttachment.clear(player);
     TurningBite.set(player, false);
     SkillAttachment.clear(player);
     PowerCooldownAttachment.set(player, PowerCooldowns.NONE);

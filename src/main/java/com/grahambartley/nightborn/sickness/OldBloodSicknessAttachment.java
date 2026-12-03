@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.util.Identifier;
 
-public final class BiteSicknessAttachment {
+public final class OldBloodSicknessAttachment {
 
   public static final Identifier ID = Identifier.of(Nightborn.MOD_ID, "bite_sickness_run");
 
@@ -15,7 +15,7 @@ public final class BiteSicknessAttachment {
       AttachmentRegistry.create(
           ID, builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).copyOnDeath());
 
-  private BiteSicknessAttachment() {}
+  private OldBloodSicknessAttachment() {}
 
   public static void register() {}
 

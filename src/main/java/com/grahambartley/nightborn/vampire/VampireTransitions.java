@@ -27,8 +27,8 @@ import com.grahambartley.nightborn.moment.Moment;
 import com.grahambartley.nightborn.moment.Moments;
 import com.grahambartley.nightborn.name.StageNames;
 import com.grahambartley.nightborn.nemesis.Nemeses;
-import com.grahambartley.nightborn.sickness.BiteSicknessAttachment;
-import com.grahambartley.nightborn.sickness.BiteSicknessEffect;
+import com.grahambartley.nightborn.sickness.OldBloodSicknessAttachment;
+import com.grahambartley.nightborn.sickness.OldBloodSicknessEffect;
 import com.grahambartley.nightborn.skill.SkillAttributes;
 import com.grahambartley.nightborn.weakened.Weakened;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -48,8 +48,8 @@ public final class VampireTransitions {
   }
 
   public static boolean turn(final ServerPlayerEntity player) {
-    BiteSicknessAttachment.clear(player);
-    player.removeStatusEffect(BiteSicknessEffect.ENTRY);
+    OldBloodSicknessAttachment.clear(player);
+    player.removeStatusEffect(OldBloodSicknessEffect.ENTRY);
     if (Vampires.isVampire(player)) {
       return false;
     }
@@ -70,8 +70,8 @@ public final class VampireTransitions {
   }
 
   public static void makeHuman(final ServerPlayerEntity player) {
-    BiteSicknessAttachment.clear(player);
-    player.removeStatusEffect(BiteSicknessEffect.ENTRY);
+    OldBloodSicknessAttachment.clear(player);
+    player.removeStatusEffect(OldBloodSicknessEffect.ENTRY);
     FeedingSessions.end(player);
     FactionAttachment.set(player, Faction.HUMAN);
     Nemeses.forget(player);

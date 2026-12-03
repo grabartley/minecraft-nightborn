@@ -19,7 +19,7 @@ import com.grahambartley.nightborn.mind.MindAttributes;
 import com.grahambartley.nightborn.occult.MistForm;
 import com.grahambartley.nightborn.occult.OccultAttributes;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.sickness.BiteSickness;
+import com.grahambartley.nightborn.sickness.OldBloodSickness;
 import com.grahambartley.nightborn.vampire.VampireAttributes;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.vampire.VisibleStateAttachment;
@@ -126,7 +126,7 @@ abstract class PlayerEntityMixin {
       final FoodComponent food,
       final CallbackInfoReturnable<ItemStack> cir) {
     if ((Object) this instanceof ServerPlayerEntity player) {
-      BiteSickness.onEaten(player, stack);
+      OldBloodSickness.onEaten(player, stack);
       Meals.eaten(player, stack);
     }
   }

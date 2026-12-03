@@ -21,7 +21,7 @@ import com.grahambartley.nightborn.hunter.HunterAttributes;
 import com.grahambartley.nightborn.mind.MindTies;
 import com.grahambartley.nightborn.network.PlayerCue;
 import com.grahambartley.nightborn.network.PlayerCues;
-import com.grahambartley.nightborn.sickness.BiteSickness;
+import com.grahambartley.nightborn.sickness.OldBloodSickness;
 import com.grahambartley.nightborn.skill.SkillEarning;
 import com.grahambartley.nightborn.sound.NightbornSounds;
 import com.grahambartley.nightborn.thrall.Thralls;
@@ -278,7 +278,7 @@ final class Feeder {
       vampire.sendMessage(Text.translatable(TOO_LITTLE_BLOOD), true);
     }
     if (turning == BiteRules.Turning.MAY_TURN
-        && BiteSickness.startFromTurningBite(victim, random, config.turning())) {
+        && OldBloodSickness.startFromTurningBite(victim, random, config.turning())) {
       BloodAttachment.set(vampire, BloodAttachment.get(vampire) - cost);
     }
   }

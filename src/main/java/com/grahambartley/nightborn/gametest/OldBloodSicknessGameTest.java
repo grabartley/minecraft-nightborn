@@ -3,9 +3,9 @@ package com.grahambartley.nightborn.gametest;
 import com.grahambartley.nightborn.blood.BloodAttachment;
 import com.grahambartley.nightborn.config.TurningSettings;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.sickness.BiteSickness;
-import com.grahambartley.nightborn.sickness.BiteSicknessAttachment;
-import com.grahambartley.nightborn.sickness.BiteSicknessEffect;
+import com.grahambartley.nightborn.sickness.OldBloodSickness;
+import com.grahambartley.nightborn.sickness.OldBloodSicknessAttachment;
+import com.grahambartley.nightborn.sickness.OldBloodSicknessEffect;
 import com.grahambartley.nightborn.sickness.SicknessStage;
 import com.grahambartley.nightborn.sickness.SicknessTicker;
 import com.grahambartley.nightborn.vampire.Vampires;
@@ -23,7 +23,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 
-public class BiteSicknessGameTest implements FabricGameTest {
+public class OldBloodSicknessGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
   static final String CLOCK_BATCH = "sickness-clock";
@@ -34,14 +34,15 @@ public class BiteSicknessGameTest implements FabricGameTest {
   public void aBiteStartsTheSicknessAndShowsIt(final TestContext context) {
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
     context.assertTrue(
-        BiteSickness.start(human, ServerConfigService.current().turning()), "the bite takes");
+        OldBloodSickness.start(human, ServerConfigService.current().turning()), "the bite takes");
     context.assertEquals(
-        BiteSicknessAttachment.ticksRun(human), 0, "the sickness starts from no time run");
+        OldBloodSicknessAttachment.ticksRun(human), 0, "the sickness starts from no time run");
     context.runAtTick(
         25,
         () -> {
           context.assertTrue(
-              human.hasStatusEffect(BiteSicknessEffect.ENTRY), "the sickness shows as an effect");
+              human.hasStatusEffect(OldBloodSicknessEffect.ENTRY),
+              "the sickness shows as an effect");
           context.assertTrue(
               human.hasStatusEffect(StatusEffects.HUNGER), "the first day brings hunger");
           TestPlayers.finish(context, human);
@@ -51,30 +52,30 @@ public class BiteSicknessGameTest implements FabricGameTest {
   @GameTest(templateName = ARENA, tickLimit = 20)
   public void anotherBiteDoesNotRestartTheSickness(final TestContext context) {
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
-    BiteSickness.start(human, ServerConfigService.current().turning());
-    BiteSicknessAttachment.set(human, 1000);
+    OldBloodSickness.start(human, ServerConfigService.current().turning());
+    OldBloodSicknessAttachment.set(human, 1000);
     context.assertFalse(
-        BiteSickness.start(human, ServerConfigService.current().turning()), "no second start");
-    context.assertEquals(BiteSicknessAttachment.ticksRun(human), 1000, "time run is unchanged");
+        OldBloodSickness.start(human, ServerConfigService.current().turning()), "no second start");
+    context.assertEquals(OldBloodSicknessAttachment.ticksRun(human), 1000, "time run is unchanged");
     TestPlayers.finish(context, human);
   }
 
   @GameTest(templateName = ARENA, tickLimit = 20)
   public void aGoldenAppleUnderWeaknessCures(final TestContext context) {
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
-    BiteSickness.start(human, ServerConfigService.current().turning());
+    OldBloodSickness.start(human, ServerConfigService.current().turning());
     human.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 600));
     eatGoldenApple(context, human);
-    context.assertFalse(BiteSicknessAttachment.isSick(human), "the golden apple cured it");
+    context.assertFalse(OldBloodSicknessAttachment.isSick(human), "the golden apple cured it");
     TestPlayers.finish(context, human);
   }
 
   @GameTest(templateName = ARENA, tickLimit = 20)
   public void aGoldenAppleWithoutWeaknessDoesNotCure(final TestContext context) {
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
-    BiteSickness.start(human, ServerConfigService.current().turning());
+    OldBloodSickness.start(human, ServerConfigService.current().turning());
     eatGoldenApple(context, human);
-    context.assertTrue(BiteSicknessAttachment.isSick(human), "still sick without Weakness");
+    context.assertTrue(OldBloodSicknessAttachment.isSick(human), "still sick without Weakness");
     TestPlayers.finish(context, human);
   }
 
@@ -82,15 +83,16 @@ public class BiteSicknessGameTest implements FabricGameTest {
   public void theSicknessRunningOutTurnsAndKeepsTheInventory(final TestContext context) {
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
     human.getInventory().insertStack(new ItemStack(Items.DIAMOND, 5));
-    BiteSickness.start(human, ServerConfigService.current().turning());
-    BiteSicknessAttachment.set(
+    OldBloodSickness.start(human, ServerConfigService.current().turning());
+    OldBloodSicknessAttachment.set(
         human,
         SicknessStage.totalTicks(ServerConfigService.current().turning().sicknessDays()) - 3);
     context.runAtTick(
         15,
         () -> {
           context.assertTrue(Vampires.isVampire(human), "the player turned");
-          context.assertFalse(BiteSicknessAttachment.isSick(human), "turning ends the sickness");
+          context.assertFalse(
+              OldBloodSicknessAttachment.isSick(human), "turning ends the sickness");
           context.assertEquals(human.getInventory().count(Items.DIAMOND), 5, "inventory is kept");
           context.assertEquals(
               BloodAttachment.get(human), BloodAttachment.FULL, "a full blood bar");
@@ -102,8 +104,8 @@ public class BiteSicknessGameTest implements FabricGameTest {
   public void aShorterLengthTurnsAPlayerAlreadyPastIt(final TestContext context) {
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
     final TurningSettings threeDays = withDays(3);
-    BiteSickness.start(human, threeDays);
-    BiteSicknessAttachment.set(human, 30000);
+    OldBloodSickness.start(human, threeDays);
+    OldBloodSicknessAttachment.set(human, 30000);
     SicknessTicker.tick(human, threeDays, 1);
     context.assertFalse(Vampires.isVampire(human), "still sick under three days");
     SicknessTicker.tick(human, withDays(1), 1);
@@ -134,18 +136,18 @@ public class BiteSicknessGameTest implements FabricGameTest {
   @GameTest(templateName = ARENA, batchId = CLOCK_BATCH, tickLimit = 40)
   public void aSkippedNightMovesTheSicknessOn(final TestContext context) {
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
-    BiteSickness.start(human, ServerConfigService.current().turning());
+    OldBloodSickness.start(human, ServerConfigService.current().turning());
     final int[] before = new int[1];
     context.runAtTick(
         10,
         () -> {
-          before[0] = BiteSicknessAttachment.ticksRun(human);
+          before[0] = OldBloodSicknessAttachment.ticksRun(human);
           context.getWorld().setTimeOfDay(WorldClock.MIDNIGHT + NIGHT_SKIPPED);
         });
     context.runAtTick(
         15,
         () -> {
-          final int grown = BiteSicknessAttachment.ticksRun(human) - before[0];
+          final int grown = OldBloodSicknessAttachment.ticksRun(human) - before[0];
           context.assertTrue(
               grown >= NIGHT_SKIPPED, "the skipped night counted toward it, grew " + grown);
           TestPlayers.finish(context, human);
@@ -156,24 +158,24 @@ public class BiteSicknessGameTest implements FabricGameTest {
   public void theEffectShrinksWhenLessTimeIsLeft(final TestContext context) {
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
     final TurningSettings turning = ServerConfigService.current().turning();
-    BiteSickness.start(human, turning);
+    OldBloodSickness.start(human, turning);
     context.runAtTick(
         25,
         () -> {
           context.assertTrue(
-              human.hasStatusEffect(BiteSicknessEffect.ENTRY), "the sickness shows first");
-          BiteSicknessAttachment.set(
+              human.hasStatusEffect(OldBloodSicknessEffect.ENTRY), "the sickness shows first");
+          OldBloodSicknessAttachment.set(
               human, SicknessStage.totalTicks(turning.sicknessDays()) / (SicknessStage.STAGES * 2));
         });
     context.runAtTick(
         60,
         () -> {
-          final StatusEffectInstance shown = human.getStatusEffect(BiteSicknessEffect.ENTRY);
+          final StatusEffectInstance shown = human.getStatusEffect(OldBloodSicknessEffect.ENTRY);
           context.assertTrue(
               shown != null && shown.getAmplifier() == 0, "still the first stage of the sickness");
           final int left =
               SicknessStage.ticksLeft(
-                  BiteSicknessAttachment.ticksRun(human), turning.sicknessDays());
+                  OldBloodSicknessAttachment.ticksRun(human), turning.sicknessDays());
           context.assertTrue(
               shown != null && Math.abs(shown.getDuration() - left) <= 40,
               "the effect shows the time really left, "
@@ -191,8 +193,8 @@ public class BiteSicknessGameTest implements FabricGameTest {
     eatGoldenApple(context, vampire);
     context.assertTrue(Vampires.isVampire(vampire), "a golden apple does not cure a vampire");
     context.assertFalse(
-        BiteSickness.start(vampire, ServerConfigService.current().turning()),
-        "a vampire cannot catch bite sickness");
+        OldBloodSickness.start(vampire, ServerConfigService.current().turning()),
+        "a vampire cannot catch old blood sickness");
     TestPlayers.finish(context, vampire);
   }
 

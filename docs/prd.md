@@ -119,9 +119,9 @@ This document specifies the Nightborn alpha line for Minecraft 1.21.1 on Fabric.
 |---|---|
 | Vampire | A player or mob that has turned. Lives on blood, and dies only to direct sun or a stake |
 | Human | A player who is not a vampire |
-| Bite sickness | The state between a bite that starts it and turning (TURN-3) |
+| Old blood sickness | The state between drinking old blood, or a bite that starts it, and turning (TURN-1, TURN-3) |
 | Feeding bite | A vampire player's bite that only drinks (TURN-8) |
-| Turning bite | A vampire player's bite that drinks and may start bite sickness (TURN-8) |
+| Turning bite | A vampire player's bite that drinks and may start old blood sickness (TURN-8) |
 | Blood | What a vampire lives on, shown as the blood bar in place of hunger |
 | Fresh blood | Blood drunk straight from a living creature |
 | Bottled blood | Blood stored in a Blood Bottle, filled by a vampire as it feeds or by any player with a lancet (GEAR-10). It restores less than fresh blood |
@@ -151,7 +151,7 @@ This document specifies the Nightborn alpha line for Minecraft 1.21.1 on Fabric.
 | House | A household a vampire player leads, at their coffin or in a structure they claimed |
 | NPC member | A vampire mob that belongs to a household |
 | Wild vampire | A vampire mob with no household |
-| Old blood | The blood kept at the heart of a vampire structure. A human who drinks it starts bite sickness |
+| Old blood | The blood kept at the heart of a vampire structure. A human who drinks it starts old blood sickness |
 | Stage | How old and strong a vampire is, mob or player: fledgling, adult, elder or ancient |
 | Hungry | A vampire mob whose blood has fallen below its hunger threshold |
 | Name pool | A list of given names a mob's name is drawn from. There are six: men's and women's for vampires, for hunters and for familiars |
@@ -206,10 +206,10 @@ A human turns by drinking old blood at the heart of a vampire structure, by a va
 
 | ID | Requirement |
 |---|---|
-| TURN-1 | Bite sickness starts on a human in three ways: drinking old blood (TURN-9), a vampire player's turning bite (TURN-8), and a vampire bat's bite. By default a turning bite starts it every time and a bat's bite one time in a thousand, less against a human with bite resistance (HUNT-4). A vampire mob's bite never starts it and only feeds (FEED-4, FEED-5), and nor does a vampire player's feeding bite |
+| TURN-1 | Old blood sickness starts on a human in three ways. Most often it comes from drinking old blood (TURN-9), and the old blood in a vampire can pass in a bite, so more rarely it starts from a vampire player's turning bite (TURN-8) or a vampire bat's bite. By default a turning bite starts it every time and a bat's bite one time in a thousand, less against a human with bite resistance (HUNT-4). A vampire mob's bite never starts it and only feeds (FEED-4, FEED-5), and nor does a vampire player's feeding bite |
 | TURN-2 | A vampire player can bite a human player only where the server allows PvP |
-| TURN-3 | Bite sickness lasts 1 in-game day by default, and gets worse in three equal stages over its length: hunger, then the vanilla Weakness effect, then slowness in daylight. The time already run counts against the current sickness length, so a changed length applies at once to a player already sick, and a player whose sickness has already run longer than the new length turns at once. Time skipped by sleeping counts toward it, whether beds skip the night or coffins skip the day (COFFIN-2) |
-| TURN-4 | A sick player is shown the sickness and the time left, as a status effect and a sign on screen |
+| TURN-3 | Old blood sickness lasts 1 in-game day by default, and gets worse in three equal stages over its length: hunger, then the vanilla Weakness effect, then slowness in daylight. The time already run counts against the current sickness length, so a changed length applies at once to a player already sick, and a player whose sickness has already run longer than the new length turns at once. Time skipped by sleeping counts toward it, whether beds skip the night or coffins skip the day (COFFIN-2) |
+| TURN-4 | A sick player is shown the sickness and the time left as a status effect, whose icon stays on screen and whose timer counts the real time left. No message counts down the days, since a count in whole days stays at 1 for the default 1-day sickness |
 | TURN-5 | When the sickness runs out, the player turns, which is a moment (FACT-7). They keep their inventory, start with a full blood bar and get the vampire core |
 | TURN-6 | A player who turns stops earning hunter skills, and their hunter tree is set aside. It comes back if an operator makes them human again |
 | TURN-7 | Another bite during the sickness does not restart or lengthen it |
@@ -226,7 +226,7 @@ A human turns by drinking old blood at the heart of a vampire structure, by a va
 
 | ID | Requirement |
 |---|---|
-| CURE-1 | Eating a golden apple while under Weakness cures bite sickness, as it cures a zombie villager |
+| CURE-1 | Eating a golden apple while under Weakness cures old blood sickness, as it cures a zombie villager |
 | CURE-2 | Drinking holy water while sick cures it |
 | CURE-3 | A cure works only during the sickness. Nothing a player can do cures a vampire. Only an operator can make a vampire human again (CFG-8) |
 
@@ -840,7 +840,7 @@ The mod has its own tab, lined with tufted burgundy leather and brass studs. It 
 | ADV-14 | Holy Moly | Hitting a vampire with holy water |
 | ADV-15 | Silver Lining | Crafting a silver weapon |
 | ADV-16 | Garlic Breath | Carrying garlic into a vampire structure |
-| ADV-17 | Close Call | Curing bite sickness |
+| ADV-17 | Close Call | Curing old blood sickness |
 | ADV-18 | House Call | Entering a vampire structure |
 | ADV-19 | Lord Of The Manner | Defeating a vampire lord |
 | ADV-20 | Dressed To Kill | Wearing a full set of gothic clothing |
@@ -1150,7 +1150,7 @@ There is no singleplayer mode in this mod. A single-player world is an integrate
 | What | Chunk unload | World reload | Death | Disconnect | Power loss |
 |---|---|---|---|---|---|
 | Faction | not applicable | kept | kept, except CORE-10 | kept | kept to the last save |
-| Bite sickness and the time left | not applicable | kept | kept | kept, paused while offline | kept to the last save |
+| Old blood sickness and the time left | not applicable | kept | kept | kept, paused while offline | kept to the last save |
 | Turning bite choice | not applicable | kept | kept, except CORE-10 | kept | kept to the last save |
 | Downed or escaping, and the time left | kept, for a mob | kept | cleared | kept, so leaving does not escape it | kept to the last save |
 | Lost and replaced parts of a body | kept, for a mob | kept | cleared, except silver limbs (GORE-16) | kept | kept to the last save |

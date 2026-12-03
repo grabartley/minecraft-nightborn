@@ -4,8 +4,8 @@ import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.sickness.BiteSickness;
-import com.grahambartley.nightborn.sickness.BiteSicknessAttachment;
+import com.grahambartley.nightborn.sickness.OldBloodSickness;
+import com.grahambartley.nightborn.sickness.OldBloodSicknessAttachment;
 import com.grahambartley.nightborn.weakened.Weakened;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -63,11 +63,11 @@ public class HolyWaterGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = 20)
-  public void drinkingHolyWaterCuresBiteSickness(final TestContext context) {
+  public void drinkingHolyWaterCuresOldBloodSickness(final TestContext context) {
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
-    BiteSickness.start(human, ServerConfigService.current().turning());
+    OldBloodSickness.start(human, ServerConfigService.current().turning());
     final ItemStack left = HolyWater.bottle().finishUsing(context.getWorld(), human);
-    context.assertFalse(BiteSicknessAttachment.isSick(human), "holy water cured the sickness");
+    context.assertFalse(OldBloodSicknessAttachment.isSick(human), "holy water cured the sickness");
     context.assertTrue(left.isOf(Items.GLASS_BOTTLE), "the bottle is left empty");
     TestPlayers.finish(context, human);
   }

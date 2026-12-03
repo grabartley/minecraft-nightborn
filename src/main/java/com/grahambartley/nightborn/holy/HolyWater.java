@@ -11,7 +11,7 @@ import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.hunter.FaithBoost;
 import com.grahambartley.nightborn.hunter.HunterAttributes;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.sickness.BiteSickness;
+import com.grahambartley.nightborn.sickness.OldBloodSickness;
 import com.grahambartley.nightborn.sound.NightbornSounds;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.weakened.Weakened;
@@ -128,7 +128,7 @@ public final class HolyWater {
     if (Vampires.isVampire(target)) {
       scald(world, source, attacker, target, proximity);
     } else if (source == target && target instanceof ServerPlayerEntity drinker) {
-      BiteSickness.cure(drinker);
+      OldBloodSickness.cure(drinker);
     }
   }
 

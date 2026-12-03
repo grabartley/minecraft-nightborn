@@ -4,7 +4,7 @@ import com.grahambartley.nightborn.config.FeedingSettings;
 import com.grahambartley.nightborn.feeding.FeedingSessions;
 import com.grahambartley.nightborn.feeding.TurningBite;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.sickness.BiteSicknessAttachment;
+import com.grahambartley.nightborn.sickness.OldBloodSicknessAttachment;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -84,7 +84,7 @@ public class PlayerFeedingGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(FeedingSessions.isFeeding(vampire), "the same bite held on");
           context.assertFalse(
-              BiteSicknessAttachment.isSick(human), "a bite that began feeding never turns");
+              OldBloodSicknessAttachment.isSick(human), "a bite that began feeding never turns");
           TestPlayers.finish(context, vampire, human);
         });
   }
@@ -140,12 +140,14 @@ public class PlayerFeedingGameTest implements FabricGameTest {
           }
           if (human.isAlive()) {
             context.assertFalse(
-                BiteSicknessAttachment.isSick(human), "a feeding bite never starts the sickness");
+                OldBloodSicknessAttachment.isSick(human),
+                "a feeding bite never starts the sickness");
             hold(context, vampire, human);
             return;
           }
           context.assertFalse(
-              BiteSicknessAttachment.isSick(human), "the drained human died without the sickness");
+              OldBloodSicknessAttachment.isSick(human),
+              "the drained human died without the sickness");
           TestPlayers.finish(context, vampire, human);
         });
   }
@@ -165,13 +167,13 @@ public class PlayerFeedingGameTest implements FabricGameTest {
         () -> {
           context.assertFalse(FeedingSessions.isFeeding(vampire), "the bite is refused");
           context.assertEquals(human.getHealth(), human.getMaxHealth(), "the human is unhurt");
-          context.assertFalse(BiteSicknessAttachment.isSick(human), "and not sick");
+          context.assertFalse(OldBloodSicknessAttachment.isSick(human), "and not sick");
           TestPlayers.finish(context, vampire, human);
         });
   }
 
   @GameTest(templateName = ARENA, batchId = PVP_ON, tickLimit = TestPlayers.READY + 40)
-  public void withPvpOnAFeedingBiteNeverStartsBiteSickness(final TestContext context) {
+  public void withPvpOnAFeedingBiteNeverStartsOldBloodSickness(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
     context.runAtEveryTick(
@@ -184,26 +186,28 @@ public class PlayerFeedingGameTest implements FabricGameTest {
         TestPlayers.READY + 30,
         () -> {
           context.assertTrue(human.getHealth() < human.getMaxHealth(), "the human was bitten");
-          context.assertFalse(BiteSicknessAttachment.isSick(human), "a feeding bite never turns");
+          context.assertFalse(
+              OldBloodSicknessAttachment.isSick(human), "a feeding bite never turns");
           TestPlayers.finish(context, vampire, human);
         });
   }
 
   @GameTest(templateName = ARENA, batchId = PVP_ON, tickLimit = TestPlayers.READY + 40)
-  public void withPvpOnATurningBiteStartsBiteSickness(final TestContext context) {
+  public void withPvpOnATurningBiteStartsOldBloodSickness(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
     TurningBite.set(vampire, true);
     context.runAtEveryTick(
         () -> {
-          if (context.getTick() >= TestPlayers.READY && !BiteSicknessAttachment.isSick(human)) {
+          if (context.getTick() >= TestPlayers.READY && !OldBloodSicknessAttachment.isSick(human)) {
             hold(context, vampire, human);
           }
         });
     context.runAtTick(
         TestPlayers.READY + 30,
         () -> {
-          context.assertTrue(BiteSicknessAttachment.isSick(human), "the bite started the sickness");
+          context.assertTrue(
+              OldBloodSicknessAttachment.isSick(human), "the bite started the sickness");
           context.assertTrue(human.getHealth() < human.getMaxHealth(), "the human was bitten");
           TestPlayers.finish(context, vampire, human);
         });

@@ -4,7 +4,7 @@ import com.grahambartley.nightborn.config.TurningSettings;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireBatEntity;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.sickness.BiteSicknessAttachment;
+import com.grahambartley.nightborn.sickness.OldBloodSicknessAttachment;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.MovementType;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -70,7 +70,7 @@ public class VampireBatGameTest implements FabricGameTest {
             bitten[0] = true;
             context.assertTrue(swoopedEarlier, "the bat swoops before it bites");
             context.assertTrue(
-                BiteSicknessAttachment.isSick(human), "the bat's bite starts sickness");
+                OldBloodSicknessAttachment.isSick(human), "the bat's bite starts sickness");
             context.assertTrue(bat.isAlive(), "the bat bit and lived");
             context.waitAndRun(
                 2,
