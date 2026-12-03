@@ -83,6 +83,11 @@ public final class BloodMetabolism {
     return Math.max(1, (int) Math.round(secondsPerBlood / Math.max(MIN_RATE, drainRate)));
   }
 
+  public static float actionCost(
+      final float exhaustion, final int actionPercent, final double drainRate) {
+    return (float) (exhaustion * Math.max(0, actionPercent) / 100.0 * Math.max(0.0, drainRate));
+  }
+
   private static float drainPerTick(final int secondsPerBlood) {
     return EXHAUSTION_PER_BLOOD / (secondsPerBlood * 20.0F);
   }

@@ -33,7 +33,7 @@ class AgeSettingsTest {
         age.needs());
     assertEquals(4, age.stageHealth());
     assertEquals(1, age.stageDamage());
-    assertEquals(2, age.stageBlood());
+    assertEquals(4, age.stageBlood());
     assertEquals(10, age.stageDrainSlower());
   }
 
