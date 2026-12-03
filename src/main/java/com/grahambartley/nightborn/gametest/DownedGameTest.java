@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.gametest;
 
+import com.grahambartley.nightborn.blood.BloodAttachment;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.downed.DownedState.Phase;
@@ -110,6 +111,7 @@ public class DownedGameTest implements FabricGameTest {
     context.runAtTick(
         5,
         () -> {
+          BloodAttachment.set(vampire, 7);
           vampire.setHealth(1.0F);
           vampire.setAttached(Downed.TYPE, new DownedState(Phase.DOWNED, 10));
         });

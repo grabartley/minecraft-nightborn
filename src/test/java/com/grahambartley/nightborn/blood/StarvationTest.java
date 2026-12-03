@@ -11,7 +11,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class StarvationTest {
 
   private static final BloodSettings SETTINGS =
-      new BloodSettings(30, 50, 100, 150, 60, 60, 10, 300, 10, 50, 50, 4);
+      new BloodSettings(30, 50, 100, 150, 60, 60, 10, 300, 10, 50, 50, 4, 8, 15, 60, 20, 3);
 
   @ParameterizedTest(name = "blood {1}: {0} -> {2}")
   @CsvSource({"0, 0, 1", "40, 0, 41", "40, 5, 40", "40, 19, 40", "40, 20, 0"})
@@ -72,7 +72,8 @@ class StarvationTest {
       final double night,
       final double hands) {
     final BloodSettings settings =
-        new BloodSettings(30, 50, 100, 150, 60, 60, 10, 300, 10, goneAt, handLoss, 4);
+        new BloodSettings(
+            30, 50, 100, 150, 60, 60, 10, 300, 10, goneAt, handLoss, 4, 8, 15, 60, 20, 3);
     assertEquals(night, Starvation.nightGiftShare(weakness, settings), 0.0001);
     assertEquals(hands, Starvation.bareHandShare(weakness, settings), 0.0001);
   }
