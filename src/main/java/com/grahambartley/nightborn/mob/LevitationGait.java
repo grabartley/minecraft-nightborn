@@ -1,10 +1,9 @@
 package com.grahambartley.nightborn.mob;
 
-import net.minecraft.entity.Entity;
+import com.grahambartley.nightborn.movement.SpeedSmoother;
 
 public final class LevitationGait {
 
-  static final double SMOOTHING = 0.25;
   static final double MOVE_ENTER_SPEED = 0.04;
   static final double MOVE_EXIT_SPEED = 0.02;
   static final double SPRINT_ENTER_SPEED = 0.26;
@@ -12,38 +11,29 @@ public final class LevitationGait {
   static final double FULL_SPREAD_SPEED = 0.24;
   static final int HOLD_TICKS = 10;
   static final int SPRINT_SETTLE_TICKS = 2;
-  static final int STALE_TICKS = 20;
 
-  private double speed;
+  private final SpeedSmoother smoother = new SpeedSmoother();
   private boolean sprinting;
   private long sprintFlipSince = Long.MIN_VALUE;
   private VampirePose pose = VampirePose.LEVITATE;
   private long changedAt = Long.MIN_VALUE / 2;
-  private long lastTick = Long.MIN_VALUE / 2;
-
-  public static double horizontalSpeed(final Entity entity) {
-    return Math.hypot(entity.getX() - entity.prevX, entity.getZ() - entity.prevZ);
-  }
 
   public void observe(
       final long tick,
       final boolean levitating,
       final boolean nowSprinting,
       final double horizontalSpeed) {
-    if (tick == lastTick) {
+    final SpeedSmoother.Sample taken = smoother.observe(tick, horizontalSpeed);
+    if (taken == SpeedSmoother.Sample.REPEAT) {
       return;
     }
-    final double sample = Math.max(0.0, horizontalSpeed);
-    if (tick - lastTick > STALE_TICKS) {
-      speed = sample;
+    if (taken == SpeedSmoother.Sample.FRESH) {
       sprinting = nowSprinting;
       sprintFlipSince = Long.MIN_VALUE;
     } else {
-      speed += (sample - speed) * SMOOTHING;
       settleSprint(tick, nowSprinting);
     }
-    lastTick = tick;
-    final VampirePose wanted = wanted(pose, sprinting, speed);
+    final VampirePose wanted = wanted(pose, sprinting, smoother.speed());
     if (!levitating) {
       pose = wanted;
       changedAt = tick - HOLD_TICKS;
@@ -60,7 +50,9 @@ public final class LevitationGait {
   }
 
   public double spread() {
-    return pose == VampirePose.LEVITATE_SPRINT ? 1.0 : Math.min(1.0, speed / FULL_SPREAD_SPEED);
+    return pose == VampirePose.LEVITATE_SPRINT
+        ? 1.0
+        : Math.min(1.0, smoother.speed() / FULL_SPREAD_SPEED);
   }
 
   static VampirePose wanted(final VampirePose shown, final boolean sprinting, final double speed) {

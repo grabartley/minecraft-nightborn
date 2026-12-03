@@ -14,13 +14,16 @@ class BatFormPoseTest {
     "true, true, 1.0, true, HANG",
     "false, true, 0.0, false, REST",
     "false, true, 0.05, false, REST",
-    "false, true, 0.06, false, CRAWL",
-    "false, true, 1.0, true, CRAWL",
+    "false, true, 0.05, true, REST",
+    "false, true, 0.06, false, WALK",
+    "false, true, 0.16, false, WALK",
+    "false, true, 0.06, true, RUN",
+    "false, true, 1.0, true, RUN",
     "false, false, 0.0, false, FLY",
     "false, false, 1.0, false, FLY",
     "false, false, 1.0, true, SWOOP"
   })
-  @DisplayName("a bat hangs, rests or crawls on the ground, flies, and swoops at a sprint")
+  @DisplayName("a bat hangs, rests, walks or runs on the ground, flies, and swoops at a sprint")
   void of(
       final boolean hanging,
       final boolean onGround,
@@ -28,5 +31,12 @@ class BatFormPoseTest {
       final boolean sprinting,
       final BatFormPose expected) {
     assertEquals(expected, BatFormPose.of(hanging, onGround, swing, sprinting));
+  }
+
+  @ParameterizedTest(name = "{0} -> {1}")
+  @CsvSource({"HANG, 1.0", "REST, 1.0", "WALK, 1.0", "RUN, 1.75", "FLY, 1.0", "SWOOP, 1.0"})
+  @DisplayName("a run plays the walk faster, in step with how much faster the bat moves")
+  void clipSpeed(final BatFormPose pose, final double expected) {
+    assertEquals(expected, pose.clipSpeed(), 1.0E-9);
   }
 }
