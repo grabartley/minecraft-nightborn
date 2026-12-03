@@ -13,27 +13,28 @@ import org.junit.jupiter.params.provider.CsvSource;
 class AgeGiftsTest {
 
   @ParameterizedTest(name = "rank {0} -> {1} health, {2} damage, {3} blood")
-  @CsvSource({"-1, 0, 0, 0", "0, 0, 0, 0", "1, 4, 1, 2", "2, 8, 2, 4", "3, 12, 3, 6"})
+  @CsvSource({"-1, 0, 0, 0", "0, 0, 0, 0", "1, 4, 1, 4", "2, 8, 2, 8", "3, 12, 3, 12"})
   @DisplayName("each stage above fledgling adds the same gifts again")
   void gifts(final int rank, final double health, final double damage, final int blood) {
     assertEquals(
         new AgeGifts(health, damage, blood), AgeGifts.of(rank, NightbornConfig.DEFAULTS.age()));
   }
 
-  @ParameterizedTest(name = "{0} s, rank {1}, {2}% -> {3} s")
+  @ParameterizedTest(name = "rank {0}, {1}% -> x{2}")
   @CsvSource({
-    "300, 0, 10, 300",
-    "300, 1, 10, 333",
-    "300, 2, 10, 375",
-    "300, 3, 10, 428",
-    "300, 3, 0, 300",
-    "300, 3, 30, 3000",
-    "300, 9, 30, 3000",
-    "300, -2, 10, 300"
+    "0, 10, 1.0",
+    "1, 10, 0.9",
+    "2, 10, 0.8",
+    "3, 10, 0.7",
+    "3, 0, 1.0",
+    "3, 30, 0.1",
+    "9, 30, 0.1",
+    "-2, 10, 1.0",
+    "2, -5, 1.0"
   })
   @DisplayName("blood drains slower with each stage and never stops")
-  void drainsSlower(final int seconds, final int rank, final int percent, final int slowed) {
-    assertEquals(slowed, AgeGifts.drainSeconds(seconds, rank, percent));
+  void drainsSlower(final int rank, final int percent, final double share) {
+    assertEquals(share, AgeGifts.drainShare(rank, percent), 1e-9);
   }
 
   @ParameterizedTest(name = "{0} health under x{1} -> {2}")

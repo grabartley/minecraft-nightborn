@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.accessory.GiftAttributes;
 import com.grahambartley.nightborn.accessory.WornDigging;
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.batform.BatShape;
+import com.grahambartley.nightborn.blood.BloodDrain;
 import com.grahambartley.nightborn.clothing.WornAttributes;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.coffin.RestRules;
@@ -45,6 +46,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -64,6 +66,14 @@ abstract class PlayerEntityMixin {
     VampireAttributes.addTo(cir.getReturnValue());
     WornAttributes.addTo(cir.getReturnValue());
     GiftAttributes.addTo(cir.getReturnValue());
+  }
+
+  @ModifyVariable(method = "addExhaustion", at = @At("HEAD"), argsOnly = true)
+  private float nightborn$actionsCostLessBlood(final float exhaustion) {
+    final PlayerEntity self = (PlayerEntity) (Object) this;
+    return !self.getWorld().isClient && Vampires.isVampire(self)
+        ? BloodDrain.actionCost(self, exhaustion, ServerConfigService.current())
+        : exhaustion;
   }
 
   @Inject(method = "canConsume", at = @At("HEAD"), cancellable = true)

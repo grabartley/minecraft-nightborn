@@ -2,10 +2,7 @@ package com.grahambartley.nightborn.blood;
 
 import com.grahambartley.nightborn.accessory.GiftAttributes;
 import com.grahambartley.nightborn.accessory.WornStores;
-import com.grahambartley.nightborn.age.AgeAttachment;
-import com.grahambartley.nightborn.age.AgeGifts;
 import com.grahambartley.nightborn.batform.BatForm;
-import com.grahambartley.nightborn.clothing.WornAttributes;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.dismember.Regrowth;
@@ -28,14 +25,7 @@ public final class BloodTicker {
   public static void tick(
       final PlayerEntity vampire, final HungerManager hunger, final NightbornConfig config) {
     hunger.setExhaustion(
-        metabolise(
-            vampire,
-            hunger.getExhaustion(),
-            AgeGifts.drainSeconds(
-                config.blood().restingDrainSeconds(),
-                AgeAttachment.get(vampire).rank(),
-                config.age().stageDrainSlower()),
-            config));
+        metabolise(vampire, hunger.getExhaustion(), config.blood().restingDrainSeconds(), config));
     hunger.setFoodLevel(BloodAttachment.FULL);
     hunger.setSaturationLevel(PINNED_SATURATION);
   }
@@ -45,7 +35,7 @@ public final class BloodTicker {
       final float exhaustion,
       final int drainSeconds,
       final NightbornConfig config) {
-    final double drainRate = WornAttributes.value(vampire, WornAttributes.BLOOD_DRAIN);
+    final double drainRate = BloodDrain.rate(vampire, config);
     final double healingSpeed = VampireAttributes.value(vampire, VampireAttributes.HEALING_SPEED);
     final BloodMetabolism.Outcome outcome =
         BloodMetabolism.tick(
