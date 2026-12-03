@@ -10,7 +10,6 @@ import net.minecraft.util.math.random.Random;
 public final class NightbornSounds {
 
   public static final SoundEvent DRINK = register("entity.vampire.drink");
-  public static final SoundEvent DRAIN = register("entity.vampire.drain");
   public static final SoundEvent SIZZLE = register("entity.vampire.sizzle");
   public static final SoundEvent STAKE_HIT = register("item.stake.hit");
   public static final SoundEvent SILVER_HIT = register("item.silver.hit");
@@ -31,10 +30,6 @@ public final class NightbornSounds {
 
   public static float variedPitch(final Random random) {
     return 0.9F + random.nextFloat() * 0.2F;
-  }
-
-  public static SoundEvent sip(final boolean drains) {
-    return drains ? DRAIN : DRINK;
   }
 
   public static SoundEvent register(final String path) {

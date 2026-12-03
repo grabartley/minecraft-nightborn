@@ -77,6 +77,10 @@ public enum VampireRig implements StringIdentifiable {
         : eyes();
   }
 
+  public static VampireRig ofSkin(final boolean slim) {
+    return slim ? FEMALE : MALE;
+  }
+
   public static Identifier sharedClips() {
     return MALE.clips();
   }

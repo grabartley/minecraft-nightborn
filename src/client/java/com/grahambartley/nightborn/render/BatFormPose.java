@@ -1,13 +1,16 @@
 package com.grahambartley.nightborn.render;
 
+import com.grahambartley.nightborn.batform.BatFlightModel;
+
 public enum BatFormPose {
   HANG,
   REST,
-  CRAWL,
+  WALK,
+  RUN,
   FLY,
   SWOOP;
 
-  static final float CRAWL_SWING = 0.05F;
+  static final float WALK_SWING = 0.05F;
 
   public static BatFormPose of(
       final boolean hanging,
@@ -18,8 +21,15 @@ public enum BatFormPose {
       return HANG;
     }
     if (onGround) {
-      return limbSwingAmount > CRAWL_SWING ? CRAWL : REST;
+      if (limbSwingAmount <= WALK_SWING) {
+        return REST;
+      }
+      return sprinting ? RUN : WALK;
     }
     return sprinting ? SWOOP : FLY;
+  }
+
+  public double clipSpeed() {
+    return this == RUN ? BatFlightModel.groundSpeed(true) / BatFlightModel.groundSpeed(false) : 1.0;
   }
 }

@@ -15,7 +15,12 @@ class BatFlightModelTest {
 
   private static BatFlightModel.Controls controls(
       final Vec3d look, final double forward, final boolean sprinting, final boolean jumping) {
-    return new BatFlightModel.Controls(look, 0.0F, forward, 0.0, sprinting, jumping);
+    return new BatFlightModel.Controls(look, 0.0F, forward, 0.0, sprinting, jumping, false);
+  }
+
+  private static BatFlightModel.Controls keys(
+      final double forward, final boolean jumping, final boolean sneaking) {
+    return new BatFlightModel.Controls(SOUTH, 0.0F, forward, 0.0, false, jumping, sneaking);
   }
 
   private static Vec3d flyFor(final int ticks, final Vec3d from, final BatFlightModel.Controls c) {
@@ -118,42 +123,142 @@ class BatFlightModelTest {
     assertEquals(BatFlightModel.CRUISE_SPEED, velocity.length(), 1.0E-6);
   }
 
-  @ParameterizedTest(name = "strafe {0}, forward {1}, yaw {2} -> ({3}, {4})")
+  @ParameterizedTest(name = "strafe {0}, forward {1}, yaw {2}, running {3} -> ({4}, {5})")
   @CsvSource({
-    "0, 1, 0, 0.0, 0.04",
-    "0, 1, 90, -0.04, 0.0",
-    "0, -1, 0, 0.0, -0.04",
-    "1, 0, 0, 0.04, 0.0",
-    "0, 0, 0, 0.0, 0.0"
+    "0, 1, 0, false, 0.0, 0.04",
+    "0, 1, 90, false, -0.04, 0.0",
+    "0, -1, 0, false, 0.0, -0.04",
+    "1, 0, 0, false, 0.04, 0.0",
+    "0, 0, 0, false, 0.0, 0.0",
+    "0, 1, 0, true, 0.0, 0.07",
+    "0, 1, 90, true, -0.07, 0.0",
+    "0, 0, 0, true, 0.0, 0.0"
   })
-  @DisplayName("a landed bat crawls slowly with the movement keys and keeps its grip on the ground")
-  void crawls(
-      final double strafe, final double forward, final float yaw, final double x, final double z) {
+  @DisplayName("a landed bat walks with the movement keys, runs at a sprint and keeps its grip")
+  void walks(
+      final double strafe,
+      final double forward,
+      final float yaw,
+      final boolean running,
+      final double x,
+      final double z) {
     final Vec3d velocity =
         BatFlightModel.next(
             new Vec3d(0.3, -0.2, 0.3),
             true,
-            new BatFlightModel.Controls(SOUTH, yaw, forward, strafe, false, false));
+            new BatFlightModel.Controls(SOUTH, yaw, forward, strafe, running, false, false));
     assertEquals(x, velocity.x, 1.0E-6);
     assertEquals(z, velocity.z, 1.0E-6);
     assertEquals(-BatFlightModel.GRIP, velocity.y, EPSILON);
   }
 
-  @ParameterizedTest(name = "forward {0}")
-  @CsvSource({"0.0", "1.0"})
-  @DisplayName("jump takes a landed bat off the ground")
-  void takesOff(final double forward) {
-    final Vec3d velocity =
-        BatFlightModel.next(Vec3d.ZERO, true, controls(SOUTH, forward, false, true));
+  @ParameterizedTest(name = "running {0} -> {1}")
+  @CsvSource({"false, 0.04", "true, 0.07"})
+  @DisplayName("a bat runs faster than it walks on the ground")
+  void groundSpeed(final boolean running, final double expected) {
+    assertEquals(expected, BatFlightModel.groundSpeed(running), EPSILON);
+  }
+
+  @ParameterizedTest(name = "forward {0}, sneaking {1}")
+  @CsvSource({"0.0, false", "1.0, false", "0.0, true", "1.0, true"})
+  @DisplayName("jump takes a landed bat off the ground, sneaking or not")
+  void takesOff(final double forward, final boolean sneaking) {
+    final Vec3d velocity = BatFlightModel.next(Vec3d.ZERO, true, keys(forward, true, sneaking));
     assertEquals(BatFlightModel.TAKE_OFF, velocity.y, EPSILON);
   }
 
-  @ParameterizedTest(name = "jumping {0}")
-  @CsvSource({"true", "false"})
-  @DisplayName("jump is not a climb key in the air")
-  void jumpDoesNothingAloft(final boolean jumping) {
+  @ParameterizedTest(name = "sneaking on the ground, forward {0}")
+  @CsvSource({"0.0", "1.0"})
+  @DisplayName("sneak on the ground walks as before")
+  void sneakOnTheGround(final double forward) {
     assertEquals(
-        BatFlightModel.next(SOUTH.multiply(0.2), false, controls(SOUTH, 1.0, false, false)),
-        BatFlightModel.next(SOUTH.multiply(0.2), false, controls(SOUTH, 1.0, false, jumping)));
+        BatFlightModel.next(Vec3d.ZERO, true, keys(forward, false, false)),
+        BatFlightModel.next(Vec3d.ZERO, true, keys(forward, false, true)));
+  }
+
+  @ParameterizedTest(name = "jump {0}, sneak {1} -> {2}")
+  @CsvSource({"true, false, 1", "false, true, -1", "true, true, 0", "false, false, 0"})
+  @DisplayName("jump climbs, sneak sinks, and both together cancel out")
+  void climb(final boolean jumping, final boolean sneaking, final int expected) {
+    assertEquals(expected, keys(0.0, jumping, sneaking).climb());
+  }
+
+  @ParameterizedTest(name = "jump {0}, sneak {1}, after {2} ticks -> y {3}")
+  @CsvSource({
+    "true, false, 1, 0.04",
+    "true, false, 5, 0.2",
+    "true, false, 8, 0.3",
+    "true, false, 40, 0.3",
+    "false, true, 1, -0.04",
+    "false, true, 40, -0.3"
+  })
+  @DisplayName("a hovering bat rises or sinks straight up and down, easing to a steady pace")
+  void climbsInPlace(
+      final boolean jumping, final boolean sneaking, final int ticks, final double y) {
+    final Vec3d velocity = flyFor(ticks, Vec3d.ZERO, keys(0.0, jumping, sneaking));
+    assertEquals(0.0, velocity.x, EPSILON);
+    assertEquals(y, velocity.y, EPSILON);
+    assertEquals(0.0, velocity.z, EPSILON);
+  }
+
+  @ParameterizedTest(name = "jump {0}, sneak {1}, look y {2}, sprinting {3}")
+  @CsvSource({
+    "true, false, 0.0, false",
+    "false, true, 0.0, false",
+    "true, false, 0.6, false",
+    "false, true, -0.6, false",
+    "true, false, -0.6, true",
+    "false, true, 0.6, true"
+  })
+  @DisplayName("climbing or sinking keeps the bat flying forward where it faces at full speed")
+  void climbsWhileFlying(
+      final boolean jumping, final boolean sneaking, final double lookY, final boolean sprinting) {
+    final Vec3d look = new Vec3d(0.0, lookY, Math.sqrt(1.0 - lookY * lookY));
+    final Vec3d velocity =
+        flyFor(
+            60,
+            SOUTH.multiply(BatFlightModel.CRUISE_SPEED),
+            new BatFlightModel.Controls(look, 0.0F, 1.0, 0.0, sprinting, jumping, sneaking));
+    assertEquals(0.0, velocity.x, EPSILON);
+    assertEquals((jumping ? 1 : -1) * BatFlightModel.CLIMB_SPEED, velocity.y, EPSILON);
+    assertEquals(BatFlightModel.targetSpeed(sprinting, 0.0), velocity.z, 1.0E-6);
+  }
+
+  @ParameterizedTest(name = "look y {0}")
+  @CsvSource({"1.0", "-1.0"})
+  @DisplayName("climbing while looking straight up or down rises in place and coasts level")
+  void climbsLookingStraightUp(final double lookY) {
+    final Vec3d velocity =
+        BatFlightModel.next(
+            SOUTH.multiply(BatFlightModel.CRUISE_SPEED),
+            false,
+            new BatFlightModel.Controls(
+                new Vec3d(0.0, lookY, 0.0), 0.0F, 1.0, 0.0, false, true, false));
+    assertEquals(BatFlightModel.CRUISE_SPEED * BatFlightModel.COAST_DRAG, velocity.z, EPSILON);
+    assertEquals(BatFlightModel.CLIMB_EASE, velocity.y, EPSILON);
+  }
+
+  @ParameterizedTest(name = "jump {0}, sneak {1}")
+  @CsvSource({"true, true", "false, false"})
+  @DisplayName("with no climb held, flight is exactly as before")
+  void noClimbChangesNothing(final boolean jumping, final boolean sneaking) {
+    final Vec3d cruising = SOUTH.multiply(0.2);
+    assertEquals(
+        BatFlightModel.glide(cruising, keys(1.0, false, false)),
+        BatFlightModel.next(cruising, false, keys(1.0, jumping, sneaking)));
+  }
+
+  @ParameterizedTest(name = "{0} toward {1} by {2} -> {3}")
+  @CsvSource({
+    "0.0, 0.3, 0.04, 0.04",
+    "0.28, 0.3, 0.04, 0.3",
+    "0.0, -0.3, 0.04, -0.04",
+    "-0.28, -0.3, 0.04, -0.3",
+    "0.5, 0.3, 0.04, 0.46",
+    "0.3, 0.3, 0.04, 0.3"
+  })
+  @DisplayName("approach steps toward a target without overshooting it")
+  void approach(final double value, final double target, final double step, final double expected) {
+    assertEquals(expected, BatFlightModel.approach(value, target, step), EPSILON);
   }
 }
