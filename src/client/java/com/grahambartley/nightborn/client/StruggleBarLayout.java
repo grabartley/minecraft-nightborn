@@ -6,7 +6,7 @@ public record StruggleBarLayout(int x, int y, int fill, int textY) {
 
   static final int WIDTH = 182;
   static final int HEIGHT = 5;
-  static final int ABOVE_BOTTOM = 72;
+  static final int ABOVE_BOTTOM = 86;
   static final int TEXT_GAP = 10;
 
   public static StruggleBarLayout of(
