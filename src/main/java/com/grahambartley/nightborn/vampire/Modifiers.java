@@ -1,6 +1,8 @@
 package com.grahambartley.nightborn.vampire;
 
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.DefaultAttributeRegistry;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -30,6 +32,17 @@ public final class Modifiers {
       return;
     }
     instance.overwritePersistentModifier(new EntityAttributeModifier(id, value, operation));
+  }
+
+  @SuppressWarnings("unchecked")
+  public static double defaultBase(
+      final LivingEntity entity, final RegistryEntry<EntityAttribute> attribute) {
+    final EntityType<? extends LivingEntity> type =
+        (EntityType<? extends LivingEntity>) entity.getType();
+    return DefaultAttributeRegistry.hasDefinitionFor(type)
+            && DefaultAttributeRegistry.get(type).has(attribute)
+        ? DefaultAttributeRegistry.get(type).getBaseValue(attribute)
+        : entity.getAttributeBaseValue(attribute);
   }
 
   public static void clampHealth(final LivingEntity entity) {

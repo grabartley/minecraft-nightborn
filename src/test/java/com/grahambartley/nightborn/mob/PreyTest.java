@@ -62,4 +62,19 @@ class PreyTest {
       final boolean peaceful, final boolean player, final boolean ownThrall, final boolean spared) {
     assertEquals(spared, Prey.spared(peaceful, player, ownThrall));
   }
+
+  @ParameterizedTest(name = "struck {0}, hunter {1}, prey {2} -> feeds {3}")
+  @CsvSource({
+    "false, false, true, true",
+    "true, false, true, false",
+    "false, true, true, false",
+    "false, false, false, false",
+    "true, true, false, false"
+  })
+  @DisplayName(
+      "a vampire mob feeds only on prey that never struck it or its house and is no hunter,"
+          + " and strikes anything else")
+  void feeds(final boolean struck, final boolean hunter, final boolean prey, final boolean feeds) {
+    assertEquals(feeds, Prey.feeds(struck, hunter, prey));
+  }
 }

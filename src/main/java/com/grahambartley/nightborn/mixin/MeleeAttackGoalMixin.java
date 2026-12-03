@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.mixin;
 
 import com.grahambartley.nightborn.dismember.LimbPenalties;
+import com.grahambartley.nightborn.fight.MeleePace;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.mob.PathAwareEntity;
 import org.spongepowered.asm.mixin.Final;
@@ -18,7 +19,7 @@ abstract class MeleeAttackGoalMixin {
   @Shadow private int cooldown;
 
   @Inject(method = "resetCooldown", at = @At("TAIL"))
-  private void nightborn$slowerBlowsWithTheOffHand(final CallbackInfo ci) {
-    cooldown = LimbPenalties.meleeCooldown(mob, cooldown);
+  private void nightborn$strikePace(final CallbackInfo ci) {
+    cooldown = LimbPenalties.meleeCooldown(mob, MeleePace.cooldown(mob, cooldown));
   }
 }

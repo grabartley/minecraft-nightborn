@@ -51,6 +51,12 @@ public final class BloodTicker {
       final int drainSeconds,
       final NightbornConfig config) {
     final DownedState downed = Downed.state(vampire);
+    final boolean mayHeal =
+        BloodMetabolism.mayHeal(
+            vampire.getWorld().getGameRules().getBoolean(GameRules.NATURAL_REGENERATION),
+            downed != null && downed.isDowned(),
+            Wounds.bleeding(vampire),
+            SunFire.burning(vampire));
     final double drainRate = WornAttributes.value(vampire, WornAttributes.BLOOD_DRAIN);
     final double healingSpeed = VampireAttributes.value(vampire, VampireAttributes.HEALING_SPEED);
     final BloodMetabolism.Outcome outcome =
@@ -61,11 +67,7 @@ public final class BloodTicker {
                 vampire.getHealth(),
                 vampire.getMaxHealth(),
                 vampire.getWorld().getDifficulty(),
-                BloodMetabolism.mayHeal(
-                    vampire.getWorld().getGameRules().getBoolean(GameRules.NATURAL_REGENERATION),
-                    downed != null && downed.isDowned(),
-                    Wounds.bleeding(vampire),
-                    SunFire.burning(vampire)),
+                mayHeal,
                 BloodMetabolism.atRate(
                     BloodMetabolism.flightDrainSeconds(
                         BatForm.effort(vampire), Levitation.isLevitating(vampire), config.core()),
@@ -79,7 +81,9 @@ public final class BloodTicker {
                 CoffinSleepers.inCoffin(vampire)),
             BloodMetabolism.atRate(drainSeconds, drainRate));
     BloodAttachment.set(vampire, outcome.blood());
-    if (outcome.heals()) {
+    if (Regaining.fighting(vampire)) {
+      Regaining.tick(vampire, mayHeal, config.core());
+    } else if (outcome.heals()) {
       vampire.heal(1.0F);
     }
     Regrowth.tick(vampire, outcome.mends(), healingSpeed);

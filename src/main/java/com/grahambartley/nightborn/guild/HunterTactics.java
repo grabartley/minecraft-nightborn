@@ -4,10 +4,12 @@ import com.grahambartley.nightborn.ammo.CrossbowAmmo;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.HandLimits;
 import com.grahambartley.nightborn.dismember.HandRules;
+import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.mob.brain.ActionReadiness;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.server.ServerConfigService;
+import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.component.DataComponentTypes;
@@ -20,6 +22,7 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.thrown.PotionEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 
@@ -39,8 +42,8 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     this.hunter = hunter;
   }
 
-  private static ItemStack weapon(final HunterKit kit) {
-    final ItemStack weapon = stack(Optional.of(kit.weapon()));
+  private static ItemStack weapon(final HunterKit kit, final boolean finishing) {
+    final ItemStack weapon = stack(Optional.of(kit.hand(finishing)));
     kit.bolt()
         .ifPresent(
             bolt ->
@@ -60,21 +63,29 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   }
 
   private void draw(final HunterKit kit) {
-    hunter.equipStack(EquipmentSlot.MAINHAND, wieldsKit(kit) ? weapon(kit) : ItemStack.EMPTY);
+    hunter.equipStack(
+        EquipmentSlot.MAINHAND, wieldsKit(kit) ? weapon(kit, false) : ItemStack.EMPTY);
     hunter.playSound(SoundEvents.ITEM_ARMOR_EQUIP_LEATHER.value(), 1.0F, 1.0F);
     hunter.speak(HunterVoice.ALERT);
   }
 
-  private void grip(final HunterKit kit) {
+  private void grip(final HunterKit kit, final boolean finishing) {
     final ItemStack held = hunter.getMainHandStack();
     switch (HandRules.grip(
         hunter.armed(),
         !held.isEmpty(),
         !held.isEmpty() && HandLimits.wields(hunter, held),
         wieldsKit(kit))) {
-      case DRAW -> hunter.equipStack(EquipmentSlot.MAINHAND, weapon(kit));
+      case DRAW -> hunter.equipStack(EquipmentSlot.MAINHAND, weapon(kit, finishing));
       case EMPTY -> hunter.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-      case KEEP -> {}
+      case KEEP -> {
+        if (hunter.armed()
+            && !held.isEmpty()
+            && wieldsKit(kit)
+            && kit.swaps(Registries.ITEM.getId(held.getItem()), finishing)) {
+          hunter.equipStack(EquipmentSlot.MAINHAND, weapon(kit, finishing));
+        }
+      }
     }
   }
 
@@ -114,7 +125,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     final LivingEntity target = hunter.getTarget();
     final boolean hunting = target != null && target.isAlive();
     ready(kit, hunting);
-    grip(kit);
+    grip(kit, hunting && Vampires.isVampire(target) && Downed.helpless(target));
     if (timer.tick() == HunterActionTimer.Step.RELEASE && hunting) {
       release(kit, target);
     }

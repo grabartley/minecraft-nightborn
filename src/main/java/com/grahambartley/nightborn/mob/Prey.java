@@ -29,6 +29,10 @@ public final class Prey {
     return peaceful && player || ownHouseThrall;
   }
 
+  public static boolean feeds(final boolean struck, final boolean hunter, final boolean prey) {
+    return !struck && !hunter && prey;
+  }
+
   public static boolean mayBite(
       final boolean downedOrEscaping,
       final boolean vampireVictim,

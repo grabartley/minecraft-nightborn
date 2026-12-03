@@ -1,7 +1,7 @@
 {
-  "weapon": "nightborn:wooden_stake",
+  "weapon": "minecraft:iron_sword",
+  "finisher": "nightborn:wooden_stake",
   "crucifix": "nightborn:gold_crucifix",
   "holy_water": true,
-  "weight": 5,
-  "damage": 6.0
+  "weight": 5
 }

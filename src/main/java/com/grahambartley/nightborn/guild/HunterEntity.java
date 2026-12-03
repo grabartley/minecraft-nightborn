@@ -25,9 +25,12 @@ import com.grahambartley.nightborn.mob.look.VampireRig;
 import com.grahambartley.nightborn.name.MobNaming;
 import com.grahambartley.nightborn.name.NameBearer;
 import com.grahambartley.nightborn.rank.RankBearer;
+import com.grahambartley.nightborn.rank.RankBody;
+import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerShow;
 import com.grahambartley.nightborn.skill.SkillHolder;
 import com.grahambartley.nightborn.skill.SkillTree;
+import com.grahambartley.nightborn.vampire.BodyBases;
 import com.grahambartley.nightborn.wheel.CommandWheel;
 import java.util.HashSet;
 import java.util.Map;
@@ -132,9 +135,9 @@ public class HunterEntity extends PathAwareEntity
 
   public static DefaultAttributeContainer.Builder createHunterAttributes() {
     return MobEntity.createMobAttributes()
-        .add(EntityAttributes.GENERIC_MAX_HEALTH, 24.0)
+        .add(EntityAttributes.GENERIC_MAX_HEALTH, 20.0)
         .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3)
-        .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 3.0)
+        .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 1.0)
         .add(EntityAttributes.GENERIC_ARMOR, 2.0)
         .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32.0);
   }
@@ -576,6 +579,13 @@ public class HunterEntity extends PathAwareEntity
       RaidOrders.CODEC.parse(NbtOps.INSTANCE, nbt.get(RAID_KEY)).result().ifPresent(this::serve);
     }
     wares.read(nbt, getRegistryManager().getOps(NbtOps.INSTANCE));
+    if (!getWorld().isClient()) {
+      BodyBases.restore(this, this::refitBody);
+    }
+  }
+
+  public void refitBody() {
+    RankBody.apply(this, ServerConfigService.current().skills());
   }
 
   @Override

@@ -10,13 +10,11 @@ import net.minecraft.util.Identifier;
 
 public record HunterKit(
     Identifier weapon,
+    Optional<Identifier> finisher,
     Optional<Identifier> bolt,
     Optional<Identifier> crucifix,
     boolean holyWater,
-    int weight,
-    float damage) {
-
-  public static final float MOST_DAMAGE = 64.0F;
+    int weight) {
 
   public static final Codec<HunterKit> CODEC =
       RecordCodecBuilder.create(
@@ -24,6 +22,7 @@ public record HunterKit(
               instance
                   .group(
                       Identifier.CODEC.fieldOf("weapon").forGetter(HunterKit::weapon),
+                      Identifier.CODEC.optionalFieldOf("finisher").forGetter(HunterKit::finisher),
                       Identifier.CODEC.optionalFieldOf("bolt").forGetter(HunterKit::bolt),
                       Identifier.CODEC.optionalFieldOf("crucifix").forGetter(HunterKit::crucifix),
                       Codec.BOOL
@@ -31,14 +30,19 @@ public record HunterKit(
                           .forGetter(HunterKit::holyWater),
                       Codec.intRange(0, Weighted.MAX_WEIGHT)
                           .optionalFieldOf("weight", 1)
-                          .forGetter(HunterKit::weight),
-                      Codec.floatRange(0.0F, MOST_DAMAGE)
-                          .optionalFieldOf("damage", 0.0F)
-                          .forGetter(HunterKit::damage))
+                          .forGetter(HunterKit::weight))
                   .apply(instance, HunterKit::new));
 
   public boolean ranged() {
     return bolt.isPresent();
+  }
+
+  public Identifier hand(final boolean finishing) {
+    return finishing ? finisher.orElse(weapon) : weapon;
+  }
+
+  public boolean swaps(final Identifier held, final boolean finishing) {
+    return !held.equals(hand(finishing));
   }
 
   public static Optional<Identifier> pick(

@@ -1,6 +1,8 @@
 package com.grahambartley.nightborn.mob.stage;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.age.AgeBody;
+import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.Skill;
 import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.SkillAttributes;
@@ -59,10 +61,22 @@ public final class VampireStaging {
             : SkillPicks.pick(
                 open, stage.skills(), stage.skills().count().get(random), random::nextDouble);
     SkillAttachment.set(vampire, SkillTree.VAMPIRE, learned(picks, skills, branches));
-    StageStats.apply(vampire, stage.body());
+    fit(vampire, stage);
     SkillAttributes.apply(vampire);
     vampire.setHealth(vampire.getMaxHealth());
     return id;
+  }
+
+  public static void refit(
+      final LivingEntity vampire, final DynamicRegistryManager registries, final Identifier id) {
+    VampireStages.stage(registries, id).ifPresent(stage -> fit(vampire, stage));
+  }
+
+  static void fit(final LivingEntity vampire, final VampireStage stage) {
+    StageStats.apply(vampire, stage.body());
+    if (stage.age().isPresent()) {
+      AgeBody.apply(vampire, stage.rank(), ServerConfigService.current());
+    }
   }
 
   public static TreeProgress learned(

@@ -9,35 +9,46 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class RankGiftsTest {
 
-  static SkillSettings settings(final int health, final int damageTenths) {
-    return new SkillSettings(100, 3, 5, 100, 300, 200, 10, 500, 5, 20, 45, health, damageTenths, 3);
+  static SkillSettings settings(final int health, final int percent, final int damageTenths) {
+    return new SkillSettings(
+        100, 3, 5, 100, 300, 200, 10, 500, 5, 20, 45, health, percent, damageTenths, 3);
   }
 
-  @ParameterizedTest(name = "rank {0}, {1} health, {2} tenths -> {3} health, {4} damage")
+  @ParameterizedTest(name = "rank {0}, base {1}, {2}%, {3} tenths -> {4} health, {5} damage")
   @CsvSource({
-    "0, 2, 5, 0.0, 0.0",
-    "1, 2, 5, 2.0, 0.5",
-    "2, 2, 5, 4.0, 1.0",
-    "3, 2, 5, 6.0, 1.5",
-    "3, 0, 0, 0.0, 0.0",
-    "-1, 2, 5, 0.0, 0.0"
+    "0, 22, 15, 12, 22.0, 0.0",
+    "1, 22, 15, 12, 25.0, 1.2",
+    "2, 22, 15, 12, 29.0, 2.4",
+    "3, 22, 15, 12, 33.0, 3.6",
+    "3, 22, 0, 0, 22.0, 0.0",
+    "-1, 22, 15, 12, 22.0, 0.0",
+    "2, 40, 50, 5, 90.0, 1.0"
   })
-  @DisplayName("each rank above Initiate gives more health and more damage against vampires")
+  @DisplayName("each rank grows a hunter's health by a share and adds damage against vampires")
   void perRank(
       final int rank,
       final int health,
+      final int percent,
       final int tenths,
       final double expectedHealth,
       final float expectedDamage) {
-    final RankGifts gifts = RankGifts.of(rank, settings(health, tenths));
+    final RankGifts gifts = RankGifts.of(rank, settings(health, percent, tenths));
     assertEquals(expectedHealth, gifts.health());
-    assertEquals(expectedDamage, gifts.against(true));
+    assertEquals(expectedDamage, gifts.against(true), 0.0001F);
   }
 
   @ParameterizedTest(name = "rank {0}")
   @CsvSource({"0", "1", "3"})
   @DisplayName("a rank adds nothing against anyone but a vampire")
   void nothingAgainstOthers(final int rank) {
-    assertEquals(0.0F, RankGifts.of(rank, settings(2, 5)).against(false));
+    assertEquals(0.0F, RankGifts.of(rank, settings(22, 15, 12)).against(false));
+  }
+
+  @ParameterizedTest(name = "target {0}, base {1}, vampire {2} -> {3}")
+  @CsvSource({"22, 20, false, 2", "33, 20, false, 13", "22, 40, false, -18", "33, 20, true, 0"})
+  @DisplayName("the modifier lands a hunter on the target, and a vampire gets none")
+  void modifier(
+      final double target, final double base, final boolean vampire, final double modifier) {
+    assertEquals(modifier, new RankGifts(target, 0.0F).healthModifier(base, vampire));
   }
 }

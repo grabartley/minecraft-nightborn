@@ -20,7 +20,7 @@
     "prayer": {
       "radius": 2.0,
       "duration_ticks": 100,
-      "health_per_second": 2.0,
+      "health_per_second": 1.0,
       "harm_per_second": 3.0,
       "harm_type": "nightborn:holy_light",
       "spot_range": 16.0,

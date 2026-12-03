@@ -4,7 +4,6 @@ import com.grahambartley.nightborn.coating.Coatings;
 import com.grahambartley.nightborn.dismember.SilverLimbs;
 import com.grahambartley.nightborn.faith.Kindling;
 import com.grahambartley.nightborn.gear.VampireBane;
-import com.grahambartley.nightborn.guild.KitDamage;
 import com.grahambartley.nightborn.rank.RankBody;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -31,8 +30,7 @@ abstract class EnchantmentHelperMixin {
         RankBody.strike(
             source.getAttacker(),
             target,
-            VampireBane.strike(
-                    stack, target, cir.getReturnValueF() + KitDamage.strike(source, target))
+            VampireBane.strike(stack, target, cir.getReturnValueF())
                 + Kindling.strike(stack, target)
                 + SilverLimbs.strikeBonus(source, stack, target)));
   }

@@ -16,7 +16,9 @@ public record CombatSettings(
     int retreatLongestSeconds,
     int retreatRestSeconds,
     int retreatDistance,
-    int retreatSpeed) {
+    int retreatSpeed,
+    int feudDamageToVampires,
+    int feudDamageToHunters) {
 
   static final String SECTION = "combat";
 
@@ -51,6 +53,12 @@ public record CombatSettings(
       new IntSetting(SECTION, "retreatDistance", 14, 4, 48, c -> c.combat().retreatDistance());
   public static final IntSetting RETREAT_SPEED =
       new IntSetting(SECTION, "retreatSpeed", 130, 50, 300, c -> c.combat().retreatSpeed());
+  public static final IntSetting FEUD_DAMAGE_TO_VAMPIRES =
+      new IntSetting(
+          SECTION, "feudDamageToVampires", 20, 5, 100, c -> c.combat().feudDamageToVampires());
+  public static final IntSetting FEUD_DAMAGE_TO_HUNTERS =
+      new IntSetting(
+          SECTION, "feudDamageToHunters", 22, 5, 100, c -> c.combat().feudDamageToHunters());
 
   public static final List<Setting<?>> SETTINGS =
       List.of(
@@ -67,7 +75,9 @@ public record CombatSettings(
           RETREAT_LONGEST_SECONDS,
           RETREAT_REST_SECONDS,
           RETREAT_DISTANCE,
-          RETREAT_SPEED);
+          RETREAT_SPEED,
+          FEUD_DAMAGE_TO_VAMPIRES,
+          FEUD_DAMAGE_TO_HUNTERS);
 
   public CombatSettings {
     leapPush = LEAP_PUSH.clamp(leapPush);
@@ -84,6 +94,8 @@ public record CombatSettings(
     retreatRestSeconds = RETREAT_REST_SECONDS.clamp(retreatRestSeconds);
     retreatDistance = RETREAT_DISTANCE.clamp(retreatDistance);
     retreatSpeed = RETREAT_SPEED.clamp(retreatSpeed);
+    feudDamageToVampires = FEUD_DAMAGE_TO_VAMPIRES.clamp(feudDamageToVampires);
+    feudDamageToHunters = FEUD_DAMAGE_TO_HUNTERS.clamp(feudDamageToHunters);
   }
 
   static CombatSettings from(final SettingValues values) {
@@ -101,6 +113,8 @@ public record CombatSettings(
         values.get(RETREAT_LONGEST_SECONDS),
         values.get(RETREAT_REST_SECONDS),
         values.get(RETREAT_DISTANCE),
-        values.get(RETREAT_SPEED));
+        values.get(RETREAT_SPEED),
+        values.get(FEUD_DAMAGE_TO_VAMPIRES),
+        values.get(FEUD_DAMAGE_TO_HUNTERS));
   }
 }

@@ -38,7 +38,7 @@ class VeteranTest {
   }
 
   @ParameterizedTest(name = "scale {0} of {1}: {2}")
-  @CsvSource({"2.0, 24.0, 48.0", "1.0, 24.0, 24.0", "1.5, 20.0, 30.0"})
+  @CsvSource({"2.0, 20.0, 40.0", "1.0, 20.0, 20.0", "1.5, 20.0, 30.0"})
   void hasItsScaleOfAHuntersHealth(final double scale, final double hunter, final double health) {
     final Veteran veteran =
         new Veteran(
@@ -48,7 +48,6 @@ class VeteranTest {
             0.0,
             List.of(),
             Optional.empty(),
-            0.0F,
             Optional.empty(),
             Optional.empty(),
             Optional.empty());
@@ -66,7 +65,6 @@ class VeteranTest {
             0.0,
             List.of(),
             Optional.empty(),
-            0.0F,
             Optional.empty(),
             Optional.empty(),
             Optional.empty());
@@ -94,13 +92,6 @@ class VeteranTest {
   @CsvSource({"veteran, veteran"})
   void shipsAsAHunterOfItsRank(final String name, final String rank) throws IOException {
     assertEquals(Optional.of(Identifier.of("nightborn", rank)), shipped(name).rank());
-  }
-
-  @ParameterizedTest(name = "{0} adds {1} to each bolt it looses")
-  @CsvSource({"veteran, 4.0"})
-  @DisplayName("a veteran ships the damage it adds to each bolt it looses at a vampire")
-  void shipsItsOwnBoltDamage(final String name, final float damage) throws IOException {
-    assertEquals(damage, shipped(name).boltDamage());
   }
 
   private static final Path BUILD =
@@ -141,7 +132,6 @@ class VeteranTest {
                 0.0,
                 List.of(),
                 Optional.empty(),
-                0.0F,
                 Optional.empty(),
                 Optional.empty(),
                 Optional.empty())

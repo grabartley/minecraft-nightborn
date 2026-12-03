@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.blood.BloodValue;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.downed.Downed;
+import com.grahambartley.nightborn.faction.Feud;
 import com.grahambartley.nightborn.house.MemberLife;
 import com.grahambartley.nightborn.mob.combat.Grudge;
 import com.grahambartley.nightborn.mob.court.CourtHead;
@@ -115,6 +116,14 @@ public final class VampireHunt {
 
   public void provokedBy(final LivingEntity attacker) {
     grudge.provoke(attacker);
+  }
+
+  public boolean feeds(final VampireEntity vampire, final Entity target) {
+    return target instanceof LivingEntity victim
+        && Prey.feeds(
+            grudge.against(victim) || vampire.getAttacker() == victim,
+            Feud.side(victim) == Feud.Side.HUNTERS,
+            Prey.isPrey(victim));
   }
 
   public boolean bite(final VampireEntity vampire, final Entity target) {

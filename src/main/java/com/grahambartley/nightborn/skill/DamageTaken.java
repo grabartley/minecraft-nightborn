@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.skill;
 import com.grahambartley.nightborn.accessory.WornDamage;
 import com.grahambartley.nightborn.accessory.WornStrikes;
 import com.grahambartley.nightborn.batform.WingedForm;
+import com.grahambartley.nightborn.faction.FeudScale;
 import com.grahambartley.nightborn.mind.BloodTithe;
 import com.grahambartley.nightborn.occult.MistForm;
 import com.grahambartley.nightborn.seeker.MarkedBlows;
@@ -18,13 +19,14 @@ public final class DamageTaken {
   private DamageTaken() {}
 
   public static float scale(
-      final LivingEntity entity, final DamageSource source, final float amount) {
+      final LivingEntity entity, final DamageSource source, final float incoming) {
     if (entity.getWorld().isClient) {
-      return amount;
+      return incoming;
     }
-    if (amount <= 0.0F) {
-      return BloodTithe.share(entity, amount);
+    if (incoming <= 0.0F) {
+      return BloodTithe.share(entity, incoming);
     }
+    final float amount = FeudScale.scale(entity, source, incoming);
     final float raised =
         MarkedBlows.scale(
             entity,
