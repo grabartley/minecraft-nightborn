@@ -8,7 +8,7 @@ import com.grahambartley.nightborn.dismember.BodyState;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.feeding.TurningBite;
-import com.grahambartley.nightborn.sickness.BiteSicknessEffect;
+import com.grahambartley.nightborn.sickness.OldBloodSicknessEffect;
 import com.grahambartley.nightborn.sun.SunFire;
 import com.grahambartley.nightborn.vampire.VampireAttributes;
 import com.grahambartley.nightborn.vampire.Vampires;
@@ -39,7 +39,7 @@ public final class VampireHud {
     if (player == null || client.options.hudHidden) {
       return;
     }
-    final StatusEffectInstance sickness = player.getStatusEffect(BiteSicknessEffect.ENTRY);
+    final StatusEffectInstance sickness = player.getStatusEffect(OldBloodSicknessEffect.ENTRY);
     if (sickness != null) {
       drawSicknessVignette(context, SicknessVignette.alpha(sickness.getAmplifier()));
     }

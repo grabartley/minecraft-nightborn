@@ -20,19 +20,6 @@ class SicknessRulesTest {
     assertEquals(cures, SicknessRules.cures(food, weak, sick));
   }
 
-  @ParameterizedTest(name = "{0} -> {1} days at age {2}: {3}")
-  @CsvSource({
-    "3, 2, 17, true",
-    "3, 3, 17, false",
-    "3, 3, 0, true",
-    "2, 2, 6000, true",
-    "2, 2, 6001, false"
-  })
-  @DisplayName("the days left are shown when a day passes and every five minutes")
-  void reminds(final int before, final int now, final int age, final boolean reminds) {
-    assertEquals(reminds, SicknessRules.remindsOfDaysLeft(before, now, age));
-  }
-
   @ParameterizedTest(name = "shown {0} at {1} for {2}, now stage {3} with {4}: refresh {5}")
   @CsvSource({
     "false, 0, 0, 0, 72000, true",

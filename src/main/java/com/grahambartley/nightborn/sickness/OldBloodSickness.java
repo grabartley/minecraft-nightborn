@@ -21,12 +21,12 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
 
-public final class BiteSickness {
+public final class OldBloodSickness {
 
   public static final TagKey<Item> CURES =
-      TagKey.of(RegistryKeys.ITEM, Identifier.of(Nightborn.MOD_ID, "cures_bite_sickness"));
+      TagKey.of(RegistryKeys.ITEM, Identifier.of(Nightborn.MOD_ID, "cures_old_blood"));
 
-  private BiteSickness() {}
+  private OldBloodSickness() {}
 
   static final String BITTEN = "nightborn.sickness.bitten";
   static final String OLD_BLOOD = "nightborn.sickness.old_blood";
@@ -40,10 +40,10 @@ public final class BiteSickness {
   }
 
   private static boolean start(final ServerPlayerEntity human, final String message) {
-    if (Vampires.isVampire(human) || BiteSicknessAttachment.isSick(human)) {
+    if (Vampires.isVampire(human) || OldBloodSicknessAttachment.isSick(human)) {
       return false;
     }
-    BiteSicknessAttachment.set(human, 0);
+    OldBloodSicknessAttachment.set(human, 0);
     human.sendMessage(Text.translatable(message), true);
     return true;
   }
@@ -74,11 +74,11 @@ public final class BiteSickness {
   }
 
   public static boolean cure(final ServerPlayerEntity player) {
-    if (!BiteSicknessAttachment.isSick(player)) {
+    if (!OldBloodSicknessAttachment.isSick(player)) {
       return false;
     }
-    BiteSicknessAttachment.clear(player);
-    player.removeStatusEffect(BiteSicknessEffect.ENTRY);
+    OldBloodSicknessAttachment.clear(player);
+    player.removeStatusEffect(OldBloodSicknessEffect.ENTRY);
     player
         .getWorld()
         .playSound(
@@ -97,7 +97,7 @@ public final class BiteSickness {
     if (SicknessRules.cures(
         food.isIn(CURES),
         player.hasStatusEffect(StatusEffects.WEAKNESS),
-        BiteSicknessAttachment.isSick(player))) {
+        OldBloodSicknessAttachment.isSick(player))) {
       cure(player);
     }
   }

@@ -5,7 +5,7 @@ import com.grahambartley.nightborn.oldblood.OldBloodBlocks;
 import com.grahambartley.nightborn.oldblood.OldBloodFontBlock;
 import com.grahambartley.nightborn.oldblood.OldBloodFontBlockEntity;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.sickness.BiteSicknessAttachment;
+import com.grahambartley.nightborn.sickness.OldBloodSicknessAttachment;
 import com.grahambartley.nightborn.sickness.SicknessStage;
 import com.grahambartley.nightborn.sickness.SicknessTicker;
 import com.grahambartley.nightborn.vampire.Vampires;
@@ -67,7 +67,7 @@ public class OldBloodFontGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(full(context), "a new font is full");
           drink(context, human);
-          context.assertTrue(BiteSicknessAttachment.isSick(human), "the old blood starts it");
+          context.assertTrue(OldBloodSicknessAttachment.isSick(human), "the old blood starts it");
           context.assertFalse(font.full(), "one drink empties the font");
           context.assertFalse(full(context), "the font shows it is dry");
           SicknessTicker.tick(
@@ -90,8 +90,9 @@ public class OldBloodFontGameTest implements FabricGameTest {
           context.assertTrue(font.full(), "a vampire takes nothing from the font");
           drink(context, first);
           drink(context, second);
-          context.assertTrue(BiteSicknessAttachment.isSick(first), "the first drinker is sick");
-          context.assertFalse(BiteSicknessAttachment.isSick(second), "the dry font gives nothing");
+          context.assertTrue(OldBloodSicknessAttachment.isSick(first), "the first drinker is sick");
+          context.assertFalse(
+              OldBloodSicknessAttachment.isSick(second), "the dry font gives nothing");
           drink(context, first);
           context.assertFalse(font.full(), "it stays dry");
           TestPlayers.finish(context, vampire, first, second);

@@ -8,17 +8,17 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 
-public final class BiteSicknessEffect extends StatusEffect {
+public final class OldBloodSicknessEffect extends StatusEffect {
 
   static final int COLOUR = 0x5A0A14;
 
   public static final RegistryEntry<StatusEffect> ENTRY =
       Registry.registerReference(
           Registries.STATUS_EFFECT,
-          Identifier.of(Nightborn.MOD_ID, "bite_sickness"),
-          new BiteSicknessEffect());
+          Identifier.of(Nightborn.MOD_ID, "old_blood"),
+          new OldBloodSicknessEffect());
 
-  private BiteSicknessEffect() {
+  private OldBloodSicknessEffect() {
     super(StatusEffectCategory.HARMFUL, COLOUR);
   }
 

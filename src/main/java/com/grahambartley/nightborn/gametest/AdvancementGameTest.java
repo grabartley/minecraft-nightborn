@@ -10,7 +10,7 @@ import com.grahambartley.nightborn.clothing.ClothingItems;
 import com.grahambartley.nightborn.clothing.ClothingPiece;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.sickness.BiteSickness;
+import com.grahambartley.nightborn.sickness.OldBloodSickness;
 import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.SkillPurchase;
 import com.grahambartley.nightborn.skill.SkillShop;
@@ -157,11 +157,11 @@ public class AdvancementGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = 20)
-  public void curingBiteSicknessEarnsCloseCall(final TestContext context) {
+  public void curingOldBloodSicknessEarnsCloseCall(final TestContext context) {
     final ServerPlayerEntity human = TestPlayers.human(context, STAND);
-    BiteSickness.start(human, ServerConfigService.current().turning());
+    OldBloodSickness.start(human, ServerConfigService.current().turning());
     context.assertFalse(TestAdvancements.done(context, human, "close_call"), "sick, not cured");
-    BiteSickness.cure(human);
+    OldBloodSickness.cure(human);
     context.assertTrue(TestAdvancements.done(context, human, "close_call"), "cured");
     TestPlayers.finish(context, human);
   }

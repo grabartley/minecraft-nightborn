@@ -2,7 +2,7 @@
 
 ## Context
 
-When bite sickness runs out, the player turns, keeps their inventory and starts with full blood (TURN-5). The PRD's story of turning said the player dies and respawns as a vampire.
+When the old blood runs its course, the player turns, keeps their inventory and starts with full blood (TURN-5). The PRD's story of turning said the player dies and respawns as a vampire.
 
 A real death would end a hardcore world's game, drop and restore the inventory through death code that was never meant to keep it, and move the player to their spawn point.
 

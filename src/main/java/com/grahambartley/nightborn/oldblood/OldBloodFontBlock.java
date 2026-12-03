@@ -5,8 +5,8 @@ import com.grahambartley.nightborn.challenge.DeedKinds;
 import com.grahambartley.nightborn.challenge.Deeds;
 import com.grahambartley.nightborn.journal.Journal;
 import com.grahambartley.nightborn.journal.Journals;
-import com.grahambartley.nightborn.sickness.BiteSickness;
-import com.grahambartley.nightborn.sickness.BiteSicknessAttachment;
+import com.grahambartley.nightborn.sickness.OldBloodSickness;
+import com.grahambartley.nightborn.sickness.OldBloodSicknessAttachment;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
@@ -100,7 +100,7 @@ public class OldBloodFontBlock extends BlockWithEntity {
             player.getMainHandStack().isEmpty(),
             Vampires.isVampire(player),
             world.getBlockState(pos).get(LEVEL).full(),
-            BiteSicknessAttachment.isSick(player),
+            OldBloodSicknessAttachment.isSick(player),
             Journals.carries(player, Journal.VAMPIRE));
     if (drink == FontDrink.PASS) {
       return ActionResult.PASS;
@@ -110,7 +110,7 @@ public class OldBloodFontBlock extends BlockWithEntity {
       if (drink == FontDrink.JOURNAL) {
         Journals.give(human, Journal.VAMPIRE);
       }
-      if (drink == FontDrink.DRINKS && BiteSickness.startFromOldBlood(human)) {
+      if (drink == FontDrink.DRINKS && OldBloodSickness.startFromOldBlood(human)) {
         font.drain(world.getTime());
         Deeds.record(human, Deed.of(DeedKinds.OLD_BLOOD_DRUNK));
         world.playSound(

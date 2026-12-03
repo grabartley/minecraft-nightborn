@@ -17,7 +17,7 @@ import com.grahambartley.nightborn.mob.goal.FleeWhileEscapingGoal;
 import com.grahambartley.nightborn.mob.goal.LieDownedGoal;
 import com.grahambartley.nightborn.mob.goal.SeekShadeGoal;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.sickness.BiteSicknessAttachment;
+import com.grahambartley.nightborn.sickness.OldBloodSicknessAttachment;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.Optional;
@@ -354,7 +354,7 @@ public class VampireMobGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 10)
-  public void aVampireMobBiteFeedsButNeverStartsBiteSickness(final TestContext context) {
+  public void aVampireMobBiteFeedsButNeverStartsOldBloodSickness(final TestContext context) {
     final VampireEntity vampire = still(context, new BlockPos(4, 2, 4));
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(5, 2, 4));
     context.runAtTick(
@@ -364,7 +364,7 @@ public class VampireMobGameTest implements FabricGameTest {
           context.assertTrue(vampire.tryAttack(human), "a vampire mob bites a human");
           context.assertTrue(human.getHealth() < before, "the bite draws blood");
           context.assertFalse(
-              BiteSicknessAttachment.isSick(human), "a vampire mob's bite never turns");
+              OldBloodSicknessAttachment.isSick(human), "a vampire mob's bite never turns");
           context.assertTrue(
               TestAdvancements.done(context, human, "love_bites"), "a bite earns Love Bites");
           TestPlayers.finish(context, human);

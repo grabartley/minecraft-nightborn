@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.sickness;
 
-public record SicknessStage(
-    int stage, int daysLeft, boolean hunger, boolean weakness, boolean daylightSlowness) {
+public record SicknessStage(int stage, boolean hunger, boolean weakness, boolean daylightSlowness) {
 
   public static final int TICKS_PER_DAY = 24000;
   public static final int STAGES = 3;
@@ -18,7 +17,6 @@ public record SicknessStage(
     final int total = totalTicks(days);
     final int left = ticksLeft(ticksRun, days);
     final int stage = Math.min(STAGES, (int) ((long) (total - left) * STAGES / total) + 1);
-    final int daysLeft = (left + TICKS_PER_DAY - 1) / TICKS_PER_DAY;
-    return new SicknessStage(stage, daysLeft, stage >= 1, stage >= 2, stage >= 3);
+    return new SicknessStage(stage, stage >= 1, stage >= 2, stage >= 3);
   }
 }

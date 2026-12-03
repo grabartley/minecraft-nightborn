@@ -9,8 +9,8 @@ import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.faction.FactionAttachment;
 import com.grahambartley.nightborn.guild.GuildOath;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.sickness.BiteSickness;
-import com.grahambartley.nightborn.sickness.BiteSicknessAttachment;
+import com.grahambartley.nightborn.sickness.OldBloodSickness;
+import com.grahambartley.nightborn.sickness.OldBloodSicknessAttachment;
 import com.grahambartley.nightborn.sickness.SicknessStage;
 import com.grahambartley.nightborn.vampire.VampireTransitions;
 import com.grahambartley.nightborn.vampire.Vampires;
@@ -25,6 +25,7 @@ import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.util.StringHelper;
 
 final class PlayerCommand {
 
@@ -66,7 +67,7 @@ final class PlayerCommand {
             VampireTransitions.makeHuman(player);
             return true;
           }
-          return BiteSickness.cure(player);
+          return OldBloodSickness.cure(player);
         });
   }
 
@@ -77,11 +78,13 @@ final class PlayerCommand {
     for (final ServerPlayerEntity player : EntityArgumentType.getPlayers(context, TARGETS)) {
       final DownedState downed = Downed.state(player);
       final Text sickness =
-          BiteSicknessAttachment.isSick(player)
+          OldBloodSicknessAttachment.isSick(player)
               ? Text.translatable(
                   "nightborn.command.player.info.sick",
-                  SicknessStage.of(BiteSicknessAttachment.ticksRun(player), turning.sicknessDays())
-                      .daysLeft())
+                  StringHelper.formatTicks(
+                      SicknessStage.ticksLeft(
+                          OldBloodSicknessAttachment.ticksRun(player), turning.sicknessDays()),
+                      player.getWorld().getTickManager().getTickRate()))
               : Text.translatable("nightborn.command.player.info.well");
       final Text downedText =
           downed == null
