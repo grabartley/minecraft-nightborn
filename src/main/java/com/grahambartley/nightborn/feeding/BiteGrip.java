@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.feeding;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.util.math.MathHelper;
 
 public record BiteGrip(int biter, int struggle, boolean struggles) {
 
@@ -17,6 +18,6 @@ public record BiteGrip(int biter, int struggle, boolean struggles) {
           BiteGrip::new);
 
   public float share() {
-    return Math.max(0, Math.min(100, struggle)) / 100.0F;
+    return MathHelper.clamp(struggle, 0, 100) / 100.0F;
   }
 }

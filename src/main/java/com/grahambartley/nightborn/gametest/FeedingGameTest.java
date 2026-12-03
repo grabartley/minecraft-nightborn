@@ -64,9 +64,7 @@ public class FeedingGameTest implements FabricGameTest {
         ServerConfigService.current()
             .with(
                 FeedingSettings.NPC_STRUGGLE_PRESSES,
-                FeedingSettings.NPC_STRUGGLE_PRESSES.defaultValue())
-            .with(FeedingSettings.STRUGGLE_PUSH, FeedingSettings.STRUGGLE_PUSH.defaultValue())
-            .with(FeedingSettings.GRIP_PER_SECOND, FeedingSettings.GRIP_PER_SECOND.defaultValue()));
+                FeedingSettings.NPC_STRUGGLE_PRESSES.defaultValue()));
   }
 
   @BeforeBatch(batchId = RESISTING)
@@ -82,7 +80,15 @@ public class FeedingGameTest implements FabricGameTest {
 
   @AfterBatch(batchId = RESISTING)
   public void restoreResistAfterResisting(final ServerWorld world) {
-    restoreResist(world);
+    FeedingSessions.clearAll();
+    ServerConfigService.update(
+        world.getServer(),
+        ServerConfigService.current()
+            .with(
+                FeedingSettings.NPC_STRUGGLE_PRESSES,
+                FeedingSettings.NPC_STRUGGLE_PRESSES.defaultValue())
+            .with(FeedingSettings.STRUGGLE_PUSH, FeedingSettings.STRUGGLE_PUSH.defaultValue())
+            .with(FeedingSettings.GRIP_PER_SECOND, FeedingSettings.GRIP_PER_SECOND.defaultValue()));
   }
 
   @GameTest(templateName = ARENA, batchId = RESISTING, tickLimit = 60)

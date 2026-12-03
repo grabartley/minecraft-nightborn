@@ -1,5 +1,7 @@
 package com.grahambartley.nightborn.feeding;
 
+import net.minecraft.util.math.MathHelper;
+
 public final class StruggleRules {
 
   static final float REFERENCE_HEALTH = 20.0F;
@@ -17,9 +19,8 @@ public final class StruggleRules {
       final double biteResistance,
       final double biteEscape,
       final double victimStruggle,
-      final int feeblePercent,
-      final boolean helpless) {
-    if (helpless || maxHealth <= 0.0F || health <= 0.0F) {
+      final int feeblePercent) {
+    if (maxHealth <= 0.0F || health <= 0.0F) {
       return 0.0F;
     }
     final float size = Math.min(MOST_SIZE, maxHealth / REFERENCE_HEALTH);
@@ -31,9 +32,14 @@ public final class StruggleRules {
             * vigour
             * resisting
             * Math.max(0.0, biteEscape)
-            * Math.max(0.0, Math.min(1.0, victimStruggle))
+            * MathHelper.clamp(victimStruggle, 0.0, 1.0)
             * feeblePercent
             / 100.0);
+  }
+
+  public static boolean canStruggle(
+      final boolean finisher, final boolean quarryStruggles, final boolean helpless) {
+    return !finisher && quarryStruggles && !helpless;
   }
 
   public static int feeblePercent(final boolean feeble, final int feebleStrugglePercent) {
@@ -56,13 +62,11 @@ public final class StruggleRules {
   }
 
   public static float breakChance(final float fill) {
-    final float clamped = Math.max(0.0F, Math.min(1.0F, fill));
-    return (float) Math.pow(clamped, BREAK_CURVE);
+    return (float) Math.pow(MathHelper.clamp(fill, 0.0F, 1.0F), BREAK_CURVE);
   }
 
   public static int shownPercent(final float fill) {
-    final float clamped = Math.max(0.0F, Math.min(1.0F, fill));
-    return Math.round(clamped * 100.0F / SHOWN_STEP) * SHOWN_STEP;
+    return Math.round(MathHelper.clamp(fill, 0.0F, 1.0F) * 100.0F / SHOWN_STEP) * SHOWN_STEP;
   }
 
   public static boolean breaks(final float roll, final float fill) {

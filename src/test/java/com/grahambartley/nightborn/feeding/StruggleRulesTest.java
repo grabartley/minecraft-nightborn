@@ -39,17 +39,26 @@ class StruggleRulesTest {
       final float expected) {
     assertEquals(
         expected,
-        StruggleRules.strength(health, maxHealth, resistance, escape, grip, feeble, false),
+        StruggleRules.strength(health, maxHealth, resistance, escape, grip, feeble),
         1.0E-5F);
   }
 
-  @ParameterizedTest(name = "{0}/{1} health, resistance {2}, escape {3}: none")
-  @CsvSource({"20, 20, 0.8, 2.0", "40, 40, 0.0, 1.0", "1, 20, 0.0, 1.0"})
-  @DisplayName("a sleeping, mesmerised or downed victim cannot struggle at all")
-  void helpless(
-      final float health, final float maxHealth, final double resistance, final double escape) {
-    assertEquals(
-        0.0F, StruggleRules.strength(health, maxHealth, resistance, escape, 1.0, 100, true));
+  @ParameterizedTest(name = "finisher {0}, quarry struggles {1}, helpless {2}: struggles {3}")
+  @CsvSource({
+    "false, true, false, true",
+    "true, true, false, false",
+    "false, false, false, false",
+    "false, true, true, false",
+    "true, false, true, false"
+  })
+  @DisplayName(
+      "a finisher, a quarry that never struggles and a sleeping, mesmerised or downed victim cannot struggle")
+  void canStruggle(
+      final boolean finisher,
+      final boolean quarryStruggles,
+      final boolean helpless,
+      final boolean struggles) {
+    assertEquals(struggles, StruggleRules.canStruggle(finisher, quarryStruggles, helpless));
   }
 
   @ParameterizedTest(name = "feeble {0}, setting {1}: {2}%")
@@ -106,8 +115,8 @@ class StruggleRulesTest {
   @DisplayName("a fighter struggles at least four times as hard as feeble prey of no more health")
   void fighterOutStrugglesFeeblePrey(final float fighter, final float prey) {
     assertTrue(
-        StruggleRules.strength(fighter, fighter, 0.0, 1.0, 1.0, 100, false)
-            >= StruggleRules.strength(prey, prey, 0.0, 1.0, 1.0, 25, false) * 4);
+        StruggleRules.strength(fighter, fighter, 0.0, 1.0, 1.0, 100)
+            >= StruggleRules.strength(prey, prey, 0.0, 1.0, 1.0, 25) * 4);
   }
 
   @ParameterizedTest(name = "fill {0}: shown as {1}%")

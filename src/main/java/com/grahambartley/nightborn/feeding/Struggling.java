@@ -32,7 +32,10 @@ final class Struggling {
   }
 
   static boolean struggles(final LivingEntity victim, final FeedingSession session) {
-    return !session.finisher() && BiteQuarry.struggles(victim);
+    return StruggleRules.canStruggle(
+        session.finisher(),
+        BiteQuarry.struggles(victim),
+        victim.isSleeping() || MindTies.mesmerised(victim) || Downed.helpless(victim));
   }
 
   static void tick(
@@ -54,6 +57,9 @@ final class Struggling {
             settings.gripPerSecond(), settings.stageGripPercent(), StageRanks.of(vampire)));
     if (victim instanceof MobEntity mob) {
       mob.getLookControl().lookAt(vampire);
+    }
+    if (BiteGrips.of(victim).map(grip -> grip.biter() != vampire.getId()).orElse(false)) {
+      return;
     }
     BiteGrips.show(
         victim,
@@ -82,7 +88,6 @@ final class Struggling {
         GiftAttributes.value(victim, GiftAttributes.BITE_ESCAPE),
         VampireAttributes.value(vampire, VampireAttributes.VICTIM_STRUGGLE),
         StruggleRules.feeblePercent(
-            victim.getType().isIn(FEEBLE_PREY), settings.feebleStrugglePercent()),
-        victim.isSleeping() || MindTies.mesmerised(victim) || Downed.helpless(victim));
+            victim.getType().isIn(FEEBLE_PREY), settings.feebleStrugglePercent()));
   }
 }

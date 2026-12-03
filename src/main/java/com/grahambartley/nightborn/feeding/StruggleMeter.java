@@ -1,5 +1,7 @@
 package com.grahambartley.nightborn.feeding;
 
+import net.minecraft.util.math.MathHelper;
+
 public final class StruggleMeter {
 
   static final int WINDOW_TICKS = 20;
@@ -28,6 +30,6 @@ public final class StruggleMeter {
   }
 
   public void grip(final float perTick) {
-    fill *= 1.0F - Math.max(0.0F, Math.min(1.0F, perTick));
+    fill *= 1.0F - MathHelper.clamp(perTick, 0.0F, 1.0F);
   }
 }

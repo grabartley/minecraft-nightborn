@@ -1,5 +1,7 @@
 package com.grahambartley.nightborn.client.anim;
 
+import net.minecraft.util.math.MathHelper;
+
 public final class HeldThrash {
 
   static final float TWITCH = 0.12F;
@@ -12,6 +14,6 @@ public final class HeldThrash {
     if (!struggles) {
       return TWITCH;
     }
-    return LEAST_KICK + (1.0F - LEAST_KICK) * Math.max(0.0F, Math.min(1.0F, struggle));
+    return LEAST_KICK + (1.0F - LEAST_KICK) * MathHelper.clamp(struggle, 0.0F, 1.0F);
   }
 }

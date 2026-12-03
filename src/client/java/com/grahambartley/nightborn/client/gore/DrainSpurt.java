@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.client.gore;
 
 import com.grahambartley.nightborn.client.state.GoreLevel;
 import net.minecraft.client.option.ParticlesMode;
+import net.minecraft.util.math.MathHelper;
 
 public record DrainSpurt(int drops, SplatterLook look) {
 
@@ -29,7 +30,7 @@ public record DrainSpurt(int drops, SplatterLook look) {
   }
 
   public static int beatTicks(final float healthShare) {
-    final float weakness = 1.0F - Math.max(0.0F, Math.min(1.0F, healthShare));
+    final float weakness = 1.0F - MathHelper.clamp(healthShare, 0.0F, 1.0F);
     return Math.round(
         STRONGEST_BEAT_TICKS + (WEAKEST_BEAT_TICKS - STRONGEST_BEAT_TICKS) * weakness);
   }

@@ -113,7 +113,7 @@ public final class FeedingSessions {
             });
   }
 
-  static void struggle(final ServerPlayerEntity victim) {
+  public static void struggle(final ServerPlayerEntity victim) {
     SESSIONS.entrySet().stream()
         .filter(entry -> entry.getValue().victim().equals(victim.getUuid()))
         .findFirst()
@@ -162,9 +162,20 @@ public final class FeedingSessions {
                 now,
                 ServerConfigService.current().feeding().finisherDrainTicks())
             : FeedingSession.bite(victim.getUuid(), quality, gift, now));
+    sessionOn(victim, vampire)
+        .ifPresent(other -> SESSIONS.get(vampire.getUuid()).shareMeter(other));
     if (finisher) {
       PlayerCues.send(vampire, PlayerCue.FINISHER);
     }
+  }
+
+  private static Optional<FeedingSession> sessionOn(
+      final LivingEntity victim, final ServerPlayerEntity except) {
+    return SESSIONS.entrySet().stream()
+        .filter(entry -> !entry.getKey().equals(except.getUuid()))
+        .map(Map.Entry::getValue)
+        .filter(session -> session.victim().equals(victim.getUuid()))
+        .findFirst();
   }
 
   private static void interrupt(final ServerPlayerEntity vampire) {

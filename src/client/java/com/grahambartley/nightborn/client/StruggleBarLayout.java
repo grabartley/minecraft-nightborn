@@ -1,5 +1,7 @@
 package com.grahambartley.nightborn.client;
 
+import net.minecraft.util.math.MathHelper;
+
 public record StruggleBarLayout(int x, int y, int fill, int textY) {
 
   static final int WIDTH = 182;
@@ -11,7 +13,7 @@ public record StruggleBarLayout(int x, int y, int fill, int textY) {
       final int screenWidth, final int screenHeight, final float share) {
     final int x = (screenWidth - WIDTH) / 2;
     final int y = screenHeight - ABOVE_BOTTOM;
-    final float clamped = Math.max(0.0F, Math.min(1.0F, share));
+    final float clamped = MathHelper.clamp(share, 0.0F, 1.0F);
     return new StruggleBarLayout(x, y, Math.round(clamped * WIDTH), y - TEXT_GAP);
   }
 }
