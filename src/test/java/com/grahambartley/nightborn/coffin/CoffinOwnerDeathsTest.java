@@ -8,15 +8,15 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class CoffinOwnerDeathsTest {
 
-  @ParameterizedTest(name = "sun or stake {0}, killed by another vampire {1}: freed {2}")
+  @ParameterizedTest(name = "killed by a vampire {0}, by their own hand {1}: freed {2}")
   @CsvSource({
-    "true, true, true",
-    "true, false, false",
-    "false, true, false",
-    "false, false, false"
+    "true, false, true",
+    "true, true, false",
+    "false, false, false",
+    "false, true, false"
   })
-  @DisplayName("a coffin is freed only when another vampire ends its owner")
-  void freesCoffin(final boolean sunOrStake, final boolean byVampire, final boolean freed) {
-    assertEquals(freed, CoffinOwnerDeaths.freesCoffin(sunOrStake, byVampire));
+  @DisplayName("a coffin is freed only when another vampire kills its owner")
+  void freesCoffin(final boolean byVampire, final boolean ownHand, final boolean freed) {
+    assertEquals(freed, CoffinOwnerDeaths.freesCoffin(byVampire, ownHand));
   }
 }
