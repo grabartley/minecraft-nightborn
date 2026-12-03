@@ -5,9 +5,12 @@ import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.HandRules;
 import com.grahambartley.nightborn.dismember.LimbPenalties;
 import com.grahambartley.nightborn.downed.DownedTargeting;
+import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mind.MindFeatures;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.Box;
@@ -30,6 +33,32 @@ abstract class MobEntityMixin {
     if (MindFeatures.hold((MobEntity) (Object) this)) {
       ci.cancel();
     }
+  }
+
+  @Inject(method = "tickNewAi", at = @At("HEAD"))
+  private void nightborn$dropGoalsWhileHeldFromFighting(final CallbackInfo ci) {
+    final MobEntity self = (MobEntity) (Object) this;
+    if (Holds.stopsAttacks(self)) {
+      Holds.stillGoals(self);
+    }
+  }
+
+  @WrapWithCondition(
+      method = "tickNewAi",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/ai/goal/GoalSelector;tick()V"))
+  private boolean nightborn$noGoalsWhileHeldFromFighting(final GoalSelector goals) {
+    return !Holds.stopsAttacks((MobEntity) (Object) this);
+  }
+
+  @WrapWithCondition(
+      method = "tickNewAi",
+      at =
+          @At(
+              value = "INVOKE",
+              target = "Lnet/minecraft/entity/ai/goal/GoalSelector;tickGoals(Z)V"))
+  private boolean nightborn$noGoalTicksWhileHeldFromFighting(
+      final GoalSelector goals, final boolean everyTick) {
+    return !Holds.stopsAttacks((MobEntity) (Object) this);
   }
 
   @ModifyReturnValue(method = "getMainArm", at = @At("RETURN"))

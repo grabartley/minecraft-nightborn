@@ -9,6 +9,7 @@
 		"BedBlockMixin",
 		"BlockItemMixin",
 		"BlockStateCollisionMixin",
+		"BrainMixin",
 		"CobwebBlockMixin",
 		"CreeperEntityMixin",
 		"CrossbowItemMixin",
