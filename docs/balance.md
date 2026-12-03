@@ -80,7 +80,7 @@ A player-like fighter is a real player body, so a player's own rules apply to it
 - A hunter holds a melee weapon from the hunter kits, picked by kit weight, and carries 4 spares that it draws when one breaks.
 - One script drives both sides: walk at the nearest foe, attack whenever the attack cooldown is full and the foe is in reach, and use each power on the bar when it is ready and its own check allows.
 - `skill` is the share of its ready attacks and powers it uses on time. The rest it uses half a second late.
-- A game test, `BalancePlayerGameTest`, checks that its max health, attack damage and attack interval, and the blow it takes from an NPC of the other side, equal those of a real server player of the same tier and build.
+- A game test, `BalancePlayerGameTest`, checks that its max health, attack damage and attack interval equal those of a real server player of the same tier and build, and that it loses health to a mob blow once a new player's 3 second join grace is over.
 
 ## Pass Rule
 
