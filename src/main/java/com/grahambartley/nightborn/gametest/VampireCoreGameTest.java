@@ -11,7 +11,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.map.MapState;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
+import net.minecraft.test.AfterBatch;
+import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -19,6 +22,8 @@ import net.minecraft.util.math.BlockPos;
 public class VampireCoreGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
+  static final float HURT = 4.0F;
+  static final String HEALING_NIGHT = "vampire-core-healing-night";
 
   @GameTest(templateName = ARENA, tickLimit = 20)
   public void aVampireHasItsOwnHealthUntilMadeHuman(final TestContext context) {
@@ -31,6 +36,40 @@ public class VampireCoreGameTest implements FabricGameTest {
           VampireTransitions.makeHuman(vampire);
           context.assertEquals(vampire.getMaxHealth(), human.getMaxHealth(), "human again");
           TestPlayers.finish(context, vampire, human);
+        });
+  }
+
+  @BeforeBatch(batchId = HEALING_NIGHT)
+  public void pinNightForHealing(final ServerWorld world) {
+    WorldClock.freeze(world, WorldClock.MIDNIGHT);
+  }
+
+  @AfterBatch(batchId = HEALING_NIGHT)
+  public void releaseNightAfterHealing(final ServerWorld world) {
+    WorldClock.release(world);
+  }
+
+  @GameTest(templateName = ARENA, batchId = HEALING_NIGHT, tickLimit = TestPlayers.READY + 100)
+  public void aVampireHealsByTheBloodItHoldsAndNeverSpendsIt(final TestContext context) {
+    final ServerPlayerEntity fed = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
+    final ServerPlayerEntity thirsty = TestPlayers.vampire(context, new BlockPos(5, 2, 4));
+    context.runAtTick(
+        TestPlayers.READY + 60,
+        () -> {
+          BloodAttachment.set(fed, 15);
+          BloodAttachment.set(thirsty, 7);
+          fed.setHealth(fed.getMaxHealth() - HURT);
+          thirsty.setHealth(thirsty.getMaxHealth() - HURT);
+        });
+    context.runAtTick(
+        TestPlayers.READY + 90,
+        () -> {
+          context.assertTrue(
+              fed.getHealth() > fed.getMaxHealth() - HURT, "15 blood heals: " + fed.getHealth());
+          context.assertEquals(BloodAttachment.get(fed), 15, "healing spends no blood");
+          context.assertFalse(
+              thirsty.getHealth() > thirsty.getMaxHealth() - HURT, "under 8 blood never heals");
+          TestPlayers.finish(context, fed, thirsty);
         });
   }
 

@@ -13,7 +13,7 @@ Every number here is the default, and lives in data or a server setting. Nobody 
 - **Blood:** what a vampire power costs, in blood points. Hunter powers cost no blood.
 - **Cooldown:** in seconds.
 - **Radius:** every area is given as a radius in blocks from its centre.
-- **Staggered:** a staggered target cannot move, attack or use a power for the time given, and can still be hit. A boss cannot be staggered.
+- **Staggered:** a staggered target cannot move, attack, use an item or use a power for the time given, and can still be hit. A boss cannot be staggered.
 - **Pinned:** a pinned target cannot move or use a power that moves it. It can still attack and use its other powers. A boss cannot be pinned.
 - After a stagger or a pin ends, the same target cannot be staggered or pinned again for 3 seconds.
 - **Weakness I:** the vanilla effect, not a vampire's own weakening.

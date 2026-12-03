@@ -7,8 +7,6 @@ import net.minecraft.world.Difficulty;
 public final class BloodMetabolism {
 
   static final float EXHAUSTION_PER_BLOOD = 4.0F;
-  static final int PULSE_TICKS = 200;
-  static final int HEAL_ABOVE = BloodAttachment.FULL / 2;
   static final float MAX_EXHAUSTION = 40.0F;
   static final double MIN_RATE = 0.01;
 
@@ -30,7 +28,8 @@ public final class BloodMetabolism {
 
   public static final int GROUNDED = 0;
 
-  public static Outcome tick(final State state, final int restingDrainSeconds) {
+  public static Outcome tick(
+      final State state, final int restingDrainSeconds, final HealPace.Paces paces) {
     final boolean peaceful = state.difficulty() == Difficulty.PEACEFUL;
     float exhaustion = state.exhaustion();
     if (!peaceful && !state.asleep()) {
@@ -46,28 +45,17 @@ public final class BloodMetabolism {
         blood = Math.max(0, blood - 1);
       }
     }
-    final boolean mends = mends(state.mayHeal(), blood);
+    final HealPace pace = pace(state.mayHeal(), blood, paces);
+    final boolean mends = pace.mends();
     final boolean heals =
         mends
-            && state.age() % pulseTicks(state.healingSpeed()) == 0
+            && state.age() % pace.ticks(paces, state.healingSpeed()) == 0
             && state.health() < state.maxHealth();
     return new Outcome(blood, Math.min(exhaustion, MAX_EXHAUSTION), mends, heals);
   }
 
-  public static boolean mayHeal(
-      final boolean naturalRegeneration,
-      final boolean downed,
-      final boolean bleeding,
-      final boolean sunBurning) {
-    return naturalRegeneration && !downed && !bleeding && !sunBurning;
-  }
-
-  public static boolean mends(final boolean mayHeal, final int blood) {
-    return mayHeal && blood > HEAL_ABOVE;
-  }
-
-  public static int pulseTicks(final double healingSpeed) {
-    return Math.max(1, (int) Math.round(PULSE_TICKS / (1.0 + Math.max(0.0, healingSpeed))));
+  public static HealPace pace(final boolean mayHeal, final int blood, final HealPace.Paces paces) {
+    return mayHeal ? HealPace.of(blood, paces) : HealPace.NONE;
   }
 
   public static int flightDrainSeconds(

@@ -30,6 +30,15 @@ public final class HoldRules {
         opening && kind == HoldKind.STAGGER);
   }
 
+  public static boolean stopsAttacks(final Optional<HoldKind> kind, final boolean bitten) {
+    return bitten || kind.map(HoldKind::stopsAttacks).orElse(false);
+  }
+
+  public static boolean stopsPower(
+      final Optional<HoldKind> kind, final boolean bitten, final boolean moves) {
+    return bitten || kind.map(held -> held.stopsPower(moves)).orElse(false);
+  }
+
   public static boolean ended(final HoldState state, final long now) {
     return state.kind().isPresent() && now >= state.until();
   }

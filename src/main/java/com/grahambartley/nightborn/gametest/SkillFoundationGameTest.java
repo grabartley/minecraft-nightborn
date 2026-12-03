@@ -27,6 +27,8 @@ import net.minecraft.util.math.BlockPos;
 
 public class SkillFoundationGameTest implements FabricGameTest {
 
+  static final int UNDER_HEALING_BLOOD = 7;
+
   static final String ARENA = "nightborn:vampire_arena";
   static final String NIGHT_BATCH = "skillFoundationNight";
   static final BlockPos STAND = new BlockPos(3, 2, 4);
@@ -140,13 +142,13 @@ public class SkillFoundationGameTest implements FabricGameTest {
     context.runAtTick(
         TestPlayers.READY,
         () -> {
-          BloodAttachment.set(vampire, BloodAttachment.FULL);
+          BloodAttachment.set(vampire, UNDER_HEALING_BLOOD);
           vampire.setHealth(4.0F);
           before[0] = vampire.getHealth();
           context.assertEquals(
               Powers.cast(vampire, BLOOD_HEALING), PowerUse.Verdict.READY, "the power casts");
           context.assertEquals(
-              BloodAttachment.get(vampire), BloodAttachment.FULL - 2, "it costs two blood");
+              BloodAttachment.get(vampire), UNDER_HEALING_BLOOD - 2, "it costs two blood");
         });
     context.runAtTick(
         TestPlayers.READY + 30,

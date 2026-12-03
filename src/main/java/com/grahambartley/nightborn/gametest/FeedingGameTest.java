@@ -20,6 +20,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
+import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
@@ -211,6 +212,31 @@ public class FeedingGameTest implements FabricGameTest {
               held.hasStatusEffect(StatusEffects.SLOWNESS), "the hold is gone after the bite");
           context.assertTrue(
               BiteGrips.of(held).isEmpty(), "the grip is cleared once the vampire lets go");
+          TestPlayers.finish(context, vampire);
+        });
+  }
+
+  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 20)
+  public void aHeldMobRunsNoGoalsUntilFree(final TestContext context) {
+    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(2, 2, 4));
+    final CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(3, 2, 4));
+    BloodAttachment.set(vampire, 10);
+    context.runAtEveryTick(
+        () -> {
+          if (context.getTick() >= TestPlayers.READY
+              && context.getTick() <= TestPlayers.READY + 10) {
+            hold(context, vampire, cow);
+          }
+        });
+    context.runAtTick(
+        TestPlayers.READY + 10,
+        () -> {
+          context.assertTrue(BiteGrips.heldBy(cow).isPresent(), "the cow is held");
+          context.assertTrue(
+              cow.goalSelector.getGoals().stream().noneMatch(PrioritizedGoal::isRunning),
+              "a held mob runs no goals");
+          context.assertFalse(cow.isAttacking(), "a held mob is not attacking");
+          FeedingSessions.end(vampire);
           TestPlayers.finish(context, vampire);
         });
   }
