@@ -14,6 +14,7 @@ import com.grahambartley.nightborn.wheel.WheelEntry;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -103,15 +104,19 @@ public class GuildMasterFightGameTest implements FabricGameTest {
     hunter.setAiDisabled(true);
     final ZombieEntity zombie = context.spawnEntity(EntityType.ZOMBIE, new BlockPos(4, 2, 4));
     zombie.setAiDisabled(true);
+    final CreeperEntity creeper = context.spawnEntity(EntityType.CREEPER, new BlockPos(5, 2, 2));
+    creeper.setAiDisabled(true);
     final PlayerEntity human = context.createMockPlayer(GameMode.SURVIVAL);
     context.runAtTick(
         START,
         () -> {
           zombie.setTarget(human);
+          creeper.setTarget(human);
           context.assertFalse(hunter.canTarget(zombie), "a stranger is left to the zombie");
           GuildMembership.swear(human);
           context.assertTrue(hunter.canTarget(zombie), "a hunter defends a sworn player");
           context.assertTrue(master.canTarget(zombie), "and so does the Guild Master");
+          context.assertFalse(hunter.canTarget(creeper), "but a creeper is left alone");
           final GuildDefenceGoal defence = new GuildDefenceGoal(hunter);
           context.assertTrue(
               IntStream.range(0, GOAL_TRIES).anyMatch(attempt -> defence.canStart()),
