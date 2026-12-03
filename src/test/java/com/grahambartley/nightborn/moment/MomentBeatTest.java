@@ -70,4 +70,15 @@ class MomentBeatTest {
         MomentBeat.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow();
     assertEquals(sustained, beat.sound().orElseThrow().sustained());
   }
+
+  @ParameterizedTest(name = "{0} -> eyes {1}")
+  @CsvSource(
+      delimiter = '|',
+      value = {"{\"tick\": 0} | false", "{\"tick\": 0, \"eyes\": true} | true"})
+  @DisplayName("a beat lights the subject's eyes only when it says so")
+  void eyes(final String json, final boolean eyes) {
+    final MomentBeat beat =
+        MomentBeat.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow();
+    assertEquals(eyes, beat.eyes());
+  }
 }

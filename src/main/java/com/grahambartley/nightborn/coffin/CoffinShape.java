@@ -16,15 +16,19 @@ public final class CoffinShape {
 
   record Band(double fromZ, double toZ, double halfWidth) {}
 
-  static final List<Band> BANDS =
+  static final List<Band> LYING_BANDS =
+      List.of(new Band(0, 2, 6), new Band(2, 4, 7), new Band(4, 32, 8));
+  static final List<Band> STANDING_BANDS =
       List.of(new Band(0, 28, 8), new Band(28, 30, 7.5), new Band(30, 32, 7));
 
-  private static final Map<Direction, VoxelShape> HEAD = FacingShapes.fromNorth(cell(0));
-  private static final Map<Direction, VoxelShape> FOOT = FacingShapes.fromNorth(cell(16));
+  private static final Map<Direction, VoxelShape> HEAD =
+      FacingShapes.fromNorth(cell(LYING_BANDS, 0));
+  private static final Map<Direction, VoxelShape> FOOT =
+      FacingShapes.fromNorth(cell(LYING_BANDS, 16));
   private static final Map<Direction, VoxelShape> STANDING_HEAD =
-      FacingShapes.fromNorth(stoodUp(cell(0)));
+      FacingShapes.fromNorth(stoodUp(cell(STANDING_BANDS, 0)));
   private static final Map<Direction, VoxelShape> STANDING_FOOT =
-      FacingShapes.fromNorth(stoodUp(cell(16)));
+      FacingShapes.fromNorth(stoodUp(cell(STANDING_BANDS, 16)));
 
   private CoffinShape() {}
 
@@ -35,9 +39,9 @@ public final class CoffinShape {
     return (part == BedPart.HEAD ? HEAD : FOOT).get(facing);
   }
 
-  static VoxelShape cell(final int startZ) {
+  static VoxelShape cell(final List<Band> bands, final int startZ) {
     VoxelShape shape = VoxelShapes.empty();
-    for (final Band band : BANDS) {
+    for (final Band band : bands) {
       final double from = Math.max(band.fromZ(), startZ) - startZ;
       final double to = Math.min(band.toZ(), startZ + 16) - startZ;
       final double fromX = Math.max(0, 8 - band.halfWidth());

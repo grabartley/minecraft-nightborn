@@ -20,6 +20,9 @@ final class MomentBeats {
       final Optional<MomentRuns.Run> run) {
     beat.sound().ifPresent(sound -> MomentStage.sound(player, moment, sound));
     beat.burst().ifPresent(burst -> MomentStage.burst(player, moment, burst));
+    if (beat.eyes()) {
+      run.ifPresent(MomentRuns.Run::lightEyes);
+    }
     final Optional<LivingEntity> officiant = run.flatMap(MomentRuns.Run::officiant);
     beat.clip()
         .ifPresent(

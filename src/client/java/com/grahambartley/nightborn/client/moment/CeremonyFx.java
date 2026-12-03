@@ -18,5 +18,21 @@ public final class CeremonyFx {
                     (type, world, x, y, z, velocityX, velocityY, velocityZ) ->
                         new OathSparkParticle(
                             world, x, y, z, velocityX, velocityY, velocityZ, sprites));
+    ParticleFactoryRegistry.getInstance()
+        .register(
+            MomentEffects.TURNING_MIST,
+            sprites ->
+                (ParticleFactory<SimpleParticleType>)
+                    (type, world, x, y, z, velocityX, velocityY, velocityZ) ->
+                        new TurningMistParticle(
+                            world, x, y, z, velocityX, velocityY, velocityZ, sprites));
+    ParticleFactoryRegistry.getInstance()
+        .register(
+            MomentEffects.TURNING_BAT,
+            sprites ->
+                (ParticleFactory<SimpleParticleType>)
+                    (type, world, x, y, z, velocityX, velocityY, velocityZ) ->
+                        new TurningBatParticle(
+                            world, x, y, z, velocityX, velocityY, velocityZ, sprites));
   }
 }

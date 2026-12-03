@@ -27,15 +27,14 @@ class FactionSettingsTest {
   @ValueSource(booleans = {true, false})
   @DisplayName("the toggle is kept as given")
   void keepsToggle(final boolean shown) {
-    assertEquals(shown, new FactionSettings(shown, 5, 3, 32).showInPlayerList());
+    assertEquals(shown, new FactionSettings(shown, 3, 32).showInPlayerList());
   }
 
   static Stream<Arguments> clamped() {
     return Stream.of(
-        Arguments.of(new FactionSettings(false, 0, 0, -1), new FactionSettings(false, 1, 1, 0)),
-        Arguments.of(
-            new FactionSettings(false, 21, 11, 129), new FactionSettings(false, 20, 10, 128)),
-        Arguments.of(new FactionSettings(true, 5, 3, 32), new FactionSettings(true, 5, 3, 32)));
+        Arguments.of(new FactionSettings(false, 0, -1), new FactionSettings(false, 1, 0)),
+        Arguments.of(new FactionSettings(false, 11, 129), new FactionSettings(false, 10, 128)),
+        Arguments.of(new FactionSettings(true, 3, 32), new FactionSettings(true, 3, 32)));
   }
 
   @ParameterizedTest(name = "{0} becomes {1}")

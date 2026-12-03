@@ -58,17 +58,19 @@ class CoffinShapeTest {
 
   static Stream<Arguments> ends() {
     return Stream.of(
-        Arguments.of(BedPart.HEAD, 0.25 / 16.0, 0.5 / 16.0, true),
+        Arguments.of(BedPart.HEAD, 0.25 / 16.0, 0.5 / 16.0, false),
+        Arguments.of(BedPart.HEAD, 2.5 / 16.0, 0.5 / 16.0, true),
+        Arguments.of(BedPart.HEAD, 0.5 / 16.0, 3.0 / 16.0, false),
+        Arguments.of(BedPart.HEAD, 1.5 / 16.0, 3.0 / 16.0, true),
+        Arguments.of(BedPart.HEAD, 0.25 / 16.0, 8.0 / 16.0, true),
         Arguments.of(BedPart.FOOT, 0.25 / 16.0, 8.0 / 16.0, true),
-        Arguments.of(BedPart.FOOT, 8.0 / 16.0, 15.5 / 16.0, true),
-        Arguments.of(BedPart.FOOT, 1.5 / 16.0, 15.5 / 16.0, true),
-        Arguments.of(BedPart.FOOT, 0.5 / 16.0, 15.5 / 16.0, false),
-        Arguments.of(BedPart.FOOT, 0.25 / 16.0, 13.5 / 16.0, false));
+        Arguments.of(BedPart.FOOT, 0.25 / 16.0, 15.5 / 16.0, true));
   }
 
   @ParameterizedTest(name = "{0} at x {1}, z {2}: solid {3}")
   @MethodSource("ends")
-  @DisplayName("the head cell is full width and the foot narrows towards its end")
+  @DisplayName(
+      "a flat coffin narrows to its head end and runs full width through the foot cell, as drawn")
   void tapersAtTheEnds(final BedPart part, final double x, final double z, final boolean solid) {
     final VoxelShape shape = CoffinShape.of(part, Direction.NORTH, false);
     final boolean inside =

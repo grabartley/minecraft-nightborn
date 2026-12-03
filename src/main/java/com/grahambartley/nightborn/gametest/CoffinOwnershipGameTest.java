@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.coffin.CoffinOwnersState;
 import com.grahambartley.nightborn.coffin.CoffinOwnership;
 import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
+import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.server.ConfigEditPermission;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
 import com.grahambartley.nightborn.vampire.VampireTransitions;
@@ -83,7 +84,7 @@ public class CoffinOwnershipGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = CoffinStage.YARD, batchId = NIGHT, tickLimit = TestPlayers.READY + 10)
-  public void aRefusedRestClaimsNothingAndKeepsTheCoffinHeldBefore(final TestContext context) {
+  public void usingAFreeCoffinClaimsItEvenWhenTheRestIsRefused(final TestContext context) {
     final BlockPos held = CoffinStage.coffin(context, new BlockPos(1, 2, 6), Direction.EAST);
     final BlockPos tried = CoffinStage.coffin(context, new BlockPos(5, 2, 6), Direction.EAST);
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(4, 2, 4));
@@ -93,11 +94,13 @@ public class CoffinOwnershipGameTest implements FabricGameTest {
         () -> {
           context.useBlock(tried, vampire);
           context.assertFalse(vampire.isSleeping(), "a vampire cannot rest at night");
-          context.assertEquals(owner(context, tried), Optional.empty(), "the coffin stays free");
           context.assertEquals(
-              owner(context, held), Optional.of(vampire.getUuid()), "the old coffin is kept");
-          context.assertTrue(
-              vampire.getSpawnPointPosition() == null, "the refused coffin sets no respawn");
+              owner(context, tried), Optional.of(vampire.getUuid()), "the coffin is claimed");
+          context.assertEquals(owner(context, held), Optional.empty(), "the old coffin is freed");
+          context.assertEquals(
+              vampire.getSpawnPointPosition(),
+              context.getAbsolutePos(tried),
+              "the respawn point is set, as a bed sets it");
           TestPlayers.finish(context, vampire);
         });
   }
@@ -292,18 +295,18 @@ public class CoffinOwnershipGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = CoffinStage.YARD, batchId = BATCH, tickLimit = TestPlayers.READY + 10)
-  public void theSunAStakeAndACureFreeACoffinAndAnyOtherDeathKeepsIt(final TestContext context) {
+  public void aCureOrAnotherVampiresKillFreesACoffinAndAnyOtherDeathKeepsIt(
+      final TestContext context) {
     final BlockPos[] heads = {
       CoffinStage.coffin(context, new BlockPos(1, 2, 1), Direction.SOUTH),
       CoffinStage.coffin(context, new BlockPos(4, 2, 1), Direction.SOUTH),
-      CoffinStage.coffin(context, new BlockPos(7, 2, 1), Direction.SOUTH),
-      CoffinStage.coffin(context, new BlockPos(1, 2, 5), Direction.SOUTH)
+      CoffinStage.coffin(context, new BlockPos(7, 2, 1), Direction.SOUTH)
     };
-    final ServerPlayerEntity burned = TestPlayers.vampire(context, new BlockPos(1, 2, 3));
-    final ServerPlayerEntity staked = TestPlayers.vampire(context, new BlockPos(4, 2, 3));
-    final ServerPlayerEntity cured = TestPlayers.vampire(context, new BlockPos(7, 2, 3));
-    final ServerPlayerEntity killed = TestPlayers.vampire(context, new BlockPos(1, 2, 7));
-    final ServerPlayerEntity[] vampires = {burned, staked, cured, killed};
+    final ServerPlayerEntity cured = TestPlayers.vampire(context, new BlockPos(1, 2, 3));
+    final ServerPlayerEntity slain = TestPlayers.vampire(context, new BlockPos(4, 2, 3));
+    final ServerPlayerEntity burned = TestPlayers.vampire(context, new BlockPos(7, 2, 3));
+    final VampireEntity rival = VampireMobGameTest.still(context, new BlockPos(4, 2, 6));
+    final ServerPlayerEntity[] vampires = {cured, slain, burned};
     context.runAtTick(
         TestPlayers.READY,
         () -> {
@@ -315,31 +318,30 @@ public class CoffinOwnershipGameTest implements FabricGameTest {
                 Optional.of(vampires[i].getUuid()),
                 "resting claims the coffin");
           }
-          burned.damage(NightbornDamage.sun(context.getWorld()), Float.MAX_VALUE);
-          staked.damage(NightbornDamage.stake(context.getWorld(), null), Float.MAX_VALUE);
           VampireTransitions.makeHuman(cured);
-          killed.kill();
-          for (int i = 0; i < 3; i++) {
+          slain.damage(NightbornDamage.stake(context.getWorld(), rival), Float.MAX_VALUE);
+          burned.damage(NightbornDamage.sun(context.getWorld()), Float.MAX_VALUE);
+          context.assertTrue(slain.isDead(), "the rival's stake killed the vampire");
+          context.assertTrue(burned.isDead(), "the sun killed the vampire");
+          for (int i = 0; i < 2; i++) {
             context.assertEquals(
                 owner(context, heads[i]),
                 Optional.empty(),
                 "the coffin is freed: " + Diagnostics.of(vampires[i]));
-            context.assertTrue(
-                vampires[i].getSpawnPointPosition() == null, "no coffin respawn is kept");
           }
-          context.assertTrue(killed.isDead(), "the last vampire died");
           context.assertEquals(
-              owner(context, heads[3]), Optional.of(killed.getUuid()), "any other death keeps it");
+              owner(context, heads[2]), Optional.of(burned.getUuid()), "the sun leaves it theirs");
           final ServerPlayerEntity respawned =
               context
                   .getWorld()
                   .getServer()
                   .getPlayerManager()
-                  .respawnPlayer(killed, false, Entity.RemovalReason.KILLED);
+                  .respawnPlayer(burned, false, Entity.RemovalReason.KILLED);
           context.assertTrue(
-              respawned.getPos().isInRange(Vec3d.ofCenter(context.getAbsolutePos(heads[3])), 3.0),
+              respawned.getPos().isInRange(Vec3d.ofCenter(context.getAbsolutePos(heads[2])), 3.0),
               "the vampire respawns at its coffin: " + respawned.getPos());
-          TestPlayers.finish(context, burned, staked, cured, respawned);
+          rival.discard();
+          TestPlayers.finish(context, cured, slain, respawned);
         });
   }
 
