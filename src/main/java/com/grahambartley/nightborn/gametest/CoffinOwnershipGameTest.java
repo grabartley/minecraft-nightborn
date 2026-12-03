@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.coffin.CoffinOwnersState;
 import com.grahambartley.nightborn.coffin.CoffinOwnership;
 import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
+import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.server.ConfigEditPermission;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
 import com.grahambartley.nightborn.vampire.VampireTransitions;
@@ -304,7 +305,7 @@ public class CoffinOwnershipGameTest implements FabricGameTest {
     final ServerPlayerEntity cured = TestPlayers.vampire(context, new BlockPos(1, 2, 3));
     final ServerPlayerEntity slain = TestPlayers.vampire(context, new BlockPos(4, 2, 3));
     final ServerPlayerEntity burned = TestPlayers.vampire(context, new BlockPos(7, 2, 3));
-    final ServerPlayerEntity rival = TestPlayers.vampire(context, new BlockPos(4, 2, 6));
+    final VampireEntity rival = VampireMobGameTest.still(context, new BlockPos(4, 2, 6));
     final ServerPlayerEntity[] vampires = {cured, slain, burned};
     context.runAtTick(
         TestPlayers.READY,
@@ -320,7 +321,8 @@ public class CoffinOwnershipGameTest implements FabricGameTest {
           VampireTransitions.makeHuman(cured);
           slain.damage(NightbornDamage.stake(context.getWorld(), rival), Float.MAX_VALUE);
           burned.damage(NightbornDamage.sun(context.getWorld()), Float.MAX_VALUE);
-          context.assertTrue(slain.isDead() && burned.isDead(), "both vampires died");
+          context.assertTrue(slain.isDead(), "the rival's stake killed the vampire");
+          context.assertTrue(burned.isDead(), "the sun killed the vampire");
           for (int i = 0; i < 2; i++) {
             context.assertEquals(
                 owner(context, heads[i]),
@@ -338,7 +340,8 @@ public class CoffinOwnershipGameTest implements FabricGameTest {
           context.assertTrue(
               respawned.getPos().isInRange(Vec3d.ofCenter(context.getAbsolutePos(heads[2])), 3.0),
               "the vampire respawns at its coffin: " + respawned.getPos());
-          TestPlayers.finish(context, cured, slain, respawned, rival);
+          rival.discard();
+          TestPlayers.finish(context, cured, slain, respawned);
         });
   }
 
