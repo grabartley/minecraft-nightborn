@@ -19,6 +19,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
 
 public class GarlicBombEntity extends ThrownItemEntity {
@@ -31,12 +32,25 @@ public class GarlicBombEntity extends ThrownItemEntity {
     super(type, world);
   }
 
-  GarlicBombEntity(final World world, final LivingEntity owner) {
+  private GarlicBombEntity(final World world, final LivingEntity owner) {
     super(AmmoEntities.GARLIC_BOMB, owner, world);
   }
 
-  GarlicBombEntity(final World world, final double x, final double y, final double z) {
+  private GarlicBombEntity(final World world, final double x, final double y, final double z) {
     super(AmmoEntities.GARLIC_BOMB, x, y, z, world);
+  }
+
+  static GarlicBombEntity from(final World world, final LivingEntity owner, final ItemStack stack) {
+    return carrying(new GarlicBombEntity(world, owner), stack);
+  }
+
+  static GarlicBombEntity at(final World world, final Position pos, final ItemStack stack) {
+    return carrying(new GarlicBombEntity(world, pos.getX(), pos.getY(), pos.getZ()), stack);
+  }
+
+  private static GarlicBombEntity carrying(final GarlicBombEntity bomb, final ItemStack stack) {
+    bomb.setItem(stack.copyWithCount(1));
+    return bomb;
   }
 
   @Override
