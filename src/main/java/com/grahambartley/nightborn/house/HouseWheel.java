@@ -18,7 +18,9 @@ public final class HouseWheel {
   private HouseWheel() {}
 
   static void register() {
-    CommandWheel.subject(VampireEntity.class, SkillTree.VAMPIRE).add(new MemberOrders());
+    CommandWheel.subject(VampireEntity.class, SkillTree.VAMPIRE)
+        .add(new MemberOrders())
+        .add(new MemberSeatOrder());
     CommandWheel.subject(PlayerEntity.class, SkillTree.VAMPIRE)
         .add(new HouseInvite())
         .add(new HouseChallengeAction())

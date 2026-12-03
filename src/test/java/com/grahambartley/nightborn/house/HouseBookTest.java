@@ -7,7 +7,6 @@ import static com.grahambartley.nightborn.house.HouseFixtures.STRANGER;
 import static com.grahambartley.nightborn.house.HouseFixtures.at;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.util.math.GlobalPos;
 import net.minecraft.world.World;
@@ -18,6 +17,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class HouseBookTest {
 
   private static final GlobalPos SEAT = at(100, 70, 100);
+  private static final GlobalPos SECOND_SEAT = at(-300, 70, 50);
 
   private static HouseBook book() {
     final HouseBook book = new HouseBook();
@@ -25,7 +25,8 @@ class HouseBookTest {
         House.founded(LORD, at(0, 64, 0))
             .withPlayer(PLAYER)
             .withNpc(NPC)
-            .seatedAt(Optional.of(SEAT)));
+            .withSeat(SEAT)
+            .withSeat(SECOND_SEAT));
     return book;
   }
 
@@ -43,8 +44,8 @@ class HouseBookTest {
   }
 
   @ParameterizedTest(name = "seat at {0}, {1}, {2} -> held {3}")
-  @CsvSource({"100, 70, 100, true", "100, 70, 101, false", "0, 64, 0, false"})
-  @DisplayName("a structure is held only by the house seated in it")
+  @CsvSource({"100, 70, 100, true", "-300, 70, 50, true", "100, 70, 101, false", "0, 64, 0, false"})
+  @DisplayName("every structure a house holds is held, and no other")
   void holding(final int x, final int y, final int z, final boolean held) {
     assertEquals(held, book().holding(at(x, y, z)).isPresent());
   }
@@ -55,7 +56,8 @@ class HouseBookTest {
     "130, 70, 100, 64, true",
     "300, 70, 100, 64, false",
     "164, 70, 100, 64, false",
-    "163, 70, 100, 64, true"
+    "163, 70, 100, 64, true",
+    "-280, 70, 50, 64, true"
   })
   @DisplayName("a place near a held structure is served by its house")
   void seatNear(final int x, final int y, final int z, final int reach, final boolean near) {

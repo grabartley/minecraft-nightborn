@@ -11,7 +11,6 @@ import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.GlobalPos;
 
 public final class HouseCommand {
 
@@ -84,16 +83,16 @@ public final class HouseCommand {
             challenge ->
                 player.sendMessage(
                     Text.translatable(CHALLENGED, name(server, challenge.challenger())), false));
-    final Optional<GlobalPos> place = HousePlace.of(server, found);
-    place.ifPresent(
-        at ->
-            player.sendMessage(
-                Text.translatable(
-                    found.seat().isPresent() ? SEATED : ANCHORED,
-                    at.pos().getX(),
-                    at.pos().getY(),
-                    at.pos().getZ()),
-                false));
+    HousePlace.all(server, found)
+        .forEach(
+            at ->
+                player.sendMessage(
+                    Text.translatable(
+                        found.holds(at) ? SEATED : ANCHORED,
+                        at.pos().getX(),
+                        at.pos().getY(),
+                        at.pos().getZ()),
+                    false));
     found
         .store()
         .ifPresent(

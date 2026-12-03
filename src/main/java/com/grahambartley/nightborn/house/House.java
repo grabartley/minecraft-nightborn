@@ -14,10 +14,11 @@ import net.minecraft.util.math.GlobalPos;
 
 public record House(
     UUID lord,
-    Optional<GlobalPos> seat,
+    List<GlobalPos> seats,
     Optional<GlobalPos> anchor,
     List<UUID> players,
     List<UUID> npcs,
+    Map<UUID, GlobalPos> homes,
     Optional<GlobalPos> store,
     HouseIdentity identity,
     HouseChallenges challenges,
@@ -29,7 +30,13 @@ public record House(
               instance
                   .group(
                       Uuids.CODEC.fieldOf("lord").forGetter(House::lord),
-                      GlobalPos.CODEC.optionalFieldOf("seat").forGetter(House::seat),
+                      GlobalPos.CODEC
+                          .optionalFieldOf("seat")
+                          .forGetter(house -> Optional.<GlobalPos>empty()),
+                      GlobalPos.CODEC
+                          .listOf()
+                          .optionalFieldOf("seats", List.of())
+                          .forGetter(House::seats),
                       GlobalPos.CODEC.optionalFieldOf("anchor").forGetter(House::anchor),
                       Uuids.CODEC
                           .listOf()
@@ -39,6 +46,9 @@ public record House(
                           .listOf()
                           .optionalFieldOf("npcs", List.of())
                           .forGetter(House::npcs),
+                      Codec.unboundedMap(Uuids.STRING_CODEC, GlobalPos.CODEC)
+                          .optionalFieldOf("homes", Map.of())
+                          .forGetter(House::homes),
                       GlobalPos.CODEC.optionalFieldOf("store").forGetter(House::store),
                       HouseIdentity.CODEC
                           .optionalFieldOf("identity", HouseIdentity.NONE)
@@ -49,21 +59,47 @@ public record House(
                       Codec.unboundedMap(Uuids.STRING_CODEC, Codec.INT)
                           .optionalFieldOf("ranks", Map.of())
                           .forGetter(House::ranks))
-                  .apply(instance, House::new));
+                  .apply(
+                      instance,
+                      (lord,
+                          seat,
+                          seats,
+                          anchor,
+                          players,
+                          npcs,
+                          homes,
+                          store,
+                          identity,
+                          challenges,
+                          ranks) ->
+                          new House(
+                              lord,
+                              Stream.concat(seat.stream(), seats.stream()).distinct().toList(),
+                              anchor,
+                              players,
+                              npcs,
+                              homes,
+                              store,
+                              identity,
+                              challenges,
+                              ranks)));
 
   public House {
+    seats = List.copyOf(seats);
     players = List.copyOf(players);
     npcs = List.copyOf(npcs);
+    homes = Map.copyOf(homes);
     ranks = Map.copyOf(ranks);
   }
 
   public static House founded(final UUID lord, final GlobalPos anchor) {
     return new House(
         lord,
-        Optional.empty(),
+        List.of(),
         Optional.of(anchor),
         List.of(),
         List.of(),
+        Map.of(),
         Optional.empty(),
         HouseIdentity.NONE,
         HouseChallenges.NONE,
@@ -90,8 +126,20 @@ public record House(
     return Stream.concat(Stream.of(lord), Stream.concat(players.stream(), npcs.stream()));
   }
 
+  public boolean holds(final GlobalPos structure) {
+    return seats.contains(structure);
+  }
+
   public Optional<GlobalPos> place(final Optional<GlobalPos> lordsCoffin) {
-    return seat.or(() -> lordsCoffin).or(() -> anchor);
+    return seats.stream().findFirst().or(() -> lordsCoffin).or(() -> anchor);
+  }
+
+  public List<GlobalPos> places(final Optional<GlobalPos> lordsCoffin) {
+    return seats.isEmpty() ? place(lordsCoffin).stream().toList() : seats;
+  }
+
+  public Optional<GlobalPos> homeOf(final UUID npc) {
+    return Optional.ofNullable(homes.get(npc)).filter(seats::contains);
   }
 
   public int rank(final UUID member) {
@@ -102,25 +150,55 @@ public record House(
     return players.contains(player)
         ? this
         : new House(
-            lord, seat, anchor, adding(players, player), npcs, store, identity, challenges, ranks);
+            lord,
+            seats,
+            anchor,
+            adding(players, player),
+            npcs,
+            homes,
+            store,
+            identity,
+            challenges,
+            ranks);
   }
 
   public House withNpc(final UUID npc) {
     return npcs.contains(npc)
         ? this
         : new House(
-            lord, seat, anchor, players, adding(npcs, npc), store, identity, challenges, ranks);
+            lord,
+            seats,
+            anchor,
+            players,
+            adding(npcs, npc),
+            homes,
+            store,
+            identity,
+            challenges,
+            ranks);
+  }
+
+  public House housedAt(final UUID npc, final GlobalPos structure) {
+    if (!npcs.contains(npc) || !seats.contains(structure)) {
+      return this;
+    }
+    final Map<UUID, GlobalPos> moved = new HashMap<>(homes);
+    moved.put(npc, structure);
+    return new House(lord, seats, anchor, players, npcs, moved, store, identity, challenges, ranks);
   }
 
   public House without(final UUID member) {
     final Map<UUID, Integer> kept = new HashMap<>(ranks);
     kept.remove(member);
+    final Map<UUID, GlobalPos> housed = new HashMap<>(homes);
+    housed.remove(member);
     return new House(
         lord,
-        seat,
+        seats,
         anchor,
         players.stream().filter(uuid -> !uuid.equals(member)).toList(),
         npcs.stream().filter(uuid -> !uuid.equals(member)).toList(),
+        housed,
         store,
         identity,
         challenges.forgetting(member),
@@ -133,7 +211,7 @@ public record House(
     }
     final Map<UUID, Integer> known = new HashMap<>(ranks);
     known.put(member, rank);
-    return new House(lord, seat, anchor, players, npcs, store, identity, challenges, known);
+    return new House(lord, seats, anchor, players, npcs, homes, store, identity, challenges, known);
   }
 
   public House ledBy(final UUID heir, final boolean formerLordStays) {
@@ -141,10 +219,11 @@ public record House(
     final House passed =
         new House(
             heir,
-            seat,
+            seats,
             anchor,
             formerLordStays ? Stream.concat(Stream.of(lord), members.stream()).toList() : members,
             npcs,
+            homes,
             store,
             identity,
             challenges.forgetting(heir).settled(),
@@ -153,37 +232,50 @@ public record House(
   }
 
   public House withIdentity(final HouseIdentity named) {
-    return new House(lord, seat, anchor, players, npcs, store, named, challenges, ranks);
+    return new House(lord, seats, anchor, players, npcs, homes, store, named, challenges, ranks);
   }
 
   public House withChallenges(final HouseChallenges next) {
-    return new House(lord, seat, anchor, players, npcs, store, identity, next, ranks);
+    return new House(lord, seats, anchor, players, npcs, homes, store, identity, next, ranks);
   }
 
   public House anchoredAt(final GlobalPos at) {
     return new House(
-        lord, seat, Optional.of(at), players, npcs, store, identity, challenges, ranks);
+        lord, seats, Optional.of(at), players, npcs, homes, store, identity, challenges, ranks);
   }
 
-  public House seatedAt(final Optional<GlobalPos> structure) {
-    return new House(lord, structure, anchor, players, npcs, store, identity, challenges, ranks);
+  public House withSeat(final GlobalPos structure) {
+    return seats.contains(structure)
+        ? this
+        : new House(
+            lord,
+            adding(seats, structure),
+            anchor,
+            players,
+            npcs,
+            homes,
+            store,
+            identity,
+            challenges,
+            ranks);
   }
 
   public House storeToggled(final GlobalPos at) {
     return new House(
         lord,
-        seat,
+        seats,
         anchor,
         players,
         npcs,
+        homes,
         store.filter(at::equals).isPresent() ? Optional.empty() : Optional.of(at),
         identity,
         challenges,
         ranks);
   }
 
-  private static List<UUID> adding(final List<UUID> list, final UUID added) {
-    final List<UUID> grown = new ArrayList<>(list);
+  private static <T> List<T> adding(final List<T> list, final T added) {
+    final List<T> grown = new ArrayList<>(list);
     grown.add(added);
     return grown;
   }

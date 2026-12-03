@@ -7,6 +7,7 @@ import static com.grahambartley.nightborn.house.HouseFixtures.STRANGER;
 import static com.grahambartley.nightborn.house.HouseFixtures.at;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.house.crest.Crest;
 import com.grahambartley.nightborn.house.crest.CrestCharge;
 import com.mojang.serialization.JsonOps;
@@ -32,7 +33,9 @@ class HouseTest {
             House.founded(LORD, at(1, 64, 1))
                 .withPlayer(PLAYER)
                 .withNpc(NPC)
-                .seatedAt(Optional.of(at(500, 70, -20)))
+                .withSeat(at(500, 70, -20))
+                .withSeat(at(-40, 66, 900))
+                .housedAt(NPC, at(-40, 66, 900))
                 .storeToggled(at(3, 64, 3))),
         Arguments.of(
             House.founded(LORD, at(1, 64, 1))
@@ -48,10 +51,11 @@ class HouseTest {
         Arguments.of(
             new House(
                 LORD,
-                Optional.empty(),
+                List.of(),
                 Optional.empty(),
                 List.of(),
                 List.of(),
+                Map.of(),
                 Optional.empty(),
                 HouseIdentity.NONE,
                 HouseChallenges.NONE,
@@ -115,14 +119,19 @@ class HouseTest {
     return Stream.of(
         Arguments.of(founded, Optional.of(coffin), Optional.of(coffin)),
         Arguments.of(founded, Optional.empty(), Optional.of(anchor)),
-        Arguments.of(founded.seatedAt(Optional.of(seat)), Optional.of(coffin), Optional.of(seat)),
+        Arguments.of(founded.withSeat(seat), Optional.of(coffin), Optional.of(seat)),
+        Arguments.of(
+            founded.withSeat(seat).withSeat(at(-90, 64, 12)),
+            Optional.of(coffin),
+            Optional.of(seat)),
         Arguments.of(
             new House(
                 LORD,
-                Optional.empty(),
+                List.of(),
                 Optional.empty(),
                 List.of(),
                 List.of(),
+                Map.of(),
                 Optional.empty(),
                 HouseIdentity.NONE,
                 HouseChallenges.NONE,
@@ -136,6 +145,94 @@ class HouseTest {
   @DisplayName("a house stands in its structure, else follows its lord's coffin, else waits")
   void place(final House house, final Optional<GlobalPos> coffin, final Optional<GlobalPos> place) {
     assertEquals(place, house.place(coffin));
+  }
+
+  static Stream<Arguments> placeLists() {
+    final GlobalPos anchor = at(1, 64, 1);
+    final GlobalPos coffin = at(9, 64, 9);
+    final GlobalPos first = at(400, 70, 400);
+    final GlobalPos second = at(-90, 64, 12);
+    final House founded = House.founded(LORD, anchor);
+    return Stream.of(
+        Arguments.of(founded, Optional.of(coffin), List.of(coffin)),
+        Arguments.of(founded, Optional.empty(), List.of(anchor)),
+        Arguments.of(founded.withSeat(first), Optional.of(coffin), List.of(first)),
+        Arguments.of(
+            founded.withSeat(first).withSeat(second), Optional.of(coffin), List.of(first, second)),
+        Arguments.of(
+            founded.withSeat(first).withSeat(second).withSeat(first),
+            Optional.empty(),
+            List.of(first, second)));
+  }
+
+  @ParameterizedTest(name = "{index}: -> {2}")
+  @MethodSource("placeLists")
+  @DisplayName("a house stands in every structure it holds, in the order it took them")
+  void places(final House house, final Optional<GlobalPos> coffin, final List<GlobalPos> places) {
+    assertEquals(places, house.places(coffin));
+  }
+
+  static Stream<Arguments> homes() {
+    final GlobalPos first = at(400, 70, 400);
+    final GlobalPos second = at(-90, 64, 12);
+    final GlobalPos elsewhere = at(7, 64, 7);
+    final House house = House.founded(LORD, at(0, 64, 0)).withNpc(NPC).withPlayer(PLAYER);
+    final House held = house.withSeat(first).withSeat(second);
+    return Stream.of(
+        Arguments.of(house, NPC, first, Optional.empty()),
+        Arguments.of(held, NPC, second, Optional.of(second)),
+        Arguments.of(held, NPC, elsewhere, Optional.empty()),
+        Arguments.of(held, PLAYER, second, Optional.empty()),
+        Arguments.of(held, STRANGER, second, Optional.empty()),
+        Arguments.of(held.housedAt(NPC, first), NPC, second, Optional.of(second)));
+  }
+
+  @ParameterizedTest(name = "{index}: -> {3}")
+  @MethodSource("homes")
+  @DisplayName("an NPC member lives in one structure the house holds")
+  void homeOf(
+      final House house, final UUID who, final GlobalPos at, final Optional<GlobalPos> home) {
+    assertEquals(home, house.housedAt(who, at).homeOf(who));
+  }
+
+  @ParameterizedTest(name = "{index}")
+  @CsvSource({"true", "false"})
+  @DisplayName(
+      "an NPC member's home goes with them when they leave and stays when the house passes")
+  void homeKept(final boolean formerLordStays) {
+    final GlobalPos seat = at(400, 70, 400);
+    final House house =
+        House.founded(LORD, at(0, 64, 0))
+            .withPlayer(PLAYER)
+            .withNpc(NPC)
+            .withSeat(seat)
+            .housedAt(NPC, seat);
+    assertEquals(Optional.empty(), house.without(NPC).homeOf(NPC));
+    assertEquals(Optional.of(seat), house.ledBy(PLAYER, formerLordStays).homeOf(NPC));
+    assertEquals(List.of(seat), house.ledBy(PLAYER, formerLordStays).seats());
+  }
+
+  static Stream<Arguments> legacySeats() {
+    return Stream.of(
+        Arguments.of("{\"lord\":\"00000000-0000-0000-0000-000000000001\"}", List.of()),
+        Arguments.of(
+            "{\"lord\":\"00000000-0000-0000-0000-000000000001\","
+                + "\"seat\":{\"dimension\":\"minecraft:overworld\",\"pos\":[500,70,-20]}}",
+            List.of(at(500, 70, -20))),
+        Arguments.of(
+            "{\"lord\":\"00000000-0000-0000-0000-000000000001\","
+                + "\"seat\":{\"dimension\":\"minecraft:overworld\",\"pos\":[500,70,-20]},"
+                + "\"seats\":[{\"dimension\":\"minecraft:overworld\",\"pos\":[500,70,-20]}]}",
+            List.of(at(500, 70, -20))));
+  }
+
+  @ParameterizedTest(name = "{index}: -> {1}")
+  @MethodSource("legacySeats")
+  @DisplayName("a house saved with one structure loads holding it")
+  void legacySeat(final String saved, final List<GlobalPos> seats) {
+    final House loaded =
+        House.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(saved)).getOrThrow();
+    assertEquals(seats, loaded.seats());
   }
 
   static Stream<Arguments> stores() {

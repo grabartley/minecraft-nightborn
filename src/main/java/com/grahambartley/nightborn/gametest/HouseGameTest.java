@@ -12,13 +12,18 @@ import com.grahambartley.nightborn.house.House;
 import com.grahambartley.nightborn.house.HouseFounding;
 import com.grahambartley.nightborn.house.HouseRules;
 import com.grahambartley.nightborn.house.Houses;
+import com.grahambartley.nightborn.house.MemberLife;
 import com.grahambartley.nightborn.house.MemberOrder;
 import com.grahambartley.nightborn.house.MemberOrders;
+import com.grahambartley.nightborn.house.MemberSeatOrder;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.servant.Stance;
 import com.grahambartley.nightborn.structure.HouseholdRoll;
+import com.grahambartley.nightborn.wheel.WheelEntry;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
@@ -157,6 +162,81 @@ public final class HouseGameTest implements FabricGameTest {
           context.assertEquals(
               guest.householdTie().stance(), Optional.of(Stance.GUARD), "it guards");
           TestPlayers.finish(context, lord, stranger);
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
+  public void claimingASecondStructureKeepsTheFirst(final TestContext context) {
+    final ServerPlayerEntity lord = TestPlayers.vampire(context, LORD_AT);
+    final BlockPos head = CoffinStage.coffin(context, new BlockPos(1, 2, 1), Direction.EAST);
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          Ageing.setRank(lord, ADULT);
+          final World world = context.getWorld();
+          final GlobalPos first =
+              GlobalPos.create(world.getRegistryKey(), context.getAbsolutePos(OLD_HOME));
+          final GlobalPos second =
+              GlobalPos.create(
+                  world.getRegistryKey(), context.getAbsolutePos(new BlockPos(2, 2, 6)));
+          final HouseholdRoll roll = HouseholdRoll.get(world.getServer());
+          final UUID fallen = UUID.randomUUID();
+          roll.enlist(second, fallen);
+          roll.headSleepsAt(
+              second, GlobalPos.create(world.getRegistryKey(), context.getAbsolutePos(head)));
+          roll.forget(second, fallen);
+          final Houses houses = Houses.get(world.getServer());
+          houses.put(House.founded(lord.getUuid(), first).withSeat(first));
+          context.assertEquals(
+              HouseFounding.lieDown(lord, context.getAbsolutePos(head)),
+              HouseRules.Founding.CLAIM,
+              "the fallen household's structure is claimed");
+          context.assertEquals(
+              houses.ledBy(lord.getUuid()).map(House::seats),
+              Optional.of(List.of(first, second)),
+              "the house holds both structures");
+          context.assertTrue(houses.holding(first).isPresent(), "the first is still held");
+          TestPlayers.finish(context, lord);
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
+  public void theLordSendsAMemberToLiveInAnotherStructure(final TestContext context) {
+    final ServerPlayerEntity lord = TestPlayers.vampire(context, LORD_AT);
+    final VampireEntity guest = fledgling(context);
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          Ageing.setRank(lord, ADULT);
+          final World world = context.getWorld();
+          final GlobalPos near =
+              GlobalPos.create(world.getRegistryKey(), context.getAbsolutePos(OLD_HOME));
+          final GlobalPos far =
+              GlobalPos.create(
+                  world.getRegistryKey(), context.getAbsolutePos(new BlockPos(6, 2, -200)));
+          final Houses houses = Houses.get(world.getServer());
+          houses.put(House.founded(lord.getUuid(), near).withSeat(near).withSeat(far));
+          lord.setStackInHand(Hand.MAIN_HAND, fullChalice());
+          invite(lord, guest);
+          lord.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+          context.assertEquals(
+              houses.ledBy(lord.getUuid()).flatMap(house -> house.homeOf(guest.getUuid())),
+              Optional.of(near),
+              "a new member lives in the nearest structure");
+          MemberLife.sendOut(guest, true);
+          context.assertTrue(
+              WheelUse.pick(lord, guest, MemberSeatOrder.ID, WheelEntry.NO_ARGUMENT),
+              "the lord asks where it should live");
+          context.assertTrue(
+              WheelUse.forge(lord, guest, MemberSeatOrder.ID, 1), "the lord sends it away");
+          context.assertTrue(guest.householdTie().provider(), "it still brings blood home");
+          context.assertEquals(
+              houses.ledBy(lord.getUuid()).flatMap(house -> house.homeOf(guest.getUuid())),
+              Optional.of(far),
+              "it belongs to the far structure");
+          context.assertEquals(
+              guest.homeLife().home(), Optional.of(far.pos()), "it makes its home there");
+          TestPlayers.finish(context, lord);
         });
   }
 

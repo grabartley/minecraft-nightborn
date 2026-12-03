@@ -22,14 +22,12 @@ public final class HouseBook {
   }
 
   public Optional<House> holding(final GlobalPos seat) {
-    return byLord.values().stream()
-        .filter(house -> house.seat().filter(seat::equals).isPresent())
-        .findFirst();
+    return byLord.values().stream().filter(house -> house.holds(seat)).findFirst();
   }
 
   public boolean seatNear(final GlobalPos pos, final int reach) {
     return byLord.values().stream()
-        .flatMap(house -> house.seat().stream())
+        .flatMap(house -> house.seats().stream())
         .anyMatch(
             seat ->
                 seat.dimension().equals(pos.dimension())

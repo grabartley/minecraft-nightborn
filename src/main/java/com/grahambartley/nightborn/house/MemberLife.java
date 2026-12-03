@@ -91,8 +91,14 @@ public final class MemberLife {
     WandererAttachment.clear(member);
     member.householdTie().join(house.lord());
     final Houses houses = Houses.get(world.getServer());
-    houses.put(house.withNpc(member.getUuid()).ranked(member.getUuid(), StageRanks.of(member)));
-    houses.ledBy(house.lord()).ifPresent(joined -> settle(world, member, joined));
+    final House joined =
+        house.withNpc(member.getUuid()).ranked(member.getUuid(), StageRanks.of(member));
+    houses.put(
+        HouseSeats.nearest(
+                joined.seats(), GlobalPos.create(world.getRegistryKey(), member.getBlockPos()))
+            .map(seat -> joined.housedAt(member.getUuid(), seat))
+            .orElse(joined));
+    houses.ledBy(house.lord()).ifPresent(led -> settle(world, member, led));
   }
 
   public static void goWild(final ServerWorld world, final VampireEntity member) {
@@ -161,9 +167,8 @@ public final class MemberLife {
     }
   }
 
-  private static void settle(
-      final ServerWorld world, final VampireEntity member, final House house) {
-    HousePlace.follow(world.getServer(), house)
+  static void settle(final ServerWorld world, final VampireEntity member, final House house) {
+    HousePlace.homeOf(world.getServer(), house, member.getUuid())
         .filter(place -> place.dimension().equals(world.getRegistryKey()))
         .filter(place -> member.homeLife().home().filter(place.pos()::equals).isEmpty())
         .ifPresent(place -> member.homeLife().settle(place.pos()));
