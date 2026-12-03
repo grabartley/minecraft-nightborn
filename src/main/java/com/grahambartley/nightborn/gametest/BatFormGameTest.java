@@ -150,6 +150,21 @@ public class BatFormGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = 20)
+  public void aBatHangsFromABlockItAimsAtOffToTheSide(final TestContext context) {
+    final ServerPlayerEntity vampire = beast(context, BAT_FORM);
+    Powers.cast(vampire, BAT_FORM);
+    final BlockPos roost = ROOST.east(2);
+    context.setBlockState(roost, Blocks.STONE);
+    context.assertEquals(
+        use(context, vampire, roost, Direction.DOWN), ActionResult.SUCCESS, "hangs");
+    context.assertEquals(
+        BatHang.anchor(vampire),
+        Optional.of(context.getAbsolutePos(roost)),
+        "from the block it aimed at");
+    TestPlayers.finish(context, vampire);
+  }
+
+  @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = 20)
   public void aBatDoesNotHangFromTheSideOfABlock(final TestContext context) {
     final ServerPlayerEntity vampire = beast(context, BAT_FORM);
     Powers.cast(vampire, BAT_FORM);
@@ -508,7 +523,15 @@ public class BatFormGameTest implements FabricGameTest {
 
   private static ActionResult use(
       final TestContext context, final ServerPlayerEntity vampire, final Direction side) {
-    final BlockPos roost = context.getAbsolutePos(ROOST);
+    return use(context, vampire, ROOST, side);
+  }
+
+  private static ActionResult use(
+      final TestContext context,
+      final ServerPlayerEntity vampire,
+      final BlockPos at,
+      final Direction side) {
+    final BlockPos roost = context.getAbsolutePos(at);
     return UseBlockCallback.EVENT
         .invoker()
         .interact(

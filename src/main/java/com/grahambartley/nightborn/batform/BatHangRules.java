@@ -7,20 +7,13 @@ import net.minecraft.util.math.Vec3d;
 public final class BatHangRules {
 
   static final double HANG_DROP = 1.0;
-  static final double REACH_UP = 3.5;
-  static final double REACH_ASIDE = 1.5;
   static final double SLIP = 0.25;
 
   private BatHangRules() {}
 
-  public static boolean reaches(
-      final boolean underside,
-      final boolean hanging,
-      final double headY,
-      final double ceilingY,
-      final double aside) {
-    final double gap = ceilingY - headY;
-    return underside && !hanging && gap >= 0.0 && gap <= REACH_UP && aside <= REACH_ASIDE;
+  public static boolean grips(
+      final boolean underside, final boolean hanging, final double headY, final double ceilingY) {
+    return underside && !hanging && ceilingY >= headY;
   }
 
   public static Vec3d spot(final BlockPos anchor) {

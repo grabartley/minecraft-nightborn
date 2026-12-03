@@ -10,27 +10,25 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class BatHangRulesTest {
 
-  @ParameterizedTest(name = "underside {0}, hanging {1}, head {2}, ceiling {3}, aside {4} -> {5}")
+  @ParameterizedTest(name = "underside {0}, hanging {1}, head {2}, ceiling {3} -> {4}")
   @CsvSource({
-    "true, false, 62.9, 64, 0.2, true",
-    "true, false, 64.0, 64, 0.0, true",
-    "true, false, 60.5, 64, 1.5, true",
-    "false, false, 62.9, 64, 0.2, false",
-    "true, true, 62.9, 64, 0.2, false",
-    "true, false, 64.005, 64, 0.0, false",
-    "true, false, 64.5, 64, 0.2, false",
-    "true, false, 60.4, 64, 0.2, false",
-    "true, false, 62.9, 64, 1.6, false"
+    "true, false, 62.9, 64, true",
+    "true, false, 64.0, 64, true",
+    "true, false, 60.4, 64, true",
+    "true, false, 59.0, 64, true",
+    "false, false, 62.9, 64, false",
+    "true, true, 62.9, 64, false",
+    "true, false, 64.005, 64, false",
+    "true, false, 64.5, 64, false"
   })
-  @DisplayName("a bat hangs from the underside of a block it is beneath and close to")
-  void reaches(
+  @DisplayName("a bat grips the underside of any block it is below, however far it reached")
+  void grips(
       final boolean underside,
       final boolean hanging,
       final double head,
       final double ceiling,
-      final double aside,
       final boolean expected) {
-    assertEquals(expected, BatHangRules.reaches(underside, hanging, head, ceiling, aside));
+    assertEquals(expected, BatHangRules.grips(underside, hanging, head, ceiling));
   }
 
   @ParameterizedTest(name = "anchor ({0}, {1}, {2})")

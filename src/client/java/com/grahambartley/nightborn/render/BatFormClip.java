@@ -12,7 +12,7 @@ public enum BatFormClip {
   SWOOP(List.of(VampireBatPose.SWOOP.animation())),
   SETTLE(List.of("land", "rest")),
   REST(List.of("rest")),
-  CRAWL(List.of("crawl")),
+  WALK(List.of("walk")),
   TAKE_OFF(List.of("take_off", VampireBatPose.FLY.animation()));
 
   private final List<String> animations;
@@ -29,11 +29,11 @@ public enum BatFormClip {
 
   public static BatFormClip next(final BatFormPose pose, final Optional<BatFormClip> playing) {
     final boolean grounded =
-        playing.filter(clip -> clip == SETTLE || clip == REST || clip == CRAWL).isPresent();
+        playing.filter(clip -> clip == SETTLE || clip == REST || clip == WALK).isPresent();
     return switch (pose) {
       case HANG -> HANG;
       case SWOOP -> SWOOP;
-      case CRAWL -> CRAWL;
+      case WALK, RUN -> WALK;
       case REST -> {
         if (!grounded) {
           yield SETTLE;

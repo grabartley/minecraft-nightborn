@@ -40,7 +40,8 @@ public final class BatFlightMotion {
                     movementInput.z,
                     movementInput.x,
                     entity.isSprinting(),
-                    jumping));
+                    jumping,
+                    entity.isSneaking()));
     entity.setVelocity(velocity);
     entity.move(MovementType.SELF, velocity);
     entity.fallDistance = 0.0F;
