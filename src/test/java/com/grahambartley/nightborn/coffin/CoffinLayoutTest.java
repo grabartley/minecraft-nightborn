@@ -35,7 +35,10 @@ class CoffinLayoutTest {
   private static final double PLAYER_LENGTH = 32 * 0.9375 / 16.0;
   private static final double SLEEP_SHIFT = 1.62 - 0.1;
   private static final double END_WALL = 0.5 / 16.0;
-  private static final double HEAD_END = 1.0;
+  private static final double ART_HEAD_END = 16.0 / 16.0;
+  private static final double ART_FOOT_END = 24.0 / 16.0;
+  private static final double HEAD_END = ART_HEAD_END - CoffinLayout.LYING_ART_SHIFT;
+  private static final double FOOT_END = -(ART_FOOT_END + CoffinLayout.LYING_ART_SHIFT);
   private static final double CUSHION_TOP = 2.0 / 16.0;
   private static final double HEAD_HALF_DEPTH = 4 * 0.9375 / 16.0;
 
@@ -98,7 +101,7 @@ class CoffinLayoutTest {
     final double headTop = towardsHead + PLAYER_LENGTH - SLEEP_SHIFT;
     final double feet = towardsHead - SLEEP_SHIFT;
     assertTrue(headTop < HEAD_END - END_WALL, "the head stays off the head end");
-    assertTrue(feet > -1.5 + END_WALL, "the feet stay off the foot end");
+    assertTrue(feet > FOOT_END + END_WALL, "the feet stay off the foot end");
     assertTrue(shift.y - HEAD_HALF_DEPTH >= CUSHION_TOP, "the head rests on the cushion");
     assertTrue(shift.y + HEAD_HALF_DEPTH < SHUT_LID_INNER_FACE, "the lid shuts over the face");
   }
@@ -121,7 +124,8 @@ class CoffinLayoutTest {
     assertEquals(restingTowardsHead - SLEEP_SHIFT, towardsHead, 1.0E-6);
     assertEquals(0.0, sideways, EPSILON);
     assertEquals(resting.y, heels.y, EPSILON);
-    assertTrue(towardsHead > -1.5 + END_WALL, "the heels stay off the foot end");
+    assertTrue(towardsHead > FOOT_END + END_WALL, "the heels stay off the foot end");
+    assertTrue(towardsHead > -1.5, "the heels stay on the coffin's own foot cell");
     assertTrue(towardsHead < -0.5, "the heels are in the foot cell");
   }
 

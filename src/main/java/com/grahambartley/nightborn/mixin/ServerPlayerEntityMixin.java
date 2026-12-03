@@ -105,22 +105,14 @@ abstract class ServerPlayerEntityMixin {
               value = "INVOKE",
               target =
                   "Lnet/minecraft/server/network/ServerPlayerEntity;setSpawnPoint(Lnet/minecraft/registry/RegistryKey;Lnet/minecraft/util/math/BlockPos;FZZ)V"))
-  private boolean nightborn$onlyYourOwnCoffinBecomesYourRespawn(
+  private boolean nightborn$usingAFreeCoffinMakesItYours(
       final ServerPlayerEntity self,
       final RegistryKey<World> dimension,
       final BlockPos pos,
       final float angle,
       final boolean forced,
       final boolean sendMessage) {
-    return CoffinOwnership.respawnsAt(self, pos);
-  }
-
-  @Inject(method = "trySleep", at = @At("RETURN"))
-  private void nightborn$aRestfulCoffinBecomesYours(
-      final BlockPos pos, final CallbackInfoReturnable<Either<SleepFailureReason, Unit>> cir) {
-    if (cir.getReturnValue().right().isPresent()) {
-      CoffinOwnership.rested((ServerPlayerEntity) (Object) this, pos);
-    }
+    return CoffinOwnership.used(self, pos);
   }
 
   @Inject(method = "getRespawnTarget", at = @At("HEAD"))

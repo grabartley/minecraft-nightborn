@@ -10,7 +10,8 @@ import net.minecraft.util.math.Vec3d;
 public final class CoffinLayout {
 
   static final double BODY_LIFT = 5.875 / 16.0;
-  static final double HEAD_SHIFT = 5.32 / 16.0;
+  public static final double LYING_ART_SHIFT = 8.0 / 16.0;
+  static final double HEAD_SHIFT = 1.0 / 16.0;
   static final double STANDING_FLOOR = 0.5 / 16.0;
   static final float INNER_LENGTH = 31.5F / 16.0F;
   static final float UPRIGHT_SLEEPER_WIDTH = 0.2F;
