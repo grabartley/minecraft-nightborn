@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.balance;
 
 import com.grahambartley.nightborn.balance.Roster.Kind;
+import com.grahambartley.nightborn.moment.Moments;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -17,7 +18,8 @@ import net.minecraft.world.GameMode;
 public class BalancePlayerGameTest implements FabricGameTest {
 
   private static final String ARENA = "nightborn:vampire_arena";
-  private static final int READY_TICK = 80;
+  private static final int JOIN_GRACE_TICKS = 80;
+  private static final int TICK_LIMIT = 400;
   private static final float SAME = 1.0E-4F;
   private static final float MOB_BLOW = 4.0F;
 
@@ -40,7 +42,7 @@ public class BalancePlayerGameTest implements FabricGameTest {
         "balance-player",
         "balanceplayergametest.standsin." + player.key(),
         ARENA,
-        READY_TICK + 20,
+        TICK_LIMIT,
         0L,
         true,
         context -> standsIn(context, player, foe));
@@ -64,9 +66,16 @@ public class BalancePlayerGameTest implements FabricGameTest {
           real.playerTick();
           stand.playerTick();
         });
-    context.runAtTick(
-        READY_TICK,
+    final boolean[] compared = {false};
+    context.runAtEveryTick(
         () -> {
+          if (compared[0]
+              || context.getTick() < JOIN_GRACE_TICKS
+              || Moments.locked(real)
+              || Moments.locked(stand)) {
+            return;
+          }
+          compared[0] = true;
           try {
             compare(context, real, stand, target);
           } finally {

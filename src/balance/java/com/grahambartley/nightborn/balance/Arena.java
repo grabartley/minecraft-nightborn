@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.balance;
 
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.mob.VampireEntity;
+import com.grahambartley.nightborn.moment.Moments;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashSet;
@@ -37,6 +38,7 @@ final class Arena {
   private int ticks;
   private int fallenTicks;
   private int delayLeft;
+  private boolean readying;
 
   Arena(
       final ServerWorld world,
@@ -95,6 +97,13 @@ final class Arena {
       return;
     }
     pilots.forEach(pilot -> pilot.tick(foesOf(pilot.player())));
+    if (readying) {
+      if (pilots.stream().noneMatch(pilot -> Moments.locked(pilot.player()))) {
+        readying = false;
+        arrive();
+      }
+      return;
+    }
     if (delayLeft > 0) {
       if (--delayLeft == 0) {
         fighters.put(Side.VAMPIRES, team(matchup.vampires(), Side.VAMPIRES));
@@ -174,12 +183,25 @@ final class Arena {
     watch = new RoundWatch();
     ticks = 0;
     fallenTicks = 0;
-    fighters.put(Side.HUNTERS, team(matchup.hunters(), Side.HUNTERS));
-    delayLeft = matchup.scene().vampireDelayTicks();
-    if (delayLeft == 0) {
-      fighters.put(Side.VAMPIRES, team(matchup.vampires(), Side.VAMPIRES));
-    } else {
-      fighters.put(Side.VAMPIRES, List.of());
+    delayLeft = 0;
+    fighters.put(
+        Side.HUNTERS,
+        matchup.hunters().playerLike() ? team(matchup.hunters(), Side.HUNTERS) : List.of());
+    fighters.put(
+        Side.VAMPIRES,
+        matchup.vampires().playerLike() ? team(matchup.vampires(), Side.VAMPIRES) : List.of());
+    readying = true;
+  }
+
+  private void arrive() {
+    if (!matchup.hunters().playerLike()) {
+      fighters.put(Side.HUNTERS, team(matchup.hunters(), Side.HUNTERS));
+    }
+    if (!matchup.vampires().playerLike()) {
+      delayLeft = matchup.scene().vampireDelayTicks();
+      if (delayLeft == 0) {
+        fighters.put(Side.VAMPIRES, team(matchup.vampires(), Side.VAMPIRES));
+      }
     }
   }
 
