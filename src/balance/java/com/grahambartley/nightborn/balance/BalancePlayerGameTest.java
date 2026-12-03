@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.CustomTestProvider;
@@ -125,7 +126,27 @@ public class BalancePlayerGameTest implements FabricGameTest {
         + " player world "
         + player.getWorld().getRegistryKey().getValue()
         + " player alive "
-        + player.isAlive();
+        + player.isAlive()
+        + " attackable "
+        + target.isAttackable()
+        + " invulnerable "
+        + target.isInvulnerable()
+        + " regen "
+        + target.timeUntilRegen
+        + " generic hit "
+        + probe(target, target.getDamageSources().generic())
+        + " player hit "
+        + probe(target, target.getDamageSources().playerAttack(player));
+  }
+
+  private static String probe(final MobEntity target, final DamageSource source) {
+    target.setHealth(target.getMaxHealth());
+    target.timeUntilRegen = 0;
+    final boolean landed = target.damage(source, 2.0F);
+    final float lost = target.getMaxHealth() - target.getHealth();
+    target.setHealth(target.getMaxHealth());
+    target.timeUntilRegen = 0;
+    return landed + "/" + lost;
   }
 
   private static float hurt(final MobEntity attacker, final ServerPlayerEntity victim) {
