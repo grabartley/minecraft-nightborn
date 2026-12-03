@@ -10,7 +10,6 @@ public final class HouseFeatures {
 
   public static void register() {
     CrestBanners.initialize();
-    HouseFounding.register();
     HouseInvites.register();
     HouseCommand.register();
     HouseDefence.register();

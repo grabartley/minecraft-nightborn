@@ -11,15 +11,15 @@ public final class TurningMistParticle extends SpriteBillboardParticle {
 
   static final int MIN_AGE = 40;
   static final int AGE_SPREAD = 25;
-  static final float SIZE = 0.32F;
-  static final float SIZE_SPREAD = 0.2F;
+  static final float SIZE = 0.09F;
+  static final float SIZE_SPREAD = 0.06F;
   static final float NEAREST = 0.15F;
   static final float FARTHEST = 0.55F;
   static final double RISE = 0.035;
   static final float RED = 0.5F;
   static final float GREEN = 0.03F;
   static final float BLUE = 0.07F;
-  static final float DENSEST = 0.8F;
+  static final float DENSEST = 0.55F;
 
   private final SpriteProvider sprites;
   private final double centreX;

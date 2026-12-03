@@ -7,6 +7,7 @@ import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.coffin.RestRules;
 import com.grahambartley.nightborn.faction.FactionPlayerList;
+import com.grahambartley.nightborn.house.HouseFounding;
 import com.grahambartley.nightborn.house.duel.DuelGuard;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -112,7 +113,9 @@ abstract class ServerPlayerEntityMixin {
       final float angle,
       final boolean forced,
       final boolean sendMessage) {
-    return CoffinOwnership.used(self, pos);
+    final boolean setsSpawn = CoffinOwnership.used(self, pos);
+    HouseFounding.used(self, pos);
+    return setsSpawn;
   }
 
   @Inject(method = "getRespawnTarget", at = @At("HEAD"))

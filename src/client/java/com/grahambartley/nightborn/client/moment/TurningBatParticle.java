@@ -13,7 +13,6 @@ public final class TurningBatParticle extends SpriteBillboardParticle {
   static final float SIZE_SPREAD = 0.08F;
   static final float DRAG = 0.97F;
   static final double LIFT = 0.06;
-  static final int LAST_FRAME = BatFlap.BEAT.length - 2;
 
   private final SpriteProvider sprites;
   private final int flapOffset;
@@ -52,7 +51,7 @@ public final class TurningBatParticle extends SpriteBillboardParticle {
   }
 
   private void showFrame() {
-    setSprite(sprites.getSprite(BatFlap.frame(age, flapOffset), LAST_FRAME));
+    setSprite(sprites.getSprite(BatFlap.frame(age, flapOffset), BatFlap.LAST_FRAME));
   }
 
   @Override
