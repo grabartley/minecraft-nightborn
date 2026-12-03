@@ -19,6 +19,7 @@ import net.minecraft.util.math.BlockPos;
 public class VampireCoreGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
+  static final float HURT = 4.0F;
 
   @GameTest(templateName = ARENA, tickLimit = 20)
   public void aVampireHasDoubleAHumansHealthUntilMadeHuman(final TestContext context) {
@@ -43,15 +44,17 @@ public class VampireCoreGameTest implements FabricGameTest {
         () -> {
           BloodAttachment.set(fed, 15);
           BloodAttachment.set(thirsty, 7);
-          fed.setHealth(20.0F);
-          thirsty.setHealth(20.0F);
+          fed.setHealth(fed.getMaxHealth() - HURT);
+          thirsty.setHealth(thirsty.getMaxHealth() - HURT);
         });
     context.runAtTick(
         TestPlayers.READY + 90,
         () -> {
-          context.assertTrue(fed.getHealth() > 20.0F, "15 blood heals: " + fed.getHealth());
+          context.assertTrue(
+              fed.getHealth() > fed.getMaxHealth() - HURT, "15 blood heals: " + fed.getHealth());
           context.assertEquals(BloodAttachment.get(fed), 15, "healing spends no blood");
-          context.assertEquals(thirsty.getHealth(), 20.0F, "under 8 blood never heals");
+          context.assertEquals(
+              thirsty.getHealth(), thirsty.getMaxHealth() - HURT, "under 8 blood never heals");
           TestPlayers.finish(context, fed, thirsty);
         });
   }

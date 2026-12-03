@@ -9,13 +9,7 @@ import com.grahambartley.nightborn.clothing.WornAttributes;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.dismember.Regrowth;
-import com.grahambartley.nightborn.dismember.Wounds;
-import com.grahambartley.nightborn.downed.Downed;
-import com.grahambartley.nightborn.downed.DownedState;
-import com.grahambartley.nightborn.feeding.BiteGrips;
 import com.grahambartley.nightborn.levitation.Levitation;
-import com.grahambartley.nightborn.mixin.DamageTrackerAccessor;
-import com.grahambartley.nightborn.sun.SunFire;
 import com.grahambartley.nightborn.vampire.VampireAttributes;
 import com.grahambartley.nightborn.weakened.Weakened;
 import net.minecraft.entity.LivingEntity;
@@ -23,7 +17,6 @@ import net.minecraft.entity.player.HungerManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameRules;
 
 public final class BloodTicker {
 
@@ -52,7 +45,6 @@ public final class BloodTicker {
       final float exhaustion,
       final int drainSeconds,
       final NightbornConfig config) {
-    final DownedState downed = Downed.state(vampire);
     final double drainRate = WornAttributes.value(vampire, WornAttributes.BLOOD_DRAIN);
     final double healingSpeed = VampireAttributes.value(vampire, VampireAttributes.HEALING_SPEED);
     final BloodMetabolism.Outcome outcome =
@@ -63,13 +55,7 @@ public final class BloodTicker {
                 vampire.getHealth(),
                 vampire.getMaxHealth(),
                 vampire.getWorld().getDifficulty(),
-                BloodMetabolism.mayHeal(
-                    vampire.getWorld().getGameRules().getBoolean(GameRules.NATURAL_REGENERATION),
-                    downed != null && downed.isDowned(),
-                    Wounds.bleeding(vampire),
-                    SunFire.burning(vampire),
-                    BiteGrips.of(vampire).isPresent(),
-                    recentlyHurt(vampire, config)),
+                HealGate.open(vampire, config.blood().healPauseSeconds()),
                 BloodMetabolism.atRate(
                     BloodMetabolism.flightDrainSeconds(
                         BatForm.effort(vampire), Levitation.isLevitating(vampire), config.core()),
@@ -90,13 +76,6 @@ public final class BloodTicker {
     Regrowth.tick(vampire, outcome.mends(), healingSpeed);
     starve(vampire, outcome.blood(), config);
     return outcome.exhaustion();
-  }
-
-  private static boolean recentlyHurt(final LivingEntity vampire, final NightbornConfig config) {
-    return HealPace.paused(
-        vampire.age
-            - ((DamageTrackerAccessor) vampire.getDamageTracker()).nightborn$ageOnLastDamage(),
-        config.blood().healPauseSeconds());
   }
 
   private static void starve(

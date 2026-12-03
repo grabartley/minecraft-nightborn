@@ -7,8 +7,6 @@ public enum HealPace {
   NORMAL,
   FAST;
 
-  static final int TICKS_PER_SECOND = 20;
-
   public record Paces(int healBlood, int fastHealBlood, int healTicks, int fastHealTicks) {
 
     public static Paces of(final BloodSettings settings) {
@@ -34,9 +32,5 @@ public enum HealPace {
   public int ticks(final Paces paces, final double healingSpeed) {
     final int base = this == FAST ? paces.fastHealTicks() : paces.healTicks();
     return Math.max(1, (int) Math.round(base / (1.0 + Math.max(0.0, healingSpeed))));
-  }
-
-  public static boolean paused(final int ticksSinceHurt, final int pauseSeconds) {
-    return ticksSinceHurt < pauseSeconds * TICKS_PER_SECOND;
   }
 }

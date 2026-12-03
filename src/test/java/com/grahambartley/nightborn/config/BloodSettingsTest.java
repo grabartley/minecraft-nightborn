@@ -47,7 +47,7 @@ class BloodSettingsTest {
   @DisplayName("the constructor clamps values into bounds")
   void clamps() {
     assertEquals(
-        new BloodSettings(5, 0, 0, 0, 0, 5, 1, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0),
+        new BloodSettings(5, 0, 0, 0, 0, 5, 1, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0),
         new BloodSettings(0, -1, -1, -1, -1, 0, 0, -1, 0, 0, -1, -1, -1, -1, 0, 0, -1));
     assertEquals(
         new BloodSettings(

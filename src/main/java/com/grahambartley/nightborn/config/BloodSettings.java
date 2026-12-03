@@ -65,9 +65,9 @@ public record BloodSettings(
       new IntSetting(SECTION, "vomitDamage", 4, 0, 40, c -> c.blood().vomitDamage());
 
   public static final IntSetting HEAL_BLOOD =
-      new IntSetting(SECTION, "healBlood", 8, 0, 200, c -> c.blood().healBlood());
+      new IntSetting(SECTION, "healBlood", 8, 1, 200, c -> c.blood().healBlood());
   public static final IntSetting FAST_HEAL_BLOOD =
-      new IntSetting(SECTION, "fastHealBlood", 15, 0, 200, c -> c.blood().fastHealBlood());
+      new IntSetting(SECTION, "fastHealBlood", 15, 1, 200, c -> c.blood().fastHealBlood());
   public static final IntSetting HEAL_TICKS =
       new IntSetting(SECTION, "healTicks", 60, 1, 1200, c -> c.blood().healTicks());
   public static final IntSetting FAST_HEAL_TICKS =

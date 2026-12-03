@@ -20,7 +20,7 @@ class HealPaceTest {
   }
 
   @ParameterizedTest(name = "heal at {0}, fast at {1}, {2} blood: {3}")
-  @CsvSource({"8, 15, 15, FAST", "10, 5, 9, NONE", "10, 5, 10, FAST", "0, 15, 0, NORMAL"})
+  @CsvSource({"8, 15, 15, FAST", "10, 5, 9, NONE", "10, 5, 10, FAST", "1, 15, 1, NORMAL"})
   @DisplayName("a fast threshold set under the normal one never lets a vampire skip the normal")
   void thresholdsFromSettings(
       final int heal, final int fast, final int blood, final HealPace pace) {
@@ -48,12 +48,5 @@ class HealPaceTest {
   @DisplayName("each pace heals one health on its own beat, sooner with a healing gift")
   void ticks(final HealPace pace, final double speed, final int ticks) {
     assertEquals(ticks, pace.ticks(DEFAULTS, speed));
-  }
-
-  @ParameterizedTest(name = "{0} ticks since hurt, pause {1} s: paused {2}")
-  @CsvSource({"0, 3, true", "59, 3, true", "60, 3, false", "400, 3, false", "0, 0, false"})
-  @DisplayName("a hit pauses healing for the set number of seconds")
-  void paused(final int ticks, final int seconds, final boolean paused) {
-    assertEquals(paused, HealPace.paused(ticks, seconds));
   }
 }

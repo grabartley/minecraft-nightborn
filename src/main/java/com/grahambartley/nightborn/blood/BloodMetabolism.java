@@ -54,16 +54,6 @@ public final class BloodMetabolism {
     return new Outcome(blood, Math.min(exhaustion, MAX_EXHAUSTION), mends, heals);
   }
 
-  public static boolean mayHeal(
-      final boolean naturalRegeneration,
-      final boolean downed,
-      final boolean bleeding,
-      final boolean sunBurning,
-      final boolean held,
-      final boolean recentlyHurt) {
-    return naturalRegeneration && !downed && !bleeding && !sunBurning && !held && !recentlyHurt;
-  }
-
   public static HealPace pace(final boolean mayHeal, final int blood, final HealPace.Paces paces) {
     return mayHeal ? HealPace.of(blood, paces) : HealPace.NONE;
   }

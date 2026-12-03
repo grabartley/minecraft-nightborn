@@ -117,33 +117,6 @@ class BloodMetabolismTest {
     assertEquals(idle.exhaustion(), healing.exhaustion(), 0.0001F);
   }
 
-  @ParameterizedTest(
-      name = "regen {0}, downed {1}, bleeding {2}, burning {3}, held {4}, hurt {5}: {6}")
-  @CsvSource({
-    "true, false, false, false, false, false, true",
-    "false, false, false, false, false, false, false",
-    "true, true, false, false, false, false, false",
-    "true, false, true, false, false, false, false",
-    "true, false, false, true, false, false, false",
-    "true, false, false, false, true, false, false",
-    "true, false, false, false, false, true, false",
-    "false, true, true, true, true, true, false"
-  })
-  @DisplayName(
-      "a vampire may heal only with natural regeneration on, not downed, bleeding, burning in"
-          + " the sun, held in a bite or just hurt")
-  void mayHeal(
-      final boolean regeneration,
-      final boolean downed,
-      final boolean bleeding,
-      final boolean burning,
-      final boolean held,
-      final boolean hurt,
-      final boolean mayHeal) {
-    assertEquals(
-        mayHeal, BloodMetabolism.mayHeal(regeneration, downed, bleeding, burning, held, hurt));
-  }
-
   @ParameterizedTest(name = "may heal {0}, blood {1}, health {2}: mends {3}, heals {4}")
   @CsvSource({
     "true, 20, 30, true, true",
@@ -282,7 +255,6 @@ class BloodMetabolismTest {
   @CsvSource({"0.0, 20", "1.0, 10", "3.0, 5", "-1.0, 20"})
   @DisplayName("a healing gift brings the healing pulse sooner")
   void healingSpeed(final double speed, final int pulse) {
-    assertEquals(pulse, HealPace.FAST.ticks(PACES, speed));
     assertTrue(
         BloodMetabolism.tick(
                 new BloodMetabolism.State(
