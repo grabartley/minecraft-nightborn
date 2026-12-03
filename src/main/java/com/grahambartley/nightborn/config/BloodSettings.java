@@ -14,7 +14,12 @@ public record BloodSettings(
     int starvingHurtSeconds,
     int starvingNightGiftsGoneAt,
     int starvingBareHandLoss,
-    int vomitDamage) {
+    int vomitDamage,
+    int healBlood,
+    int fastHealBlood,
+    int healTicks,
+    int fastHealTicks,
+    int healPauseSeconds) {
 
   static final String SECTION = "blood";
 
@@ -59,6 +64,17 @@ public record BloodSettings(
   public static final IntSetting VOMIT_DAMAGE =
       new IntSetting(SECTION, "vomitDamage", 4, 0, 40, c -> c.blood().vomitDamage());
 
+  public static final IntSetting HEAL_BLOOD =
+      new IntSetting(SECTION, "healBlood", 8, 0, 200, c -> c.blood().healBlood());
+  public static final IntSetting FAST_HEAL_BLOOD =
+      new IntSetting(SECTION, "fastHealBlood", 15, 0, 200, c -> c.blood().fastHealBlood());
+  public static final IntSetting HEAL_TICKS =
+      new IntSetting(SECTION, "healTicks", 60, 1, 1200, c -> c.blood().healTicks());
+  public static final IntSetting FAST_HEAL_TICKS =
+      new IntSetting(SECTION, "fastHealTicks", 20, 1, 1200, c -> c.blood().fastHealTicks());
+  public static final IntSetting HEAL_PAUSE_SECONDS =
+      new IntSetting(SECTION, "healPauseSeconds", 3, 0, 60, c -> c.blood().healPauseSeconds());
+
   public static final List<Setting<?>> SETTINGS =
       List.of(
           RESTING_DRAIN_SECONDS,
@@ -72,7 +88,12 @@ public record BloodSettings(
           STARVING_HURT_SECONDS,
           STARVING_NIGHT_GIFTS_GONE_AT,
           STARVING_BARE_HAND_LOSS,
-          VOMIT_DAMAGE);
+          VOMIT_DAMAGE,
+          HEAL_BLOOD,
+          FAST_HEAL_BLOOD,
+          HEAL_TICKS,
+          FAST_HEAL_TICKS,
+          HEAL_PAUSE_SECONDS);
 
   public BloodSettings {
     restingDrainSeconds = RESTING_DRAIN_SECONDS.clamp(restingDrainSeconds);
@@ -87,6 +108,11 @@ public record BloodSettings(
     starvingNightGiftsGoneAt = STARVING_NIGHT_GIFTS_GONE_AT.clamp(starvingNightGiftsGoneAt);
     starvingBareHandLoss = STARVING_BARE_HAND_LOSS.clamp(starvingBareHandLoss);
     vomitDamage = VOMIT_DAMAGE.clamp(vomitDamage);
+    healBlood = HEAL_BLOOD.clamp(healBlood);
+    fastHealBlood = FAST_HEAL_BLOOD.clamp(fastHealBlood);
+    healTicks = HEAL_TICKS.clamp(healTicks);
+    fastHealTicks = FAST_HEAL_TICKS.clamp(fastHealTicks);
+    healPauseSeconds = HEAL_PAUSE_SECONDS.clamp(healPauseSeconds);
   }
 
   static BloodSettings from(final SettingValues values) {
@@ -102,6 +128,11 @@ public record BloodSettings(
         values.get(STARVING_HURT_SECONDS),
         values.get(STARVING_NIGHT_GIFTS_GONE_AT),
         values.get(STARVING_BARE_HAND_LOSS),
-        values.get(VOMIT_DAMAGE));
+        values.get(VOMIT_DAMAGE),
+        values.get(HEAL_BLOOD),
+        values.get(FAST_HEAL_BLOOD),
+        values.get(HEAL_TICKS),
+        values.get(FAST_HEAL_TICKS),
+        values.get(HEAL_PAUSE_SECONDS));
   }
 }

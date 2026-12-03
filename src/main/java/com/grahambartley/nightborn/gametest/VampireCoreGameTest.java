@@ -34,6 +34,28 @@ public class VampireCoreGameTest implements FabricGameTest {
         });
   }
 
+  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 100)
+  public void aVampireHealsByTheBloodItHoldsAndNeverSpendsIt(final TestContext context) {
+    final ServerPlayerEntity fed = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
+    final ServerPlayerEntity thirsty = TestPlayers.vampire(context, new BlockPos(5, 2, 4));
+    context.runAtTick(
+        TestPlayers.READY + 60,
+        () -> {
+          BloodAttachment.set(fed, 15);
+          BloodAttachment.set(thirsty, 7);
+          fed.setHealth(20.0F);
+          thirsty.setHealth(20.0F);
+        });
+    context.runAtTick(
+        TestPlayers.READY + 90,
+        () -> {
+          context.assertTrue(fed.getHealth() > 20.0F, "15 blood heals: " + fed.getHealth());
+          context.assertEquals(BloodAttachment.get(fed), 15, "healing spends no blood");
+          context.assertEquals(thirsty.getHealth(), 20.0F, "under 8 blood never heals");
+          TestPlayers.finish(context, fed, thirsty);
+        });
+  }
+
   @GameTest(templateName = ARENA, tickLimit = 20)
   public void phantomsNeverTargetAVampire(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(3, 2, 4));

@@ -12,7 +12,9 @@ import com.grahambartley.nightborn.dismember.Regrowth;
 import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedState;
+import com.grahambartley.nightborn.feeding.BiteGrips;
 import com.grahambartley.nightborn.levitation.Levitation;
+import com.grahambartley.nightborn.mixin.DamageTrackerAccessor;
 import com.grahambartley.nightborn.sun.SunFire;
 import com.grahambartley.nightborn.vampire.VampireAttributes;
 import com.grahambartley.nightborn.weakened.Weakened;
@@ -65,7 +67,9 @@ public final class BloodTicker {
                     vampire.getWorld().getGameRules().getBoolean(GameRules.NATURAL_REGENERATION),
                     downed != null && downed.isDowned(),
                     Wounds.bleeding(vampire),
-                    SunFire.burning(vampire)),
+                    SunFire.burning(vampire),
+                    BiteGrips.of(vampire).isPresent(),
+                    recentlyHurt(vampire, config)),
                 BloodMetabolism.atRate(
                     BloodMetabolism.flightDrainSeconds(
                         BatForm.effort(vampire), Levitation.isLevitating(vampire), config.core()),
@@ -77,7 +81,8 @@ public final class BloodTicker {
                 vampire.age,
                 healingSpeed,
                 CoffinSleepers.inCoffin(vampire)),
-            BloodMetabolism.atRate(drainSeconds, drainRate));
+            BloodMetabolism.atRate(drainSeconds, drainRate),
+            HealPace.Paces.of(config.blood()));
     BloodAttachment.set(vampire, outcome.blood());
     if (outcome.heals()) {
       vampire.heal(1.0F);
@@ -85,6 +90,13 @@ public final class BloodTicker {
     Regrowth.tick(vampire, outcome.mends(), healingSpeed);
     starve(vampire, outcome.blood(), config);
     return outcome.exhaustion();
+  }
+
+  private static boolean recentlyHurt(final LivingEntity vampire, final NightbornConfig config) {
+    return HealPace.paused(
+        vampire.age
+            - ((DamageTrackerAccessor) vampire.getDamageTracker()).nightborn$ageOnLastDamage(),
+        config.blood().healPauseSeconds());
   }
 
   private static void starve(

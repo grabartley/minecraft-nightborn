@@ -11,7 +11,7 @@ class CoreBoostsTest {
 
   private static final CoreSettings SETTINGS = new CoreSettings(4, 20, 30, 20, 30, 15, 6);
   private static final BloodSettings BLOOD =
-      new BloodSettings(30, 50, 100, 150, 60, 60, 10, 300, 10, 50, 50, 4);
+      new BloodSettings(30, 50, 100, 150, 60, 60, 10, 300, 10, 50, 50, 4, 8, 15, 60, 20, 3);
 
   @ParameterizedTest(name = "empty hand {0}, night {1}, starving {2}, skill hands {3}")
   @CsvSource({

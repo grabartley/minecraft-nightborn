@@ -3,10 +3,12 @@ package com.grahambartley.nightborn.client;
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.blood.BloodAttachment;
 import com.grahambartley.nightborn.blood.BloodMetabolism;
+import com.grahambartley.nightborn.blood.HealPace;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.dismember.BodyState;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.Wounds;
+import com.grahambartley.nightborn.feeding.BiteGrips;
 import com.grahambartley.nightborn.feeding.TurningBite;
 import com.grahambartley.nightborn.sickness.OldBloodSicknessEffect;
 import com.grahambartley.nightborn.sun.SunFire;
@@ -60,10 +62,17 @@ public final class VampireHud {
     final double healingSpeed = VampireAttributes.value(player, VampireAttributes.HEALING_SPEED);
     final boolean vampire = Vampires.isVampire(player);
     final boolean mends =
-        BloodMetabolism.mends(
-            BloodMetabolism.mayHeal(
-                true, visible.downed(), Wounds.bleeding(player), SunFire.burning(player)),
-            BloodAttachment.get(player));
+        BloodMetabolism.pace(
+                BloodMetabolism.mayHeal(
+                    true,
+                    visible.downed(),
+                    Wounds.bleeding(player),
+                    SunFire.burning(player),
+                    BiteGrips.of(player).isPresent(),
+                    false),
+                BloodAttachment.get(player),
+                HealPace.Paces.of(SyncedServerConfig.get().blood()))
+            .mends();
     for (final BodyPart part : body.missingParts()) {
       drawSign(
           context,
