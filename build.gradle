@@ -184,6 +184,7 @@ tasks.named("runBalance") {
 		file("build/balance/eula.txt").text = "eula=true\n"
 		file("build/balance/server.properties").text = [
 			"online-mode=false",
+			"server-port=0",
 			"level-type=minecraft\\:flat",
 			"generate-structures=false",
 			"difficulty=normal",
