@@ -1,19 +1,19 @@
 package com.grahambartley.nightborn.render;
 
+import com.grahambartley.nightborn.client.PlayerSkin;
 import com.grahambartley.nightborn.clothing.ClothingCut;
 import com.grahambartley.nightborn.clothing.Dressed;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.look.Figure;
 import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.client.util.SkinTextures;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import software.bernie.geckolib.animatable.GeoItem;
@@ -150,8 +150,6 @@ public class ClothingRenderer<T extends Item & GeoItem & Dressed>
     if (entity instanceof VampireEntity vampire) {
       return vampire.rig().cut();
     }
-    return ClothingCut.fitting(
-        entity instanceof AbstractClientPlayerEntity player
-            && player.getSkinTextures().model() == SkinTextures.Model.SLIM);
+    return ClothingCut.fitting(entity instanceof PlayerEntity player && PlayerSkin.slim(player));
   }
 }

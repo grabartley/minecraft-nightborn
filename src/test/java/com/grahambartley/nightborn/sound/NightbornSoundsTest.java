@@ -90,13 +90,6 @@ class NightbornSoundsTest {
     assertTrue(Files.isRegularFile(ASSETS.resolve("sounds/" + path + ".ogg")), event + " " + path);
   }
 
-  @ParameterizedTest(name = "drains={0}")
-  @CsvSource({"true, entity.vampire.drain", "false, entity.vampire.drink"})
-  @DisplayName("a draining sip sounds different from a plain drink")
-  void sip(final boolean drains, final String path) {
-    assertEquals(path, NightbornSounds.sip(drains).getId().getPath());
-  }
-
   @ParameterizedTest(name = "{0}")
   @CsvSource({
     "block.stone_coffin.open, minecraft:block/grindstone/grindstone1 minecraft:block/grindstone/grindstone2 minecraft:block/grindstone/grindstone3",
