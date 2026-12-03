@@ -46,7 +46,7 @@ abstract class InGameHudMixin {
           x,
           y,
           player.getHealth(),
-          lastHealth,
+          health,
           player.getMaxHealth(),
           player.getAbsorptionAmount(),
           blinking);

@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.mob.stage;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.age.AgeBody;
+import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.Skill;
 import com.grahambartley.nightborn.skill.SkillAttachment;
@@ -11,6 +12,7 @@ import com.grahambartley.nightborn.skill.SkillPurchase;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.Skills;
 import com.grahambartley.nightborn.skill.TreeProgress;
+import com.grahambartley.nightborn.vampire.BodyBases;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.entity.LivingEntity;
@@ -70,6 +72,13 @@ public final class VampireStaging {
   public static void refit(
       final LivingEntity vampire, final DynamicRegistryManager registries, final Identifier id) {
     VampireStages.stage(registries, id).ifPresent(stage -> fit(vampire, stage));
+  }
+
+  public static void reload(final VampireEntity vampire) {
+    if (!vampire.getWorld().isClient()) {
+      BodyBases.restore(
+          vampire, () -> refit(vampire, vampire.getRegistryManager(), vampire.stageId()));
+    }
   }
 
   static void fit(final LivingEntity vampire, final VampireStage stage) {

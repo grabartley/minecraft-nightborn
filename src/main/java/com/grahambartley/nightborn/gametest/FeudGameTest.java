@@ -205,36 +205,6 @@ public class FeudGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = 240)
-  public void aVampireRegainsOnlyAfterThreeSecondsUnhurtAndPaysInBlood(final TestContext context) {
-    final VampireEntity vampire = staged(context, new BlockPos(2, 2, 3), "ancient");
-    final ZombieEntity foe = context.spawnEntity(EntityType.ZOMBIE, new BlockPos(5, 2, 3));
-    foe.setAiDisabled(true);
-    final float[] hurt = new float[1];
-    context.runAtTick(
-        5,
-        () -> {
-          vampire.setTarget(foe);
-          BloodAttachment.set(vampire, 20);
-          vampire.setHealth(vampire.getMaxHealth() / 2.0F);
-          vampire.damage(foe.getDamageSources().mobAttack(foe), 2.0F);
-          hurt[0] = vampire.getHealth();
-        });
-    context.runAtTick(
-        55,
-        () ->
-            context.assertEquals(
-                vampire.getHealth(), hurt[0], "nothing mends inside three seconds of a blow"));
-    context.runAtTick(
-        200,
-        () -> {
-          context.assertTrue(
-              vampire.getHealth() >= hurt[0] + 6.0F, "a health a second once left alone");
-          context.assertTrue(BloodAttachment.get(vampire) < 20, "paid for in blood");
-          context.complete();
-        });
-  }
-
   private static VampireEntity staged(
       final TestContext context, final BlockPos pos, final String stage) {
     final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, pos);

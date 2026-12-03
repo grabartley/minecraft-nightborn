@@ -267,7 +267,11 @@ public class DismembermentGameTest implements FabricGameTest {
     vampire.setHealth(2.0F);
     final ServerPlayerEntity player = swordAt(context, vampire, 0.0, HEAD_HEIGHT_SHARE);
     vampire.damage(
-        context.getWorld().getDamageSources().playerAttack(player), vampire.getMaxHealth() * 0.5F);
+        context.getWorld().getDamageSources().playerAttack(player),
+        vampire.getMaxHealth()
+            * 0.5F
+            * 100.0F
+            / ServerConfigService.current().combat().feudDamageToVampires());
     final DownedState downed = Downed.state(vampire);
     context.assertTrue(vampire.isAlive(), "a beheaded vampire lives");
     context.assertTrue(Dismemberment.missing(vampire, BodyPart.HEAD), "the head is gone");

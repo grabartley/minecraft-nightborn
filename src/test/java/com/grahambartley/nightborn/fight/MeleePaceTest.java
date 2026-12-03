@@ -8,27 +8,30 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class MeleePaceTest {
 
-  @ParameterizedTest(name = "vampire {0}, guild {1}, speed {2}, strike {3}, base {4} -> {5}")
+  @ParameterizedTest(
+      name = "vampire {0}, empty hand {1}, guild {2}, speed {3}, strike {4}, base {5} -> {6}")
   @CsvSource({
-    "true, false, 4.0, 16, 20, 16",
-    "true, true, 1.6, 16, 20, 16",
-    "false, true, 1.6, 16, 20, 13",
-    "false, true, 2.0, 16, 20, 10",
-    "false, true, 4.0, 16, 20, 5",
-    "false, false, 1.6, 16, 20, 20",
-    "false, false, 1.6, 16, 7, 7"
+    "true, true, false, 4.0, 16, 20, 16",
+    "true, true, true, 1.6, 16, 20, 16",
+    "true, false, false, 1.6, 16, 20, 13",
+    "false, true, true, 4.0, 16, 20, 5",
+    "false, false, true, 1.6, 16, 20, 13",
+    "false, false, true, 2.0, 16, 20, 10",
+    "false, false, false, 1.6, 16, 20, 20",
+    "false, true, false, 1.6, 16, 7, 7"
   })
   @DisplayName(
-      "a vampire strikes at its own pace, a guild fighter at its weapon's, and any other mob as"
-          + " before")
+      "a vampire's empty hand strikes at its own pace, a held weapon at the weapon's pace, and any"
+          + " other mob as before")
   void cooldown(
       final boolean vampire,
+      final boolean emptyHand,
       final boolean guild,
       final double speed,
       final int strikeTicks,
       final int base,
       final int ticks) {
-    assertEquals(ticks, MeleePace.cooldown(vampire, guild, speed, strikeTicks, base));
+    assertEquals(ticks, MeleePace.cooldown(vampire, emptyHand, guild, speed, strikeTicks, base));
   }
 
   @ParameterizedTest(name = "{0} a second -> every {1} ticks")

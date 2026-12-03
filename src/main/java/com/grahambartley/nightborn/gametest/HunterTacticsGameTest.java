@@ -113,13 +113,13 @@ public class HunterTacticsGameTest implements FabricGameTest {
           fight(hunter, 1);
           context.assertTrue(hunter.armed(), "it readies itself when it hunts");
           context.assertTrue(
-              hunter.getMainHandStack().isOf(GearItems.SILVER_STAKE), "and draws its stake");
+              hunter.getMainHandStack().isOf(Items.IRON_SWORD), "and draws its sword");
           hunter.setTarget(null);
           fight(hunter, DRAWN_FOR - 1);
           context.assertTrue(hunter.armed(), "it stays ready for a while after");
           fight(hunter, 1);
           context.assertFalse(hunter.armed(), "then stands at ease again");
-          context.assertTrue(hunter.getMainHandStack().isEmpty(), "and puts its stake away");
+          context.assertTrue(hunter.getMainHandStack().isEmpty(), "and puts its sword away");
           context.complete();
         });
   }

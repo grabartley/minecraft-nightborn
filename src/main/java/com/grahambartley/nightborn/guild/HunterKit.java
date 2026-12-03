@@ -41,8 +41,12 @@ public record HunterKit(
     return finishing ? finisher.orElse(weapon) : weapon;
   }
 
-  public boolean swaps(final Identifier held, final boolean finishing) {
-    return !held.equals(hand(finishing));
+  public boolean swaps(
+      final boolean armed,
+      final boolean wieldsKit,
+      final Optional<Identifier> held,
+      final boolean finishing) {
+    return armed && wieldsKit && held.filter(item -> !item.equals(hand(finishing))).isPresent();
   }
 
   public static Optional<Identifier> pick(

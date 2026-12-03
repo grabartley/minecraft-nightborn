@@ -22,7 +22,6 @@
 		"HungerManagerMixin",
 		"ItemEntityMixin",
 		"ItemStackMixin",
-		"LivingEntityAccessor",
 		"LivingEntityMixin",
 		"LootableInventoryMixin",
 		"MapStateMixin",

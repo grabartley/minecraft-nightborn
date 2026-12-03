@@ -90,20 +90,34 @@ class HunterKitTest {
     assertEquals(id(held), kit.hand(finishing));
   }
 
-  @ParameterizedTest(name = "holding {0}, finishing {1} -> swaps {2}")
+  @ParameterizedTest(name = "armed {0}, wields {1}, holding {2}, finishing {3} -> swaps {4}")
   @CsvSource({
-    "sword, false, false",
-    "sword, true, true",
-    "stake, true, false",
-    "stake, false, true"
+    "true, true, sword, false, false",
+    "true, true, sword, true, true",
+    "true, true, stake, true, false",
+    "true, true, stake, false, true",
+    "true, true, '', true, false",
+    "false, true, sword, true, false",
+    "true, false, sword, true, false"
   })
-  @DisplayName("a hunter swaps only when it holds the wrong one of the two")
+  @DisplayName(
+      "an armed hunter that can wield its kit swaps only when it holds the wrong one of the two")
   void swapsOnlyWhenHoldingTheWrongOne(
-      final String held, final boolean finishing, final boolean swaps) {
+      final boolean armed,
+      final boolean wields,
+      final String held,
+      final boolean finishing,
+      final boolean swaps) {
     final HunterKit kit =
         new HunterKit(
             id("sword"), Optional.of(id("stake")), Optional.empty(), Optional.empty(), false, 1);
-    assertEquals(swaps, kit.swaps(id(held), finishing));
+    assertEquals(
+        swaps,
+        kit.swaps(
+            armed,
+            wields,
+            held == null || held.isEmpty() ? Optional.empty() : Optional.of(id(held)),
+            finishing));
   }
 
   @ParameterizedTest(name = "bolt {0}: ranged {0}")

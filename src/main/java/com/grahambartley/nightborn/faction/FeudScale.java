@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.faction;
 
 import com.grahambartley.nightborn.config.CombatSettings;
+import com.grahambartley.nightborn.gear.Staking;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
 import net.minecraft.entity.LivingEntity;
@@ -29,7 +30,7 @@ public final class FeudScale {
 
   public static float scale(
       final LivingEntity victim, final DamageSource source, final float amount) {
-    if (source.isIn(NightbornDamage.STAKES)) {
+    if (Staking.staked(source) || source.isOf(NightbornDamage.BITE)) {
       return amount;
     }
     return scaled(

@@ -21,13 +21,17 @@ public final class BodyRefits {
     ServerConfigService.onChange((server, config) -> refitAll(server));
   }
 
+  public static void refit(final ServerPlayerEntity player, final NightbornConfig config) {
+    RankBody.apply(player, config.skills());
+    if (Vampires.isVampire(player)) {
+      AgeBody.apply(player, config);
+    }
+  }
+
   static void refitAll(final MinecraftServer server) {
     final NightbornConfig config = ServerConfigService.current();
     for (final ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-      RankBody.apply(player, config.skills());
-      if (Vampires.isVampire(player)) {
-        AgeBody.apply(player, config);
-      }
+      refit(player, config);
     }
     for (final ServerWorld world : server.getWorlds()) {
       for (final Entity entity : world.iterateEntities()) {

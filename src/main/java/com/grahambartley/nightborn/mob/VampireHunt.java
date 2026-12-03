@@ -118,7 +118,15 @@ public final class VampireHunt {
     grudge.provoke(attacker);
   }
 
-  public boolean feeds(final VampireEntity vampire, final Entity target) {
+  public boolean attack(
+      final VampireEntity vampire, final Entity target, final BooleanSupplier strike) {
+    if (BatForm.isBat(vampire) || Downed.state(vampire) != null) {
+      return false;
+    }
+    return feeds(vampire, target) ? bite(vampire, target) : strike.getAsBoolean();
+  }
+
+  boolean feeds(final VampireEntity vampire, final Entity target) {
     return target instanceof LivingEntity victim
         && Prey.feeds(
             grudge.against(victim) || vampire.getAttacker() == victim,

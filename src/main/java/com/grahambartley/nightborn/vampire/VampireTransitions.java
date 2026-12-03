@@ -18,6 +18,7 @@ import com.grahambartley.nightborn.faction.FactionAttachment;
 import com.grahambartley.nightborn.faction.FactionPlayerList;
 import com.grahambartley.nightborn.feeding.FeedingSessions;
 import com.grahambartley.nightborn.feeding.TurningBite;
+import com.grahambartley.nightborn.fight.BodyRefits;
 import com.grahambartley.nightborn.house.HouseSuccession;
 import com.grahambartley.nightborn.hunt.Hunts;
 import com.grahambartley.nightborn.journal.Journal;
@@ -27,6 +28,7 @@ import com.grahambartley.nightborn.moment.Moment;
 import com.grahambartley.nightborn.moment.Moments;
 import com.grahambartley.nightborn.name.StageNames;
 import com.grahambartley.nightborn.nemesis.Nemeses;
+import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.sickness.OldBloodSicknessAttachment;
 import com.grahambartley.nightborn.sickness.OldBloodSicknessEffect;
 import com.grahambartley.nightborn.skill.SkillAttributes;
@@ -62,6 +64,7 @@ public final class VampireTransitions {
     player.resetStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_REST));
     SkillAttributes.apply(player);
     AccessoryGifts.apply(player);
+    BodyRefits.refit(player, ServerConfigService.current());
     player.sendMessage(Text.translatable("nightborn.turning.turned"), false);
     FactionPlayerList.refresh(player);
     StageNames.changed(player);
@@ -91,6 +94,7 @@ public final class VampireTransitions {
     HouseSuccession.noLongerVampire(player.server, player.getUuid());
     SkillAttributes.apply(player);
     AccessoryGifts.apply(player);
+    BodyRefits.refit(player, ServerConfigService.current());
     player.resetStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_REST));
     FactionPlayerList.refresh(player);
   }

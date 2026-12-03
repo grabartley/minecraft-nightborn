@@ -47,7 +47,6 @@ import com.grahambartley.nightborn.skill.SkillHolder;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.structure.HouseholdArrival;
 import com.grahambartley.nightborn.structure.HouseholdMember;
-import com.grahambartley.nightborn.vampire.BodyBases;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.weakened.Weakened;
 import com.grahambartley.nightborn.wild.Wanderers;
@@ -259,13 +258,9 @@ public class VampireEntity extends HostileEntity
 
   @Override
   public boolean tryAttack(final Entity target) {
-    if (Headless.on(this)) {
-      return super.tryAttack(target);
-    }
-    if (BatForm.isBat(this) || Downed.state(this) != null) {
-      return false;
-    }
-    return hunt.feeds(this, target) ? hunt.bite(this, target) : super.tryAttack(target);
+    return Headless.on(this)
+        ? super.tryAttack(target)
+        : hunt.attack(this, target, () -> super.tryAttack(target));
   }
 
   @Override
@@ -642,9 +637,7 @@ public class VampireEntity extends HostileEntity
           nbt.contains(WIDTH_KEY) ? nbt.getFloat(WIDTH_KEY) : 1.0F);
       dataTracker.set(BUST, BustNbt.read(nbt, rig()));
     }
-    if (!getWorld().isClient()) {
-      BodyBases.restore(this, () -> VampireStaging.refit(this, getRegistryManager(), stageId()));
-    }
+    VampireStaging.reload(this);
   }
 
   @Override

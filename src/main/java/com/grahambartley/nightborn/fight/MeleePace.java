@@ -18,14 +18,15 @@ public final class MeleePace {
 
   public static int cooldown(
       final boolean vampire,
+      final boolean emptyHand,
       final boolean guild,
       final double weaponSpeed,
       final int strikeTicks,
       final int baseTicks) {
-    if (vampire) {
+    if (vampire && emptyHand) {
       return strikeTicks;
     }
-    return guild ? ticks(weaponSpeed) : baseTicks;
+    return vampire || guild ? ticks(weaponSpeed) : baseTicks;
   }
 
   public static int ticks(final double strikesPerSecond) {
@@ -41,6 +42,7 @@ public final class MeleePace {
   public static int cooldown(final MobEntity mob, final int baseTicks) {
     return cooldown(
         Vampires.isVampire(mob),
+        mob.getMainHandStack().isEmpty(),
         mob instanceof GuildFighter,
         speed(CoreBoosts.FIST_SPEED, weaponModifiers(mob.getMainHandStack())),
         ServerConfigService.current().core().strikeTicks(),

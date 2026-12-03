@@ -79,10 +79,11 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       case DRAW -> hunter.equipStack(EquipmentSlot.MAINHAND, weapon(kit, finishing));
       case EMPTY -> hunter.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
       case KEEP -> {
-        if (hunter.armed()
-            && !held.isEmpty()
-            && wieldsKit(kit)
-            && kit.swaps(Registries.ITEM.getId(held.getItem()), finishing)) {
+        if (kit.swaps(
+            hunter.armed(),
+            wieldsKit(kit),
+            held.isEmpty() ? Optional.empty() : Optional.of(Registries.ITEM.getId(held.getItem())),
+            finishing)) {
           hunter.equipStack(EquipmentSlot.MAINHAND, weapon(kit, finishing));
         }
       }

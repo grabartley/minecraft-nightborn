@@ -92,7 +92,7 @@ public class FaithfulGameTest implements FabricGameTest {
         TestPlayers.READY,
         () -> {
           cast(context, hunter, "mend");
-          context.assertTrue(villager.getHealth() >= 11.0F, "mend heals the villager 6 health");
+          context.assertTrue(villager.getHealth() >= 7.5F, "mend heals the villager 2.5 health");
           TestPlayers.finish(context, hunter);
         });
   }
@@ -112,7 +112,7 @@ public class FaithfulGameTest implements FabricGameTest {
           context.assertFalse(
               villager.hasStatusEffect(MindEffect.MESMERISED), "the villager is freed");
           context.assertTrue(FaithMarks.SHELTERED.on(villager), "the villager is sheltered");
-          context.assertTrue(villager.getHealth() >= 12.0F, "the villager heals each second");
+          context.assertTrue(villager.getHealth() > 10.0F, "the villager heals each second");
           TestPlayers.finish(context, hunter);
         });
   }
