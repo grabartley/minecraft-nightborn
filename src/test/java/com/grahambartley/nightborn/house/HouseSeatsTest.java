@@ -4,8 +4,10 @@ import static com.grahambartley.nightborn.house.HouseFixtures.at;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.servant.job.Bearing;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.util.math.GlobalPos;
 import net.minecraft.world.World;
@@ -44,7 +46,11 @@ class HouseSeatsTest {
     final HouseSeats.Choice east = new HouseSeats.Choice(1, EAST, Bearing.EAST, 120, false);
     return Stream.of(
         Arguments.of(List.of(), Optional.empty(), here, List.of()),
-        Arguments.of(List.of(NORTH), Optional.of(NORTH), here, List.of()),
+        Arguments.of(
+            List.of(NORTH),
+            Optional.of(NORTH),
+            here,
+            List.of(new HouseSeats.Choice(0, NORTH, Bearing.NORTH, 300, true))),
         Arguments.of(List.of(NORTH, EAST), Optional.empty(), here, List.of(east, north)),
         Arguments.of(List.of(NORTH, EAST), Optional.of(NORTH), here, List.of(east, north)),
         Arguments.of(
@@ -127,16 +133,21 @@ class HouseSeatsTest {
 
   static Stream<Arguments> pages() {
     return Stream.of(
-        Arguments.of(0, 0, 16, 0, -1, -1),
-        Arguments.of(3, 0, 16, 3, 0, -1),
-        Arguments.of(16, 0, 16, 16, 0, -1),
-        Arguments.of(17, 0, 16, 15, 0, 1),
-        Arguments.of(17, 1, 16, 2, 15, -1),
-        Arguments.of(40, 0, 16, 15, 0, 1),
-        Arguments.of(40, 1, 16, 15, 15, 2),
-        Arguments.of(40, 2, 16, 10, 30, -1),
-        Arguments.of(40, 3, 16, 0, -1, -1),
-        Arguments.of(5, -1, 16, 0, -1, -1));
+        Arguments.of(0, 0, 8, 0, -1, -1),
+        Arguments.of(3, 0, 8, 3, 0, -1),
+        Arguments.of(7, 0, 8, 7, 0, -1),
+        Arguments.of(8, 0, 8, 7, 0, 1),
+        Arguments.of(8, 1, 8, 1, 7, -1),
+        Arguments.of(9, 1, 8, 2, 7, -1),
+        Arguments.of(14, 1, 8, 7, 7, -1),
+        Arguments.of(15, 1, 8, 7, 7, 2),
+        Arguments.of(15, 2, 8, 1, 14, -1),
+        Arguments.of(20, 0, 8, 7, 0, 1),
+        Arguments.of(20, 1, 8, 7, 7, 2),
+        Arguments.of(20, 2, 8, 6, 14, -1),
+        Arguments.of(20, 3, 8, 0, -1, -1),
+        Arguments.of(5, -1, 8, 0, -1, -1),
+        Arguments.of(40, 2, 16, 10, 30, -1));
   }
 
   @ParameterizedTest(name = "{0} structures, page {1} -> {3} shown, next {5}")
@@ -150,7 +161,7 @@ class HouseSeatsTest {
       final int firstIndex,
       final int next) {
     final List<HouseSeats.Choice> choices =
-        java.util.stream.IntStream.range(0, count)
+        IntStream.range(0, count)
             .mapToObj(i -> new HouseSeats.Choice(i, at(i, 64, 0), Bearing.EAST, i, false))
             .toList();
     final HouseSeats.Page result = HouseSeats.page(choices, page, room);
@@ -173,7 +184,7 @@ class HouseSeatsTest {
     final GlobalPos here = at(0, 64, 0);
     final List<GlobalPos> seats = eastward.stream().map(x -> at(x, 64, 0)).toList();
     final List<HouseSeats.Choice> choices = HouseSeats.choices(seats, Optional.empty(), here);
-    final List<Integer> walked = new java.util.ArrayList<>();
+    final List<Integer> walked = new ArrayList<>();
     Optional<Integer> page = Optional.of(0);
     while (page.isPresent()) {
       final HouseSeats.Page shown = HouseSeats.page(choices, page.get(), 8);
@@ -181,5 +192,26 @@ class HouseSeatsTest {
       page = shown.next();
     }
     assertEquals(eastward.stream().sorted().toList(), walked);
+  }
+
+  static Stream<Arguments> measures() {
+    final GlobalPos standing = at(50, 64, 50);
+    return Stream.of(
+        Arguments.of(List.of(NORTH, EAST), Optional.of(EAST), standing, EAST),
+        Arguments.of(List.of(NORTH, EAST), Optional.empty(), standing, NORTH),
+        Arguments.of(List.of(NETHER, EAST), Optional.of(NETHER), standing, standing),
+        Arguments.of(List.of(NORTH), Optional.of(EAST), standing, NORTH),
+        Arguments.of(List.of(), Optional.empty(), standing, standing));
+  }
+
+  @ParameterizedTest(name = "{index}: -> {3}")
+  @MethodSource("measures")
+  @DisplayName("distances count from where the member lives, so the list holds still as it walks")
+  void measuredFrom(
+      final List<GlobalPos> seats,
+      final Optional<GlobalPos> home,
+      final GlobalPos standing,
+      final GlobalPos from) {
+    assertEquals(from, HouseSeats.measuredFrom(seats, home, standing));
   }
 }

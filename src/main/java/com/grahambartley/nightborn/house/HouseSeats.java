@@ -23,15 +23,21 @@ public final class HouseSeats {
 
   public static List<Choice> choices(
       final List<GlobalPos> seats, final Optional<GlobalPos> home, final GlobalPos from) {
-    if (seats.size() < 2) {
-      return List.of();
-    }
-    final GlobalPos lived = home.filter(seats::contains).orElse(seats.getFirst());
+    final Optional<GlobalPos> lived =
+        home.filter(seats::contains).or(() -> seats.stream().findFirst());
     return IntStream.range(0, seats.size())
         .filter(index -> seats.get(index).dimension().equals(from.dimension()))
         .mapToObj(index -> choice(index, seats.get(index), lived, from))
         .sorted(Comparator.comparingInt(Choice::blocks))
         .toList();
+  }
+
+  public static GlobalPos measuredFrom(
+      final List<GlobalPos> seats, final Optional<GlobalPos> home, final GlobalPos standing) {
+    return home.filter(seats::contains)
+        .or(() -> seats.stream().findFirst())
+        .filter(lived -> lived.dimension().equals(standing.dimension()))
+        .orElse(standing);
   }
 
   public static Optional<GlobalPos> moveTo(final List<Choice> choices, final int index) {
@@ -46,12 +52,12 @@ public final class HouseSeats {
   }
 
   public static Page page(final List<Choice> choices, final int page, final int room) {
-    if (page < 0 || room < 2) {
+    final int perPage = room - 1;
+    if (page < 0 || perPage < 1) {
       return new Page(List.of(), Optional.empty());
     }
-    final int fits = choices.size() - page * (room - 1) <= room ? room : room - 1;
-    final int from = Math.min(choices.size(), page * (room - 1));
-    final int to = Math.min(choices.size(), from + fits);
+    final int from = Math.min(choices.size(), page * perPage);
+    final int to = Math.min(choices.size(), from + perPage);
     return new Page(
         choices.subList(from, to), to < choices.size() ? Optional.of(page + 1) : Optional.empty());
   }
@@ -61,12 +67,15 @@ public final class HouseSeats {
   }
 
   private static Choice choice(
-      final int index, final GlobalPos seat, final GlobalPos lived, final GlobalPos from) {
+      final int index,
+      final GlobalPos seat,
+      final Optional<GlobalPos> lived,
+      final GlobalPos from) {
     return new Choice(
         index,
         seat,
         Bearing.between(from.pos(), seat.pos()),
         Bearing.blocks(from.pos(), seat.pos()),
-        seat.equals(lived));
+        lived.filter(seat::equals).isPresent());
   }
 }

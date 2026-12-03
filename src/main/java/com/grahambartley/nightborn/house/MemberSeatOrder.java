@@ -128,9 +128,10 @@ public final class MemberSeatOrder implements WheelAction<VampireEntity> {
   }
 
   private static List<HouseSeats.Choice> choices(final House house, final VampireEntity member) {
+    final GlobalPos standing =
+        GlobalPos.create(member.getWorld().getRegistryKey(), member.getBlockPos());
+    final Optional<GlobalPos> home = house.homeOf(member.getUuid());
     return HouseSeats.choices(
-        house.seats(),
-        house.homeOf(member.getUuid()),
-        GlobalPos.create(member.getWorld().getRegistryKey(), member.getBlockPos()));
+        house.seats(), home, HouseSeats.measuredFrom(house.seats(), home, standing));
   }
 }

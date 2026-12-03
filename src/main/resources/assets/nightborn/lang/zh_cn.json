@@ -2896,7 +2896,7 @@
   "nightborn.house.ordered.feed": "%s 今夜外出觅食",
   "nightborn.house.ordered.bring_blood": "%s 每晚都会把血带回家",
   "nightborn.house.ordered.leave": "%s 离开了你的家族",
-  "nightborn.house.order.live_at": "住进%s的建筑（%s 格）",
+  "nightborn.house.order.live_at": "住到%s（%s 格）",
   "nightborn.house.order.live_elsewhere": "迁居别处",
   "nightborn.house.where": "%s 该住在哪里？",
   "nightborn.house.further": "更远处",
