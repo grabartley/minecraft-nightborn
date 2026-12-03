@@ -17,8 +17,10 @@ import com.grahambartley.nightborn.challenge.DeedKinds;
 import com.grahambartley.nightborn.challenge.Deeds;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.dismember.Regrowth;
+import com.grahambartley.nightborn.gore.Gore;
+import com.grahambartley.nightborn.gore.GoreEvents;
+import com.grahambartley.nightborn.gore.GoreRules;
 import com.grahambartley.nightborn.hunter.HunterAttributes;
-import com.grahambartley.nightborn.mind.MindTies;
 import com.grahambartley.nightborn.network.PlayerCue;
 import com.grahambartley.nightborn.network.PlayerCues;
 import com.grahambartley.nightborn.sickness.OldBloodSickness;
@@ -41,6 +43,7 @@ import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.random.Random;
 
@@ -48,6 +51,8 @@ final class Feeder {
 
   static final double RESIST_PUSH = 0.8;
   static final String TOO_LITTLE_BLOOD = "nightborn.turning_bite.too_little_blood";
+  static final String BROKE_FREE = "nightborn.feeding.broke_free";
+  static final String TORE_FREE = "nightborn.feeding.tore_free";
 
   private Feeder() {}
 
@@ -96,7 +101,7 @@ final class Feeder {
       world.playSound(
           null,
           vampire.getBlockPos(),
-          NightbornSounds.sip(sip.drains()),
+          NightbornSounds.DRINK,
           SoundCategory.PLAYERS,
           0.8F,
           NightbornSounds.variedPitch(world.getRandom()));
@@ -124,8 +129,9 @@ final class Feeder {
       }
       return Result.DRAINED;
     }
-    if (BiteQuarry.struggles(victim) && resists(vampire, victim, config, world.getRandom())) {
-      breakFree(vampire, victim);
+    if (VictimStruggles.struggles(victim, session.finisher())
+        && VictimStruggles.breaks(victim, world.getRandom().nextFloat())) {
+      breakFree(world, vampire, victim);
       return Result.RESISTED;
     }
     return Result.CONTINUE;
@@ -165,7 +171,7 @@ final class Feeder {
     world.playSound(
         null,
         vampire.getBlockPos(),
-        NightbornSounds.sip(true),
+        NightbornSounds.DRINK,
         SoundCategory.PLAYERS,
         0.8F,
         NightbornSounds.variedPitch(world.getRandom()));
@@ -196,7 +202,8 @@ final class Feeder {
       final int ticks =
           GiftScale.ticks(
               BiteResistance.weaknessSeconds(
-                      config.feeding().sipWeaknessSeconds(), biteResistance(victim))
+                      config.feeding().sipWeaknessSeconds(),
+                      HunterAttributes.value(victim, HunterAttributes.BITE_RESISTANCE))
                   * 20,
               GiftAttributes.value(victim, GiftAttributes.BITE_WEAKNESS_TIME));
       if (ticks > 0) {
@@ -283,32 +290,24 @@ final class Feeder {
     }
   }
 
-  private static boolean resists(
-      final LivingEntity vampire,
-      final LivingEntity victim,
-      final NightbornConfig config,
-      final Random random) {
-    return random.nextFloat()
-        < BiteResistance.breakFreeChance(
-                ResistChance.held(
-                    ResistChance.of(
-                        victim.getHealth(),
-                        victim.getMaxHealth(),
-                        config.feeding().resistChance(),
-                        victim.isSleeping() || MindTies.mesmerised(victim)),
-                    VampireAttributes.value(vampire, VampireAttributes.VICTIM_STRUGGLE)),
-                biteResistance(victim))
-            * (float) GiftAttributes.value(victim, GiftAttributes.BITE_ESCAPE);
-  }
-
-  private static double biteResistance(final LivingEntity victim) {
-    return victim.getAttributes().hasAttribute(HunterAttributes.BITE_RESISTANCE)
-        ? victim.getAttributeValue(HunterAttributes.BITE_RESISTANCE)
-        : 0.0;
-  }
-
-  private static void breakFree(final ServerPlayerEntity vampire, final LivingEntity victim) {
+  private static void breakFree(
+      final ServerWorld world, final ServerPlayerEntity vampire, final LivingEntity victim) {
     Deeds.record(victim, Deed.of(DeedKinds.BITE_BROKEN));
+    GoreEvents.spray(
+        victim,
+        Gore.BITE,
+        GoreRules.sprayYaw(victim.getX() - vampire.getX(), victim.getZ() - vampire.getZ()));
+    world.playSound(
+        null,
+        victim.getBlockPos(),
+        SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK,
+        victim.getSoundCategory(),
+        1.0F,
+        0.8F);
+    vampire.sendMessage(Text.translatable(BROKE_FREE, victim.getDisplayName()), true);
+    if (victim instanceof ServerPlayerEntity player) {
+      player.sendMessage(Text.translatable(TORE_FREE), true);
+    }
     vampire.takeKnockback(
         RESIST_PUSH, victim.getX() - vampire.getX(), victim.getZ() - vampire.getZ());
     vampire.velocityModified = true;

@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.mixin.client;
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.batform.BatFormRules;
 import com.grahambartley.nightborn.dismember.Crawling;
+import com.grahambartley.nightborn.feeding.BiteGrips;
 import com.grahambartley.nightborn.levitation.Levitation;
 import com.grahambartley.nightborn.levitation.LevitationRules;
 import com.grahambartley.nightborn.moment.Moments;
@@ -28,8 +29,9 @@ abstract class ClientPlayerEntityMixin {
               value = "INVOKE",
               target = "Lnet/minecraft/client/input/Input;tick(ZF)V",
               shift = At.Shift.AFTER))
-  private void nightborn$standStillInAMoment(final CallbackInfo info) {
-    if (Moments.playing((ClientPlayerEntity) (Object) this)) {
+  private void nightborn$standStillInAMomentOrABite(final CallbackInfo info) {
+    final ClientPlayerEntity self = (ClientPlayerEntity) (Object) this;
+    if (Moments.playing(self) || BiteGrips.heldBy(self).isPresent()) {
       input.movementForward = 0.0F;
       input.movementSideways = 0.0F;
       input.pressingForward = false;

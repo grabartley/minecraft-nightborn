@@ -20,6 +20,16 @@ class FeedingSessionTest {
     return FeedingSession.bite(UUID.randomUUID(), BloodQuality.ANIMAL, Optional.empty(), 100);
   }
 
+  @ParameterizedTest(name = "started at {0}, held again at {1}: started stays {0}")
+  @CsvSource({"100, 100", "100, 150", "0, 400"})
+  @DisplayName("a session remembers when it took hold, however long it is held")
+  void started(final long start, final long heldAgain) {
+    final FeedingSession session =
+        FeedingSession.bite(UUID.randomUUID(), BloodQuality.ANIMAL, Optional.empty(), start);
+    session.held(heldAgain);
+    assertEquals(start, session.started());
+  }
+
   @ParameterizedTest(name = "held at 100, now {0}: released {1}")
   @CsvSource({"100, false", "104, false", "108, false", "109, true", "200, true"})
   @DisplayName("letting go is noticed once the repeated use stops arriving")

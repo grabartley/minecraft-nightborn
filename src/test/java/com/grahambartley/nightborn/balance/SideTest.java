@@ -7,9 +7,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class SideTest {
 
-  @ParameterizedTest(name = "the other side of {0} is {1}")
-  @CsvSource({"VAMPIRES, HUNTERS", "HUNTERS, VAMPIRES"})
-  void other(final Side side, final Side other) {
+  @ParameterizedTest(name = "{0} faces {1} and reads {2}")
+  @CsvSource({"VAMPIRES, HUNTERS, vampires", "HUNTERS, VAMPIRES, hunters"})
+  void other(final Side side, final Side other, final String label) {
     assertEquals(other, side.other());
+    assertEquals(label, side.label());
   }
 }

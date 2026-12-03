@@ -406,15 +406,7 @@
   "entity.vampire.drink": {
     "subtitle": "subtitles.nightborn.entity.vampire.drink",
     "sounds": [
-      "nightborn:entity/vampire/drink1",
-      "nightborn:entity/vampire/drink2"
-    ]
-  },
-  "entity.vampire.drain": {
-    "subtitle": "subtitles.nightborn.entity.vampire.drain",
-    "sounds": [
-      "nightborn:entity/vampire/drain1",
-      "nightborn:entity/vampire/drain2"
+      "nightborn:entity/vampire/drink"
     ]
   },
   "entity.vampire.sizzle": {

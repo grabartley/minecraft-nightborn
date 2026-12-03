@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.client.wound;
 
+import com.grahambartley.nightborn.client.PlayerSkin;
 import com.grahambartley.nightborn.dismember.BodyPart;
 import com.grahambartley.nightborn.render.PlayerRigModel;
 import java.util.stream.Stream;
@@ -10,7 +11,6 @@ import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
-import net.minecraft.client.util.SkinTextures;
 import net.minecraft.client.util.math.MatrixStack;
 
 public final class PlayerLimbFeature
@@ -58,7 +58,7 @@ public final class PlayerLimbFeature
       final ModelPart limb,
       final int light,
       final int overlay) {
-    final boolean slim = player.getSkinTextures().model() == SkinTextures.Model.SLIM;
+    final boolean slim = PlayerSkin.slim(player);
     RigBodies.of(PlayerRigModel.geo(slim))
         .part(part)
         .flatMap(rig -> pass.bone(rig, part))

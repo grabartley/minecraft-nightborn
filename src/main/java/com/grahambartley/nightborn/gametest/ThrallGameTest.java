@@ -51,7 +51,7 @@ public class ThrallGameTest implements FabricGameTest {
         world.getServer(),
         ServerConfigService.current()
             .with(MindSettings.THRALL_CHANCE, 100)
-            .with(FeedingSettings.RESIST_CHANCE, 0));
+            .with(FeedingSettings.NPC_STRUGGLE_PRESSES, 0));
   }
 
   @AfterBatch(batchId = BATCH)
@@ -61,7 +61,9 @@ public class ThrallGameTest implements FabricGameTest {
         world.getServer(),
         ServerConfigService.current()
             .with(MindSettings.THRALL_CHANCE, MindSettings.THRALL_CHANCE.defaultValue())
-            .with(FeedingSettings.RESIST_CHANCE, FeedingSettings.RESIST_CHANCE.defaultValue()));
+            .with(
+                FeedingSettings.NPC_STRUGGLE_PRESSES,
+                FeedingSettings.NPC_STRUGGLE_PRESSES.defaultValue()));
   }
 
   private static VillagerEntity villager(final TestContext context, final BlockPos at) {

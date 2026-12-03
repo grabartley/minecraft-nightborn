@@ -2,8 +2,9 @@ package com.grahambartley.nightborn.balance;
 
 import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalInt;
 
-public record Roster(Kind kind, Optional<String> id) {
+public record Roster(Kind kind, Optional<String> id, boolean playerLike) {
 
   public enum Kind {
     VAMPIRE,
@@ -18,19 +19,35 @@ public record Roster(Kind kind, Optional<String> id) {
   }
 
   public static Roster of(final Kind kind) {
-    return new Roster(kind, Optional.empty());
+    return new Roster(kind, Optional.empty(), false);
   }
 
   public static Roster of(final Kind kind, final String id) {
-    return new Roster(kind, Optional.of(id));
+    return new Roster(kind, Optional.of(id), false);
+  }
+
+  public static Roster player(final Kind kind, final String id) {
+    return new Roster(kind, Optional.of(id), true);
   }
 
   public boolean vampire() {
     return kind.vampire();
   }
 
+  public OptionalInt tier() {
+    return Tier.of(id);
+  }
+
   public String label() {
-    return id.orElse(kind == Kind.VAMPIRE || kind == Kind.HUNTER ? "mixed" : kind.name())
-        .toLowerCase(Locale.ROOT);
+    final String label =
+        id.orElse(kind == Kind.VAMPIRE || kind == Kind.HUNTER ? "mixed" : kind.name())
+            .toLowerCase(Locale.ROOT);
+    return playerLike ? "player " + label : label;
+  }
+
+  public String key() {
+    final String label = label();
+    final String plain = label.substring(label.indexOf(':') + 1);
+    return playerLike ? "player-" + plain : plain;
   }
 }

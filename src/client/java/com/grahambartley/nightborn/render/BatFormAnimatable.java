@@ -9,6 +9,8 @@ import software.bernie.geckolib.animatable.GeoReplacedEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -17,6 +19,7 @@ public final class BatFormAnimatable implements GeoReplacedEntity {
   public static final BatFormAnimatable INSTANCE = new BatFormAnimatable();
 
   static final int BLEND_TICKS = 3;
+  static final RawAnimation LEAN = RawAnimation.begin().thenLoop(BatLean.CLIP);
 
   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -29,7 +32,7 @@ public final class BatFormAnimatable implements GeoReplacedEntity {
 
   @Override
   public void registerControllers(final AnimatableManager.ControllerRegistrar controllers) {
-    controllers.add(flight(this));
+    controllers.add(flight(this), lean(this));
   }
 
   static <T extends GeoAnimatable> AnimationController<T> flight(final T animatable) {
@@ -37,12 +40,29 @@ public final class BatFormAnimatable implements GeoReplacedEntity {
         animatable,
         "flight",
         BLEND_TICKS,
+        state -> {
+          final BatFormPose pose =
+              pose(state.getData(DataTickets.ENTITY), state.getLimbSwingAmount());
+          final AnimationController<T> controller = state.getController();
+          if (controller.getAnimationSpeed() != pose.clipSpeed()) {
+            controller.setAnimationSpeed(pose.clipSpeed());
+            controller.forceAnimationReset();
+          }
+          return state.setAndContinue(
+              BatFormClip.next(pose, BatFormClip.playing(controller.getCurrentRawAnimation()))
+                  .clip());
+        });
+  }
+
+  static <T extends GeoAnimatable> AnimationController<T> lean(final T animatable) {
+    return new AnimationController<>(
+        animatable,
+        "lean",
+        BLEND_TICKS,
         state ->
-            state.setAndContinue(
-                BatFormClip.next(
-                        pose(state.getData(DataTickets.ENTITY), state.getLimbSwingAmount()),
-                        BatFormClip.playing(state.getController().getCurrentRawAnimation()))
-                    .clip()));
+            BatHang.isHanging(state.getData(DataTickets.ENTITY))
+                ? PlayState.STOP
+                : state.setAndContinue(LEAN));
   }
 
   private static BatFormPose pose(final Entity entity, final float limbSwingAmount) {

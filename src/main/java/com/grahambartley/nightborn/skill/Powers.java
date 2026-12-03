@@ -239,6 +239,7 @@ public final class Powers {
         caster,
         PowerCooldownAttachment.get(caster).start(id, now, cooldownTicks(caster, id, power)));
     PowerCasts.apply(caster, id, power, aim, cast, showsClip);
+    PowerCastEvents.CAST.invoker().cast(caster, id);
     return verdict;
   }
 }

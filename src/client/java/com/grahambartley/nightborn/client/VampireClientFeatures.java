@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.client;
 
 import com.grahambartley.nightborn.blood.BloodItems;
 import com.grahambartley.nightborn.client.accessory.InsightReadout;
+import com.grahambartley.nightborn.client.anim.HeldKicks;
 import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.client.anim.RigClipWatch;
 import com.grahambartley.nightborn.client.gore.BloodFx;
@@ -47,9 +48,12 @@ public final class VampireClientFeatures {
             helper.register(new PlayerLimbFeature(players));
           }
         });
+    HeldGrips.register();
+    HeldKicks.register();
     HudRenderCallback.EVENT.register(VampireHud::render);
     HudRenderCallback.EVENT.register(InsightReadout::render);
     HudRenderCallback.EVENT.register(PowerBarHud::render);
+    HudRenderCallback.EVENT.register(StruggleHud::render);
     SkillKeys.register();
     PayloadKey.register(
         "key.nightborn.levitate", GLFW.GLFW_KEY_H, ToggleLevitationPayload.INSTANCE);
@@ -57,6 +61,7 @@ public final class VampireClientFeatures {
         "key.nightborn.turning_bite", GLFW.GLFW_KEY_J, ToggleTurningBitePayload.INSTANCE);
     TakeOffLimbKey.register();
     BatHangInput.register();
+    StruggleInput.register();
     BatHangView.register();
     CeremonyView.register();
     CeremonyFx.register();

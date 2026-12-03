@@ -1,6 +1,6 @@
-# NPC Fight Balance
+# Fight Balance
 
-The balance scenario fights vampire mobs against hunter mobs and reports who wins. Every balance pass reruns the same scenario, so results can be compared. It lives in its own source set, `src/balance`, and is never shipped in the mod jar.
+The balance scenario fights vampires against hunters and reports who wins and how. Every balance step reruns the same scenario, so results can be compared. It lives in its own source set, `src/balance`, and is never shipped in the mod jar.
 
 ## Running It
 
@@ -8,45 +8,104 @@ The balance scenario fights vampire mobs against hunter mobs and reports who win
 ./gradlew runBalance
 ```
 
-This starts a dedicated server on a fresh flat world in `build/balance`, fights every matchup at once in sprint mode, writes the results and stops. A full run of 20 rounds a matchup takes about half a minute.
+This starts a dedicated server on a fresh flat world in `build/balance`, fights every matchup in sprint mode, writes the results and stops. A full run of 10 rounds a matchup takes about a minute.
 
-- `-PbalanceRounds=200` sets the rounds per matchup. The default is 20.
-- `-PbalanceMatchups=adult-hunter-3,mixed-mixed-5` runs only those matchups.
+- `-PbalanceRounds=300` sets the rounds per matchup. The default is 20.
+- `-PbalanceMatchups=adult-hunter-3,player-adult-hunter-1` runs only those matchups.
+- `-PbalanceSkill=70` sets the player-like fighter's skill, from 0 to 100. The default is 70.
 
 It writes two files to `build/balance`:
 
-- `balance-report.md`: one row per matchup, then the win share of every kit, path, bloodline, temperament and power.
-- `balance-results.jsonl`: one line per round with the winner, the length, the hits and damage on each side, and the tags of everyone who fought.
+- `balance-report.md`: the Fight Balance Report, with a section for each scene, how each side fights, the tier grid, results by kit, path and bloodline, powers used, damage by source, the win share of every kit, path, bloodline, temperament and power, and the pass table.
+- `balance-results.jsonl`: one line per round with the winner, the length, the hits on each side, downs and stakes, the winner's health and every measure below, and the tags of everyone who fought.
 
-## The Arenas
+## Rounds
 
-- One walled and roofed stone arena per matchup, 21 by 21 blocks, all running at once, at midnight with mob spawning off.
-- Each team spawns at one end with the entity type, stage or rank and data a natural spawn gives it. Kits, paths, bloodlines, temperaments and powers are rolled as in the world. A vampire team shares a home, as a household does, so housemates join each other's fights.
-- Nothing scripts the targeting. Hunters attack on sight, and vampires fight as they would.
-- A round ends when one side has no one standing. A downed vampire is not standing. After 3 minutes the round is a draw. The arena is cleared and rebuilt and the next round starts.
-- A hit is melee when it is a direct mob attack or a bite. Everything else, such as powers, holy water and bolts, counts as other.
+- Each matchup gets its own arena, 64 blocks from the next. Mob spawning, weather and the daylight cycle are off.
+- Each team spawns at its end with the entity type, stage or rank and data a natural spawn gives it. Kits, paths, bloodlines, temperaments and powers are rolled as in the world. A vampire team shares a home, as a household does.
+- Nothing scripts the NPCs' targeting. Hunters attack on sight, and vampires fight as they would.
+- The hunters win when every vampire is dead, or when no vampire has stood for 10 seconds in a row. A downed vampire that rises fights on.
+- The vampires win when every hunter is dead.
+- After 3 minutes the round is a draw. The arena is cleared and rebuilt and the next round starts.
+- Each round records vampires downed, vampires staked, vampires that rose again, and the seconds from the first down to the first stake.
+- A hit is melee when it is a direct mob or player attack, or a bite. Everything else, such as powers, holy water and bolts, counts as other.
+
+## Scenes
+
+| Scene | Build | Rule |
+|---|---|---|
+| Open ground at night | A walled stone arena 21 by 21, roofed at 5 high | Midnight |
+| Prepared ground | The same arena, at night | Hunters spawn first and have the ground to themselves for 30 seconds. Vampires then spawn at the far end. The round clock starts when the vampires arrive |
+| A vampire's house | A roofed building 21 by 21 with four rooms, doorways two blocks wide, ceiling three blocks high and no light | Vampires spawn inside with the house as their home. Hunters spawn at the one outside door. Midnight |
+| Sunlight in reach | The open arena with no roof over the third nearest the hunters | Noon, clear weather. Vampires that stand in the open third burn as the game already burns them |
+
+Night scenes run first, then the server turns to noon for the sunlight scene.
 
 ## Matchups
 
-| Vampires | Hunters | Team sizes |
-|---|---|---|
-| Fledgling | Initiate | 1 v 1, 3 v 3, 5 v 5 |
-| Adult | Hunter | 1 v 1, 3 v 3, 5 v 5 |
-| Elder | Veteran rank | 1 v 1, 3 v 3, 5 v 5 |
-| Ancient | Master | 1 v 1, 3 v 3, 5 v 5 |
-| Vampire lord | Veteran hunter | 1 v 1 |
-| Vampire lord | Guild Master | 1 v 1 |
-| Mixed stages | Mixed ranks, in natural spawn proportions | 5 v 5 |
+| Vampires | Hunters | Team sizes | Scenes |
+|---|---|---|---|
+| Each stage | The rank of the same tier: fledgling and Initiate, adult and Hunter, elder and Veteran, ancient and Master | 1, 3, 5 | Open ground |
+| Each stage | The rank of the same tier | 1, 3 | Prepared ground, a vampire's house, sunlight in reach |
+| Fledgling against Hunter and Master, adult against Initiate and Veteran, elder against Hunter and Master, ancient against Veteran and Initiate | | 1 | Open ground |
+| A player-like vampire of each stage | The rank of the same tier | 1 | Open ground |
+| Each stage | A player-like hunter of the same tier | 1 | Open ground |
+| Vampire lord | Veteran hunter, Guild Master | 1 | Open ground |
+| Mixed stages | Mixed ranks, in natural spawn proportions | 5 | Open ground |
+
+## How Each Side Fights
+
+Every fighter is sampled every tick.
+
+| Measure | How |
+|---|---|
+| Health at spawn | `getMaxHealth()` when the fighter spawns |
+| Damage healed back | Health gained while standing, as a share of damage taken. A downed vampire's rise is not healing |
+| Hunter damage inside a window | Damage a hunter deals with a direct blow while `Holds.still(victim)` is true just before the blow lands, as a share of all hunter damage |
+| Time weakened | Ticks a standing vampire has `Weakened.sources(v).level(false)` above 0, and separately at 50 or more, as a share of its standing ticks |
+| Time in reach | Ticks a standing fighter is within 3 blocks of its target |
+| Attackers on one target | Fighters with a target divided by distinct targets, for teams of 3 and 5 |
+| Leaves and returns | Times a vampire goes from within 3 blocks of its target to beyond 8 and back within 3 |
+| Powers used | Successful casts of each power, a fighter a minute. The mod calls `PowerCastEvents.CAST` from `skill/Powers.cast` and the scenario listens to it |
+| Winner's health left | Average health share of the winning side's standing fighters when the round ends |
+| Damage by source | Damage each side took, summed by damage type id |
+
+## The Player-Like Fighter
+
+A player-like fighter is a real player body, so a player's own rules apply to it: attack cooldown, hunger and blood, armour, the skill tree, held items and the power bar.
+
+- It is a Fabric `FakePlayer` that can be hurt and is ticked like a connected player. It joins the server's player list, so every per-player tick in the mod runs for it in the same order as for a real player.
+- It is made a vampire of a stage or a sworn hunter of a rank with the operator commands (`/nightborn player @s turn`, `stage`, `swear`, `rank` and `skills ... points`).
+- A hunter gets the server's `hunterRankPoints`, `veteranRankPoints` or `masterRankPoints` for its rank. The game has no fixed points for a vampire stage yet, so the ruler gives a fledgling, adult, elder and ancient 6, 16, 30 and 48, the values step 9 ([#528](https://github.com/grabartley/minecraft-nightborn/issues/528)) sets for stage data. It spends them on the core first, then on two bloodlines or two paths picked at random, cheapest first.
+- A hunter holds a melee weapon from the hunter kits, picked by kit weight. The kits have no weapon per rank, and the script only fights in melee, so ranged kits are left out. It carries 4 spares and draws one when its weapon breaks.
+- One script drives both sides: walk at the nearest foe, attack whenever the attack cooldown is full and the foe is in reach, and use each power on the bar when it is ready and its own check allows.
+- `skill` is the share of its ready attacks and powers it uses on time. The rest it uses half a second late.
+- A game test, `BalancePlayerGameTest`, builds a real server player and the player-like fighter the same way, then checks that their max health, attack damage, attack interval and blow against an NPC of the other side are equal, and that the fighter loses health to a mob blow. It proves the fighter's body follows a player's rules. It does not check the tier points or skill spend, which both share.
 
 ## Pass Rule
 
-A matchup passes when all of these hold:
+A row passes inside its band. Every row is reported, pass or fail. "Same-tier duel" means an NPC 1 against 1 of the same tier on open ground.
 
-- Each side wins between 45% and 55% of the decided rounds.
-- Fewer than 10% of rounds are draws.
-- Both sides land melee hits, and melee is at least 30% of each side's damage.
-- The average round lasts at least 20 seconds for 1 v 1, 30 for 3 v 3 and 40 for 5 v 5.
+| Measure | Band |
+|---|---|
+| Same-tier duel, average seconds | 30 to 60 |
+| Lone duel, open ground at night, vampire share | 55% to 65% |
+| Same-tier duel share across the four tiers | all within 10 points of each other |
+| Three against three, open ground at night | 45% to 55% |
+| Five against five, open ground at night | 35% to 45% |
+| Prepared ground, duel | 30% to 40% |
+| A vampire's house, duel | 60% to 70% |
+| Sunlight in reach, duel | 25% to 35% |
+| One tier above | wins 70% to 85% |
+| Two tiers above | wins 95% or more |
+| Winner's health left after a same-tier duel | under 45% |
+| Any kit or pair of paths in a same-tier duel | within 10 points of that matchup's overall share |
+| Hunter damage inside a window | 40% or more |
+| Vampire damage healed back | 20% to 30% |
+| Vampire weakened at all, and weakened by 50 or more | under 45%, and under 25% |
+| Powers used in a duel | 3 or more for each side |
+| Player-like fighter against an NPC of its tier | 40% to 60%, in 30 to 60 seconds |
+| Vampire health at spawn against hunter health | 2 to 3 times |
+| Vampire leaves and returns in a duel | 2 or more |
 
-A kit, path, bloodline, temperament or power passes when it wins no more than 60% of the decided rounds it appears in. It needs at least 10 rounds to be judged.
-
-At 20 rounds a perfectly even matchup lands inside 45% to 55% only about half the time, so judge a balance pass on a few hundred rounds a matchup.
+A split by kit, path or bloodline with fewer than 30 rounds is shown but marked as too few to judge. Judge a balance step on 300 rounds a matchup.
