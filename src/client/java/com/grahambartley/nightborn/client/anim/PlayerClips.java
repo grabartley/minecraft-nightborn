@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.client.anim;
 
+import com.grahambartley.nightborn.client.feeding.DrainHissFx;
 import com.grahambartley.nightborn.client.vomit.VomitFx;
 import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.gear.GearTags;
@@ -232,8 +233,14 @@ public final class PlayerClips {
         state(player).vomit(player.age);
         VomitFx.started(player);
       }
-      case DRAIN -> state(player).drain(player.age);
-      case FINISHER -> state(player).finisher(player.age);
+      case DRAIN -> {
+        state(player).drain(player.age);
+        DrainHissFx.hiss(player);
+      }
+      case FINISHER -> {
+        state(player).finisher(player.age);
+        DrainHissFx.hiss(player);
+      }
       default -> cue.gesture().ifPresent(pose -> state(player).gesture(pose, player.age));
     }
   }

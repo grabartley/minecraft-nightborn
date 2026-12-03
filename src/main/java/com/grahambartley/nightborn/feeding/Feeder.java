@@ -96,7 +96,7 @@ final class Feeder {
       world.playSound(
           null,
           vampire.getBlockPos(),
-          NightbornSounds.sip(sip.drains()),
+          NightbornSounds.DRINK,
           SoundCategory.PLAYERS,
           0.8F,
           NightbornSounds.variedPitch(world.getRandom()));
@@ -165,7 +165,7 @@ final class Feeder {
     world.playSound(
         null,
         vampire.getBlockPos(),
-        NightbornSounds.sip(true),
+        NightbornSounds.DRINK,
         SoundCategory.PLAYERS,
         0.8F,
         NightbornSounds.variedPitch(world.getRandom()));
