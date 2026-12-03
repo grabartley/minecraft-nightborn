@@ -65,6 +65,11 @@ public final class HouseholdTie {
     stand(next, at.toImmutable());
   }
 
+  public void moveHome() {
+    stance = null;
+    post = null;
+  }
+
   public void sendOut(final long night, final boolean providing) {
     stand(null, null);
     provider = providing;

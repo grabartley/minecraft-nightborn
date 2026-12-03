@@ -66,10 +66,9 @@ public final class HouseFounding {
     switch (verdict) {
       case FOUND -> houses.put(House.founded(self, coffin));
       case CLAIM ->
-          houses.put(
-              home.map(
-                      led.orElseGet(() -> House.founded(self, coffin)).anchoredAt(coffin)::withSeat)
-                  .orElseThrow());
+          home.ifPresent(
+              structure ->
+                  houses.put(led.orElseGet(() -> House.founded(self, coffin)).withSeat(structure)));
       case NONE, LIVED_IN, CLAIMED -> {}
     }
     if (HouseRules.founds(verdict, led.isPresent())) {

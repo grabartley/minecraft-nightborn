@@ -31,6 +31,10 @@ public final class HouseSeats {
         .toList();
   }
 
+  public static boolean offersMove(final List<Choice> choices) {
+    return choices.stream().anyMatch(choice -> !choice.current());
+  }
+
   private static Choice choice(
       final int index, final GlobalPos seat, final GlobalPos lived, final GlobalPos from) {
     final double dx = seat.pos().getX() - from.pos().getX();

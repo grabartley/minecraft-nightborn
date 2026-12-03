@@ -12,6 +12,7 @@ import com.grahambartley.nightborn.house.House;
 import com.grahambartley.nightborn.house.HouseFounding;
 import com.grahambartley.nightborn.house.HouseRules;
 import com.grahambartley.nightborn.house.Houses;
+import com.grahambartley.nightborn.house.MemberLife;
 import com.grahambartley.nightborn.house.MemberOrder;
 import com.grahambartley.nightborn.house.MemberOrders;
 import com.grahambartley.nightborn.house.MemberSeatOrder;
@@ -221,8 +222,10 @@ public final class HouseGameTest implements FabricGameTest {
               houses.ledBy(lord.getUuid()).flatMap(house -> house.homeOf(guest.getUuid())),
               Optional.of(near),
               "a new member lives in the nearest structure");
+          MemberLife.sendOut(guest, true);
           context.assertTrue(
               WheelUse.pick(lord, guest, MemberSeatOrder.ID, 1), "the lord sends it away");
+          context.assertTrue(guest.householdTie().provider(), "it still brings blood home");
           context.assertEquals(
               houses.ledBy(lord.getUuid()).flatMap(house -> house.homeOf(guest.getUuid())),
               Optional.of(far),

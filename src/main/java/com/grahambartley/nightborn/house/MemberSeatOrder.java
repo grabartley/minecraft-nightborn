@@ -27,7 +27,9 @@ public final class MemberSeatOrder implements WheelAction<VampireEntity> {
 
   @Override
   public boolean allows(final ServerPlayerEntity player, final VampireEntity member) {
-    return led(player, member).filter(house -> house.seats().size() > 1).isPresent();
+    return led(player, member)
+        .filter(house -> HouseSeats.offersMove(choices(house, member)))
+        .isPresent();
   }
 
   @Override
@@ -63,7 +65,7 @@ public final class MemberSeatOrder implements WheelAction<VampireEntity> {
     }
     final House moved = house.get().housedAt(member.getUuid(), choice.get().seat());
     Houses.get(world.getServer()).put(moved);
-    member.householdTie().join(moved.lord());
+    member.householdTie().moveHome();
     member.homeLife().release(world, member);
     MemberLife.settle(world, member, moved);
     member.getNavigation().stop();

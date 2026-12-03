@@ -73,4 +73,21 @@ class HouseSeatsTest {
       final List<HouseSeats.Choice> choices) {
     assertEquals(choices, HouseSeats.choices(seats, home, from));
   }
+
+  @ParameterizedTest(name = "{index}: -> {1}")
+  @MethodSource("offers")
+  @DisplayName("the wheel offers a move only when another structure is in reach of the member")
+  void offersMove(final List<HouseSeats.Choice> choices, final boolean offered) {
+    assertEquals(offered, HouseSeats.offersMove(choices));
+  }
+
+  static Stream<Arguments> offers() {
+    final HouseSeats.Choice lived = new HouseSeats.Choice(0, NORTH, Bearing.NORTH, 300, true);
+    final HouseSeats.Choice other = new HouseSeats.Choice(1, EAST, Bearing.EAST, 120, false);
+    return Stream.of(
+        Arguments.of(List.of(), false),
+        Arguments.of(List.of(lived), false),
+        Arguments.of(List.of(other), true),
+        Arguments.of(List.of(lived, other), true));
+  }
 }
