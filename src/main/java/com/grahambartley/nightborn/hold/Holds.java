@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.hold;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.batform.BatFormLimits;
+import com.grahambartley.nightborn.feeding.BiteGrips;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerReach;
 import com.grahambartley.nightborn.vampire.Modifiers;
@@ -11,10 +12,11 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
@@ -26,6 +28,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.TypedActionResult;
 
 public final class Holds {
 
@@ -47,6 +50,14 @@ public final class Holds {
   public static void register() {
     AttackEntityCallback.EVENT.register(
         BatFormLimits.BEFORE_OTHERS,
+        (player, world, hand, entity, hit) ->
+            stopsAttacks(player) ? ActionResult.FAIL : ActionResult.PASS);
+    UseItemCallback.EVENT.register(
+        (player, world, hand) ->
+            stopsAttacks(player)
+                ? TypedActionResult.fail(player.getStackInHand(hand))
+                : TypedActionResult.pass(player.getStackInHand(hand)));
+    UseEntityCallback.EVENT.register(
         (player, world, hand, entity, hit) ->
             stopsAttacks(player) ? ActionResult.FAIL : ActionResult.PASS);
     ServerLivingEntityEvents.ALLOW_DAMAGE.register(
@@ -77,11 +88,15 @@ public final class Holds {
   }
 
   public static boolean stopsAttacks(final Entity entity) {
-    return held(entity).map(HoldKind::stopsAttacks).orElse(false);
+    return HoldRules.stopsAttacks(held(entity), bitten(entity));
   }
 
   public static boolean stopsPower(final Entity entity, final boolean moves) {
-    return held(entity).map(kind -> kind.stopsPower(moves)).orElse(false);
+    return HoldRules.stopsPower(held(entity), bitten(entity), moves);
+  }
+
+  private static boolean bitten(final Entity entity) {
+    return BiteGrips.of(entity).isPresent();
   }
 
   public static boolean opened(final Entity entity) {
@@ -165,12 +180,6 @@ public final class Holds {
     entity.velocityModified = true;
     if (entity instanceof MobEntity mob) {
       mob.getNavigation().stop();
-      if (stopsAttacks(mob)) {
-        mob.goalSelector.getGoals().stream()
-            .filter(PrioritizedGoal::isRunning)
-            .forEach(PrioritizedGoal::stop);
-        mob.setAttacking(false);
-      }
     }
   }
 

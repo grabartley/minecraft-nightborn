@@ -18,6 +18,7 @@ import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.downed.DownedTargeting;
 import com.grahambartley.nightborn.faith.Kindling;
 import com.grahambartley.nightborn.gear.StakedFall;
+import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.hunt.Hunts;
 import com.grahambartley.nightborn.levitation.Levitation;
 import com.grahambartley.nightborn.levitation.LevitationMotion;
@@ -91,6 +92,15 @@ abstract class LivingEntityMixin {
     if (self instanceof ServerPlayerEntity player) {
       Hunts.tick(player);
       Ranking.tick(player);
+    }
+  }
+
+  @Inject(method = "stopUsingItem", at = @At("HEAD"), cancellable = true)
+  private void nightborn$noReleaseWhileHeldFromFighting(final CallbackInfo ci) {
+    final LivingEntity self = (LivingEntity) (Object) this;
+    if (Holds.stopsAttacks(self)) {
+      self.clearActiveItem();
+      ci.cancel();
     }
   }
 

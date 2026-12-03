@@ -63,4 +63,35 @@ class HoldRulesTest {
   void opening(final HoldKind kind, final boolean opening, final boolean opens) {
     assertEquals(opens, HoldRules.start(kind, 0L, 20, 60, opening).opening());
   }
+
+  @ParameterizedTest(name = "hold {0}, bitten {1}: stops attacks {2}")
+  @CsvSource({
+    ", false, false",
+    ", true, true",
+    "PIN, false, false",
+    "PIN, true, true",
+    "STAGGER, false, true",
+    "STAGGER, true, true"
+  })
+  @DisplayName("a victim held in a bite cannot attack, as a staggered one cannot")
+  void stopsAttacks(final HoldKind kind, final boolean bitten, final boolean stops) {
+    assertEquals(stops, HoldRules.stopsAttacks(Optional.ofNullable(kind), bitten));
+  }
+
+  @ParameterizedTest(name = "hold {0}, bitten {1}, power moves {2}: stopped {3}")
+  @CsvSource({
+    ", false, false, false",
+    ", false, true, false",
+    ", true, false, true",
+    ", true, true, true",
+    "PIN, false, false, false",
+    "PIN, false, true, true",
+    "PIN, true, false, true",
+    "STAGGER, false, false, true"
+  })
+  @DisplayName("a victim held in a bite can cast no power, whatever the power")
+  void stopsPower(
+      final HoldKind kind, final boolean bitten, final boolean moves, final boolean stopped) {
+    assertEquals(stopped, HoldRules.stopsPower(Optional.ofNullable(kind), bitten, moves));
+  }
 }

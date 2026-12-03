@@ -8,6 +8,7 @@ import com.grahambartley.nightborn.config.FeedingSettings;
 import com.grahambartley.nightborn.feeding.BiteGrip;
 import com.grahambartley.nightborn.feeding.BiteGrips;
 import com.grahambartley.nightborn.feeding.FeedingSessions;
+import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.VisibleStateAttachment;
 import com.grahambartley.nightborn.village.VillageRecord;
@@ -211,6 +212,38 @@ public class FeedingGameTest implements FabricGameTest {
               held.hasStatusEffect(StatusEffects.SLOWNESS), "the hold is gone after the bite");
           context.assertTrue(
               BiteGrips.of(held).isEmpty(), "the grip is cleared once the vampire lets go");
+          TestPlayers.finish(context, vampire);
+        });
+  }
+
+  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 60)
+  public void aHeldVictimCannotStrikeBackUntilFree(final TestContext context) {
+    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(2, 2, 4));
+    BloodAttachment.set(vampire, 10);
+    final VillagerEntity victim =
+        still(context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 2, 4)));
+    context.runAtEveryTick(
+        () -> {
+          if (context.getTick() >= 5 && context.getTick() <= 12) {
+            hold(context, vampire, victim);
+          }
+        });
+    context.runAtTick(
+        12,
+        () -> {
+          context.assertTrue(Holds.stopsAttacks(victim), "a held victim cannot fight");
+          context.assertFalse(
+              vampire.damage(victim.getDamageSources().mobAttack(victim), 2.0F),
+              "a held victim's blow does not land");
+          FeedingSessions.end(vampire);
+        });
+    context.runAtTick(
+        40,
+        () -> {
+          context.assertFalse(Holds.stopsAttacks(victim), "a freed victim can fight again");
+          context.assertTrue(
+              vampire.damage(victim.getDamageSources().mobAttack(victim), 2.0F),
+              "a freed victim's blow lands");
           TestPlayers.finish(context, vampire);
         });
   }
