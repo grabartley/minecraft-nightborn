@@ -2983,7 +2983,7 @@
   "nightborn.journal.hunter.holy_water.1": "用一粒银粒酿一瓶水，或付给牧师一颗绿宝石请他祝圣一瓶。它可以做成喝的、投掷的，或落地后滞留的。除了吸血鬼，它什么也伤不了，喝上一口还能治好咬伤带来的病。",
   "nightborn.journal.hunter.holy_water.2": "圣水或大蒜可以在工作台上抹到任何武器或箭矢上。在武器上，它能撑过若干次对吸血鬼的击打，或撑一段时间，以先尽者为准。在弩箭或箭上，它一直留到射出为止。",
   "nightborn.journal.hunter.garlic": "大蒜",
-  "nightborn.journal.hunter.garlic.1": "大蒜野生于平原和村庄周围，也可以栽种。生吃能稍稍充饥。把它编成蒜串，挂在吸血鬼出没的地方。或把大蒜炸弹装进弩里：每一枚炸成一团烟云，削弱其中的每一个吸血鬼。",
+  "nightborn.journal.hunter.garlic.1": "大蒜野生于平原和村庄周围，也可以栽种。生吃能稍稍充饥。把它编成蒜串，挂在吸血鬼出没的地方。或用手投掷大蒜炸弹，或把它装进弩里射得更远：每一枚炸成一团烟云，削弱其中的每一个吸血鬼。",
   "nightborn.journal.vampire.name": "吸血鬼日志",
   "nightborn.journal.vampire.landing": "我在醒来已非旧我的那一夜开始写这本簿子，写下来的年月比你的家族有姓氏还长。如今它归你了。书页随你明白自己成了什么而逐一展开。$(br2)弄丢了，古血之池会把它还给你。它还过我不止一回。",
   "nightborn.journal.vampire.category.change": "转变",

@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.ammo.AmmoItems;
 import com.grahambartley.nightborn.ammo.BoltEntity;
+import com.grahambartley.nightborn.ammo.GarlicBombEntity;
 import com.grahambartley.nightborn.ammo.GarlicFumesEffect;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.holy.HolyWater;
@@ -129,6 +130,26 @@ public class HunterAmmoGameTest implements FabricGameTest {
           context.assertTrue(
               Weakened.sources(vampire).sources().containsKey(GarlicFumesEffect.WEAKENED_SOURCE),
               "the fumes weakened the vampire");
+          TestPlayers.finish(context, hunter);
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = FIRE_AT + 5)
+  public void aGarlicBombIsThrownByHandAndUsedUp(final TestContext context) {
+    final ServerPlayerEntity hunter = TestPlayers.human(context, HUNTER);
+    context.runAtTick(
+        FIRE_AT,
+        () -> {
+          hunter.setStackInHand(Hand.MAIN_HAND, new ItemStack(AmmoItems.GARLIC_BOMB, 2));
+          hunter.getMainHandStack().use(context.getWorld(), hunter, Hand.MAIN_HAND);
+          context.assertFalse(
+              context
+                  .getWorld()
+                  .getEntitiesByClass(
+                      GarlicBombEntity.class, context.getTestBox().expand(4), bomb -> true)
+                  .isEmpty(),
+              "the bomb left the hand");
+          context.assertTrue(hunter.getMainHandStack().getCount() == 1, "one bomb is used up");
           TestPlayers.finish(context, hunter);
         });
   }

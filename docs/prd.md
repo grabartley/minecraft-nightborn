@@ -544,7 +544,7 @@ The hunter tree has a core that every hunter shares, and four paths, of which a 
 | GEAR-2 | Silver ore generates underground, with a deepslate form, rarer than iron and needing an iron pickaxe. It drops raw silver, which smelts to silver ingots |
 | GEAR-3 | Silver gives a sword, an axe and a stake tip. Silver wears faster than iron and hits as hard. A silver-tipped stake counts as both a stake and silver, but takes no silver damage (WEAK-6) |
 | GEAR-4 | A crossbow can fire stake bolts, silver bolts, holy water bolts and garlic bombs |
-| GEAR-5 | A garlic bomb bursts into a cloud that weakens vampires inside it for a short time |
+| GEAR-5 | A garlic bomb is thrown by hand as a splash potion is, or fired further from a crossbow (GEAR-4). It bursts into a cloud that weakens vampires inside it for a short time |
 | GEAR-6 | Holy water is brewed from a water bottle and a silver nugget, or a cleric villager blesses a water bottle for an emerald as a trade. It comes as a drink, a splash and a lingering potion, made from the drink with gunpowder and dragon's breath as vanilla potions are. Holy water cannot tip arrows as a potion does: the holy water bolt is its ammo, and arrows carry it only as a coating (GEAR-9). A cleric also mends a human's lost limb for a golden apple (GORE-16) |
 | GEAR-7 | A Crucifix is crafted from gold or silver and held in either hand |
 | GEAR-8 | Garlic grows wild in plains and around villages, can be farmed, and is crafted into Garlic Strings. A human can eat it raw for a little hunger; a vampire who eats it pays dearly (FEED-3) |
