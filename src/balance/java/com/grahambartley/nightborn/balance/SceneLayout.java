@@ -31,12 +31,7 @@ public final class SceneLayout {
   static final int OUTSIDE_DOOR_Z = -WALL - 3;
   static final Home HOUSE_HOME = new Home(-5, 1, 5);
   static final List<Spot> HOUSE_ROOMS =
-      List.of(
-          new Spot(-6.5, 7.5),
-          new Spot(6.5, 7.5),
-          new Spot(-3.5, 7.5),
-          new Spot(3.5, 7.5),
-          new Spot(-6.5, 4.5));
+      List.of(new Spot(-6.5, 7.5), new Spot(6.5, 7.5), new Spot(-6.5, 4.5));
 
   private SceneLayout() {}
 

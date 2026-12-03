@@ -7,7 +7,7 @@ public final class RoundRule {
   public static final int TIME_LIMIT_TICKS = 20 * 180;
   public static final int FALLEN_LIMIT_TICKS = 20 * 10;
 
-  public record Count(int vampiresAlive, int vampiresStanding, int huntersAlive) {}
+  public record Count(int vampiresAlive, int huntersAlive) {}
 
   public enum Verdict {
     ONGOING,

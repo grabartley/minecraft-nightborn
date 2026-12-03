@@ -116,9 +116,7 @@ final class Arena {
     fallenTicks = RoundRule.fallenTicks(fallenTicks, vampiresStanding);
     final RoundRule.Verdict verdict =
         RoundRule.judge(
-            new RoundRule.Count(alive(Side.VAMPIRES), vampiresStanding, alive(Side.HUNTERS)),
-            fallenTicks,
-            ticks);
+            new RoundRule.Count(alive(Side.VAMPIRES), alive(Side.HUNTERS)), fallenTicks, ticks);
     if (verdict.over()) {
       finish(verdict);
     }

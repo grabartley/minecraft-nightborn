@@ -106,8 +106,22 @@ public class BalancePlayerGameTest implements FabricGameTest {
     context.assertTrue(
         Math.abs(realDamage - standDamage) < SAME,
         "attack damage " + realDamage + " against " + standDamage);
+    final float realBlow = blow(real, target);
+    final float standBlow = blow(stand, target);
+    context.assertTrue(realBlow > 0.0F, "the real player's blow lands: " + realBlow);
+    context.assertTrue(
+        Math.abs(realBlow - standBlow) < SAME, "blow " + realBlow + " against " + standBlow);
     final float standHurt = hurt(target, stand);
     context.assertTrue(standHurt > 0.0F, "the stand-in takes a mob blow: " + standHurt);
+  }
+
+  private static float blow(final ServerPlayerEntity attacker, final MobEntity target) {
+    target.setHealth(target.getMaxHealth());
+    target.timeUntilRegen = 0;
+    target.hurtTime = 0;
+    attacker.setPosition(target.getX() - 1.0, target.getY(), target.getZ());
+    attacker.attack(target);
+    return target.getMaxHealth() - target.getHealth();
   }
 
   private static float hurt(final MobEntity attacker, final ServerPlayerEntity victim) {
