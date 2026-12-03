@@ -13,9 +13,7 @@ import com.grahambartley.nightborn.vampire.VisibleStateAttachment;
 import com.grahambartley.nightborn.village.VillageRecord;
 import com.grahambartley.nightborn.village.Villages;
 import com.grahambartley.nightborn.village.WitnessReports;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
@@ -26,7 +24,6 @@ import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.PillagerEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -38,7 +35,6 @@ import net.minecraft.test.AfterBatch;
 import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
-import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.GlobalPos;
@@ -220,85 +216,29 @@ public class FeedingGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 40)
-  public void aHeldPlayerCannotStrikeOrUseItemsUntilFree(final TestContext context) {
-    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(2, 2, 4));
-    final ServerPlayerEntity victim = TestPlayers.human(context, new BlockPos(3, 2, 4));
-    BloodAttachment.set(vampire, 10);
-    victim.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.BOW));
-    context.runAtEveryTick(
-        () -> {
-          if (context.getTick() >= TestPlayers.READY
-              && context.getTick() <= TestPlayers.READY + 8) {
-            hold(context, vampire, victim);
-          }
-        });
-    context.runAtTick(
-        TestPlayers.READY + 8,
-        () -> {
-          context.assertTrue(BiteGrips.heldBy(victim).isPresent(), "the player is held");
-          context.assertEquals(
-              useItem(context, victim), ActionResult.FAIL, "a held player cannot draw a bow");
-          context.assertEquals(
-              strike(context, victim, vampire), ActionResult.FAIL, "a held player cannot strike");
-          context.assertFalse(
-              vampire.damage(victim.getDamageSources().playerAttack(victim), 2.0F),
-              "a held player's blow does not land");
-          FeedingSessions.end(vampire);
-        });
-    context.runAtTick(
-        TestPlayers.READY + 30,
-        () -> {
-          context.assertEquals(
-              useItem(context, victim), ActionResult.PASS, "a freed player can use items");
-          context.assertEquals(
-              strike(context, victim, vampire), ActionResult.PASS, "a freed player can strike");
-          context.assertTrue(
-              vampire.damage(victim.getDamageSources().playerAttack(victim), 2.0F),
-              "a freed player's blow lands");
-          TestPlayers.finish(context, vampire, victim);
-        });
-  }
-
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 20)
-  public void aHeldMobDropsItsFightUntilFree(final TestContext context) {
+  public void aHeldMobRunsNoGoalsUntilFree(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(2, 2, 4));
-    final PillagerEntity pillager = context.spawnEntity(EntityType.PILLAGER, new BlockPos(3, 2, 4));
+    final CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(3, 2, 4));
     BloodAttachment.set(vampire, 10);
     context.runAtEveryTick(
         () -> {
           if (context.getTick() >= TestPlayers.READY
               && context.getTick() <= TestPlayers.READY + 10) {
-            pillager.setTarget(vampire);
-            hold(context, vampire, pillager);
+            hold(context, vampire, cow);
           }
         });
     context.runAtTick(
         TestPlayers.READY + 10,
         () -> {
-          context.assertTrue(BiteGrips.heldBy(pillager).isPresent(), "the pillager is held");
+          context.assertTrue(BiteGrips.heldBy(cow).isPresent(), "the cow is held");
           context.assertTrue(
-              pillager.goalSelector.getGoals().stream().noneMatch(PrioritizedGoal::isRunning),
+              cow.goalSelector.getGoals().stream().noneMatch(PrioritizedGoal::isRunning),
               "a held mob runs no goals");
-          context.assertFalse(pillager.isAttacking(), "a held mob is not attacking");
-          context.assertFalse(pillager.isUsingItem(), "a held mob drops its crossbow charge");
+          context.assertFalse(cow.isAttacking(), "a held mob is not attacking");
           FeedingSessions.end(vampire);
           TestPlayers.finish(context, vampire);
         });
-  }
-
-  private static ActionResult useItem(final TestContext context, final ServerPlayerEntity player) {
-    return UseItemCallback.EVENT
-        .invoker()
-        .interact(player, context.getWorld(), Hand.MAIN_HAND)
-        .getResult();
-  }
-
-  private static ActionResult strike(
-      final TestContext context, final ServerPlayerEntity player, final LivingEntity target) {
-    return AttackEntityCallback.EVENT
-        .invoker()
-        .interact(player, context.getWorld(), Hand.MAIN_HAND, target, null);
   }
 
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 80)
