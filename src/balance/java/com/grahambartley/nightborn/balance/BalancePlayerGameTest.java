@@ -77,9 +77,17 @@ public class BalancePlayerGameTest implements FabricGameTest {
                   + real.getAttackCooldownProgressPerTick()
                   + " against "
                   + stand.getAttackCooldownProgressPerTick());
+          final String before = facts(real, target);
           final float realBlow = blow(real, target);
           final float standBlow = blow(stand, target);
-          context.assertTrue(realBlow > 0.0F, "the real player's blow lands");
+          context.assertTrue(
+              realBlow > 0.0F,
+              "the real player's blow lands: real "
+                  + realBlow
+                  + ", stand-in "
+                  + standBlow
+                  + ", "
+                  + before);
           context.assertTrue(
               Math.abs(realBlow - standBlow) < SAME,
               "damage " + realBlow + " against " + standBlow);
@@ -92,6 +100,23 @@ public class BalancePlayerGameTest implements FabricGameTest {
           PlayerFighters.leave(stand);
           context.complete();
         });
+  }
+
+  private static String facts(final ServerPlayerEntity player, final MobEntity target) {
+    return "target alive "
+        + target.isAlive()
+        + " removed "
+        + target.isRemoved()
+        + " health "
+        + target.getHealth()
+        + " cooldown "
+        + player.getAttackCooldownProgress(0.5F)
+        + " holding "
+        + player.getMainHandStack()
+        + " player world "
+        + player.getWorld().getRegistryKey().getValue()
+        + " player alive "
+        + player.isAlive();
   }
 
   private static float hurt(final MobEntity attacker, final ServerPlayerEntity victim) {
