@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.faction.GuildMembership;
 import com.grahambartley.nightborn.gear.GearItems;
+import com.grahambartley.nightborn.guild.GuildDefenceGoal;
 import com.grahambartley.nightborn.guild.GuildMasterEntity;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.GuildOathOrder;
@@ -10,8 +11,10 @@ import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.wheel.WheelEntry;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -24,6 +27,7 @@ public class GuildMasterFightGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
   static final int START = 5;
+  static final int GOAL_TRIES = 400;
 
   private static GuildMasterEntity master(final TestContext context) {
     final GuildMasterEntity master =
@@ -89,6 +93,36 @@ public class GuildMasterFightGameTest implements FabricGameTest {
           revenge.start();
           context.assertTrue(master.getTarget() == zombie, "he turns on the zombie");
           context.assertTrue(hunter.getTarget() == zombie, "and his hunter joins in");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = START + 5)
+  public void theGuildDefendsASwornPlayerFromAZombieButNotAStranger(final TestContext context) {
+    final GuildMasterEntity master = master(context);
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(1, 2, 5));
+    hunter.setAiDisabled(true);
+    final ZombieEntity zombie = context.spawnEntity(EntityType.ZOMBIE, new BlockPos(4, 2, 4));
+    zombie.setAiDisabled(true);
+    final CreeperEntity creeper = context.spawnEntity(EntityType.CREEPER, new BlockPos(5, 2, 2));
+    creeper.setAiDisabled(true);
+    final PlayerEntity human = context.createMockPlayer(GameMode.SURVIVAL);
+    context.runAtTick(
+        START,
+        () -> {
+          zombie.setTarget(human);
+          creeper.setTarget(human);
+          context.assertFalse(hunter.canTarget(zombie), "a stranger is left to the zombie");
+          GuildMembership.swear(human);
+          context.assertTrue(hunter.canTarget(zombie), "a hunter defends a sworn player");
+          context.assertTrue(master.canTarget(zombie), "and so does the Guild Master");
+          context.assertFalse(hunter.canTarget(creeper), "but a creeper is left alone");
+          final GuildDefenceGoal defence = new GuildDefenceGoal(hunter);
+          context.assertTrue(
+              IntStream.range(0, GOAL_TRIES).anyMatch(attempt -> defence.canStart()),
+              "the hunter's defence goal picks the zombie");
+          defence.start();
+          context.assertTrue(hunter.getTarget() == zombie, "and the hunter goes for it");
           context.complete();
         });
   }

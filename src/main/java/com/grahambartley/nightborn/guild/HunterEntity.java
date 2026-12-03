@@ -173,6 +173,7 @@ public class HunterEntity extends PathAwareEntity
     targetSelector.add(0, new KnownFaceTargetGoal(this));
     targetSelector.add(1, new HunterTargetGoal(this));
     targetSelector.add(2, new GuildRevengeGoal(this));
+    targetSelector.add(3, new GuildDefenceGoal(this));
   }
 
   @Override
