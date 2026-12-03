@@ -1,23 +1,17 @@
 package com.grahambartley.nightborn.client.gore;
 
+import com.grahambartley.nightborn.client.HeldGrips;
 import com.grahambartley.nightborn.client.state.ClientStateService;
-import com.grahambartley.nightborn.client.state.GoreLevel;
-import com.grahambartley.nightborn.feeding.BiteGrip;
-import com.grahambartley.nightborn.feeding.BiteGrips;
 import com.grahambartley.nightborn.gore.GoreRules;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
-public final class HeldVictims {
+final class DrainSpurts {
 
   static final double DRAW_RANGE = 48.0;
   static final double THROAT_HEIGHT = 0.85;
@@ -30,59 +24,27 @@ public final class HeldVictims {
   static final double LIFT_SPREAD = 0.1;
   static final double JITTER = 0.03;
 
-  private static final Map<Integer, Long> HELD_SINCE = new HashMap<>();
-  private static int heldByMe = -1;
+  private DrainSpurts() {}
 
-  private HeldVictims() {}
-
-  public static void register() {
-    ClientTickEvents.END_WORLD_TICK.register(HeldVictims::tick);
-  }
-
-  public static Optional<LivingEntity> heldByMe(final MinecraftClient client) {
-    return client.world != null
-            && client.world.getEntityById(heldByMe) instanceof LivingEntity victim
-            && BiteGrips.of(victim).isPresent()
-        ? Optional.of(victim)
-        : Optional.empty();
+  static void register() {
+    ClientTickEvents.END_WORLD_TICK.register(DrainSpurts::tick);
   }
 
   private static void tick(final ClientWorld world) {
     final MinecraftClient client = MinecraftClient.getInstance();
-    if (client.player == null) {
+    if (client.isPaused() || client.player == null) {
       return;
     }
     final Vec3d eye = client.gameRenderer.getCamera().getPos();
-    final long now = world.getTime();
-    final Map<Integer, Long> stillHeld = new HashMap<>();
-    heldByMe = -1;
-    for (final Entity entity : world.getEntities()) {
-      if (!(entity instanceof LivingEntity victim) || !victim.isAlive()) {
-        continue;
-      }
-      final Optional<BiteGrip> grip = BiteGrips.of(victim);
-      if (grip.isEmpty()) {
-        continue;
-      }
-      final long since = HELD_SINCE.getOrDefault(victim.getId(), now);
-      stillHeld.put(victim.getId(), since);
-      if (grip.get().biter() == client.player.getId()) {
-        heldByMe = victim.getId();
-      }
-      if (client.isPaused()) {
-        continue;
-      }
-      victim.limbAnimator.updateLimbs(
-          HeldThrash.speed(grip.get().struggles(), grip.get().share()), HeldThrash.MULTIPLIER);
+    for (final HeldGrips.Held held : HeldGrips.held()) {
+      final LivingEntity victim = held.victim();
       if (victim.squaredDistanceTo(eye) <= DRAW_RANGE * DRAW_RANGE
           && WoundPulse.shown(
               victim.isInvisible(),
               victim == client.player && client.options.getPerspective().isFirstPerson())) {
-        spurt(client, world, victim, world.getEntityById(grip.get().biter()), now - since);
+        spurt(client, world, victim, held.biter(), held.sinceHeld());
       }
     }
-    HELD_SINCE.clear();
-    HELD_SINCE.putAll(stillHeld);
   }
 
   private static void spurt(
@@ -91,12 +53,10 @@ public final class HeldVictims {
       final LivingEntity victim,
       final Entity biter,
       final long sinceHeld) {
-    final GoreLevel gore = ClientStateService.current().gore();
-    final ParticlesMode particles = client.options.getParticles().getValue();
     final DrainSpurt beat =
         DrainSpurt.of(
-            gore,
-            particles,
+            ClientStateService.current().gore(),
+            client.options.getParticles().getValue(),
             sinceHeld,
             victim.getMaxHealth() <= 0.0F ? 0.0F : victim.getHealth() / victim.getMaxHealth());
     if (beat.drops() == 0) {
@@ -104,17 +64,13 @@ public final class HeldVictims {
     }
     final Random random = world.random;
     final Vec3d toBiter =
-        biter == null
-            ? Vec3d.ZERO
-            : new Vec3d(biter.getX() - victim.getX(), 0.0, biter.getZ() - victim.getZ())
-                .normalize();
+        new Vec3d(biter.getX() - victim.getX(), 0.0, biter.getZ() - victim.getZ()).normalize();
     final Vec3d throat =
         victim
             .getPos()
             .add(toBiter.multiply(victim.getWidth() * THROAT_TOWARD_BITER))
             .add(0.0, victim.getHeight() * THROAT_HEIGHT, 0.0);
-    final float away =
-        biter == null ? random.nextFloat() * 360.0F : GoreRules.sprayYaw(-toBiter.x, -toBiter.z);
+    final float away = GoreRules.sprayYaw(-toBiter.x, -toBiter.z);
     for (int i = 0; i < beat.drops(); i++) {
       final float yaw =
           DrainSpurt.sprayYaw(

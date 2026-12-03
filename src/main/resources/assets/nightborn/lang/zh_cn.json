@@ -89,6 +89,7 @@
   "nightborn.feeding.struggle_prompt": "被抓住了！按 %s 挣扎",
   "nightborn.feeding.victim_struggles": "%s 在你手中挣扎",
   "nightborn.feeding.broke_free": "%s 挣脱了你的钳制",
+  "nightborn.feeding.tore_free": "你挣脱了噬咬",
   "nightborn.sickness.bitten": "咬伤灼痛不已。你的血液出了问题。",
   "nightborn.sickness.cured": "病症离开了你的血液",
   "nightborn.turning.turned": "你的心脏停止了跳动。你醒来时渴望着鲜血。",

@@ -1,4 +1,4 @@
-package com.grahambartley.nightborn.client.gore;
+package com.grahambartley.nightborn.client.anim;
 
 public final class HeldThrash {
 

@@ -1,11 +1,9 @@
 package com.grahambartley.nightborn.feeding;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -36,13 +34,14 @@ class StruggleMeterTest {
     assertEquals(counted, taken);
   }
 
-  @Test
+  @ParameterizedTest(
+      name = "a press at tick {0} after one at tick 0 with one a second: counted {1}")
+  @CsvSource({"1, false", "19, false", "20, true", "45, true"})
   @DisplayName("the count starts again each second")
-  void windowResets() {
+  void windowResets(final long tick, final boolean counted) {
     final StruggleMeter meter = new StruggleMeter();
     assertTrue(meter.press(0, 0.1F, 1));
-    assertFalse(meter.press(19, 0.1F, 1));
-    assertTrue(meter.press(20, 0.1F, 1));
+    assertEquals(counted, meter.press(tick, 0.1F, 1));
   }
 
   @ParameterizedTest(name = "fill {0}, grip {1} a tick for {2} ticks: {3}")
@@ -61,14 +60,5 @@ class StruggleMeterTest {
       meter.grip(grip);
     }
     assertEquals(fill, meter.fill(), 1.0E-4F);
-  }
-
-  @ParameterizedTest(name = "fill {0}: {1}%")
-  @CsvSource({"0.0, 0", "0.334, 33", "0.996, 100", "1.0, 100"})
-  @DisplayName("the bar is shown in whole percent")
-  void percent(final float fill, final int percent) {
-    final StruggleMeter meter = new StruggleMeter();
-    meter.press(0, fill, 20);
-    assertEquals(percent, meter.percent());
   }
 }

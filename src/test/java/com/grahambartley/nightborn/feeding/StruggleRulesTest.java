@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -22,6 +21,7 @@ class StruggleRulesTest {
     "20, 20, 2.0, 1.0, 1.0, 100, 2.0",
     "20, 20, 0.0, 1.5, 1.0, 100, 1.5",
     "20, 20, 0.0, 1.0, 0.7, 100, 0.7",
+    "20, 20, 0.0, 1.0, 1.5, 100, 1.0",
     "20, 20, 0.0, 1.0, 1.0, 25, 0.25",
     "30, 20, 0.0, 1.0, 1.0, 100, 1.0",
     "0, 20, 0.0, 1.0, 1.0, 100, 0.0",
@@ -43,10 +43,13 @@ class StruggleRulesTest {
         1.0E-5F);
   }
 
-  @Test
+  @ParameterizedTest(name = "{0}/{1} health, resistance {2}, escape {3}: none")
+  @CsvSource({"20, 20, 0.8, 2.0", "40, 40, 0.0, 1.0", "1, 20, 0.0, 1.0"})
   @DisplayName("a sleeping, mesmerised or downed victim cannot struggle at all")
-  void helpless() {
-    assertEquals(0.0F, StruggleRules.strength(20, 20, 0.8, 2.0, 1.0, 100, true));
+  void helpless(
+      final float health, final float maxHealth, final double resistance, final double escape) {
+    assertEquals(
+        0.0F, StruggleRules.strength(health, maxHealth, resistance, escape, 1.0, 100, true));
   }
 
   @ParameterizedTest(name = "feeble {0}, setting {1}: {2}%")
@@ -98,11 +101,19 @@ class StruggleRulesTest {
     assertEquals(breaks, StruggleRules.breaks(roll, fill));
   }
 
-  @Test
-  @DisplayName("a top-rank fighter struggles harder than a villager of the same health")
-  void fighterOutStrugglesVillager() {
+  @ParameterizedTest(name = "fighter at {0} health against feeble prey at {1}")
+  @CsvSource({"33, 20", "22, 20", "20, 20"})
+  @DisplayName("a fighter struggles at least four times as hard as feeble prey of no more health")
+  void fighterOutStrugglesFeeblePrey(final float fighter, final float prey) {
     assertTrue(
-        StruggleRules.strength(33, 33, 0.0, 1.0, 1.0, 100, false)
-            > StruggleRules.strength(20, 20, 0.0, 1.0, 1.0, 25, false) * 4);
+        StruggleRules.strength(fighter, fighter, 0.0, 1.0, 1.0, 100, false)
+            >= StruggleRules.strength(prey, prey, 0.0, 1.0, 1.0, 25, false) * 4);
+  }
+
+  @ParameterizedTest(name = "fill {0}: shown as {1}%")
+  @CsvSource({"0.0, 0", "0.334, 35", "0.32, 30", "0.996, 100", "1.0, 100", "1.4, 100", "-0.2, 0"})
+  @DisplayName("the bar is shown to clients in steps of five percent")
+  void shownPercent(final float fill, final int percent) {
+    assertEquals(percent, StruggleRules.shownPercent(fill));
   }
 }

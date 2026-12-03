@@ -23,7 +23,7 @@ import net.minecraft.text.Text;
 
 public final class MobBite {
 
-  public static final String SHAKEN_OFF = "nightborn.bite.shaken_off";
+  static final String SHAKEN_OFF = "nightborn.bite.shaken_off";
   static final double SHAKE_OFF_PUSH = 0.6;
 
   private MobBite() {}

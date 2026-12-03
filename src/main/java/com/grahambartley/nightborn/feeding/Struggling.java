@@ -56,7 +56,9 @@ final class Struggling {
       mob.getLookControl().lookAt(vampire);
     }
     BiteGrips.show(
-        victim, new BiteGrip(vampire.getId(), struggles ? meter.percent() : 0, struggles));
+        victim,
+        new BiteGrip(
+            vampire.getId(), struggles ? StruggleRules.shownPercent(meter.fill()) : 0, struggles));
   }
 
   static void press(

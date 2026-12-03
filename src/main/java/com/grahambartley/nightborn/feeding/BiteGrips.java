@@ -23,6 +23,10 @@ public final class BiteGrips {
     return Optional.ofNullable(victim.getAttached(TYPE));
   }
 
+  public static Optional<BiteGrip> heldBy(final Entity victim) {
+    return of(victim).filter(grip -> victim.getWorld().getEntityById(grip.biter()) != null);
+  }
+
   static void show(final Entity victim, final BiteGrip grip) {
     if (!grip.equals(victim.getAttached(TYPE))) {
       victim.setAttached(TYPE, grip);

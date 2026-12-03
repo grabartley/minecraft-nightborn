@@ -27,7 +27,7 @@ public final class BloodFx {
   public static void register() {
     BloodParticleFactories.register();
     WoundBleeds.register();
-    HeldVictims.register();
+    DrainSpurts.register();
     ClientPlayNetworking.registerGlobalReceiver(
         GorePayload.ID,
         (payload, context) -> {

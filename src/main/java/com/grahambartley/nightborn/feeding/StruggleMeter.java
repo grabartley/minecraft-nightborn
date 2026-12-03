@@ -13,10 +13,6 @@ public final class StruggleMeter {
     return fill;
   }
 
-  public int percent() {
-    return Math.round(fill * 100.0F);
-  }
-
   public boolean press(final long now, final float push, final int mostPerSecond) {
     if (!pressed || now - windowStart >= WINDOW_TICKS) {
       pressed = true;

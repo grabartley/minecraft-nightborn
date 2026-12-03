@@ -26,7 +26,7 @@ final class StruggleInput {
     if (client.player != null
         && client.currentScreen == null
         && pressed(wasDown, down)
-        && BiteGrips.of(client.player).map(BiteGrip::struggles).orElse(false)
+        && BiteGrips.heldBy(client.player).map(BiteGrip::struggles).orElse(false)
         && ClientPlayNetworking.canSend(StrugglePayload.ID)) {
       ClientPlayNetworking.send(StrugglePayload.INSTANCE);
     }

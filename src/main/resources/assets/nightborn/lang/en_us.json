@@ -89,6 +89,7 @@
   "nightborn.feeding.struggle_prompt": "Held! Press %s to struggle free",
   "nightborn.feeding.victim_struggles": "%s struggles against your grip",
   "nightborn.feeding.broke_free": "%s tears free of your grip",
+  "nightborn.feeding.tore_free": "You tear free of the bite",
   "nightborn.sickness.bitten": "The bite burns. Something is wrong with your blood.",
   "nightborn.sickness.cured": "The sickness leaves your blood",
   "nightborn.turning.turned": "Your heart stops. You wake hungry for blood.",

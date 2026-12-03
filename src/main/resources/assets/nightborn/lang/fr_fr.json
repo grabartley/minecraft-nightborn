@@ -89,6 +89,7 @@
   "nightborn.feeding.struggle_prompt": "Vous êtes tenu ! Appuyez sur %s pour lutter",
   "nightborn.feeding.victim_struggles": "%s lutte contre votre prise",
   "nightborn.feeding.broke_free": "%s s'arrache à votre prise",
+  "nightborn.feeding.tore_free": "Vous vous arrachez à la morsure",
   "nightborn.sickness.bitten": "La morsure brûle. Quelque chose ne va pas dans votre sang.",
   "nightborn.sickness.cured": "Le mal quitte votre sang",
   "nightborn.turning.turned": "Votre cœur s'arrête. Vous vous éveillez assoiffé de sang.",

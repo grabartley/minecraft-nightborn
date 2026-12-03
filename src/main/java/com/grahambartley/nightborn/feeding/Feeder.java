@@ -21,7 +21,6 @@ import com.grahambartley.nightborn.gore.Gore;
 import com.grahambartley.nightborn.gore.GoreEvents;
 import com.grahambartley.nightborn.gore.GoreRules;
 import com.grahambartley.nightborn.hunter.HunterAttributes;
-import com.grahambartley.nightborn.mob.MobBite;
 import com.grahambartley.nightborn.network.PlayerCue;
 import com.grahambartley.nightborn.network.PlayerCues;
 import com.grahambartley.nightborn.sickness.OldBloodSickness;
@@ -53,6 +52,7 @@ final class Feeder {
   static final double RESIST_PUSH = 0.8;
   static final String TOO_LITTLE_BLOOD = "nightborn.turning_bite.too_little_blood";
   static final String BROKE_FREE = "nightborn.feeding.broke_free";
+  static final String TORE_FREE = "nightborn.feeding.tore_free";
 
   private Feeder() {}
 
@@ -301,12 +301,12 @@ final class Feeder {
         null,
         victim.getBlockPos(),
         SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK,
-        SoundCategory.PLAYERS,
+        victim.getSoundCategory(),
         1.0F,
         0.8F);
     vampire.sendMessage(Text.translatable(BROKE_FREE, victim.getDisplayName()), true);
     if (victim instanceof ServerPlayerEntity player) {
-      player.sendMessage(Text.translatable(MobBite.SHAKEN_OFF), true);
+      player.sendMessage(Text.translatable(TORE_FREE), true);
     }
     vampire.takeKnockback(
         RESIST_PUSH, victim.getX() - vampire.getX(), victim.getZ() - vampire.getZ());

@@ -31,7 +31,7 @@ abstract class ClientPlayerEntityMixin {
               shift = At.Shift.AFTER))
   private void nightborn$standStillInAMomentOrABite(final CallbackInfo info) {
     final ClientPlayerEntity self = (ClientPlayerEntity) (Object) this;
-    if (Moments.playing(self) || BiteGrips.of(self).isPresent()) {
+    if (Moments.playing(self) || BiteGrips.heldBy(self).isPresent()) {
       input.movementForward = 0.0F;
       input.movementSideways = 0.0F;
       input.pressingForward = false;

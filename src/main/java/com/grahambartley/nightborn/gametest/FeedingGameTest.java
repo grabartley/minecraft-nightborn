@@ -195,12 +195,16 @@ public class FeedingGameTest implements FabricGameTest {
               free.getPos().distanceTo(start[1]) > 3.0,
               "the same walk takes a free cow away, it moved "
                   + free.getPos().distanceTo(start[1]));
+          context.assertTrue(
+              BiteGrips.of(held).isPresent(), "a held cow carries the grip clients draw");
         });
     context.runAtTick(
         60,
         () -> {
           context.assertFalse(
               held.hasStatusEffect(StatusEffects.SLOWNESS), "the hold is gone after the bite");
+          context.assertTrue(
+              BiteGrips.of(held).isEmpty(), "the grip is cleared once the vampire lets go");
           TestPlayers.finish(context, vampire);
         });
   }

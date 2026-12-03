@@ -89,6 +89,7 @@
   "nightborn.feeding.struggle_prompt": "Gepackt! Drücke %s, um dich loszureißen",
   "nightborn.feeding.victim_struggles": "%s wehrt sich gegen deinen Griff",
   "nightborn.feeding.broke_free": "%s reißt sich aus deinem Griff los",
+  "nightborn.feeding.tore_free": "Du reißt dich von dem Biss los",
   "nightborn.sickness.bitten": "Der Biss brennt. Mit deinem Blut stimmt etwas nicht.",
   "nightborn.sickness.cured": "Die Krankheit weicht aus deinem Blut",
   "nightborn.turning.turned": "Dein Herz bleibt stehen. Du erwachst mit Hunger nach Blut.",

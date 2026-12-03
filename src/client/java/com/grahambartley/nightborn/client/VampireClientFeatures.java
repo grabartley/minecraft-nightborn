@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.client;
 
 import com.grahambartley.nightborn.blood.BloodItems;
 import com.grahambartley.nightborn.client.accessory.InsightReadout;
+import com.grahambartley.nightborn.client.anim.HeldKicks;
 import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.client.anim.RigClipWatch;
 import com.grahambartley.nightborn.client.gore.BloodFx;
@@ -47,6 +48,8 @@ public final class VampireClientFeatures {
             helper.register(new PlayerLimbFeature(players));
           }
         });
+    HeldGrips.register();
+    HeldKicks.register();
     HudRenderCallback.EVENT.register(VampireHud::render);
     HudRenderCallback.EVENT.register(InsightReadout::render);
     HudRenderCallback.EVENT.register(PowerBarHud::render);

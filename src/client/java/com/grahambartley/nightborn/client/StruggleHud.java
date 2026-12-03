@@ -1,6 +1,5 @@
 package com.grahambartley.nightborn.client;
 
-import com.grahambartley.nightborn.client.gore.HeldVictims;
 import com.grahambartley.nightborn.feeding.BiteGrip;
 import com.grahambartley.nightborn.feeding.BiteGrips;
 import java.util.Optional;
@@ -8,7 +7,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
@@ -28,7 +26,7 @@ public final class StruggleHud {
     if (player == null || client.options.hudHidden) {
       return;
     }
-    final Optional<BiteGrip> own = BiteGrips.of(player);
+    final Optional<BiteGrip> own = BiteGrips.heldBy(player);
     if (own.isPresent()) {
       final BiteGrip grip = own.get();
       draw(
@@ -41,9 +39,7 @@ public final class StruggleHud {
           grip.share());
       return;
     }
-    final Optional<LivingEntity> victim = HeldVictims.heldByMe(client);
-    victim
-        .flatMap(held -> BiteGrips.of(held).map(grip -> new Shown(held, grip)))
+    HeldGrips.heldByMe()
         .filter(shown -> shown.grip().struggles())
         .ifPresent(
             shown ->
@@ -88,6 +84,4 @@ public final class StruggleHud {
           StruggleBarLayout.HEIGHT);
     }
   }
-
-  private record Shown(LivingEntity victim, BiteGrip grip) {}
 }

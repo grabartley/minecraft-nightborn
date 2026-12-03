@@ -1,4 +1,4 @@
-package com.grahambartley.nightborn.client.gore;
+package com.grahambartley.nightborn.client.anim;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

@@ -7,6 +7,7 @@ public final class StruggleRules {
   static final float LEAST_VIGOUR = 0.5F;
   static final int TICKS_PER_SECOND = 20;
   static final int BREAK_CURVE = 3;
+  static final int SHOWN_STEP = 5;
 
   private StruggleRules() {}
 
@@ -30,7 +31,7 @@ public final class StruggleRules {
             * vigour
             * resisting
             * Math.max(0.0, biteEscape)
-            * Math.max(0.0, victimStruggle)
+            * Math.max(0.0, Math.min(1.0, victimStruggle))
             * feeblePercent
             / 100.0);
   }
@@ -57,6 +58,11 @@ public final class StruggleRules {
   public static float breakChance(final float fill) {
     final float clamped = Math.max(0.0F, Math.min(1.0F, fill));
     return (float) Math.pow(clamped, BREAK_CURVE);
+  }
+
+  public static int shownPercent(final float fill) {
+    final float clamped = Math.max(0.0F, Math.min(1.0F, fill));
+    return Math.round(clamped * 100.0F / SHOWN_STEP) * SHOWN_STEP;
   }
 
   public static boolean breaks(final float roll, final float fill) {

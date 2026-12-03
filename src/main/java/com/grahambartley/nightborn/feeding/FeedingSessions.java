@@ -186,12 +186,14 @@ public final class FeedingSessions {
       final FeedingSession session = entry.getValue();
       if (vampire == null) {
         sessions.remove();
+        clearGrip(server, session);
         continue;
       }
       final ServerWorld world = vampire.getServerWorld();
       final long now = world.getTime();
-      final LivingEntity victim = victimOf(world, session);
+      final LivingEntity victim = victimOf(server, session);
       if (victim == null
+          || victim.getWorld() != world
           || !victim.isAlive()
           || session.released(now)
           || Wards.wards(victim)
@@ -230,7 +232,7 @@ public final class FeedingSessions {
       final ServerPlayerEntity vampire,
       final FeedingSession session,
       final NightbornConfig config) {
-    finish(vampire, victimOf(vampire.getServerWorld(), session), session, config);
+    finish(vampire, victimOf(vampire.getServer(), session), session, config);
   }
 
   private static void finish(
@@ -245,9 +247,21 @@ public final class FeedingSessions {
     Feeder.finish(vampire, victim, session, config);
   }
 
+  private static void clearGrip(final MinecraftServer server, final FeedingSession session) {
+    final LivingEntity victim = victimOf(server, session);
+    if (victim != null) {
+      BiteGrips.clear(victim);
+    }
+  }
+
   @Nullable
-  private static LivingEntity victimOf(final ServerWorld world, final FeedingSession session) {
-    return world.getEntity(session.victim()) instanceof LivingEntity living ? living : null;
+  private static LivingEntity victimOf(final MinecraftServer server, final FeedingSession session) {
+    for (final ServerWorld world : server.getWorlds()) {
+      if (world.getEntity(session.victim()) instanceof LivingEntity living) {
+        return living;
+      }
+    }
+    return null;
   }
 
   private static boolean inReach(final ServerPlayerEntity vampire, final LivingEntity victim) {

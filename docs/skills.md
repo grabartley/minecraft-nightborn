@@ -48,7 +48,7 @@ A vampire has the core and picks two of the three bloodlines. Each bloodline end
 | Blood Rush | Power | 2 | Thick Blood | None | 3 | 30 | Speed II and Strength I for 8 seconds |
 | Night Eyes | Passive | 3 ranks: 1, 1, 2 | Thick Blood | None | | | Rank 1 sees in the dark at any hour and in any place, not only at night. Rank 2 halves the time blindness and darkness last on the vampire. Rank 3 sees through Grave Fog |
 | Blood Healing | Power | 2 | Thick Blood | None | 2 | 20 | Heals 6 health over 3 seconds |
-| Iron Grip | Passive | 3 ranks: 1, 2, 2 | Grave Strength | None |  |  | Each rank makes a victim's struggles against a bite 10% weaker than they are, feeds 10% faster and breaks a snare or a net 20% sooner. It is applied after the victim's bite resistance |
+| Iron Grip | Passive | 3 ranks: 1, 2, 2 | Grave Strength | None |  |  | Each rank makes a victim's struggles against a bite 10% weaker than they are, feeds 10% faster and breaks a snare or a net 20% sooner |
 | Deep Veins | Passive | 3 ranks: 2, 3, 3 | Blood Healing | Adult | | | 2 more blood points on the bar each rank |
 | Unbroken | Passive | 3 | Iron Grip | Elder | | | Downed for 25% less time, and rises with 30% of health |
 | Sanguine Mastery | Passive | 3 | Deep Veins | Elder | | | Every power's cooldown is 10% shorter |

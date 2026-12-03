@@ -89,6 +89,7 @@
   "nightborn.feeding.struggle_prompt": "¡Te tienen sujeto! Pulsa %s para forcejear",
   "nightborn.feeding.victim_struggles": "%s forcejea contra tu agarre",
   "nightborn.feeding.broke_free": "%s se libra de tu agarre",
+  "nightborn.feeding.tore_free": "Te libras del mordisco",
   "nightborn.sickness.bitten": "El mordisco arde. Algo va mal en tu sangre.",
   "nightborn.sickness.cured": "La enfermedad abandona tu sangre",
   "nightborn.turning.turned": "Tu corazón se detiene. Despiertas con sed de sangre.",

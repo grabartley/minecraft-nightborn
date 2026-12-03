@@ -89,6 +89,7 @@
   "nightborn.feeding.struggle_prompt": "Вас схватили! Жмите %s, чтобы вырваться",
   "nightborn.feeding.victim_struggles": "%s бьётся в вашей хватке",
   "nightborn.feeding.broke_free": "%s вырывается из вашей хватки",
+  "nightborn.feeding.tore_free": "Вы вырываетесь из укуса",
   "nightborn.sickness.bitten": "Укус жжёт. С вашей кровью что-то не так.",
   "nightborn.sickness.cured": "Болезнь покидает вашу кровь",
   "nightborn.turning.turned": "Ваше сердце останавливается. Вы пробуждаетесь с жаждой крови.",
