@@ -31,6 +31,22 @@ class BatHangRulesTest {
     assertEquals(expected, BatHangRules.grips(underside, hanging, head, ceiling));
   }
 
+  @ParameterizedTest(name = "path clear {0}, stopped at ({1}, {2}, {3}) -> {4}")
+  @CsvSource({
+    "true, 0, 0, 0, true",
+    "false, 4, 64, -2, true",
+    "false, 4, 63, -2, false",
+    "false, 3, 64, -2, false",
+    "true, 3, 64, -2, true"
+  })
+  @DisplayName("a bat reaches its block only when nothing solid stands between them")
+  void unblocked(
+      final boolean pathClear, final int x, final int y, final int z, final boolean expected) {
+    assertEquals(
+        expected,
+        BatHangRules.unblocked(pathClear, new BlockPos(x, y, z), new BlockPos(4, 64, -2)));
+  }
+
   @ParameterizedTest(name = "anchor ({0}, {1}, {2})")
   @CsvSource({"0, 64, 0", "-3, 10, 7", "12, -20, -5"})
   @DisplayName("the bat hangs centred under its block, a block below its underside")

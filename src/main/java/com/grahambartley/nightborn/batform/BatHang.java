@@ -16,9 +16,11 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
 public final class BatHang {
@@ -56,6 +58,18 @@ public final class BatHang {
         isHanging(player),
         player.getBoundingBox().maxY,
         anchor.getY())) {
+      return ActionResult.FAIL;
+    }
+    final BlockHitResult path =
+        world.raycast(
+            new RaycastContext(
+                player.getEyePos(),
+                hit.getPos(),
+                RaycastContext.ShapeType.COLLIDER,
+                RaycastContext.FluidHandling.NONE,
+                player));
+    if (!BatHangRules.unblocked(
+        path.getType() == HitResult.Type.MISS, path.getBlockPos(), anchor)) {
       return ActionResult.FAIL;
     }
     if (!clear(player, anchor)) {

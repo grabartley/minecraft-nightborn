@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.mob;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.nightborn.movement.SpeedSmoother;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -164,7 +165,7 @@ class LevitationGaitTest {
       final double speed,
       final double spread) {
     final LevitationGait gait = settled(sprintingBefore, 0.5);
-    final long back = SETTLED_TICKS + LevitationGait.STALE_TICKS + 1;
+    final long back = SETTLED_TICKS + SpeedSmoother.STALE_TICKS + 1;
     for (long tick = back; tick < back + LevitationGait.HOLD_TICKS; tick++) {
       gait.observe(tick, true, sprintingAfter, speed);
     }

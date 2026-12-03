@@ -37,7 +37,7 @@ class BatFormRendererTest {
 
   @ParameterizedTest(name = "{0}")
   @ValueSource(strings = {BatLean.CLIP})
-  @DisplayName("the lean bat form plays ships, angled by the lean variable")
+  @DisplayName("bat form ships a lean clip angled by the lean variable")
   void shipsTheLean(final String clip) throws IOException {
     final String lean = GeoAssets.animations(CLIPS).getAsJsonObject(clip).toString();
     assertTrue(lean.contains(BatLean.VARIABLE), lean);

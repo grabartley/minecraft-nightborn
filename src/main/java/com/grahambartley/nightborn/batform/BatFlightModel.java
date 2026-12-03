@@ -37,6 +37,14 @@ public final class BatFlightModel {
     int climb() {
       return Boolean.compare(jumping, sneaking);
     }
+
+    Controls withLook(final Vec3d newLook) {
+      return new Controls(newLook, yaw, forward, strafe, sprinting, jumping, sneaking);
+    }
+
+    Controls withForward(final double newForward) {
+      return new Controls(look, yaw, newForward, strafe, sprinting, jumping, sneaking);
+    }
   }
 
   public static Vec3d next(final Vec3d velocity, final boolean onGround, final Controls controls) {
@@ -44,11 +52,17 @@ public final class BatFlightModel {
   }
 
   static Vec3d fly(final Vec3d velocity, final Controls controls) {
-    final Vec3d glide = glide(velocity, controls);
     final int climb = controls.climb();
     if (climb == 0) {
-      return glide;
+      return glide(velocity, controls);
     }
+    final Vec3d level = new Vec3d(controls.look().x, 0.0, controls.look().z);
+    final Vec3d glide =
+        glide(
+            new Vec3d(velocity.x, 0.0, velocity.z),
+            level.length() < STILL
+                ? controls.withForward(0.0)
+                : controls.withLook(level.normalize()));
     return new Vec3d(glide.x, approach(velocity.y, climb * CLIMB_SPEED, CLIMB_EASE), glide.z);
   }
 

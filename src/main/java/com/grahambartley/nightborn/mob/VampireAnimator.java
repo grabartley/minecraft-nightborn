@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.decor.SeatEntity;
 import com.grahambartley.nightborn.gear.StakedFall;
 import com.grahambartley.nightborn.levitation.Levitation;
+import com.grahambartley.nightborn.movement.SpeedSmoother;
 import com.grahambartley.nightborn.sun.SunFire;
 import com.grahambartley.nightborn.vampire.VisibleState;
 import com.grahambartley.nightborn.vampire.VisibleStateAttachment;
@@ -68,7 +69,7 @@ public final class VampireAnimator {
                   vampire.age,
                   levitating,
                   vampire.isSprinting(),
-                  LevitationGait.horizontalSpeed(vampire));
+                  SpeedSmoother.horizontalSpeed(vampire));
               final Optional<CrawlClip> crawlClip =
                   crawl.pick(
                       CrawlAnimator.Body.of(vampire),

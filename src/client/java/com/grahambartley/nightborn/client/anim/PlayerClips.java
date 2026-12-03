@@ -8,9 +8,9 @@ import com.grahambartley.nightborn.levitation.Levitation;
 import com.grahambartley.nightborn.mob.HeadlessBody;
 import com.grahambartley.nightborn.mob.HeadlessClip;
 import com.grahambartley.nightborn.mob.Hobbling;
-import com.grahambartley.nightborn.mob.LevitationGait;
 import com.grahambartley.nightborn.mob.StrikeHold;
 import com.grahambartley.nightborn.mob.VampirePose;
+import com.grahambartley.nightborn.movement.SpeedSmoother;
 import com.grahambartley.nightborn.network.PlayerCue;
 import com.grahambartley.nightborn.network.PlayerCuePayload;
 import com.grahambartley.nightborn.network.PowerClipPayload;
@@ -54,7 +54,7 @@ public final class PlayerClips {
                                 Levitation.isLevitating(player),
                                 VisibleStateAttachment.get(player).downed(),
                                 player.isSprinting(),
-                                LevitationGait.horizontalSpeed(player))));
+                                SpeedSmoother.horizontalSpeed(player))));
     ClientTickEvents.END_WORLD_TICK.register(
         world -> world.getPlayers().forEach(PlayerClips::followSwing));
     ClientPlayNetworking.registerGlobalReceiver(
@@ -101,7 +101,7 @@ public final class PlayerClips {
             new PlayerClipState.Situation(
                 Levitation.isLevitating(player),
                 player.isSprinting(),
-                LevitationGait.horizontalSpeed(player),
+                SpeedSmoother.horizontalSpeed(player),
                 visible.downed(),
                 visible.feeding(),
                 visible.isWeakened()

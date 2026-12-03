@@ -16,6 +16,11 @@ public final class BatHangRules {
     return underside && !hanging && ceilingY >= headY;
   }
 
+  public static boolean unblocked(
+      final boolean pathClear, final BlockPos stoppedAt, final BlockPos anchor) {
+    return pathClear || stoppedAt.equals(anchor);
+  }
+
   public static Vec3d spot(final BlockPos anchor) {
     return new Vec3d(anchor.getX() + 0.5, anchor.getY() - HANG_DROP, anchor.getZ() + 0.5);
   }

@@ -201,15 +201,41 @@ class BatFlightModelTest {
     assertEquals(0.0, velocity.z, EPSILON);
   }
 
-  @ParameterizedTest(name = "jump {0}, sneak {1}")
-  @CsvSource({"true, false", "false, true"})
-  @DisplayName("climbing or sinking keeps the bat flying forward where it looks")
-  void climbsWhileFlying(final boolean jumping, final boolean sneaking) {
-    final Vec3d cruising = SOUTH.multiply(BatFlightModel.CRUISE_SPEED);
-    final Vec3d velocity = flyFor(40, cruising, keys(1.0, jumping, sneaking));
+  @ParameterizedTest(name = "jump {0}, sneak {1}, look y {2}, sprinting {3}")
+  @CsvSource({
+    "true, false, 0.0, false",
+    "false, true, 0.0, false",
+    "true, false, 0.6, false",
+    "false, true, -0.6, false",
+    "true, false, -0.6, true",
+    "false, true, 0.6, true"
+  })
+  @DisplayName("climbing or sinking keeps the bat flying forward where it faces at full speed")
+  void climbsWhileFlying(
+      final boolean jumping, final boolean sneaking, final double lookY, final boolean sprinting) {
+    final Vec3d look = new Vec3d(0.0, lookY, Math.sqrt(1.0 - lookY * lookY));
+    final Vec3d velocity =
+        flyFor(
+            60,
+            SOUTH.multiply(BatFlightModel.CRUISE_SPEED),
+            new BatFlightModel.Controls(look, 0.0F, 1.0, 0.0, sprinting, jumping, sneaking));
     assertEquals(0.0, velocity.x, EPSILON);
     assertEquals((jumping ? 1 : -1) * BatFlightModel.CLIMB_SPEED, velocity.y, EPSILON);
-    assertTrue(velocity.z > 0.1, "still flying forward: " + velocity.z);
+    assertEquals(BatFlightModel.targetSpeed(sprinting, 0.0), velocity.z, 1.0E-6);
+  }
+
+  @ParameterizedTest(name = "look y {0}")
+  @CsvSource({"1.0", "-1.0"})
+  @DisplayName("climbing while looking straight up or down rises in place and coasts level")
+  void climbsLookingStraightUp(final double lookY) {
+    final Vec3d velocity =
+        BatFlightModel.next(
+            SOUTH.multiply(BatFlightModel.CRUISE_SPEED),
+            false,
+            new BatFlightModel.Controls(
+                new Vec3d(0.0, lookY, 0.0), 0.0F, 1.0, 0.0, false, true, false));
+    assertEquals(BatFlightModel.CRUISE_SPEED * BatFlightModel.COAST_DRAG, velocity.z, EPSILON);
+    assertEquals(BatFlightModel.CLIMB_EASE, velocity.y, EPSILON);
   }
 
   @ParameterizedTest(name = "jump {0}, sneak {1}")
