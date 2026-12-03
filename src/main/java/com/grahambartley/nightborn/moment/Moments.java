@@ -72,6 +72,10 @@ public final class Moments {
     return playing(entity) || RUNS.officiating(entity);
   }
 
+  public static boolean eyesLit(final LivingEntity entity) {
+    return RUNS.of(entity.getUuid()).filter(MomentRuns.Run::eyesLit).isPresent();
+  }
+
   public static boolean playing(final LivingEntity entity) {
     return MomentAttachment.get(entity) != null;
   }
@@ -95,7 +99,7 @@ public final class Moments {
       final Runnable landed) {
     final FactionSettings settings = ServerConfigService.current().factions();
     final MomentScript script = MomentScript.of(player.getRegistryManager(), moment);
-    final int cameraTicks = script.cameraTicks(settings.ceremonySeconds() * TICKS_PER_SECOND);
+    final int cameraTicks = script.cameraTicks();
     final int cardTicks = settings.titleCardSeconds() * TICKS_PER_SECOND;
     player.stopRiding();
     float yaw = player.getYaw();

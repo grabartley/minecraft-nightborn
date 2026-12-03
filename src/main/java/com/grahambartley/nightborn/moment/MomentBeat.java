@@ -16,7 +16,8 @@ public record MomentBeat(
     Optional<Sound> sound,
     Optional<Burst> burst,
     Optional<Clip> clip,
-    Optional<Equip> equip) {
+    Optional<Equip> equip,
+    boolean eyes) {
 
   static final int LONGEST_TICKS = 1200;
 
@@ -129,7 +130,8 @@ public record MomentBeat(
                           Sound.CODEC.optionalFieldOf("sound").forGetter(MomentBeat::sound),
                           Burst.CODEC.optionalFieldOf("burst").forGetter(MomentBeat::burst),
                           Clip.CODEC.optionalFieldOf("clip").forGetter(MomentBeat::clip),
-                          Equip.CODEC.optionalFieldOf("equip").forGetter(MomentBeat::equip))
+                          Equip.CODEC.optionalFieldOf("equip").forGetter(MomentBeat::equip),
+                          Codec.BOOL.optionalFieldOf("eyes", false).forGetter(MomentBeat::eyes))
                       .apply(instance, MomentBeat::new))
           .validate(
               beat ->

@@ -1,9 +1,12 @@
 package com.grahambartley.nightborn.moment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,20 +17,20 @@ import org.junit.jupiter.params.provider.EnumSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class MomentScriptTest {
 
-  @ParameterizedTest(name = "{0} with the server at {1} ticks -> {2}")
-  @CsvSource({"TURNING, 100, 100", "TURNING, 400, 400", "OATH, 100, 240", "OATH, 400, 240"})
-  @DisplayName("a turning lasts as long as the server says, and an oath as long as its ceremony")
-  void cameraTicks(final Moment moment, final int configured, final int ticks) throws IOException {
-    assertEquals(ticks, MomentAssets.script(moment).cameraTicks(configured));
+  @ParameterizedTest(name = "{0} -> {1} ticks")
+  @CsvSource({"TURNING, 240", "OATH, 240"})
+  @DisplayName("every ceremony runs for the length its script sets")
+  void cameraTicks(final Moment moment, final int ticks) throws IOException {
+    assertEquals(ticks, MomentAssets.script(moment).cameraTicks());
   }
 
-  @ParameterizedTest(name = "{0} has an officiant: {1}, and a framed camera: {1}")
+  @ParameterizedTest(name = "{0} has an officiant: {1}")
   @CsvSource({"TURNING, false", "OATH, true"})
-  @DisplayName("only the oath is led by someone and framed shot by shot")
+  @DisplayName("only the oath is led by someone, and both are framed shot by shot")
   void officiantAndCamera(final Moment moment, final boolean led) throws IOException {
     final MomentScript script = MomentAssets.script(moment);
     assertEquals(led, script.officiant().isPresent());
-    assertEquals(led, !script.camera().isEmpty());
+    assertFalse(script.camera().isEmpty());
   }
 
   @ParameterizedTest(name = "{0}")
@@ -42,11 +45,18 @@ class MomentScriptTest {
     assertTrue(MomentAssets.script(moment).camera().isEmpty() || last == 1.0F);
   }
 
-  @ParameterizedTest(name = "server at {0} ticks")
-  @CsvSource({"20", "100"})
-  @DisplayName("a moment with no script is silent and takes the server's length")
-  void silent(final int configured) {
-    assertEquals(configured, MomentScript.SILENT.cameraTicks(configured));
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"{}", "{\"beats\": []}"})
+  @DisplayName("a script must say how long its camera runs")
+  void needsALength(final String json) {
+    assertTrue(MomentScript.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).isError());
+  }
+
+  @ParameterizedTest(name = "{0} ticks")
+  @CsvSource({"100"})
+  @DisplayName("a moment with no script is silent and short")
+  void silent(final int ticks) {
+    assertEquals(ticks, MomentScript.SILENT.cameraTicks());
     assertTrue(MomentScript.SILENT.beats().isEmpty());
   }
 }

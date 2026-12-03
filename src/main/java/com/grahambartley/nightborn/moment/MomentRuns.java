@@ -18,6 +18,7 @@ public final class MomentRuns {
     private final Runnable landed;
     private final Set<EquipmentSlot> equipped = EnumSet.noneOf(EquipmentSlot.class);
     private boolean hasLanded;
+    private boolean eyesLit;
 
     Run(@Nullable final LivingEntity officiant, final Runnable landed) {
       this.officiant = officiant;
@@ -41,6 +42,14 @@ public final class MomentRuns {
 
     public void equipped(final EquipmentSlot slot) {
       equipped.add(slot);
+    }
+
+    public boolean eyesLit() {
+      return eyesLit;
+    }
+
+    public void lightEyes() {
+      eyesLit = true;
     }
 
     public void land() {

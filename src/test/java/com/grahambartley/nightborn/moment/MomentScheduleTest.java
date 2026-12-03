@@ -22,6 +22,7 @@ class MomentScheduleTest {
 
   static final String HEARTBEAT = "minecraft:entity.warden.heartbeat";
   static final String BELL = "minecraft:block.bell.use";
+  static final String ORGAN = "nightborn:event.turning.organ";
 
   private static List<String> sounds(final List<MomentBeat> beats) {
     return beats.stream()
@@ -37,25 +38,57 @@ class MomentScheduleTest {
         Optional.empty(),
         Optional.empty(),
         Optional.empty(),
-        Optional.empty());
+        Optional.empty(),
+        false);
   }
 
   static Stream<Arguments> turningBeats() {
     return Stream.of(
         Arguments.of(0, List.of(HEARTBEAT)),
-        Arguments.of(20, List.of(HEARTBEAT)),
-        Arguments.of(45, List.of(HEARTBEAT)),
-        Arguments.of(46, List.of()),
-        Arguments.of(75, List.of(BELL)),
-        Arguments.of(100, List.of(BELL)));
+        Arguments.of(18, List.of(HEARTBEAT)),
+        Arguments.of(66, List.of(HEARTBEAT)),
+        Arguments.of(96, List.of(HEARTBEAT)),
+        Arguments.of(110, List.of()),
+        Arguments.of(132, List.of(ORGAN)),
+        Arguments.of(240, List.of(BELL)));
   }
 
-  @ParameterizedTest(name = "turning at tick {0} of 100 -> {1}")
+  @ParameterizedTest(name = "turning at tick {0} -> {1}")
   @MethodSource("turningBeats")
-  @DisplayName("a turning's heart beats and stops before the bell, as it always has")
+  @DisplayName("a turning's heart slows and stops, the organ lifts them and a bell ends it")
   void turningSounds(final int tick, final List<String> sounds) throws IOException {
-    assertEquals(
-        sounds, sounds(MomentSchedule.due(MomentAssets.script(Moment.TURNING).beats(), tick, 100)));
+    final MomentScript turning = MomentAssets.script(Moment.TURNING);
+    assertEquals(sounds, sounds(MomentSchedule.due(turning.beats(), tick, turning.cameraTicks())));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"TURNING"})
+  @DisplayName("a turning's heartbeats come further apart each time")
+  void theHeartSlows(final Moment moment) throws IOException {
+    final MomentScript turning = MomentAssets.script(moment);
+    final List<Integer> ticks =
+        turning.beats().stream()
+            .filter(
+                beat ->
+                    beat.sound()
+                        .filter(sound -> sound.sound().toString().equals(HEARTBEAT))
+                        .isPresent())
+            .map(beat -> beat.tick(turning.cameraTicks()))
+            .toList();
+    assertTrue(ticks.size() >= 3);
+    for (int i = 2; i < ticks.size(); i++) {
+      assertTrue(ticks.get(i) - ticks.get(i - 1) > ticks.get(i - 1) - ticks.get(i - 2));
+    }
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"TURNING"})
+  @DisplayName("the eyes light once, while the camera is still on the player")
+  void theEyesLightBeforeTheCard(final Moment moment) throws IOException {
+    final MomentScript turning = MomentAssets.script(moment);
+    final List<MomentBeat> lit = turning.beats().stream().filter(MomentBeat::eyes).toList();
+    assertEquals(1, lit.size());
+    assertTrue(lit.getFirst().tick(turning.cameraTicks()) < turning.cameraTicks());
   }
 
   @ParameterizedTest(name = "{0}")
@@ -67,16 +100,6 @@ class MomentScheduleTest {
             .anyMatch(sound -> sound.contains("goat_horn")));
   }
 
-  @ParameterizedTest(name = "camera of {0} ticks")
-  @CsvSource({"20", "100", "400"})
-  @DisplayName("a turning's beats fall inside the camera, however long the server makes it")
-  void turningFitsTheCamera(final int camera) throws IOException {
-    for (final MomentBeat beat : MomentAssets.script(Moment.TURNING).beats()) {
-      final int tick = beat.tick(camera);
-      assertTrue(tick >= 0 && tick <= camera, beat + " at " + camera);
-    }
-  }
-
   @ParameterizedTest(name = "tick {0}: due {1}, before {2}")
   @CsvSource({"0, 1, 0", "5, 0, 1", "10, 2, 1", "11, 0, 3", "30, 1, 3", "31, 0, 4"})
   @DisplayName("beats are due on their own tick and behind once it has passed")
@@ -86,18 +109,20 @@ class MomentScheduleTest {
     assertEquals(before, MomentSchedule.before(beats, tick, 100).size());
   }
 
-  static Stream<Arguments> oathClips() {
+  static Stream<Arguments> clips() {
     return Stream.of(
-        Arguments.of(MomentBeat.Actor.SUBJECT, "player"),
-        Arguments.of(MomentBeat.Actor.OFFICIANT, "hunter"));
+        Arguments.of(Moment.OATH, MomentBeat.Actor.SUBJECT, "player"),
+        Arguments.of(Moment.OATH, MomentBeat.Actor.OFFICIANT, "hunter"),
+        Arguments.of(Moment.TURNING, MomentBeat.Actor.SUBJECT, "player"));
   }
 
-  @ParameterizedTest(name = "{0} plays clips from {1}")
-  @MethodSource("oathClips")
-  @DisplayName("each oath clip exists, and the next one starts before it runs out")
-  void oathClipsChain(final MomentBeat.Actor actor, final String file) throws IOException {
-    final MomentScript oath = MomentAssets.script(Moment.OATH);
-    final int camera = oath.cameraTicks(0);
+  @ParameterizedTest(name = "{0}: {1} plays clips from {2}")
+  @MethodSource("clips")
+  @DisplayName("each clip exists, and the next one starts before it runs out")
+  void clipsChain(final Moment moment, final MomentBeat.Actor actor, final String file)
+      throws IOException {
+    final MomentScript oath = MomentAssets.script(moment);
+    final int camera = oath.cameraTicks();
     final List<MomentBeat> clips =
         oath.beats().stream()
             .filter(beat -> beat.clip().filter(clip -> clip.actor() == actor).isPresent())
@@ -114,12 +139,12 @@ class MomentScheduleTest {
     }
   }
 
-  @ParameterizedTest(name = "{0}")
-  @CsvSource({"oath_rise"})
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource({"OATH, oath_rise", "TURNING, turning_land"})
   @DisplayName("the player is on their feet exactly as the camera hands over to the card")
-  void theRiseEndsOnTheCard(final String rise) throws IOException {
-    final MomentScript oath = MomentAssets.script(Moment.OATH);
-    final int camera = oath.cameraTicks(0);
+  void theRiseEndsOnTheCard(final Moment moment, final String rise) throws IOException {
+    final MomentScript oath = MomentAssets.script(moment);
+    final int camera = oath.cameraTicks();
     final MomentBeat beat =
         oath.beats().stream()
             .filter(
@@ -127,10 +152,13 @@ class MomentScheduleTest {
             .findFirst()
             .orElseThrow();
     assertEquals(camera, beat.tick(camera) + MomentAssets.clipTicks("player", rise));
-    assertEquals(
-        beat.tick(camera),
-        oath.officiant().orElseThrow().resumeTick(),
-        "a lost officiant skips to the rise");
+    oath.officiant()
+        .ifPresent(
+            officiant ->
+                assertEquals(
+                    beat.tick(camera),
+                    officiant.resumeTick(),
+                    "a lost officiant skips to the rise"));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -138,7 +166,7 @@ class MomentScheduleTest {
   @DisplayName("the choir and the first sparks land on the tick the player stands, not before")
   void theMomentLandsOnTheRise(final String effect) throws IOException {
     final MomentScript oath = MomentAssets.script(Moment.OATH);
-    final int camera = oath.cameraTicks(0);
+    final int camera = oath.cameraTicks();
     final int first =
         oath.beats().stream()
             .filter(
@@ -155,12 +183,12 @@ class MomentScheduleTest {
     assertEquals(camera, first);
   }
 
-  @ParameterizedTest(name = "a card of {0} ticks")
-  @CsvSource({"20", "60", "200"})
-  @DisplayName("every oath beat plays even with the shortest card a server can set")
-  void oathFitsTheShortestCard(final int card) throws IOException {
-    final MomentScript oath = MomentAssets.script(Moment.OATH);
-    final int camera = oath.cameraTicks(0);
+  @ParameterizedTest(name = "{0} with a card of {1} ticks")
+  @CsvSource({"OATH, 20", "OATH, 200", "TURNING, 20", "TURNING, 200"})
+  @DisplayName("every beat plays even with the shortest card a server can set")
+  void fitsTheShortestCard(final Moment moment, final int card) throws IOException {
+    final MomentScript oath = MomentAssets.script(moment);
+    final int camera = oath.cameraTicks();
     for (final MomentBeat beat : oath.beats()) {
       assertTrue(beat.tick(camera) < camera + card, beat + " is after the card");
     }

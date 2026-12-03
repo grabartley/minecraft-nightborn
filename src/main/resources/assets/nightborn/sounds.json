@@ -923,6 +923,15 @@
       }
     ]
   },
+  "event.turning.organ": {
+    "subtitle": "subtitles.nightborn.event.turning.organ",
+    "sounds": [
+      {
+        "name": "nightborn:event/turning/rebirth",
+        "stream": true
+      }
+    ]
+  },
   "event.hunt.arrival": {
     "subtitle": "subtitles.nightborn.event.hunt.arrival",
     "sounds": [
