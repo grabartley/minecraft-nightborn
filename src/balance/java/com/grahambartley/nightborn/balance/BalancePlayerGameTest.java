@@ -17,7 +17,7 @@ import net.minecraft.world.GameMode;
 public class BalancePlayerGameTest implements FabricGameTest {
 
   private static final String ARENA = "nightborn:vampire_arena";
-  private static final int READY_TICK = 40;
+  private static final int READY_TICK = 80;
   private static final float SAME = 1.0E-4F;
   private static final float MOB_BLOW = 4.0F;
 
