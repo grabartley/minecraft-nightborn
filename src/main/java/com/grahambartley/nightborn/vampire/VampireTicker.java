@@ -13,6 +13,7 @@ import com.grahambartley.nightborn.feeding.FeedingSessions;
 import com.grahambartley.nightborn.guild.veteran.Grounding;
 import com.grahambartley.nightborn.levitation.Levitation;
 import com.grahambartley.nightborn.mind.Glamour;
+import com.grahambartley.nightborn.moment.Moments;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.sun.SunBurn;
 import com.grahambartley.nightborn.ward.Wards;
@@ -53,7 +54,8 @@ public final class VampireTicker {
                 FeedingSessions.ticksSinceFed(vampire, vampire.getWorld().getTime()),
                 vampire.getHealth(),
                 vampire.getMaxHealth())
-            || EyeGlow.blazing(vampire);
+            || EyeGlow.blazing(vampire)
+            || Moments.eyesLit(vampire);
     Glamour.tick(vampire);
     final boolean glamoured = Glamour.on(vampire);
     VisibleStateAttachment.set(

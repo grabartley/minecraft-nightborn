@@ -7,6 +7,7 @@ import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.coffin.RestRules;
 import com.grahambartley.nightborn.faction.FactionPlayerList;
+import com.grahambartley.nightborn.house.HouseFounding;
 import com.grahambartley.nightborn.house.duel.DuelGuard;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -105,22 +106,16 @@ abstract class ServerPlayerEntityMixin {
               value = "INVOKE",
               target =
                   "Lnet/minecraft/server/network/ServerPlayerEntity;setSpawnPoint(Lnet/minecraft/registry/RegistryKey;Lnet/minecraft/util/math/BlockPos;FZZ)V"))
-  private boolean nightborn$onlyYourOwnCoffinBecomesYourRespawn(
+  private boolean nightborn$usingAFreeCoffinMakesItYours(
       final ServerPlayerEntity self,
       final RegistryKey<World> dimension,
       final BlockPos pos,
       final float angle,
       final boolean forced,
       final boolean sendMessage) {
-    return CoffinOwnership.respawnsAt(self, pos);
-  }
-
-  @Inject(method = "trySleep", at = @At("RETURN"))
-  private void nightborn$aRestfulCoffinBecomesYours(
-      final BlockPos pos, final CallbackInfoReturnable<Either<SleepFailureReason, Unit>> cir) {
-    if (cir.getReturnValue().right().isPresent()) {
-      CoffinOwnership.rested((ServerPlayerEntity) (Object) this, pos);
-    }
+    final boolean setsSpawn = CoffinOwnership.used(self, pos);
+    HouseFounding.used(self, pos);
+    return setsSpawn;
   }
 
   @Inject(method = "getRespawnTarget", at = @At("HEAD"))

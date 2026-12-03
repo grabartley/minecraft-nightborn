@@ -12,7 +12,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
 
 public record MomentScript(
-    Optional<Integer> cameraTicks,
+    int cameraTicks,
     List<MomentBeat> beats,
     Optional<Officiant> officiant,
     List<MomentShot> camera) {
@@ -20,8 +20,10 @@ public record MomentScript(
   public static final RegistryKey<Registry<MomentScript>> KEY =
       RegistryKey.ofRegistry(Identifier.of(Nightborn.MOD_ID, "moment"));
 
+  static final int SILENT_TICKS = 100;
+
   public static final MomentScript SILENT =
-      new MomentScript(Optional.empty(), List.of(), Optional.empty(), List.of());
+      new MomentScript(SILENT_TICKS, List.of(), Optional.empty(), List.of());
 
   public record Officiant(double distance, int settleTicks, int resumeTick) {
 
@@ -48,7 +50,7 @@ public record MomentScript(
               instance
                   .group(
                       Codec.intRange(1, MomentBeat.LONGEST_TICKS)
-                          .optionalFieldOf("camera_ticks")
+                          .fieldOf("camera_ticks")
                           .forGetter(MomentScript::cameraTicks),
                       MomentBeat.CODEC.listOf().fieldOf("beats").forGetter(MomentScript::beats),
                       Officiant.CODEC
@@ -69,9 +71,5 @@ public record MomentScript(
         .getOptional(KEY)
         .flatMap(scripts -> scripts.getOrEmpty(moment.id()))
         .orElse(SILENT);
-  }
-
-  public int cameraTicks(final int configured) {
-    return cameraTicks.orElse(configured);
   }
 }

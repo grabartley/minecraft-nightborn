@@ -7,10 +7,10 @@ import com.grahambartley.nightborn.challenge.Deeds;
 import com.grahambartley.nightborn.coffin.CoffinBlock;
 import com.grahambartley.nightborn.coffin.CoffinOwnership;
 import com.grahambartley.nightborn.structure.HouseholdRoll;
+import com.grahambartley.nightborn.structure.VampireStructureStarts;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.Optional;
 import java.util.UUID;
-import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -24,16 +24,11 @@ public final class HouseFounding {
 
   private HouseFounding() {}
 
-  static void register() {
-    EntitySleepEvents.START_SLEEPING.register(
-        (sleeper, pos) -> {
-          if (sleeper instanceof ServerPlayerEntity player) {
-            final BlockState state = player.getServerWorld().getBlockState(pos);
-            if (state.getBlock() instanceof CoffinBlock) {
-              lieDown(player, CoffinBlock.head(pos, state));
-            }
-          }
-        });
+  public static void used(final ServerPlayerEntity player, final BlockPos pos) {
+    final BlockState state = player.getServerWorld().getBlockState(pos);
+    if (state.getBlock() instanceof CoffinBlock) {
+      lieDown(player, CoffinBlock.head(pos, state));
+    }
   }
 
   public static HouseRules.Founding lieDown(final ServerPlayerEntity player, final BlockPos head) {
@@ -46,7 +41,13 @@ public final class HouseFounding {
     final Houses houses = Houses.get(world.getServer());
     final Optional<House> led = houses.ledBy(self);
     final HouseholdRoll roll = HouseholdRoll.get(world.getServer());
-    final Optional<GlobalPos> home = roll.homeOfHeadCoffin(coffin);
+    final Optional<GlobalPos> home =
+        roll.homeOfHeadCoffin(coffin)
+            .or(
+                () ->
+                    VampireStructureStarts.homeContaining(world, head)
+                        .map(pos -> GlobalPos.create(world.getRegistryKey(), pos))
+                        .filter(roll::known));
     final HouseRules.Founding verdict =
         HouseRules.founding(
             AgeAttachment.get(player).rank(),

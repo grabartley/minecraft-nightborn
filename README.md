@@ -224,6 +224,7 @@ else is original work or comes from the base game.
 - Requiem, XI. Sanctus (Mozart), by the Vienna Philharmonic and Wiener Singverein under Herbert von Karajan, [link](https://commons.wikimedia.org/wiki/File:W._A._Mozart_-_Requiem_-_11._Sanctus_(Herbert_von_Karajan,_Wiener_Philharmoniker,_Wiener_Singverein,_1960).ogg), Public domain in the EU
 - Gregorian choir & organ in Rome, by tullio, [link](https://freesound.org/people/tullio/sounds/780488/), CC0 1.0
 - The oath's music and its closing choir are cut from the Gregorian choir & organ recording and the Requiem's Kyrie above
+- The turning's organ is cut from the Toccata and Fugue above
 
 </details>
 

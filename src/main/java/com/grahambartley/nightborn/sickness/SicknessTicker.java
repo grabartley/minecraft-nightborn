@@ -42,6 +42,9 @@ public final class SicknessTicker {
     }
     OldBloodSicknessAttachment.set(player, run);
     final SicknessStage stage = SicknessStage.of(run, settings.sicknessDays());
+    if (stage.heartbeat()) {
+      SicknessHeartbeat.beat(player, left, SicknessStage.stageTicks(settings.sicknessDays()));
+    }
     if (player.age % SicknessRules.REFRESH_TICKS == 0) {
       showSymptoms(player, stage, left);
     }
@@ -72,6 +75,12 @@ public final class SicknessTicker {
           player,
           new StatusEffectInstance(
               StatusEffects.WEAKNESS, SicknessRules.SYMPTOM_TICKS, 0, true, false, true));
+    }
+    if (stage.nausea()) {
+      symptom(
+          player,
+          new StatusEffectInstance(
+              StatusEffects.NAUSEA, SicknessRules.SYMPTOM_TICKS, 0, true, false, true));
     }
     if (stage.daylightSlowness() && player.getWorld().isDay()) {
       symptom(

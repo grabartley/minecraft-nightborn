@@ -55,4 +55,15 @@ class MomentRunsTest {
     assertEquals(Set.of(), run.releaseOfficiant());
     assertTrue(run.officiant().isEmpty());
   }
+
+  @ParameterizedTest(name = "lit {0}")
+  @CsvSource({"true", "false"})
+  @DisplayName("a run's eyes stay dark until a beat lights them")
+  void eyes(final boolean lit) {
+    final MomentRuns.Run run = new MomentRuns().begin(UUID.randomUUID(), null, () -> {});
+    if (lit) {
+      run.lightEyes();
+    }
+    assertEquals(lit, run.eyesLit());
+  }
 }

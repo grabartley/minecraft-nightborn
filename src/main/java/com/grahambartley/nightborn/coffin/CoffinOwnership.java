@@ -29,25 +29,23 @@ public final class CoffinOwnership {
     return CoffinOwnersState.get(world.getServer()).assign(owner, at(world, head));
   }
 
-  public static boolean respawnsAt(final ServerPlayerEntity sleeper, final BlockPos pos) {
+  public static boolean used(final ServerPlayerEntity sleeper, final BlockPos pos) {
     return head(sleeper.getServerWorld(), pos)
-        .map(head -> rest(sleeper, head) == CoffinRest.RETURN)
+        .map(
+            head ->
+                switch (rest(sleeper, head)) {
+                  case CLAIM -> {
+                    claim(sleeper.getServerWorld(), head, sleeper.getUuid());
+                    CoffinRespawn.set(sleeper, head);
+                    yield false;
+                  }
+                  case BORROW -> {
+                    sleeper.sendMessage(Text.translatable(RestRules.BORROWED), false);
+                    yield false;
+                  }
+                  case RETURN -> true;
+                })
         .orElse(true);
-  }
-
-  public static void rested(final ServerPlayerEntity sleeper, final BlockPos pos) {
-    head(sleeper.getServerWorld(), pos)
-        .ifPresent(
-            head -> {
-              switch (rest(sleeper, head)) {
-                case CLAIM -> {
-                  claim(sleeper.getServerWorld(), head, sleeper.getUuid());
-                  CoffinRespawn.set(sleeper, head);
-                }
-                case BORROW -> sleeper.sendMessage(Text.translatable(RestRules.BORROWED), false);
-                case RETURN -> {}
-              }
-            });
   }
 
   public static void release(final MinecraftServer server, final UUID owner) {

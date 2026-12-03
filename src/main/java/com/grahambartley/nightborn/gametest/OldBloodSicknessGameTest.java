@@ -186,6 +186,27 @@ public class OldBloodSicknessGameTest implements FabricGameTest {
         });
   }
 
+  @GameTest(templateName = ARENA, tickLimit = 80)
+  public void theSecondStageBringsNausea(final TestContext context) {
+    final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
+    final TurningSettings turning = ServerConfigService.current().turning();
+    OldBloodSickness.start(human, turning);
+    context.runAtTick(
+        25,
+        () -> {
+          context.assertFalse(
+              human.hasStatusEffect(StatusEffects.NAUSEA), "the first stage has no nausea");
+          OldBloodSicknessAttachment.set(human, SicknessStage.stageTicks(turning.sicknessDays()));
+        });
+    context.runAtTick(
+        60,
+        () -> {
+          context.assertTrue(
+              human.hasStatusEffect(StatusEffects.NAUSEA), "the second stage brings nausea");
+          TestPlayers.finish(context, human);
+        });
+  }
+
   @GameTest(templateName = ARENA, tickLimit = 20)
   public void nothingCuresAVampire(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(4, 2, 4));
