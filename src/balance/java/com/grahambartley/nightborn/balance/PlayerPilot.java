@@ -1,0 +1,101 @@
+package com.grahambartley.nightborn.balance;
+
+import com.grahambartley.nightborn.skill.PowerBar;
+import com.grahambartley.nightborn.skill.PowerLayout;
+import com.grahambartley.nightborn.skill.PowerUse;
+import com.grahambartley.nightborn.skill.Powers;
+import com.grahambartley.nightborn.skill.Skill;
+import com.grahambartley.nightborn.skill.SkillAttachment;
+import com.grahambartley.nightborn.skill.Skills;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.command.argument.EntityAnchorArgumentType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.registry.Registry;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
+
+final class PlayerPilot {
+
+  static final String ATTACK = "attack";
+  static final float CLOSE_ENOUGH = 0.8F;
+
+  private final BalancePlayer player;
+  private final Reflex reflex;
+  private LivingEntity target;
+
+  PlayerPilot(final BalancePlayer player, final int skill) {
+    this.player = player;
+    this.reflex = new Reflex(skill, player.getRandom()::nextDouble);
+  }
+
+  BalancePlayer player() {
+    return player;
+  }
+
+  Optional<LivingEntity> target() {
+    return Optional.ofNullable(target);
+  }
+
+  void tick(final List<LivingEntity> foes) {
+    if (player.isAlive() && !player.isRemoved()) {
+      steer(foes);
+    }
+    player.playerTick();
+  }
+
+  private void steer(final List<LivingEntity> foes) {
+    target =
+        foes.stream()
+            .filter(foe -> foe.isAlive() && !foe.isRemoved())
+            .min(Comparator.comparingDouble(player::squaredDistanceTo))
+            .orElse(null);
+    if (target == null) {
+      player.forwardSpeed = 0.0F;
+      return;
+    }
+    PlayerFighters.rearm(player);
+    player.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, target.getEyePos());
+    player.setHeadYaw(player.getYaw());
+    player.setBodyYaw(player.getYaw());
+    final boolean inReach = player.canInteractWithEntity(target, 0.0);
+    final boolean close =
+        player.canInteractWithEntity(
+            target, -player.getEntityInteractionRange() * (1 - CLOSE_ENOUGH));
+    player.forwardSpeed = close ? 0.0F : 1.0F;
+    if (player.horizontalCollision && player.isOnGround()) {
+      player.jump();
+    }
+    if (reflex.act(ATTACK, inReach && player.getAttackCooldownProgress(0.5F) >= 1.0F)) {
+      attack();
+    }
+    usePowers();
+  }
+
+  private void attack() {
+    final ActionResult result =
+        AttackEntityCallback.EVENT
+            .invoker()
+            .interact(player, player.getWorld(), Hand.MAIN_HAND, target, null);
+    if (result == ActionResult.PASS) {
+      player.attack(target);
+      player.swingHand(Hand.MAIN_HAND);
+    }
+  }
+
+  private void usePowers() {
+    final Registry<Skill> skills = Skills.skills(player.getRegistryManager()).orElse(null);
+    final PowerLayout bar = PowerBar.layout(skills, SkillAttachment.owned(player));
+    for (int slot = 0; slot < PowerBar.SLOTS; slot++) {
+      final Optional<Identifier> power = bar.at(slot);
+      final boolean ready =
+          power.isPresent() && Powers.check(player, power.get()) == PowerUse.Verdict.READY;
+      if (reflex.act("power " + slot, ready)) {
+        Powers.use(player, slot);
+      }
+    }
+  }
+}

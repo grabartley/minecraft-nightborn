@@ -64,6 +64,7 @@ loom {
 		gametest {
 			server()
 			name "Game Test"
+			source sourceSets.balance
 			vmArg "-ea"
 			vmArg "-XX:+ExitOnOutOfMemoryError"
 			runDir "build/gametest"
@@ -83,6 +84,7 @@ loom {
 			programArgs "--nogui"
 			vmArg "-Dnightborn.balance.rounds=${project.findProperty('balanceRounds') ?: '20'}"
 			vmArg "-Dnightborn.balance.matchups=${project.findProperty('balanceMatchups') ?: ''}"
+			vmArg "-Dnightborn.balance.skill=${project.findProperty('balanceSkill') ?: '70'}"
 		}
 		serverSmoke {
 			server()
@@ -182,6 +184,7 @@ tasks.named("runBalance") {
 		file("build/balance/eula.txt").text = "eula=true\n"
 		file("build/balance/server.properties").text = [
 			"online-mode=false",
+			"server-port=0",
 			"level-type=minecraft\\:flat",
 			"generate-structures=false",
 			"difficulty=normal",
@@ -269,14 +272,14 @@ tasks.register("verifyMainSourceSideSafety") {
 
 tasks.register("verifyNoBundledMods") {
 	group = "verification"
-	description = "Fails if the remapped jar bundles Mod Menu, JEI, EMI, Trinkets or Patchouli code, directly or as a nested jar"
+	description = "Fails if the remapped jar bundles Mod Menu, JEI, EMI, Trinkets, Patchouli or balance scenario code, directly or as a nested jar"
 
 	def remappedJar = tasks.named("remapJar").flatMap { it.archiveFile }
 	inputs.file(remappedJar)
 
 	doLast {
-		def bundledPrefixes = ["mezz/jei/", "dev/emi/", "com/terraformersmc/modmenu/", "org/ladysnake/cca/", "vazkii/patchouli/"]
-		def bundledModIds = ["jei", "emi", "modmenu", "trinkets", "patchouli", "cardinal-components-base", "cardinal-components-entity"]
+		def bundledPrefixes = ["mezz/jei/", "dev/emi/", "com/terraformersmc/modmenu/", "org/ladysnake/cca/", "vazkii/patchouli/", "com/grahambartley/nightborn/balance/"]
+		def bundledModIds = ["jei", "emi", "modmenu", "trinkets", "patchouli", "cardinal-components-base", "cardinal-components-entity", "nightborn_balance"]
 		def violations = []
 
 		def scan

@@ -9,8 +9,14 @@
   "entrypoints": {
     "main": [
       "com.grahambartley.nightborn.balance.NightbornBalance"
+    ],
+    "fabric-gametest": [
+      "com.grahambartley.nightborn.balance.BalancePlayerGameTest"
     ]
   },
+  "mixins": [
+    "nightborn_balance.mixins.json"
+  ],
   "depends": {
     "nightborn": "*"
   }

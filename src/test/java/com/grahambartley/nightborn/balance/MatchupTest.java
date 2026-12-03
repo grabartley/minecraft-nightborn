@@ -8,27 +8,68 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class MatchupTest {
 
-  @ParameterizedTest(name = "row {0} is {1} with at least {2} seconds a fight")
+  @ParameterizedTest(name = "row {0} is {1}")
   @CsvSource({
-    "0, fledgling-initiate-1, 20",
-    "1, fledgling-initiate-3, 30",
-    "2, fledgling-initiate-5, 40",
-    "11, ancient-master-5, 40",
-    "12, vampire_lord-veteran_hunter-1, 20",
-    "13, vampire_lord-guild_master-1, 20",
-    "14, mixed-mixed-5, 40"
+    "0, fledgling-initiate-1",
+    "2, fledgling-initiate-5",
+    "11, ancient-master-5",
+    "12, vampire_lord-veteran_hunter-1",
+    "13, vampire_lord-guild_master-1",
+    "14, mixed-mixed-5",
+    "15, fledgling-initiate-1-prepared",
+    "23, fledgling-initiate-1-house",
+    "38, ancient-master-3-sunlight",
+    "39, fledgling-hunter-1",
+    "45, ancient-initiate-1",
+    "46, fledgling-master-1",
+    "47, player-fledgling-initiate-1",
+    "48, fledgling-player-initiate-1",
+    "54, ancient-player-master-1"
   })
-  void rows(final int index, final String key, final int seconds) {
-    assertEquals(15, Matchup.ALL.size());
+  void rows(final int index, final String key) {
+    assertEquals(55, Matchup.ALL.size());
     assertEquals(key, Matchup.ALL.get(index).key());
-    assertEquals(seconds, Matchup.ALL.get(index).minimumSeconds());
+  }
+
+  @ParameterizedTest(name = "{0} has tier gap {1}, same tier {2}, cross tier {3}, player side {4}")
+  @CsvSource({
+    "adult-hunter-1, 0, true, false, ''",
+    "adult-initiate-1, 1, false, true, ''",
+    "fledgling-master-1, -3, false, true, ''",
+    "player-elder-veteran-1, 0, true, false, VAMPIRES",
+    "elder-player-veteran-1, 0, true, false, HUNTERS",
+    "vampire_lord-guild_master-1, 99, false, false, ''"
+  })
+  void classes(
+      final String key,
+      final int gap,
+      final boolean sameTier,
+      final boolean crossTier,
+      final String playerSide) {
+    final Matchup matchup = Matchup.chosen(key).get(0);
+    assertEquals(gap, matchup.tierGap().orElse(99));
+    assertEquals(sameTier, matchup.sameTier());
+    assertEquals(crossTier, matchup.crossTier());
+    assertEquals(playerSide, matchup.playerSide().map(Side::name).orElse(""));
+  }
+
+  @ParameterizedTest(name = "{0} is a same-tier NPC fight in {1} at size {2}: {3}")
+  @CsvSource({
+    "adult-hunter-3, OPEN, 3, true",
+    "adult-hunter-3, OPEN, 1, false",
+    "adult-hunter-1-house, HOUSE, 1, true",
+    "adult-hunter-1-house, OPEN, 1, false",
+    "player-adult-hunter-1, OPEN, 1, false"
+  })
+  void sameTierNpc(final String key, final Scene scene, final int size, final boolean want) {
+    assertEquals(want, Matchup.chosen(key).get(0).sameTierNpc(scene, size));
   }
 
   @ParameterizedTest(name = "choosing ''{0}'' runs {1}")
   @CsvSource(
       delimiter = ';',
       value = {
-        "'';15",
+        "'';55",
         "adult-hunter-3;adult-hunter-3",
         "mixed-mixed-5,elder-veteran-1;elder-veteran-1,mixed-mixed-5",
         "no-such-row;''"
