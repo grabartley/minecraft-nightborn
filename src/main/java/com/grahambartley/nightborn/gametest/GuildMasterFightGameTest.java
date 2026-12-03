@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.faction.GuildMembership;
 import com.grahambartley.nightborn.gear.GearItems;
+import com.grahambartley.nightborn.guild.GuildDefenceGoal;
 import com.grahambartley.nightborn.guild.GuildMasterEntity;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.GuildOathOrder;
@@ -10,6 +11,7 @@ import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.wheel.WheelEntry;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.ZombieEntity;
@@ -24,6 +26,7 @@ public class GuildMasterFightGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
   static final int START = 5;
+  static final int GOAL_TRIES = 400;
 
   private static GuildMasterEntity master(final TestContext context) {
     final GuildMasterEntity master =
@@ -109,6 +112,12 @@ public class GuildMasterFightGameTest implements FabricGameTest {
           GuildMembership.swear(human);
           context.assertTrue(hunter.canTarget(zombie), "a hunter defends a sworn player");
           context.assertTrue(master.canTarget(zombie), "and so does the Guild Master");
+          final GuildDefenceGoal defence = new GuildDefenceGoal(hunter);
+          context.assertTrue(
+              IntStream.range(0, GOAL_TRIES).anyMatch(attempt -> defence.canStart()),
+              "the hunter's defence goal picks the zombie");
+          defence.start();
+          context.assertTrue(hunter.getTarget() == zombie, "and the hunter goes for it");
           context.complete();
         });
   }

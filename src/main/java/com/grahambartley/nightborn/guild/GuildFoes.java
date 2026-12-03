@@ -32,10 +32,13 @@ public final class GuildFoes {
   public static boolean threatens(final LivingEntity target) {
     return target instanceof MobEntity mob
         && GuildDefenceGoal.defends(
-            mob instanceof Monster, member(mob.getTarget()), mob instanceof GuildFighter);
+            mob instanceof Monster,
+            mob.getType().isIn(GuildDefenceGoal.LEFT_ALONE),
+            member(mob.getTarget()),
+            mob instanceof GuildFighter);
   }
 
   private static boolean member(final LivingEntity entity) {
-    return entity instanceof GuildFighter || entity != null && Hunters.isHunter(entity);
+    return entity instanceof GuildFighter || Hunters.isHunter(entity);
   }
 }
