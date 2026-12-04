@@ -30,6 +30,7 @@ public final class VampireHud {
   static final Identifier VIGNETTE = Identifier.ofVanilla("textures/misc/vignette.png");
   static final Identifier TURNING_BITE = Identifier.of(Nightborn.MOD_ID, "hud/turning_bite");
   static final Identifier BLEEDING = Identifier.of(Nightborn.MOD_ID, "hud/bleeding");
+  static final Identifier POWERS_STOPPED = Identifier.of(Nightborn.MOD_ID, "hud/powers_stopped");
   static final int TEXT_COLOUR = 0xD8C8B0;
 
   private VampireHud() {}
@@ -52,6 +53,14 @@ public final class VampireHud {
           client,
           WeakenedSignRenderer.SPRITE,
           Text.translatable("nightborn.weakened.sign", visible.weakened()),
+          signs++);
+    }
+    if (visible.powersStopped()) {
+      drawSign(
+          context,
+          client,
+          POWERS_STOPPED,
+          Text.translatable("nightborn.powers_stopped.sign"),
           signs++);
     }
     if (Wounds.bleeding(player)) {

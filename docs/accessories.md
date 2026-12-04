@@ -102,7 +102,7 @@ A vampire house keeps no hunter piece (HOME-8).
 | Blood Vial Pendant | A stoppered glass vial on a chain | Vampire | Holds one Blood Bottle, drunk by itself when the blood bar runs dry | Castle |
 | Raven Locket | A locket shaped as a raven's head | Vampire | Familiars last 25% longer | Underground lair |
 | Choker Of Thorns | Black iron thorns on a ribbon | Vampire | A feeding bite gives 10% more blood | Vampire trial |
-| Crucifix On A Chain | A small silver crucifix | Human | Weakens and slows a vampire as a held crucifix does, at half the range, with no hand. It does not stop a bite | Hunter camp |
+| Crucifix On A Chain | A small silver crucifix | Human | Weakens and slows a vampire as a raised crucifix does, at half the range, with no hand and no need to raise it. It does not stop a bite | Hunter camp |
 | Garlic Sachet | A linen pouch on a cord | Human | A vampire mob's bite is 15% more likely to be broken. A mob's bite cannot otherwise be broken, so it breaks 15% of the time | Hunter camp |
 | Saint's Medal | A worn bronze medal | Human | Healing prayers heal 20% more | Hunter trial |
 | Keepsake Locket | A gold locket with a painted face inside | Anyone | Villagers' prices are 5% lower | Ruined manor |

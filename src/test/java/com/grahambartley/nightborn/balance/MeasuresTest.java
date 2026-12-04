@@ -30,17 +30,28 @@ class MeasuresTest {
     assertEquals(share, measures.stats(Side.HUNTERS).windowShare(), 1e-9);
   }
 
-  @ParameterizedTest(name = "weakened {0}, {1}, {2} over three ticks gives {3} and {4}")
-  @CsvSource({"0, 0, 0, 0.0, 0.0", "10, 0, 60, 0.6667, 0.3333", "50, 49, 1, 1.0, 0.3333"})
+  @ParameterizedTest(name = "weakened {0}, {1}, {2}, stopped at {3}, {4}, {5} gives {6} and {7}")
+  @CsvSource({
+    "0, 0, 0, false, false, false, 0.0, 0.0",
+    "10, 0, 60, false, false, true, 0.6667, 0.3333",
+    "50, 49, 1, true, false, true, 1.0, 0.6667"
+  })
   void weakened(
-      final int first, final int second, final int third, final double any, final double heavy) {
+      final int first,
+      final int second,
+      final int third,
+      final boolean firstStopped,
+      final boolean secondStopped,
+      final boolean thirdStopped,
+      final double any,
+      final double stopped) {
     final Measures measures = new Measures();
-    measures.standing(Side.VAMPIRES, true, first);
-    measures.standing(Side.VAMPIRES, false, second);
-    measures.standing(Side.VAMPIRES, false, third);
+    measures.standing(Side.VAMPIRES, true, first, firstStopped);
+    measures.standing(Side.VAMPIRES, false, second, secondStopped);
+    measures.standing(Side.VAMPIRES, false, third, thirdStopped);
     final SideStats stats = measures.stats(Side.VAMPIRES);
     assertEquals(any, stats.weakenedShare(), 1e-3);
-    assertEquals(heavy, stats.heavyWeakenedShare(), 1e-3);
+    assertEquals(stopped, stats.powersStoppedShare(), 1e-3);
     assertEquals(1.0 / 3.0, stats.reachShare(), 1e-9);
   }
 
@@ -53,7 +64,7 @@ class MeasuresTest {
       measures.cast(Side.HUNTERS, "nightborn:slayer/sidestep");
     }
     for (int i = 0; i < ticks; i++) {
-      measures.standing(Side.HUNTERS, false, 0);
+      measures.standing(Side.HUNTERS, false, 0, false);
     }
     final SideStats stats = measures.stats(Side.HUNTERS);
     assertEquals(perMinute, stats.castsPerFighterMinute(), 1e-9);

@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -28,7 +29,8 @@ class HunterActionTest {
     "1, CROSSBOW_SHOT",
     "2, THROW_HOLY_WATER",
     "3, RAISE_CRUCIFIX",
-    "4, NONE"
+    "4, LOWER_CRUCIFIX",
+    "5, NONE"
   })
   void readsAnActionFromItsSyncedIndex(final int index, final HunterAction action) {
     assertEquals(action, HunterAction.byIndex(index));
@@ -66,8 +68,23 @@ class HunterActionTest {
   @ParameterizedTest(name = "{0}")
   @EnumSource(
       value = HunterAction.class,
-      names = {"NONE", "RAISE_CRUCIFIX"})
+      names = {"NONE", "RAISE_CRUCIFIX", "LOWER_CRUCIFIX"})
   void aHeldActionHasNoTimer(final HunterAction action) {
     assertEquals(false, action.timed());
+  }
+
+  @Test
+  void theLoweringClipLastsAsLongAsTheHunterShowsIt() throws IOException {
+    for (final String rig : HunterRigClips.RIGS) {
+      assertEquals(
+          HunterAction.LOWER_TICKS,
+          HunterRigClips.of(rig)
+                  .getAsJsonObject(HunterAction.LOWER_CRUCIFIX.animation())
+                  .get("animation_length")
+                  .getAsDouble()
+              * TICKS_PER_SECOND,
+          0.001,
+          rig);
+    }
   }
 }

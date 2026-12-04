@@ -8,7 +8,42 @@ public final class PowerSlotView {
   public static final int ICON = 16;
   static final int MAX_KEY_LABEL = 2;
 
+  public enum Tint {
+    PLAIN(1.0F, 1.0F, 1.0F),
+    THIRSTY(0.5F, 0.3F, 0.3F),
+    STOPPED(0.35F, 0.35F, 0.35F);
+
+    private final float red;
+    private final float green;
+    private final float blue;
+
+    Tint(final float red, final float green, final float blue) {
+      this.red = red;
+      this.green = green;
+      this.blue = blue;
+    }
+
+    public float red() {
+      return red;
+    }
+
+    public float green() {
+      return green;
+    }
+
+    public float blue() {
+      return blue;
+    }
+  }
+
   private PowerSlotView() {}
+
+  public static Tint tint(final boolean stopped, final boolean thirsty) {
+    if (stopped) {
+      return Tint.STOPPED;
+    }
+    return thirsty ? Tint.THIRSTY : Tint.PLAIN;
+  }
 
   public static long seconds(final long ticks) {
     final int perSecond = SharedConstants.TICKS_PER_SECOND;

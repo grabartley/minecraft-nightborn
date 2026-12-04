@@ -26,6 +26,7 @@
     "dodge_chance": 55,
     "power_dodge_chance": 70,
     "retreat_health": 20,
+    "ward_stand_off": 2,
     "stuck": { "ticks": 15 },
     "presence": { "radius": 16, "effect": "minecraft:strength" }
   },

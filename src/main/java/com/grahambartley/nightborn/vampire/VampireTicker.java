@@ -18,6 +18,7 @@ import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.sun.SunBurn;
 import com.grahambartley.nightborn.ward.Wards;
 import com.grahambartley.nightborn.weakened.Weakened;
+import com.grahambartley.nightborn.weakened.WeakenedPowers;
 import net.minecraft.entity.LivingEntity;
 
 public final class VampireTicker {
@@ -39,11 +40,8 @@ public final class VampireTicker {
     Rested.tick(vampire, config.coffins());
     final DownedState downed = Downed.state(vampire);
     Wards.tick(vampire, config.wards());
-    final int weakened =
-        Weakened.tick(
-            vampire,
-            HeadlessRules.weakenedAtCap(downed != null, Headless.on(vampire)),
-            config.weakened());
+    final boolean atCap = HeadlessRules.weakenedAtCap(downed != null, Headless.on(vampire));
+    final int weakened = Weakened.tick(vampire, atCap, config.weakened());
     Levitation.tick(vampire, weakened, downed != null);
     BatForm.tick(vampire, downed != null && downed.isDowned());
     Grounding.tick(vampire);
@@ -64,6 +62,7 @@ public final class VampireTicker {
             eyes && !glamoured,
             feeding,
             downed != null && downed.isDowned(),
-            glamoured ? 0 : weakened));
+            glamoured ? 0 : weakened,
+            !glamoured && WeakenedPowers.stopped(vampire, downed != null)));
   }
 }

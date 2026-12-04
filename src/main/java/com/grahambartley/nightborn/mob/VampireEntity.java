@@ -48,7 +48,7 @@ import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.structure.HouseholdArrival;
 import com.grahambartley.nightborn.structure.HouseholdMember;
 import com.grahambartley.nightborn.vampire.Vampires;
-import com.grahambartley.nightborn.weakened.Weakened;
+import com.grahambartley.nightborn.weakened.WeakenedPowers;
 import com.grahambartley.nightborn.wild.Wanderers;
 import java.util.Map;
 import java.util.Optional;
@@ -316,7 +316,7 @@ public class VampireEntity extends HostileEntity
             Downed.state(this) != null,
             isSleeping(),
             escapes != null && escapes.active(),
-            Weakened.sources(this).level(false) > 0);
+            WeakenedPowers.stopped(this, false));
     if (engagement == MobFighting.Engagement.FIGHTING) {
       HouseholdPresence.lead(this);
     }

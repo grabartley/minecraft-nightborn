@@ -18,7 +18,7 @@ public final class Measures {
     private long standingTicks;
     private long reachTicks;
     private long weakenedTicks;
-    private long heavyWeakenedTicks;
+    private long powersStoppedTicks;
     private int returns;
     private double focusSum;
     private int focusSamples;
@@ -37,7 +37,7 @@ public final class Measures {
           standingTicks,
           reachTicks,
           weakenedTicks,
-          heavyWeakenedTicks,
+          powersStoppedTicks,
           returns,
           focusSum,
           focusSamples,
@@ -94,7 +94,8 @@ public final class Measures {
     }
   }
 
-  public void standing(final Side side, final boolean inReach, final int weakened) {
+  public void standing(
+      final Side side, final boolean inReach, final int weakened, final boolean powersStopped) {
     final Running running = of(side);
     running.standingTicks++;
     if (inReach) {
@@ -103,8 +104,8 @@ public final class Measures {
     if (weakened > 0) {
       running.weakenedTicks++;
     }
-    if (weakened >= SideStats.HEAVY_WEAKENED) {
-      running.heavyWeakenedTicks++;
+    if (powersStopped) {
+      running.powersStoppedTicks++;
     }
   }
 

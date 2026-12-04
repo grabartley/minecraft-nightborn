@@ -11,7 +11,7 @@ public record SideStats(
     long standingTicks,
     long reachTicks,
     long weakenedTicks,
-    long heavyWeakenedTicks,
+    long powersStoppedTicks,
     int returns,
     double focusSum,
     int focusSamples,
@@ -21,7 +21,6 @@ public record SideStats(
     Map<String, Integer> powers,
     Map<String, Double> takenByType) {
 
-  public static final int HEAVY_WEAKENED = 50;
   static final double TICKS_A_MINUTE = 20.0 * 60.0;
 
   public static final SideStats NONE =
@@ -45,7 +44,7 @@ public record SideStats(
         standingTicks + more.standingTicks,
         reachTicks + more.reachTicks,
         weakenedTicks + more.weakenedTicks,
-        heavyWeakenedTicks + more.heavyWeakenedTicks,
+        powersStoppedTicks + more.powersStoppedTicks,
         returns + more.returns,
         focusSum + more.focusSum,
         focusSamples + more.focusSamples,
@@ -72,8 +71,8 @@ public record SideStats(
     return share(weakenedTicks, standingTicks);
   }
 
-  public double heavyWeakenedShare() {
-    return share(heavyWeakenedTicks, standingTicks);
+  public double powersStoppedShare() {
+    return share(powersStoppedTicks, standingTicks);
   }
 
   public double returnsPerFighter() {

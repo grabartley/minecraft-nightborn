@@ -68,7 +68,7 @@ public final class ReportMarkdown {
     out.append("\n## How Each Side Fights\n\n");
     out.append(
         "| Matchup | Vampire health | Hunter health | Vampire healed | Hunter healed"
-            + " | Hunter window damage | Vampire weakened | Weakened 50+ | Vampire in reach"
+            + " | Hunter window damage | Vampire weakened | Powers stopped | Vampire in reach"
             + " | Hunter in reach | Vampires a target | Hunters a target | Leaves and returns"
             + " | Vampire powers a minute | Hunter powers a minute | Winner's health |\n");
     out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
@@ -87,7 +87,7 @@ public final class ReportMarkdown {
               percent(hunters.healedShare()),
               percent(hunters.windowShare()),
               percent(vampires.weakenedShare()),
-              percent(vampires.heavyWeakenedShare()),
+              percent(vampires.powersStoppedShare()),
               percent(vampires.reachShare()),
               percent(hunters.reachShare()),
               focus(row, vampires),

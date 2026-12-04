@@ -1052,5 +1052,69 @@
         "name": "minecraft:block/pointed_dripstone/drip_water6"
       }
     ]
+  },
+  "item.crucifix.raise": {
+    "subtitle": "subtitles.nightborn.item.crucifix.raise",
+    "sounds": [
+      {
+        "name": "minecraft:item/armor/equip_gold1",
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:item/armor/equip_gold2",
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:item/armor/equip_gold3",
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:item/armor/equip_gold4",
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:item/armor/equip_gold5",
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:item/armor/equip_gold6",
+        "pitch": 0.85
+      }
+    ]
+  },
+  "item.crucifix.lower": {
+    "subtitle": "subtitles.nightborn.item.crucifix.lower",
+    "sounds": [
+      {
+        "name": "minecraft:item/armor/equip_chain1",
+        "pitch": 0.75,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:item/armor/equip_chain2",
+        "pitch": 0.75,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:item/armor/equip_chain3",
+        "pitch": 0.75,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:item/armor/equip_chain4",
+        "pitch": 0.75,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:item/armor/equip_chain5",
+        "pitch": 0.75,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:item/armor/equip_chain6",
+        "pitch": 0.75,
+        "volume": 0.7
+      }
+    ]
   }
 }

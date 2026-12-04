@@ -26,7 +26,10 @@ class HunterSupportTest {
       final boolean foe, final boolean busy, final boolean canThrow, final boolean ready) {
     final List<ActionReadiness> actions =
         HunterSupport.actions(
-            true, false, new HunterSupport.Moment(foe, 5.0, busy, canThrow, false), WARD_RANGE);
+            true,
+            false,
+            new HunterSupport.Moment(foe, 5.0, busy, canThrow, false, false),
+            WARD_RANGE);
     assertEquals(
         List.of(
             new ActionReadiness(
@@ -37,28 +40,35 @@ class HunterSupportTest {
         actions);
   }
 
-  @ParameterizedTest(name = "foe {0}, {1} blocks, busy {2}, raised {3}: ready {4}, held {5}")
+  @ParameterizedTest(
+      name = "foe {0}, {1} blocks, busy {2}, raised {3}, resting {4}: ready {5}, running {6}")
   @CsvSource({
-    "true, 3.9, false, false, true, false",
-    "true, 6.0, false, false, true, false",
-    "true, 6.1, false, false, false, false",
-    "true, 4.0, true, false, false, false",
-    "false, 4.0, false, false, false, false",
-    "true, 4.0, false, true, true, true",
-    "true, 8.0, false, true, false, false"
+    "true, 3.9, false, false, false, true, false",
+    "true, 6.0, false, false, false, true, false",
+    "true, 6.1, false, false, false, false, false",
+    "true, 4.0, true, false, false, false, false",
+    "false, 4.0, false, false, false, false, false",
+    "true, 4.0, false, true, false, true, true",
+    "true, 8.0, false, true, false, false, false",
+    "true, 4.0, false, false, true, false, false"
   })
-  @DisplayName("the crucifix is on offer at a foe in its reach, and counts as running once raised")
+  @DisplayName(
+      "the crucifix is on offer at a foe in its reach unless it is resting, and runs while raised")
   void crucifix(
       final boolean foe,
       final double distance,
       final boolean busy,
       final boolean raised,
+      final boolean resting,
       final boolean ready,
       final boolean running) {
     assertEquals(
         List.of(new ActionReadiness(HunterSupport.CRUCIFIX, verdict(ready), 0, running)),
         HunterSupport.actions(
-            false, true, new HunterSupport.Moment(foe, distance, busy, true, raised), WARD_RANGE));
+            false,
+            true,
+            new HunterSupport.Moment(foe, distance, busy, true, raised, resting),
+            WARD_RANGE));
   }
 
   @ParameterizedTest(name = "holy water {0}, crucifix {1}: {2}")
@@ -75,30 +85,11 @@ class HunterSupportTest {
         HunterSupport.actions(
                 holyWater,
                 crucifix,
-                new HunterSupport.Moment(true, 5.0, false, true, false),
+                new HunterSupport.Moment(true, 5.0, false, true, false, false),
                 WARD_RANGE)
             .stream()
             .map(ActionReadiness::id)
             .toList());
-  }
-
-  @ParameterizedTest(name = "hunting {0}, foe {1}, sees {2}, {3} blocks: holds {4}")
-  @CsvSource({
-    "true, true, true, 5.0, true",
-    "true, true, true, 6.0, true",
-    "true, true, true, 6.5, false",
-    "true, true, false, 5.0, false",
-    "true, false, true, 5.0, false",
-    "false, true, true, 5.0, false"
-  })
-  @DisplayName("a raised crucifix stays up only at a foe in sight and in reach")
-  void holds(
-      final boolean hunting,
-      final boolean foe,
-      final boolean sees,
-      final double distance,
-      final boolean holds) {
-    assertEquals(holds, HunterSupport.holds(hunting, foe, sees, distance, WARD_RANGE));
   }
 
   private static PowerUse.Verdict verdict(final boolean ready) {

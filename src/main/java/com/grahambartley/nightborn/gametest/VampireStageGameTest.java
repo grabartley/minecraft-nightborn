@@ -147,11 +147,11 @@ public class VampireStageGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = 20)
-  public void aWeakenedVampireMobCannotCast(final TestContext context) {
+  public void aHeavilyWeakenedVampireMobCannotCast(final TestContext context) {
     final VampireEntity vampire = withBloodRush(context, new BlockPos(4, 2, 4));
-    Weakened.add(vampire, "garlic", 30, 200);
-    context.assertFalse(
-        Powers.cast(vampire, BLOOD_RUSH) == PowerUse.Verdict.READY, "a weakened vampire is held");
+    Weakened.add(vampire, "garlic", 52, 200);
+    context.assertEquals(
+        Powers.cast(vampire, BLOOD_RUSH), PowerUse.Verdict.WEAKENED, "a weakened vampire is held");
     context.assertEquals(BloodAttachment.get(vampire), BloodAttachment.FULL, "no blood is spent");
     context.complete();
   }

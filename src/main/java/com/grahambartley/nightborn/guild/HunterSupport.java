@@ -12,7 +12,12 @@ public final class HunterSupport {
   public static final Identifier CRUCIFIX = Identifier.of(Nightborn.MOD_ID, "crucifix");
 
   public record Moment(
-      boolean foe, double distance, boolean busy, boolean canThrow, boolean raised) {}
+      boolean foe,
+      double distance,
+      boolean busy,
+      boolean canThrow,
+      boolean raised,
+      boolean resting) {}
 
   private HunterSupport() {}
 
@@ -33,19 +38,10 @@ public final class HunterSupport {
       actions.add(
           ActionReadiness.of(
               CRUCIFIX,
-              moment.foe() && !moment.busy() && moment.distance() <= wardRange,
+              moment.foe() && !moment.busy() && !moment.resting() && moment.distance() <= wardRange,
               0,
               moment.raised()));
     }
     return actions;
-  }
-
-  public static boolean holds(
-      final boolean hunting,
-      final boolean foe,
-      final boolean sees,
-      final double distance,
-      final double wardRange) {
-    return hunting && foe && sees && distance <= wardRange;
   }
 }

@@ -10,6 +10,8 @@ public record WardSettings(
     int touchSeconds,
     int crucifixRange,
     int crucifixStrength,
+    int crucifixRaiseSeconds,
+    int crucifixRestSeconds,
     int shapeRange,
     int shapeStrength,
     int faithBonus,
@@ -32,13 +34,19 @@ public record WardSettings(
   public static final IntSetting CRUCIFIX_RANGE =
       new IntSetting(SECTION, "crucifixRange", 6, 1, 32, c -> c.wards().crucifixRange());
   public static final IntSetting CRUCIFIX_STRENGTH =
-      new IntSetting(SECTION, "crucifixStrength", 60, 0, 100, c -> c.wards().crucifixStrength());
+      new IntSetting(SECTION, "crucifixStrength", 40, 0, 100, c -> c.wards().crucifixStrength());
+  public static final IntSetting CRUCIFIX_RAISE_SECONDS =
+      new IntSetting(
+          SECTION, "crucifixRaiseSeconds", 4, 1, 30, c -> c.wards().crucifixRaiseSeconds());
+  public static final IntSetting CRUCIFIX_REST_SECONDS =
+      new IntSetting(
+          SECTION, "crucifixRestSeconds", 5, 0, 60, c -> c.wards().crucifixRestSeconds());
   public static final IntSetting SHAPE_RANGE =
       new IntSetting(SECTION, "shapeRange", 8, 1, 32, c -> c.wards().shapeRange());
   public static final IntSetting SHAPE_STRENGTH =
       new IntSetting(SECTION, "shapeStrength", 40, 0, 100, c -> c.wards().shapeStrength());
   public static final IntSetting FAITH_BONUS =
-      new IntSetting(SECTION, "faithBonus", 25, 0, 100, c -> c.wards().faithBonus());
+      new IntSetting(SECTION, "faithBonus", 10, 0, 100, c -> c.wards().faithBonus());
 
   public static final IntSetting EATEN_DAMAGE =
       new IntSetting(SECTION, "eatenDamage", 12, 0, 40, c -> c.wards().eatenDamage());
@@ -56,6 +64,8 @@ public record WardSettings(
           TOUCH_SECONDS,
           CRUCIFIX_RANGE,
           CRUCIFIX_STRENGTH,
+          CRUCIFIX_RAISE_SECONDS,
+          CRUCIFIX_REST_SECONDS,
           SHAPE_RANGE,
           SHAPE_STRENGTH,
           FAITH_BONUS,
@@ -71,6 +81,8 @@ public record WardSettings(
     touchSeconds = TOUCH_SECONDS.clamp(touchSeconds);
     crucifixRange = CRUCIFIX_RANGE.clamp(crucifixRange);
     crucifixStrength = CRUCIFIX_STRENGTH.clamp(crucifixStrength);
+    crucifixRaiseSeconds = CRUCIFIX_RAISE_SECONDS.clamp(crucifixRaiseSeconds);
+    crucifixRestSeconds = CRUCIFIX_REST_SECONDS.clamp(crucifixRestSeconds);
     shapeRange = SHAPE_RANGE.clamp(shapeRange);
     shapeStrength = SHAPE_STRENGTH.clamp(shapeStrength);
     faithBonus = FAITH_BONUS.clamp(faithBonus);
@@ -88,6 +100,8 @@ public record WardSettings(
         values.get(TOUCH_SECONDS),
         values.get(CRUCIFIX_RANGE),
         values.get(CRUCIFIX_STRENGTH),
+        values.get(CRUCIFIX_RAISE_SECONDS),
+        values.get(CRUCIFIX_REST_SECONDS),
         values.get(SHAPE_RANGE),
         values.get(SHAPE_STRENGTH),
         values.get(FAITH_BONUS),

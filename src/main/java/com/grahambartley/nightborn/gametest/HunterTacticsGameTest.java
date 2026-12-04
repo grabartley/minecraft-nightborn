@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.ammo.BoltEntity;
+import com.grahambartley.nightborn.config.WardSettings;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.gear.GearItems;
@@ -11,6 +12,7 @@ import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
+import com.grahambartley.nightborn.ward.CrucifixRaising;
 import com.grahambartley.nightborn.ward.Wards;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -33,6 +35,8 @@ public class HunterTacticsGameTest implements FabricGameTest {
   static final String CROSSBOW_KIT = "nightborn:crossbow";
   static final String SILVER_KIT = "nightborn:silver_stake";
   static final int DRAWN_FOR = 100;
+  static final int RAISE_LIMIT = 120;
+  static final int LOWERED = WardSettings.CRUCIFIX_RAISE_SECONDS.defaultValue() * 20 + 1;
 
   private static HunterEntity hunter(final TestContext context, final BlockPos pos) {
     return hunter(context, pos, TestHunters::unskilled);
@@ -146,7 +150,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = START + 20)
+  @GameTest(templateName = ARENA, tickLimit = RAISE_LIMIT)
   public void aHunterRaisesItsCrucifixAtAVampireInReachAndLowersItAfter(final TestContext context) {
     final HunterEntity hunter = hunter(context, new BlockPos(3, 2, 4));
     final VampireEntity vampire = vampire(context, new BlockPos(5, 2, 4));
@@ -157,12 +161,20 @@ public class HunterTacticsGameTest implements FabricGameTest {
           context.assertFalse(Wards.wards(hunter), "it holds no crucifix with nothing to hunt");
           hunter.setTarget(vampire);
           fight(hunter, 1);
-          context.assertTrue(Wards.wards(hunter), "it holds a crucifix up at the vampire");
+          context.assertTrue(CrucifixRaising.raised(hunter), "it raises a crucifix at the vampire");
           context.assertEquals(hunter.action(), HunterAction.RAISE_CRUCIFIX, "and shows it raised");
-          hunter.setTarget(null);
+        });
+    context.runAtTick(
+        START + LOWERED,
+        () -> {
           fight(hunter, 1);
+          context.assertFalse(CrucifixRaising.raised(hunter), "it lowers after its time");
+          context.assertTrue(CrucifixRaising.resting(hunter), "and rests the arm");
+          context.assertEquals(hunter.action(), HunterAction.LOWER_CRUCIFIX, "showing it lower");
+          fight(hunter, HunterAction.LOWER_TICKS);
+          context.assertFalse(CrucifixRaising.raised(hunter), "it does not rise while resting");
           context.assertFalse(Wards.wards(hunter), "it puts the crucifix away after");
-          context.assertEquals(hunter.action(), HunterAction.NONE, "and lowers its arm");
+          context.assertEquals(hunter.action(), HunterAction.NONE, "and drops its arm");
           context.complete();
         });
   }

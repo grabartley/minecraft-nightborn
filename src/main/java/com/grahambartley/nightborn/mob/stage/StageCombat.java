@@ -22,7 +22,8 @@ public record StageCombat(
     int retreatHealth,
     StageStuck stuck,
     Optional<Presence> presence,
-    int maimedFleeChance) {
+    int maimedFleeChance,
+    int wardStandOff) {
 
   static final int PLAIN_FLOOR = 20;
   static final int PLAIN_THINK = 40;
@@ -40,7 +41,8 @@ public record StageCombat(
           0,
           StageStuck.PLAIN,
           Optional.empty(),
-          MaimedFlight.PLAIN_FLEE_CHANCE);
+          MaimedFlight.PLAIN_FLEE_CHANCE,
+          0);
 
   public static final Codec<StageCombat> CODEC =
       RecordCodecBuilder.create(
@@ -78,7 +80,10 @@ public record StageCombat(
                       Presence.CODEC.optionalFieldOf("presence").forGetter(StageCombat::presence),
                       Codec.intRange(0, 100)
                           .optionalFieldOf("maimed_flee_chance", MaimedFlight.PLAIN_FLEE_CHANCE)
-                          .forGetter(StageCombat::maimedFleeChance))
+                          .forGetter(StageCombat::maimedFleeChance),
+                      Codec.intRange(0, 16)
+                          .optionalFieldOf("ward_stand_off", 0)
+                          .forGetter(StageCombat::wardStandOff))
                   .apply(instance, StageCombat::new));
 
   public Mind mind(final Supplier<Disposition> disposition) {

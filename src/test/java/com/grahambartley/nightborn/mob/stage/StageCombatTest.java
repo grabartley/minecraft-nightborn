@@ -250,4 +250,27 @@ class StageCombatTest {
     assertEquals(
         loads, StageCombat.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).isSuccess());
   }
+
+  @ParameterizedTest(name = "{0} stands {1} blocks past a raised crucifix")
+  @CsvSource({"fledgling, 2", "adult, 2", "elder, 2", "ancient, 2", "lord, 2", "eldest, 0"})
+  @DisplayName("every stage that fights hunters steps back out of a raised crucifix's reach")
+  void wardStandOff(final String stage, final int blocks) throws IOException {
+    assertEquals(blocks, shippedCombat(stage).wardStandOff());
+  }
+
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "{} | 0",
+        "{\"ward_stand_off\": 0} | 0",
+        "{\"ward_stand_off\": 16} | 16",
+        "{\"ward_stand_off\": 17} | -1",
+        "{\"ward_stand_off\": -1} | -1"
+      })
+  @DisplayName("a stage stands off a raised crucifix by up to 16 blocks, and by none unless told")
+  void wardStandOffBounds(final String json, final int blocks) {
+    final var parsed = StageCombat.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json));
+    assertEquals(blocks, parsed.result().map(StageCombat::wardStandOff).orElse(-1));
+  }
 }

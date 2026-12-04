@@ -12,6 +12,7 @@
     "power_dodge_chance": 35,
     "retreat_health": 25,
     "maimed_flee_chance": 80,
+    "ward_stand_off": 2,
     "stuck": { "ticks": 25 }
   },
   "look": { "name_color": "white" },

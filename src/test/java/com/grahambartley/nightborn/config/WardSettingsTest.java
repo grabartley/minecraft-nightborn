@@ -37,6 +37,21 @@ class WardSettingsTest {
     assertEquals(blocks, setting.get(NightbornConfig.DEFAULTS));
   }
 
+  static Stream<Arguments> crucifixDefaults() {
+    return Stream.of(
+        Arguments.of(WardSettings.CRUCIFIX_STRENGTH, 40),
+        Arguments.of(WardSettings.FAITH_BONUS, 10),
+        Arguments.of(WardSettings.CRUCIFIX_RAISE_SECONDS, 4),
+        Arguments.of(WardSettings.CRUCIFIX_REST_SECONDS, 5));
+  }
+
+  @ParameterizedTest(name = "{0} = {1}")
+  @MethodSource("crucifixDefaults")
+  @DisplayName("a raised crucifix starts at the strength and timings the rules name")
+  void crucifixStartsAtItsDefaults(final IntSetting setting, final int value) {
+    assertEquals(value, setting.get(NightbornConfig.DEFAULTS));
+  }
+
   @Test
   @DisplayName("touching garlic weakens far more than one string in range")
   void touchOutweighsAString() {
@@ -49,11 +64,11 @@ class WardSettingsTest {
   @DisplayName("the constructor clamps values into bounds")
   void clamps() {
     assertEquals(
-        new WardSettings(1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 1, 0),
-        new WardSettings(-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1));
+        new WardSettings(1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0),
+        new WardSettings(-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1));
     assertEquals(
-        new WardSettings(32, 100, 100, 100, 30, 32, 100, 32, 100, 100, 40, 600, 20),
-        new WardSettings(99, 999, 999, 999, 99, 99, 999, 99, 999, 999, 999, 999, 999));
+        new WardSettings(32, 100, 100, 100, 30, 32, 100, 30, 60, 32, 100, 100, 40, 600, 20),
+        new WardSettings(99, 999, 999, 999, 99, 99, 999, 999, 999, 99, 999, 999, 999, 999, 999));
   }
 
   @Test

@@ -14,6 +14,7 @@ import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.SkillPower;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.Skills;
+import com.grahambartley.nightborn.vampire.VisibleStateAttachment;
 import java.util.List;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -64,15 +65,18 @@ public final class PowerBarHud {
     final long now = client.world.getTime();
     final int blood = BloodAttachment.get(player);
     final SkillTheme theme = SkillTheme.of(tree);
+    final boolean stopped = VisibleStateAttachment.get(player).powersStopped();
     for (int i = 0; i < bar.used(); i++) {
       final PowerBarLayout.Point at = points.get(i);
       final Identifier id = bar.at(i).orElse(null);
+      shade(context, PowerSlotView.tint(stopped, false));
       context.drawGuiTexture(
           theme.powerSlot(id != null ? PowerSlotLook.FILLED : PowerSlotLook.EMPTY),
           at.x(),
           at.y(),
           PowerBarLayout.SLOT,
           PowerBarLayout.SLOT);
+      shade(context, PowerSlotView.Tint.PLAIN);
       if (id != null) {
         final Skill skill = skills.get(id);
         final SkillPower power = skill.power().orElseThrow();
@@ -84,7 +88,8 @@ public final class PowerBarHud {
             cooldowns.ticksLeft(id, now),
             Powers.cooldownTicks(player, id, power),
             Powers.bloodCost(player, id, power),
-            blood);
+            blood,
+            stopped);
       }
       drawKey(context, client, at, i);
     }
@@ -98,16 +103,14 @@ public final class PowerBarHud {
       final long ticksLeft,
       final int cooldownTicks,
       final int cost,
-      final int blood) {
+      final int blood,
+      final boolean stopped) {
     final int size = PowerBarLayout.SLOT;
     final int inset = (size - PowerSlotView.ICON) / 2;
-    final boolean thirsty = blood < cost;
-    if (thirsty) {
-      context.setShaderColor(0.5F, 0.3F, 0.3F, 1.0F);
-    }
+    shade(context, PowerSlotView.tint(stopped, blood < cost));
     context.drawGuiTexture(
         skill.icon(), at.x() + inset, at.y() + inset, PowerSlotView.ICON, PowerSlotView.ICON);
-    context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    shade(context, PowerSlotView.Tint.PLAIN);
     final float shade = PowerCooldowns.fraction(ticksLeft, cooldownTicks);
     if (shade > 0.0F) {
       final int top = PowerSlotView.shadeTop(shade);
@@ -134,6 +137,10 @@ public final class PowerBarHud {
           at.y() + inset + PowerSlotView.ICON / 2 + 1,
           COST_COLOUR);
     }
+  }
+
+  private static void shade(final DrawContext context, final PowerSlotView.Tint tint) {
+    context.setShaderColor(tint.red(), tint.green(), tint.blue(), 1.0F);
   }
 
   private static void drawKey(

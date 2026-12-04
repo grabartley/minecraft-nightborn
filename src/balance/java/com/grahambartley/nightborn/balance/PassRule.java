@@ -36,7 +36,7 @@ public final class PassRule {
   static final Band WINDOW = Band.atLeast(0.40, Unit.SHARE);
   static final Band HEALED = Band.between(0.20, 0.30, Unit.SHARE);
   static final Band WEAKENED = Band.under(0.45, Unit.SHARE);
-  static final Band HEAVY_WEAKENED = Band.under(0.25, Unit.SHARE);
+  static final Band POWERS_STOPPED = Band.under(0.25, Unit.SHARE);
   static final Band POWERS = Band.atLeast(3.0, Unit.COUNT);
   static final Band PLAYER_SHARE = Band.between(0.40, 0.60, Unit.SHARE);
   static final Band HEALTH_RATIO = Band.between(2.0, 3.0, Unit.TIMES);
@@ -130,10 +130,10 @@ public final class PassRule {
         row -> row.statsOf(Side.VAMPIRES).weakenedShare());
     each(
         checks,
-        "Vampire weakened by 50 or more",
+        "Vampire with powers stopped",
         duels,
-        HEAVY_WEAKENED,
-        row -> row.statsOf(Side.VAMPIRES).heavyWeakenedShare());
+        POWERS_STOPPED,
+        row -> row.statsOf(Side.VAMPIRES).powersStoppedShare());
     each(
         checks,
         "Powers used in a duel, vampires",
