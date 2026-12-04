@@ -74,7 +74,7 @@ public class DismembermentGameTest implements FabricGameTest {
 
   @GameTest(templateName = GoreGameTest.ARENA, batchId = SURE_CUT_BATCH)
   public void twoPlayersStrikingInOneTickTakeOnePartAtMost(final TestContext context) {
-    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(3, 2, 3));
+    final HunterEntity hunter = initiate(context, new BlockPos(3, 2, 3));
     hunter.setAiDisabled(true);
     for (final EquipmentSlot slot : EquipmentSlot.values()) {
       hunter.equipStack(slot, ItemStack.EMPTY);
@@ -102,7 +102,7 @@ public class DismembermentGameTest implements FabricGameTest {
 
   @GameTest(templateName = GoreGameTest.ARENA, tickLimit = 180)
   public void aHumanBleedsToOneHeartAndAWoundCanBeBound(final TestContext context) {
-    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(3, 2, 3));
+    final HunterEntity hunter = initiate(context, new BlockPos(3, 2, 3));
     hunter.setAiDisabled(true);
     context.waitAndRun(
         5L,
@@ -179,7 +179,7 @@ public class DismembermentGameTest implements FabricGameTest {
 
   @GameTest(templateName = GoreGameTest.ARENA)
   public void aLostLegSlowsAndBarsSprintingUntilItReturns(final TestContext context) {
-    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(3, 2, 3));
+    final HunterEntity hunter = initiate(context, new BlockPos(3, 2, 3));
     hunter.setAiDisabled(true);
     final double pace = hunter.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
     Dismemberment.sever(hunter, BodyPart.LEFT_LEG);
@@ -203,7 +203,7 @@ public class DismembermentGameTest implements FabricGameTest {
       final TestContext context) {
     final BlockPos spot = new BlockPos(3, 2, 3);
     final BlockPos above = spot.up();
-    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, spot);
+    final HunterEntity hunter = initiate(context, spot);
     hunter.setAiDisabled(true);
     Dismemberment.sever(hunter, BodyPart.LEFT_LEG);
     Dismemberment.sever(hunter, BodyPart.RIGHT_LEG);
@@ -238,7 +238,7 @@ public class DismembermentGameTest implements FabricGameTest {
 
   @GameTest(templateName = GoreGameTest.ARENA)
   public void aOneArmedCrossbowHunterNoLongerStandsOffToShoot(final TestContext context) {
-    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(3, 2, 3));
+    final HunterEntity hunter = initiate(context, new BlockPos(3, 2, 3));
     hunter.setAiDisabled(true);
     hunter.arm("nightborn:crossbow");
     context.assertTrue(hunter.standsOff(), "a whole crossbow hunter stands off to shoot");
@@ -249,7 +249,7 @@ public class DismembermentGameTest implements FabricGameTest {
 
   @GameTest(templateName = GoreGameTest.ARENA, batchId = SURE_CUT_BATCH)
   public void aKillingBlowToTheHeadBeheadsAHunter(final TestContext context) {
-    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(3, 2, 3));
+    final HunterEntity hunter = initiate(context, new BlockPos(3, 2, 3));
     bare(hunter);
     hunter.setHealth(2.0F);
     final ServerPlayerEntity player = swordAt(context, hunter, 0.0, HEAD_HEIGHT_SHARE);
@@ -277,6 +277,12 @@ public class DismembermentGameTest implements FabricGameTest {
         downed.ticksLeft(),
         "downed ticks after a beheading");
     context.complete();
+  }
+
+  private static HunterEntity initiate(final TestContext context, final BlockPos spot) {
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, spot);
+    hunter.rollFrom(Map.of(HunterBuildGameTest.INITIATE, 1));
+    return hunter;
   }
 
   private static void bare(final MobEntity mob) {
