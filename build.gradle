@@ -43,7 +43,7 @@ sourceSets {
 	balance
 }
 
-def balanceMinutes = (project.findProperty('balanceMinutes') ?: '70') as int
+def balanceMinutes = (project.findProperty('balanceMinutes') ?: '90') as int
 
 loom {
 	splitEnvironmentSourceSets()
@@ -185,6 +185,8 @@ tasks.named("runBalance") {
 	doFirst {
 		def dir = file("build/balance")
 		delete file("build/balance/world")
+		delete file("build/balance/balance-report.md")
+		delete file("build/balance/balance-results.jsonl")
 		dir.mkdirs()
 		file("build/balance/eula.txt").text = "eula=true\n"
 		file("build/balance/server.properties").text = [

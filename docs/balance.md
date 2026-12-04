@@ -8,18 +8,18 @@ The balance scenario fights vampires against hunters and reports who wins and ho
 ./gradlew runBalance
 ```
 
-This starts a dedicated server on a fresh flat world in `build/balance`, fights every matchup in sprint mode, writes the results and stops. A run of 300 rounds a matchup takes about 35 minutes.
+This starts a dedicated server on a fresh flat world in `build/balance`, fights every matchup in sprint mode, writes the results and stops. A run of 300 rounds a matchup takes about 45 minutes.
 
 - `-PbalanceRounds=300` sets the rounds per matchup. The default is 20.
 - `-PbalanceMatchups=adult-hunter-3,player-adult-hunter-1` runs only those matchups.
 - `-PbalanceSkill=70` sets the player-like fighter's skill, from 0 to 100. The default is 70.
-- `-PbalanceMinutes=70` sets the most minutes a run may take. The default is 70, twice the 35 minutes a run of 300 rounds a matchup takes.
+- `-PbalanceMinutes=90` sets the most minutes a run may take. The default is 90, twice the 45 minutes a run of 300 rounds a matchup takes.
 
 Every 30 seconds the run prints a progress line: the phase, rounds done out of rounds expected, rounds a second, the number of entities in the world, the most common of them, an estimate of the minutes left, and how many shots outlived their rounds, naming up to five.
 
 When a round ends, every fighter in it and every projectile its fighters fired is removed, wherever they are. A hunter that walks away from the house, or a bolt that flies out of an arena, does not carry on into later rounds.
 
-The run stops on its own, writes no report and exits with an error when any of these happens:
+Each run deletes the last run's report when it starts. The run stops on its own, writes no report and exits with an error when any of these happens:
 
 - it passes its time limit;
 - no round finishes anywhere for twice the round time limit;
