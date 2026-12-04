@@ -81,7 +81,7 @@ public class FeudGameTest implements FabricGameTest {
                 name + " bare hands");
           }
           context.assertEquals(mobs[0].getMaxHealth(), 44.0F, "a fledgling has 44 health");
-          context.assertEquals(mobs[3].getMaxHealth(), 92.0F, "an ancient has 92");
+          context.assertEquals(mobs[3].getMaxHealth(), 90.0F, "an ancient has 90");
           TestPlayers.finish(context, players);
         });
   }
@@ -120,7 +120,7 @@ public class FeudGameTest implements FabricGameTest {
                 (float) mobs[rank].getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
                 "rank " + rank + " empty hand");
           }
-          context.assertEquals(mobs[0].getMaxHealth(), 22.0F, "an Initiate has 22 health");
+          context.assertEquals(mobs[0].getMaxHealth(), 23.0F, "an Initiate has 23 health");
           TestPlayers.finish(context, players);
         });
   }
@@ -167,12 +167,12 @@ public class FeudGameTest implements FabricGameTest {
         () -> {
           context.assertEquals(
               FeudScale.scale(vampire, hunter.getDamageSources().mobAttack(hunter), BLOW),
-              2.5F,
-              "a hunter's blow on a vampire keeps a quarter");
+              2.8F,
+              "a hunter's blow on a vampire keeps 28 in a hundred");
           context.assertEquals(
               FeudScale.scale(human, vampire.getDamageSources().mobAttack(vampire), BLOW),
-              2.0F,
-              "a vampire's blow on a human keeps a fifth");
+              1.5F,
+              "a vampire's blow on a human keeps 15 in a hundred");
           context.assertEquals(
               FeudScale.scale(villager, vampire.getDamageSources().mobAttack(vampire), BLOW),
               BLOW,
