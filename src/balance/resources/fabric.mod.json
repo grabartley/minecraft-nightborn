@@ -14,7 +14,8 @@
       "com.grahambartley.nightborn.balance.BalancePlayerGameTest",
       "com.grahambartley.nightborn.balance.RoundWatchGameTest",
       "com.grahambartley.nightborn.balance.ShotSweepGameTest",
-      "com.grahambartley.nightborn.balance.ArenaClearanceGameTest"
+      "com.grahambartley.nightborn.balance.ArenaClearanceGameTest",
+      "com.grahambartley.nightborn.balance.RunMonitorGameTest"
     ]
   },
   "mixins": [
