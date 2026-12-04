@@ -48,7 +48,7 @@ class MeasuresTest {
   @CsvSource({"2, 1200, 2.0", "3, 600, 6.0", "0, 1200, 0.0", "4, 0, 0.0"})
   void casts(final int casts, final int ticks, final double perMinute) {
     final Measures measures = new Measures();
-    measures.arrived(Side.HUNTERS, UUID.randomUUID(), 20.0F);
+    measures.arrived(Side.HUNTERS, UUID.randomUUID(), 1, 20.0F);
     for (int i = 0; i < casts; i++) {
       measures.cast(Side.HUNTERS, "nightborn:slayer/sidestep");
     }
@@ -75,7 +75,7 @@ class MeasuresTest {
   void returns(final int returns, final int fighters, final double each) {
     final Measures measures = new Measures();
     for (int i = 0; i < fighters; i++) {
-      measures.arrived(Side.VAMPIRES, UUID.randomUUID(), 60.0F);
+      measures.arrived(Side.VAMPIRES, UUID.randomUUID(), 1, 60.0F);
     }
     for (int i = 0; i < returns; i++) {
       measures.returned(Side.VAMPIRES);
@@ -100,20 +100,38 @@ class MeasuresTest {
   void arrivedOnce(final float first, final float later) {
     final Measures measures = new Measures();
     final UUID fighter = UUID.randomUUID();
-    measures.arrived(Side.HUNTERS, fighter, first);
-    measures.arrived(Side.HUNTERS, fighter, later);
-    measures.arrived(Side.HUNTERS, fighter, later);
+    measures.arrived(Side.HUNTERS, fighter, 1, first);
+    measures.arrived(Side.HUNTERS, fighter, 2, later);
+    measures.arrived(Side.HUNTERS, fighter, 3, later);
     final SideStats stats = measures.stats(Side.HUNTERS);
     assertEquals(1, stats.fighters());
     assertEquals(first, stats.averageSpawnHealth(), 1e-6);
+  }
+
+  @ParameterizedTest(name = "a fighter aged {0} is read: {1}")
+  @CsvSource({"0, false", "-1, false", "1, true", "40, true"})
+  void arrivedAfterFirstTick(final int age, final boolean read) {
+    final Measures measures = new Measures();
+    assertEquals(read, measures.arrived(Side.HUNTERS, UUID.randomUUID(), age, 30.0F));
+    assertEquals(read ? 1 : 0, measures.stats(Side.HUNTERS).fighters());
+  }
+
+  @ParameterizedTest(name = "unbuilt at {0} then built at {1} has {1} health at spawn")
+  @CsvSource({"20, 30", "21, 42"})
+  void arrivedOnceBuilt(final float unbuilt, final float built) {
+    final Measures measures = new Measures();
+    final UUID fighter = UUID.randomUUID();
+    measures.arrived(Side.VAMPIRES, fighter, 0, unbuilt);
+    measures.arrived(Side.VAMPIRES, fighter, 1, built);
+    assertEquals(built, measures.stats(Side.VAMPIRES).averageSpawnHealth(), 1e-6);
   }
 
   @ParameterizedTest(name = "fighters of {0} and {1} health average {2}")
   @CsvSource({"22, 30, 26", "40, 40, 40"})
   void arrivedApart(final float first, final float second, final double average) {
     final Measures measures = new Measures();
-    measures.arrived(Side.VAMPIRES, UUID.randomUUID(), first);
-    measures.arrived(Side.VAMPIRES, UUID.randomUUID(), second);
+    measures.arrived(Side.VAMPIRES, UUID.randomUUID(), 1, first);
+    measures.arrived(Side.VAMPIRES, UUID.randomUUID(), 1, second);
     assertEquals(2, measures.stats(Side.VAMPIRES).fighters());
     assertEquals(average, measures.stats(Side.VAMPIRES).averageSpawnHealth(), 1e-6);
   }

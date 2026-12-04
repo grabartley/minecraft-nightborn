@@ -45,7 +45,13 @@ public class RoundWatchGameTest implements FabricGameTest {
     hunter.setAiDisabled(true);
     final Map<Side, List<LivingEntity>> fighters = Map.of(Side.HUNTERS, List.of(hunter));
     final RoundWatch watch = new RoundWatch();
+    final double base = hunter.getAttributeBaseValue(EntityAttributes.GENERIC_MAX_HEALTH);
+    context.assertTrue(
+        hunter.getMaxHealth() == base, roster.key() + " spawns with its base health " + base);
     watch.sample(fighters, fighter -> Optional.empty(), 0);
+    context.assertTrue(
+        watch.stats().get(Side.HUNTERS).fighters() == 0,
+        "the hunter is not read before its first tick");
     final boolean[] read = {false};
     context.runAtEveryTick(
         () -> {
@@ -55,9 +61,8 @@ public class RoundWatchGameTest implements FabricGameTest {
           read[0] = true;
           watch.sample(fighters, fighter -> Optional.empty(), 1);
           final SideStats stats = watch.stats().get(Side.HUNTERS);
-          final double base = hunter.getAttributeBaseValue(EntityAttributes.GENERIC_MAX_HEALTH);
           context.assertTrue(
-              hunter.getMaxHealth() != base,
+              hunter.getMaxHealth() > base,
               roster.key() + " has rank health above its base " + base);
           context.assertTrue(stats.fighters() == 1, "the hunter is counted once");
           context.assertTrue(

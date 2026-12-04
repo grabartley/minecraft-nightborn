@@ -56,13 +56,17 @@ public final class Measures {
     return sides.computeIfAbsent(side, key -> new Running());
   }
 
-  public void arrived(final Side side, final UUID fighter, final float maxHealth) {
-    if (!arrived.add(fighter)) {
-      return;
+  public boolean arrived(
+      final Side side, final UUID fighter, final int age, final float maxHealth) {
+    if (age < 1) {
+      return false;
     }
-    final Running running = of(side);
-    running.fighters++;
-    running.spawnHealth += maxHealth;
+    if (arrived.add(fighter)) {
+      final Running running = of(side);
+      running.fighters++;
+      running.spawnHealth += maxHealth;
+    }
+    return true;
   }
 
   public void healed(final Side side, final float amount) {

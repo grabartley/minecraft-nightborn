@@ -30,10 +30,9 @@ final class RoundWatch {
       final Side side = team.getKey();
       final List<Object> aimedAt = new ArrayList<>();
       for (final LivingEntity fighter : team.getValue()) {
-        if (fighter.age < 1) {
+        if (!measures.arrived(side, fighter.getUuid(), fighter.age, fighter.getMaxHealth())) {
           continue;
         }
-        measures.arrived(side, fighter.getUuid(), fighter.getMaxHealth());
         final boolean alive = fighter.isAlive() && !fighter.isRemoved();
         final boolean helpless = alive && Downed.helpless(fighter);
         if (side == Side.VAMPIRES) {
