@@ -2963,7 +2963,7 @@
   "nightborn.coffin.challenge.not_vampire": "Only a vampire can challenge for a coffin",
   "nightborn.coffin.challenge.no_coffin": "%s has no coffin to take",
   "nightborn.coffin.challenge.pending": "The coffin of %s already faces a challenge",
-  "nightborn.coffin.challenge.barred": "You lost a challenge too recently to make another",
+  "nightborn.coffin.challenge.barred": "You lost to %s too recently to challenge them again",
   "nightborn.coffin.duel.won": "You have downed its owner. The coffin is yours",
   "nightborn.coffin.duel.lost": "You are downed. Your coffin passes to your challenger",
   "nightborn.coffin.duel.held": "Your challenger is downed. The coffin stays yours",

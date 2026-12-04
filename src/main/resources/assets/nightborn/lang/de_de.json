@@ -2963,7 +2963,7 @@
   "nightborn.coffin.challenge.not_vampire": "Nur ein Vampir kann um einen Sarg herausfordern",
   "nightborn.coffin.challenge.no_coffin": "%s hat keinen Sarg, den man nehmen könnte",
   "nightborn.coffin.challenge.pending": "Der Sarg von %s steht bereits vor einer Herausforderung",
-  "nightborn.coffin.challenge.barred": "Du hast zu kürzlich eine Herausforderung verloren, um erneut zu fordern",
+  "nightborn.coffin.challenge.barred": "Du hast zu kürzlich gegen %s verloren, um sie erneut herauszufordern",
   "nightborn.coffin.duel.won": "Du hast seinen Besitzer niedergestreckt. Der Sarg gehört dir",
   "nightborn.coffin.duel.lost": "Du bist niedergestreckt. Dein Sarg geht an deinen Herausforderer",
   "nightborn.coffin.duel.held": "Dein Herausforderer ist niedergestreckt. Der Sarg bleibt deins",

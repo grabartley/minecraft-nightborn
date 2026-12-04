@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -29,7 +30,7 @@ import net.minecraft.text.Text;
 
 public final class Duels {
 
-  public static final int REVIEW_TICKS = 20;
+  static final int REVIEW_TICKS = 20;
   static final int SEEN_FROM = 24;
   static final String BEGINS = "nightborn.duel.begins";
 
@@ -43,6 +44,15 @@ public final class Duels {
     ServerTickEvents.END_SERVER_TICK.register(Duels::tick);
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> FIGHTS.clear());
     DuelGuard.register();
+  }
+
+  public static void onReview(final Consumer<MinecraftServer> review) {
+    ServerTickEvents.END_SERVER_TICK.register(
+        server -> {
+          if (server.getTicks() % REVIEW_TICKS == 0) {
+            review.accept(server);
+          }
+        });
   }
 
   public static Optional<Duel> of(final UUID fighter) {

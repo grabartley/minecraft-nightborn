@@ -94,7 +94,7 @@ This document specifies the Nightborn alpha line for Minecraft 1.21.1 on Fabric.
 | Who is a hunter? | A human who has proved themselves and been sworn into the guild. They share a core of skills, pick two of four paths and rise through four ranks | HUNT-10, HUNT-3, RANK-1 |
 | How does a vampire die? | Only to direct sun or a stake. Anything else brings it down, greatly weakened, until it recovers and escapes | CORE-7, CORE-8 |
 | What happens on death? | Respawn at your assigned coffin. Being killed by another vampire, or losing a duel for it, unassigns it, sending you to world spawn. A stake costs skill progress. A server can make a vampire's death a full reset instead | COFFIN-4, COFFIN-5, COFFIN-13, SKILL-6, CORE-10 |
-| PvP? | Vampires and humans are factions, and PvP follows the server's own setting, all but a duel for a house | FACT-1 to FACT-6, HOUSE-8 |
+| PvP? | Vampires and humans are factions, and PvP follows the server's own setting, all but a duel for a house or a coffin | FACT-1 to FACT-6, HOUSE-8, COFFIN-13 |
 
 ## 3. Actors
 
@@ -1011,7 +1011,7 @@ Vampire mobs, hunters, Guild Masters, the Grand Inquisitor, familiars and thrall
 | ID | Requirement |
 |---|---|
 | WHEEL-1 | Using someone a player leads or deals with opens the command wheel: a ring of that person's actions, each an icon with a label. The player points at one and lets go to choose it, or clicks it. An item in the hand that has a use of its own on them, such as a lancet, a name tag, emeralds for wages or a chalice for an invitation, does that instead. Items with a use of their own on anyone are the `nightborn:keeps_own_use` item tag. While the wheel is open the person stands still and faces the player, until the player closes it or walks out of reach, a fight starts, or a minute passes. A choice the server refuses tells the player why: the person is gone, out of reach, or cannot do that now |
-| WHEEL-2 | The wheel opens for a player's own thralls and familiars (MIND-6, FAM-1, FAM-4, FAM-6, FAM-9), for the NPC members and player members of their house a younger vampire player a lord may invite (HOUSE-2, HOUSE-5, HOUSE-8, HOUSE-9), and any vampire player whose coffin another vampire player may challenge for (COFFIN-13), and for Guild Masters and hunters, where a human trades, asks a hunter for its Guild Master (GUILD-1), joins the guild, takes contracts and trials, asks their rank, replaces a lost journal, asks for news of the nearest house and, once sworn, asks to be sent to it (GUILD-3, GUILD-18, HUNT-10, GUIDE-2). It shows only the actions that player may take |
+| WHEEL-2 | The wheel opens for a player's own thralls and familiars (MIND-6, FAM-1, FAM-4, FAM-6, FAM-9), for the NPC members and player members of their house and a younger vampire player a lord may invite (HOUSE-2, HOUSE-5, HOUSE-8, HOUSE-9), for any vampire player who owns a coffin another vampire player may challenge for (COFFIN-13), and for Guild Masters and hunters, where a human trades, asks a hunter for its Guild Master (GUILD-1), joins the guild, takes contracts and trials, asks their rank, replaces a lost journal, asks for news of the nearest house and, once sworn, asks to be sent to it (GUILD-3, GUILD-18, HUNT-10, GUIDE-2). It shows only the actions that player may take |
 | WHEEL-3 | The wheel is styled as the skill screens are (LINE-7). The server checks every action chosen from it (PERM-1) |
 
 **Enforcement:** server. The client draws the wheel and sends the choice.

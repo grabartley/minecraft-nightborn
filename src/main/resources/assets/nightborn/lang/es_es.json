@@ -2963,7 +2963,7 @@
   "nightborn.coffin.challenge.not_vampire": "Solo un vampiro puede desafiar por un ataúd",
   "nightborn.coffin.challenge.no_coffin": "%s no tiene ataúd que quitarle",
   "nightborn.coffin.challenge.pending": "El ataúd de %s ya afronta un desafío",
-  "nightborn.coffin.challenge.barred": "Perdiste un desafío hace muy poco para lanzar otro",
+  "nightborn.coffin.challenge.barred": "Perdiste contra %s hace muy poco para volver a desafiarle",
   "nightborn.coffin.duel.won": "Has derribado a su dueño. El ataúd es tuyo",
   "nightborn.coffin.duel.lost": "Has sido derribado. Tu ataúd pasa a tu desafiante",
   "nightborn.coffin.duel.held": "Tu desafiante ha sido derribado. El ataúd sigue siendo tuyo",

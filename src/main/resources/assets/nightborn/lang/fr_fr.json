@@ -2963,7 +2963,7 @@
   "nightborn.coffin.challenge.not_vampire": "Seul un vampire peut défier pour un cercueil",
   "nightborn.coffin.challenge.no_coffin": "%s n'a aucun cercueil à prendre",
   "nightborn.coffin.challenge.pending": "Le cercueil de %s fait déjà face à un défi",
-  "nightborn.coffin.challenge.barred": "Vous avez perdu un défi trop récemment pour en lancer un autre",
+  "nightborn.coffin.challenge.barred": "Vous avez perdu contre %s trop récemment pour le défier à nouveau",
   "nightborn.coffin.duel.won": "Vous avez mis son propriétaire à terre. Le cercueil est à vous",
   "nightborn.coffin.duel.lost": "Vous êtes à terre. Votre cercueil passe à votre adversaire",
   "nightborn.coffin.duel.held": "Votre adversaire est à terre. Le cercueil reste vôtre",

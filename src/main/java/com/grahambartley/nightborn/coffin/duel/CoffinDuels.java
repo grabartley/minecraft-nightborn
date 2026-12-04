@@ -10,7 +10,6 @@ import com.grahambartley.nightborn.wheel.CommandWheel;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 
@@ -20,21 +19,20 @@ public final class CoffinDuels {
 
   public static void register() {
     CommandWheel.subject(PlayerEntity.class, SkillTree.VAMPIRE).add(new CoffinChallengeAction());
-    ServerTickEvents.END_SERVER_TICK.register(
-        server -> {
-          if (server.getTicks() % Duels.REVIEW_TICKS == 0) {
-            review(server);
-          }
-        });
+    Duels.onReview(CoffinDuels::review);
   }
 
   private static void review(final MinecraftServer server) {
     final CoffinChallenges challenges = CoffinChallenges.get(server);
+    final long night = Duels.night(server);
     for (final Map.Entry<UUID, Challenges> entry : challenges.all().entrySet()) {
-      entry
-          .getValue()
-          .pending()
-          .ifPresent(challenge -> answer(server, entry.getKey(), challenge, challenges));
+      final UUID owner = entry.getKey();
+      final Challenges kept =
+          CoffinOwnersState.get(server).coffinOf(owner).isPresent()
+              ? entry.getValue().pruned(night)
+              : entry.getValue().pruned(night).settled();
+      challenges.put(owner, kept);
+      kept.pending().ifPresent(challenge -> answer(server, owner, challenge, challenges));
     }
   }
 
@@ -43,11 +41,6 @@ public final class CoffinDuels {
       final UUID owner,
       final Challenge challenge,
       final CoffinChallenges challenges) {
-    if (!CoffinChallengeRules.stands(
-        CoffinOwnersState.get(server).coffinOf(owner).isPresent(), owner, challenge.challenger())) {
-      challenges.put(owner, challenges.of(owner).settled());
-      return;
-    }
     final CoffinStake stake = new CoffinStake(owner);
     final Optional<ChallengeRules.Review> review = Duels.answer(server, owner, challenge, stake);
     review
@@ -56,7 +49,7 @@ public final class CoffinDuels {
         .ifPresent(next -> challenges.put(owner, challenges.of(owner).declared(next)));
     if (CoffinChallengeRules.handsOver(
         review.map(ChallengeRules.Review::outcome),
-        server.getPlayerManager().getPlayer(challenge.challenger()) != null)) {
+        Duels.ready(server.getPlayerManager().getPlayer(challenge.challenger())))) {
       stake.forfeit(server, challenge.challenger());
     }
   }

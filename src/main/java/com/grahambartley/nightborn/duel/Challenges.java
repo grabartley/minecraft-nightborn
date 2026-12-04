@@ -45,6 +45,12 @@ public record Challenges(Optional<Challenge> pending, Map<UUID, Long> barredUnti
     return new Challenges(Optional.empty(), barred);
   }
 
+  public Challenges pruned(final long night) {
+    final Map<UUID, Long> barred = new HashMap<>(barredUntil);
+    barred.values().removeIf(until -> night >= until);
+    return new Challenges(pending, barred);
+  }
+
   public Challenges forgetting(final UUID member) {
     final Map<UUID, Long> barred = new HashMap<>(barredUntil);
     barred.remove(member);

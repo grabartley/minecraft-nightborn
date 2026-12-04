@@ -50,8 +50,9 @@ public record CoffinStake(UUID owner) implements DuelStake {
       final String toOwner) {
     final CoffinChallenges challenges = CoffinChallenges.get(server);
     challenges.put(owner, challenges.of(owner).settled());
-    CoffinOwnership.handOver(server, owner, winner);
-    Duels.tell(server, winner, Text.translatable(toWinner));
-    Duels.tell(server, owner, Text.translatable(toOwner));
+    if (CoffinOwnership.handOver(server, owner, winner).isPresent()) {
+      Duels.tell(server, winner, Text.translatable(toWinner));
+      Duels.tell(server, owner, Text.translatable(toOwner));
+    }
   }
 }

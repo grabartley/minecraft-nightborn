@@ -2963,7 +2963,7 @@
   "nightborn.coffin.challenge.not_vampire": "只有吸血鬼才能挑战棺材",
   "nightborn.coffin.challenge.no_coffin": "%s没有可夺取的棺材",
   "nightborn.coffin.challenge.pending": "%s的棺材已面临一场挑战",
-  "nightborn.coffin.challenge.barred": "你刚输掉一场挑战，暂时不能再次挑战",
+  "nightborn.coffin.challenge.barred": "你刚输给%s，暂时不能再次挑战对方",
   "nightborn.coffin.duel.won": "你击倒了它的主人。棺材归你所有",
   "nightborn.coffin.duel.lost": "你倒地了。你的棺材归挑战者所有",
   "nightborn.coffin.duel.held": "挑战者倒地了。棺材仍归你所有",

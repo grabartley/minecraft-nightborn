@@ -6,7 +6,6 @@ import com.grahambartley.nightborn.duel.Duels;
 import com.grahambartley.nightborn.house.House;
 import com.grahambartley.nightborn.house.HouseSuccession;
 import com.grahambartley.nightborn.house.Houses;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 
 public final class HouseDuels {
@@ -16,12 +15,7 @@ public final class HouseDuels {
   private HouseDuels() {}
 
   public static void register() {
-    ServerTickEvents.END_SERVER_TICK.register(
-        server -> {
-          if (server.getTicks() % Duels.REVIEW_TICKS == 0) {
-            review(server);
-          }
-        });
+    Duels.onReview(HouseDuels::review);
   }
 
   private static void review(final MinecraftServer server) {

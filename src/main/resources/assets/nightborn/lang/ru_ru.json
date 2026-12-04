@@ -2963,7 +2963,7 @@
   "nightborn.coffin.challenge.not_vampire": "Бросить вызов за гроб может только вампир",
   "nightborn.coffin.challenge.no_coffin": "У %s нет гроба, который можно забрать",
   "nightborn.coffin.challenge.pending": "За гроб %s уже брошен вызов",
-  "nightborn.coffin.challenge.barred": "Вы слишком недавно проиграли вызов, чтобы бросить новый",
+  "nightborn.coffin.challenge.barred": "Вы слишком недавно проиграли %s, чтобы снова бросить ему вызов",
   "nightborn.coffin.duel.won": "Вы повергли его владельца. Гроб ваш",
   "nightborn.coffin.duel.lost": "Вы повержены. Ваш гроб переходит к бросившему вызов",
   "nightborn.coffin.duel.held": "Бросивший вызов повержен. Гроб остаётся вашим",

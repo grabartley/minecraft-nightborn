@@ -26,6 +26,7 @@ public final class CoffinDuelGameTest implements FabricGameTest {
       tickLimit = TestPlayers.READY + DUEL_TICKS + 20)
   public void anOwnerDownedInTheDuelLosesTheirCoffinToTheChallenger(final TestContext context) {
     final BlockPos head = CoffinStage.coffin(context, new BlockPos(5, 2, 6), Direction.EAST);
+    final BlockPos held = CoffinStage.coffin(context, new BlockPos(1, 2, 6), Direction.EAST);
     final ServerPlayerEntity owner = TestPlayers.vampire(context, new BlockPos(4, 2, 4));
     final ServerPlayerEntity challenger = TestPlayers.vampire(context, new BlockPos(2, 2, 4));
     final MinecraftServer server = context.getWorld().getServer();
@@ -35,6 +36,8 @@ public final class CoffinDuelGameTest implements FabricGameTest {
         () -> {
           server.setPvpEnabled(false);
           CoffinOwnership.claim(context.getWorld(), context.getAbsolutePos(head), owner.getUuid());
+          CoffinOwnership.claim(
+              context.getWorld(), context.getAbsolutePos(held), challenger.getUuid());
           CoffinChallenges.get(server)
               .put(
                   owner.getUuid(),
@@ -54,6 +57,10 @@ public final class CoffinDuelGameTest implements FabricGameTest {
               CoffinOwnership.owner(context.getWorld(), context.getAbsolutePos(head)),
               Optional.of(challenger.getUuid()),
               "the challenger is assigned the coffin");
+          context.assertEquals(
+              CoffinOwnership.owner(context.getWorld(), context.getAbsolutePos(held)),
+              Optional.empty(),
+              "the challenger gives up the coffin they held before");
           context.assertEquals(
               challenger.getSpawnPointPosition(),
               context.getAbsolutePos(head),

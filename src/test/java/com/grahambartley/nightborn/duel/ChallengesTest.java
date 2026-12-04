@@ -55,4 +55,18 @@ class ChallengesTest {
     assertEquals(Optional.empty(), challenges.settled().pending());
     assertEquals(challenges.barredUntil(), challenges.settled().barredUntil());
   }
+
+  @ParameterizedTest(name = "night {0} -> bars left {1}")
+  @CsvSource({"5, 2", "11, 1", "12, 1", "20, 0", "40, 0"})
+  @DisplayName("a bar that has run out is dropped and the pending challenge kept")
+  void pruned(final long night, final int left) {
+    final Challenges pruned =
+        Challenges.NONE
+            .lost(NPC, 11L)
+            .lost(PLAYER, 20L)
+            .declared(Challenge.declared(PLAYER, 3L))
+            .pruned(night);
+    assertEquals(left, pruned.barredUntil().size());
+    assertEquals(Optional.of(Challenge.declared(PLAYER, 3L)), pruned.pending());
+  }
 }
