@@ -34,8 +34,7 @@ public final class CoffinRespawn {
   }
 
   static void set(final ServerPlayerEntity player, final BlockPos head) {
-    player.setSpawnPoint(
-        player.getServerWorld().getRegistryKey(), head, player.getYaw(), false, true);
+    setAt(player, GlobalPos.create(player.getServerWorld().getRegistryKey(), head));
   }
 
   static void setAt(final ServerPlayerEntity player, final GlobalPos coffin) {

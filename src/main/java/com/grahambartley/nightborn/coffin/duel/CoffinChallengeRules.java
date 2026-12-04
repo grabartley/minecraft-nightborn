@@ -43,7 +43,8 @@ public final class CoffinChallengeRules {
       final Challenge challenge,
       final long night,
       final int answerNights) {
-    return !ownsCoffin || night > challenge.lastOffered() + answerNights;
+    return !ownsCoffin
+        || challenge.offered() < answerNights && night > challenge.lastOffered() + answerNights;
   }
 
   public static boolean handsOver(

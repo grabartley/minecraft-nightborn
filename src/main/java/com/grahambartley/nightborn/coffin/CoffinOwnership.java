@@ -61,13 +61,17 @@ public final class CoffinOwnership {
         taken -> {
           release(server, from);
           release(server, to);
-          CoffinOwnersState.get(server).assign(to, taken);
-          final ServerPlayerEntity winner = server.getPlayerManager().getPlayer(to);
-          if (winner != null) {
-            CoffinRespawn.setAt(winner, taken);
-          }
         });
-    return coffin;
+    return coffin
+        .filter(taken -> CoffinOwnersState.get(server).assign(to, taken))
+        .map(
+            taken -> {
+              final ServerPlayerEntity winner = server.getPlayerManager().getPlayer(to);
+              if (winner != null) {
+                CoffinRespawn.setAt(winner, taken);
+              }
+              return taken;
+            });
   }
 
   public static void releaseAt(final ServerWorld world, final BlockPos head) {

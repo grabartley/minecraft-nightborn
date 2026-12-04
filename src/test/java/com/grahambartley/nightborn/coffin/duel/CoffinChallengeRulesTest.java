@@ -61,21 +61,27 @@ class CoffinChallengeRulesTest {
     assertEquals(handsOver, CoffinChallengeRules.handsOver(Optional.ofNullable(outcome), ready));
   }
 
-  @ParameterizedTest(name = "owns coffin {0}, challenger last met night {1}, now {2} -> lapses {3}")
+  @ParameterizedTest(
+      name = "owns coffin {0}, offered {1} nights, last met night {2}, now {3} -> lapses {4}")
   @CsvSource({
-    "true, 10, 10, false",
-    "true, 10, 13, false",
-    "true, 10, 14, true",
-    "true, 12, 14, false",
-    "false, 10, 10, true"
+    "true, 0, 10, 10, false",
+    "true, 1, 10, 13, false",
+    "true, 2, 10, 14, true",
+    "true, 2, 12, 14, false",
+    "true, 3, 10, 30, false",
+    "false, 3, 10, 10, true"
   })
   @DisplayName(
-      "a challenge lapses once the coffin is gone or its challenger stays away three nights")
+      "a challenge lapses once the coffin is gone, or its challenger stays away three nights before it is won")
   void lapses(
-      final boolean ownsCoffin, final long lastMet, final long night, final boolean lapses) {
+      final boolean ownsCoffin,
+      final int offered,
+      final long lastMet,
+      final long night,
+      final boolean lapses) {
     assertEquals(
         lapses,
         CoffinChallengeRules.lapses(
-            ownsCoffin, new Challenge(CHALLENGER, 10L, 0, lastMet), night, 3));
+            ownsCoffin, new Challenge(CHALLENGER, 10L, offered, lastMet), night, 3));
   }
 }
