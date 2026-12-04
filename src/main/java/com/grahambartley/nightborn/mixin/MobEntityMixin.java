@@ -5,12 +5,14 @@ import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.HandRules;
 import com.grahambartley.nightborn.dismember.LimbPenalties;
 import com.grahambartley.nightborn.downed.DownedTargeting;
+import com.grahambartley.nightborn.fight.StrikeReach;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mind.MindFeatures;
 import com.grahambartley.nightborn.wheel.WheelHold;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.Arm;
@@ -87,6 +89,12 @@ abstract class MobEntityMixin {
   @ModifyReturnValue(method = "getAttackBox", at = @At("RETURN"))
   private Box nightborn$strikeCloserFromTheGround(final Box attack) {
     return LimbPenalties.attackBox((MobEntity) (Object) this, attack);
+  }
+
+  @ModifyReturnValue(method = "isInAttackRange", at = @At("RETURN"))
+  private boolean nightborn$strikeByAPlayersReach(
+      final boolean natural, final LivingEntity target) {
+    return StrikeReach.inReach((MobEntity) (Object) this, target).orElse(natural);
   }
 
   @Inject(method = "tryAttack", at = @At("HEAD"), cancellable = true)
