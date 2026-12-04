@@ -11,6 +11,14 @@
       "text": "nightborn.journal.vampire.houses.1"
     },
     {
+      "type": "patchouli:text",
+      "text": "nightborn.journal.vampire.houses.2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "nightborn.journal.vampire.houses.3"
+    },
+    {
       "type": "patchouli:image",
       "images": [
         "nightborn:textures/gui/journal/vampire_houses.png"
@@ -19,11 +27,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "nightborn.journal.vampire.houses.2"
+      "text": "nightborn.journal.vampire.houses.4"
     },
     {
       "type": "patchouli:text",
-      "text": "nightborn.journal.vampire.houses.3"
+      "text": "nightborn.journal.vampire.houses.5"
     }
   ]
 }

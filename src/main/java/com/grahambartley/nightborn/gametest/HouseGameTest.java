@@ -8,6 +8,7 @@ import com.grahambartley.nightborn.decor.ChaliceContents;
 import com.grahambartley.nightborn.decor.DecorBlocks;
 import com.grahambartley.nightborn.house.BloodStore;
 import com.grahambartley.nightborn.house.ChaliceInvitation;
+import com.grahambartley.nightborn.house.GuestAsking;
 import com.grahambartley.nightborn.house.House;
 import com.grahambartley.nightborn.house.HouseFounding;
 import com.grahambartley.nightborn.house.HouseRules;
@@ -98,6 +99,33 @@ public final class HouseGameTest implements FabricGameTest {
               guest.householdTie().lord(), Optional.of(lord.getUuid()), "it serves the lord");
           context.assertTrue(
               ChaliceBlock.contents(lord.getMainHandStack()).empty(), "the invitation empties it");
+          TestPlayers.finish(context, lord);
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
+  public void aVampireAskedBareHandedAnswersButStaysWhereItIs(final TestContext context) {
+    final ServerPlayerEntity lord = TestPlayers.vampire(context, LORD_AT);
+    final VampireEntity guest = fledgling(context);
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          Ageing.setRank(lord, ADULT);
+          final World world = context.getWorld();
+          final Houses houses = Houses.get(context.getWorld().getServer());
+          houses.put(
+              House.founded(
+                  lord.getUuid(),
+                  GlobalPos.create(world.getRegistryKey(), context.getAbsolutePos(LORD_AT))));
+          lord.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+          context.assertEquals(
+              GuestAsking.onUse(lord, world, Hand.MAIN_HAND, guest, null),
+              ActionResult.SUCCESS,
+              "the vampire answers a bare hand");
+          context.assertTrue(guest.householdTie().lord().isEmpty(), "asking alone brings no one");
+          context.assertFalse(
+              houses.ledBy(lord.getUuid()).orElseThrow().npcs().contains(guest.getUuid()),
+              "the house does not count it");
           TestPlayers.finish(context, lord);
         });
   }
