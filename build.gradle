@@ -85,7 +85,7 @@ loom {
 			vmArg "-Dnightborn.balance.rounds=${project.findProperty('balanceRounds') ?: '20'}"
 			vmArg "-Dnightborn.balance.matchups=${project.findProperty('balanceMatchups') ?: ''}"
 			vmArg "-Dnightborn.balance.skill=${project.findProperty('balanceSkill') ?: '70'}"
-			vmArg "-Dnightborn.balance.minutes=${project.findProperty('balanceMinutes') ?: '30'}"
+			vmArg "-Dnightborn.balance.minutes=${project.findProperty('balanceMinutes') ?: '70'}"
 		}
 		serverSmoke {
 			server()

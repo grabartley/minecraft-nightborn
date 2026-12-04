@@ -2,7 +2,6 @@ package com.grahambartley.nightborn.balance;
 
 import com.google.gson.Gson;
 import com.grahambartley.nightborn.Nightborn;
-import com.grahambartley.nightborn.balance.mixin.ProjectileOwnerAccessor;
 import com.grahambartley.nightborn.hold.Holds;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -24,7 +23,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.Difficulty;
@@ -124,7 +122,7 @@ final class BalanceRun {
     final int entities = entities();
     final Set<UUID> fighting = new HashSet<>();
     arenas.stream().filter(Arena::isOpen).forEach(arena -> fighting.addAll(arena.fighterIds()));
-    final int stray = strayShots(fighting);
+    final int stray = ShotSweep.outliving(server.getOverworld(), fighting);
     final double rate = (done - roundsAtLastReport) * 1000.0 / Math.max(1L, now - lastReport);
     Nightborn.LOGGER.info(
         "{}, most common {}",
@@ -142,18 +140,6 @@ final class BalanceRun {
           server.stop(false);
         });
     return failure.isEmpty();
-  }
-
-  private int strayShots(final Set<UUID> fighting) {
-    int count = 0;
-    for (final Entity entity : server.getOverworld().iterateEntities()) {
-      if (entity instanceof ProjectileEntity shot
-          && !StrayShots.fromRound(
-              ((ProjectileOwnerAccessor) shot).nightborn$ownerUuid(), fighting)) {
-        count++;
-      }
-    }
-    return count;
   }
 
   private int entities() {

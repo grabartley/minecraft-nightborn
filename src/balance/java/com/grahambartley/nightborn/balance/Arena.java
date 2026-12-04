@@ -1,6 +1,5 @@
 package com.grahambartley.nightborn.balance;
 
-import com.grahambartley.nightborn.balance.mixin.ProjectileOwnerAccessor;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.moment.Moments;
@@ -19,7 +18,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -299,15 +297,7 @@ final class Arena {
   }
 
   private void sweepShots() {
-    final Set<UUID> fought = fighterIds();
-    final List<Entity> stray = new ArrayList<>();
-    for (final Entity entity : world.iterateEntities()) {
-      if (entity instanceof ProjectileEntity shot
-          && StrayShots.fromRound(((ProjectileOwnerAccessor) shot).nightborn$ownerUuid(), fought)) {
-        stray.add(entity);
-      }
-    }
-    stray.forEach(Entity::discard);
+    ShotSweep.sweep(world, fighterIds());
   }
 
   int roundsDone() {
