@@ -10,25 +10,22 @@ public final class CrucifixCue {
     STOP
   }
 
-  public record Decision(Act act, long shown, int elapsedTicks) {}
+  public record Decision(Act act, long shown) {}
 
   private CrucifixCue() {}
 
-  public static Decision decide(
-      final CrucifixRaise raise, final long now, final long shown, final int clipTicks) {
-    if (raise.raised(now)) {
-      if (shown == raise.raisedUntil()) {
-        return new Decision(Act.NONE, shown, 0);
-      }
-      final long left = raise.raisedUntil() - now;
-      return new Decision(
-          Act.START,
-          raise.raisedUntil(),
-          (int) Math.max(0L, Math.min(clipTicks, clipTicks - left)));
+  public static Decision decide(final CrucifixRaise raise, final long now, final long shown) {
+    final boolean newRaise = raise.raisedUntil() > shown;
+    if (raise.raised(now) && newRaise) {
+      return new Decision(Act.START, raise.raisedUntil());
     }
-    if (shown == 0L) {
-      return new Decision(Act.NONE, 0L, 0);
+    if (shown == 0L || raise.raised(now)) {
+      return new Decision(Act.NONE, shown);
     }
-    return new Decision(now < shown ? Act.STOP : Act.NONE, 0L, 0);
+    return new Decision(Act.STOP, 0L);
+  }
+
+  public static boolean owns(final String clip) {
+    return CrucifixRaise.RIGHT_CLIP.equals(clip) || CrucifixRaise.LEFT_CLIP.equals(clip);
   }
 }

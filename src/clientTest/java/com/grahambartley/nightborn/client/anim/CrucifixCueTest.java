@@ -9,32 +9,41 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class CrucifixCueTest {
 
-  private static final int CLIP = 80;
-
-  @ParameterizedTest(name = "raised until {0}, rest until {1}, tick {2}, shown {3}: {4} {5} {6}")
+  @ParameterizedTest(name = "raised until {0}, tick {1}, shown {2}: {3}, then shown {4}")
   @CsvSource({
-    "180, 260, 100, 0, START, 180, 0",
-    "180, 260, 140, 0, START, 180, 40",
-    "180, 260, 140, 180, NONE, 180, 0",
-    "180, 260, 179, 0, START, 180, 79",
-    "180, 260, 180, 180, NONE, 0, 0",
-    "120, 200, 121, 180, STOP, 0, 0",
-    "180, 260, 300, 0, NONE, 0, 0",
-    "400, 480, 330, 180, START, 400, 10"
+    "180, 100, 0, START, 180",
+    "180, 140, 0, START, 180",
+    "180, 140, 180, NONE, 180",
+    "180, 180, 180, STOP, 0",
+    "120, 121, 180, STOP, 0",
+    "120, 119, 180, NONE, 180",
+    "180, 300, 0, NONE, 0",
+    "400, 330, 180, START, 400"
   })
   @DisplayName(
-      "a watcher plays the raise from where it stands, once, and drops it if it is lowered early")
+      "a watcher starts the raise once, keeps it while it is up, and drops it when it ends or is"
+          + " cut short")
   void decide(
       final long raisedUntil,
-      final long restUntil,
       final long now,
       final long shown,
       final CrucifixCue.Act act,
-      final long nextShown,
-      final int elapsed) {
+      final long nextShown) {
     assertEquals(
-        new CrucifixCue.Decision(act, nextShown, elapsed),
+        new CrucifixCue.Decision(act, nextShown),
         CrucifixCue.decide(
-            new CrucifixRaise(raisedUntil, restUntil, false, false), now, shown, CLIP));
+            new CrucifixRaise(raisedUntil, raisedUntil + 80, false, false), now, shown));
+  }
+
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource({
+    "crucifix_raise_right, true",
+    "crucifix_raise_left, true",
+    "power_rebuke, false",
+    "'', false"
+  })
+  @DisplayName("a watcher only ever stops a raise clip, never another power's")
+  void owns(final String clip, final boolean owned) {
+    assertEquals(owned, CrucifixCue.owns(clip));
   }
 }

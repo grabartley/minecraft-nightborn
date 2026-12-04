@@ -203,19 +203,21 @@ public final class PlayerClips {
 
   private static void raiseCrucifix(final PlayerEntity player, final long now) {
     final CrucifixRaise raise = CrucifixRaising.get(player);
-    final String clip = CrucifixRaise.clip(raise.offHand(), player.getMainArm() == Arm.LEFT);
     final CrucifixCue.Decision decision =
-        CrucifixCue.decide(
-            raise,
-            now,
-            CRUCIFIXES.getOrDefault(player, 0L),
-            (int) Math.round(VampireClips.seconds(clip) * OneShot.TICKS_PER_SECOND));
+        CrucifixCue.decide(raise, now, CRUCIFIXES.getOrDefault(player, 0L));
     CRUCIFIXES.put(player, decision.shown());
     switch (decision.act()) {
       case START ->
           state(player)
-              .power(clip, player.age - decision.elapsedTicks(), PlayerClips::powerSeconds);
-      case STOP -> state(player).power("", player.age, PlayerClips::powerSeconds);
+              .power(
+                  CrucifixRaise.clip(raise.offHand(), player.getMainArm() == Arm.LEFT),
+                  player.age,
+                  PlayerClips::powerSeconds);
+      case STOP -> {
+        if (power(player).filter(CrucifixCue::owns).isPresent()) {
+          state(player).power("", player.age, PlayerClips::powerSeconds);
+        }
+      }
       case NONE -> {}
     }
   }

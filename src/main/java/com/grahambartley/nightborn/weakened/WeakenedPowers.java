@@ -13,8 +13,8 @@ public final class WeakenedPowers {
     return downed || sources.level(false) >= stopAt || sources.strength(Starvation.SOURCE) > 0;
   }
 
-  public static boolean stopped(final LivingEntity vampire, final boolean atCap) {
+  public static boolean stopped(final LivingEntity vampire, final boolean downed) {
     return stopped(
-        Weakened.sources(vampire), atCap, ServerConfigService.current().weakened().powersStopAt());
+        Weakened.sources(vampire), downed, ServerConfigService.current().weakened().powersStopAt());
   }
 }
