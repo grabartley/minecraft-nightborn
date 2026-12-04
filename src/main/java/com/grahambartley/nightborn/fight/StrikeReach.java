@@ -29,12 +29,10 @@ public final class StrikeReach {
 
   public static boolean inReach(
       final MobEntity mob, final LivingEntity target, final boolean natural) {
-    if (!mob.getAttributes().hasAttribute(REACH)) {
-      return natural;
-    }
-    return strikes(
-        OptionalDouble.of(mob.getAttributeValue(REACH)),
-        target.getBoundingBox().squaredMagnitude(mob.getEyePos()),
-        natural);
+    final OptionalDouble reach =
+        mob.getAttributes().hasAttribute(REACH)
+            ? OptionalDouble.of(mob.getAttributeValue(REACH))
+            : OptionalDouble.empty();
+    return strikes(reach, target.getBoundingBox().squaredMagnitude(mob.getEyePos()), natural);
   }
 }
