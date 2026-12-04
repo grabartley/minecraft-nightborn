@@ -630,6 +630,7 @@ public class CoffinGameTest implements FabricGameTest {
     final BlockPos head = CoffinStage.bed(context, new BlockPos(4, 2, 6), Direction.NORTH);
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(5, 2, 5));
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(2, 2, 2));
+    final ServerPlayerEntity stillAwake = TestPlayers.human(context, new BlockPos(1, 2, 6));
     context.runAtTick(TestPlayers.READY, () -> context.useBlock(head, human));
     context.runAtTick(
         TestPlayers.READY + SLEEP_READY,
@@ -641,7 +642,7 @@ public class CoffinGameTest implements FabricGameTest {
           context.assertTrue(
               beds.canSkipNight(100) && beds.canResetTime(100, both),
               "the only human asleep passes the night though a vampire is awake");
-          TestPlayers.finish(context, human, vampire);
+          TestPlayers.finish(context, human, vampire, stillAwake);
         });
   }
 }
