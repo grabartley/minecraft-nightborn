@@ -60,7 +60,7 @@ public final class BloodStore {
     final Houses houses = Houses.get(lord.getServer());
     final Optional<House> house = houses.ledBy(lord.getUuid());
     if (house.isEmpty()) {
-      lord.sendMessage(Text.translatable(NO_HOUSE), true);
+      lord.sendMessage(Text.translatable(NO_HOUSE), false);
       return ActionResult.SUCCESS;
     }
     final BlockEntity container = world.getBlockEntity(pos);
@@ -69,12 +69,12 @@ public final class BloodStore {
         lord.canModifyAt(world, pos),
         !(container instanceof LockableContainerBlockEntity lockable)
             || lockable.checkUnlocked(lord))) {
-      lord.sendMessage(Text.translatable(LOCKED), true);
+      lord.sendMessage(Text.translatable(LOCKED), false);
       return ActionResult.SUCCESS;
     }
     final House marked = house.get().storeToggled(GlobalPos.create(world.getRegistryKey(), pos));
     houses.put(marked);
-    lord.sendMessage(Text.translatable(marked.store().isPresent() ? MARKED : CLEARED), true);
+    lord.sendMessage(Text.translatable(marked.store().isPresent() ? MARKED : CLEARED), false);
     world.playSound(null, pos, SoundEvents.ITEM_BOTTLE_FILL, SoundCategory.BLOCKS, 0.8F, 0.7F);
     return ActionResult.SUCCESS;
   }

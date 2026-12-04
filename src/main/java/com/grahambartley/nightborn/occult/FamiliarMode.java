@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.occult;
 
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.wheel.WheelEntry;
 import java.util.Locale;
 import net.minecraft.util.Identifier;
@@ -23,8 +24,8 @@ public enum FamiliarMode {
     return this == SCOUT;
   }
 
-  public String translationKey() {
-    return "nightborn.familiar.mode." + name().toLowerCase(Locale.ROOT);
+  public Identifier speech() {
+    return Speech.lines("ghost/" + name().toLowerCase(Locale.ROOT));
   }
 
   public String labelKey() {

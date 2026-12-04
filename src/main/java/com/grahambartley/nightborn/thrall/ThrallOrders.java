@@ -48,7 +48,6 @@ public final class ThrallOrders implements WheelAction<ThrallEntity> {
       final ServerPlayerEntity player, final ThrallEntity thrall, final WheelEntry chosen) {
     final Stance mode = Stance.byIndex(chosen.argument());
     thrall.order(mode);
-    OrderCue.obey(
-        thrall, player, Text.translatable(mode.translationKey(), thrall.getDisplayName()));
+    OrderCue.obey(thrall, player, mode.speech());
   }
 }

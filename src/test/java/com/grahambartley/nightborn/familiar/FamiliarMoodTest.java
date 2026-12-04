@@ -1,8 +1,12 @@
 package com.grahambartley.nightborn.familiar;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
+import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -30,9 +34,16 @@ class FamiliarMoodTest {
 
   @ParameterizedTest
   @EnumSource(FamiliarMood.class)
-  @DisplayName("each mood has its own lang key")
-  void key(final FamiliarMood mood) {
+  @DisplayName("each mood has its own answer, and the answer exists")
+  void speech(final FamiliarMood mood) {
     assertEquals(
-        "nightborn.familiar.mood." + mood.name().toLowerCase(Locale.ROOT), mood.translationKey());
+        Identifier.of("nightborn", "familiar/mood/" + mood.name().toLowerCase(Locale.ROOT)),
+        mood.speech());
+    assertTrue(
+        Files.exists(
+            Path.of(
+                "src/main/resources/data/nightborn/nightborn/speech/"
+                    + mood.speech().getPath()
+                    + ".json")));
   }
 }

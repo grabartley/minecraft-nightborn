@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.advancement.MilestoneCriterion;
 import com.grahambartley.nightborn.config.FamiliarSettings;
 import com.grahambartley.nightborn.name.ServantNaming;
 import com.grahambartley.nightborn.server.ServerConfigService;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.village.TakenNeighbour;
 import com.grahambartley.nightborn.village.VillageSuspicion;
@@ -24,12 +25,16 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.village.VillagerData;
 import net.minecraft.world.World;
 
 public final class FamiliarHiring {
+
+  static final Identifier HIRED = Speech.lines("familiar/hired");
+  static final Identifier BUSY = Speech.lines("familiar/busy");
 
   private FamiliarHiring() {}
 
@@ -67,7 +72,10 @@ public final class FamiliarHiring {
             villager.hasCustomer(),
             registry.bondOf(player.getUuid()).isPresent());
     if (outcome != HireRules.Outcome.HIRE) {
-      player.sendMessage(Text.translatable(key(outcome)), true);
+      spoken(outcome)
+          .ifPresentOrElse(
+              lines -> Speech.sayOneOf(player, villager, lines),
+              () -> player.sendMessage(Text.translatable(key(outcome)), false));
       return outcome;
     }
     final VillagerData data = villager.getVillagerData();
@@ -101,8 +109,16 @@ public final class FamiliarHiring {
         null, hiredAt, SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 1.0F, 0.8F);
     world.playSound(
         null, hiredAt, SoundEvents.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1.0F, 0.9F);
-    player.sendMessage(Text.translatable(key(outcome), familiar.getDisplayName()), true);
+    Speech.sayOneOf(player, familiar, HIRED);
     return outcome;
+  }
+
+  static Optional<Identifier> spoken(final HireRules.Outcome outcome) {
+    return switch (outcome) {
+      case HIRE -> Optional.of(HIRED);
+      case BUSY -> Optional.of(BUSY);
+      case NOT_A_VAMPIRE, NOT_HIREABLE, ALREADY_KEEPS_ONE -> Optional.empty();
+    };
   }
 
   static String key(final HireRules.Outcome outcome) {

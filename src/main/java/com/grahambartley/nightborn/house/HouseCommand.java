@@ -108,11 +108,11 @@ public final class HouseCommand {
     final ServerPlayerEntity lord = player(context);
     final Optional<House> led = Houses.get(lord.getServer()).ledBy(lord.getUuid());
     if (led.isEmpty()) {
-      lord.sendMessage(Text.translatable(HouseNaming.NOT_LORD), true);
+      lord.sendMessage(Text.translatable(HouseNaming.NOT_LORD), false);
       return 0;
     }
     if (!HouseSuccession.disband(lord.getServer(), lord.getUuid(), false)) {
-      lord.sendMessage(Text.translatable(CHALLENGED_DISBAND), true);
+      lord.sendMessage(Text.translatable(CHALLENGED_DISBAND), false);
       return 0;
     }
     return 1;

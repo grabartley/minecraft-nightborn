@@ -171,7 +171,7 @@ public class CoffinBlock extends BedBlock {
     }
     switch (CoffinUse.of(
         headState.get(OCCUPIED), player.isSneaking(), Vampires.isVampire(player))) {
-      case REFUSE_OCCUPIED -> player.sendMessage(Text.translatable(RestRules.OCCUPIED), true);
+      case REFUSE_OCCUPIED -> player.sendMessage(Text.translatable(RestRules.OCCUPIED), false);
       case TOGGLE_LID -> {
         final boolean opening = !headState.get(OPEN);
         this.setLid(world, head, headState, opening, player);
@@ -185,7 +185,7 @@ public class CoffinBlock extends BedBlock {
               .ifLeft(
                   reason ->
                       RestRules.message(reason)
-                          .ifPresent(key -> player.sendMessage(Text.translatable(key), true)))
+                          .ifPresent(key -> player.sendMessage(Text.translatable(key), false)))
               .ifRight(rested -> player.extinguish());
     }
     return ActionResult.SUCCESS;

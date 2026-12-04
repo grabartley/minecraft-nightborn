@@ -7,6 +7,7 @@ import com.grahambartley.nightborn.dismember.LimbMoments;
 import com.grahambartley.nightborn.dismember.SilverFit;
 import com.grahambartley.nightborn.dismember.StillHold;
 import com.grahambartley.nightborn.skill.ClipShow;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,6 +31,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.village.VillagerProfession;
 import net.minecraft.world.World;
@@ -37,12 +39,12 @@ import org.jetbrains.annotations.Nullable;
 
 public final class ClericMending {
 
-  static final String BEGUN = "nightborn.cleric.mending.begun";
-  static final String DONE = "nightborn.cleric.mending.done";
+  static final Identifier BEGUN = Speech.lines("cleric/begun");
+  static final Identifier DONE = Speech.lines("cleric/done");
   static final String BROKEN = "nightborn.cleric.mending.broken";
-  static final String REFUSED = "nightborn.cleric.mending.refused";
-  static final String SILVER_FIRST = "nightborn.cleric.mending.silver_first";
-  static final String NO_APPLE = "nightborn.cleric.mending.no_apple";
+  static final Identifier REFUSED = Speech.lines("cleric/refused");
+  static final Identifier SILVER_FIRST = Speech.lines("cleric/silver_first");
+  static final Identifier NO_APPLE = Speech.lines("cleric/no_apple");
   static final int PARTICLE_EVERY = 4;
 
   private static final List<MendingRite> RITES = new ArrayList<>();
@@ -83,11 +85,11 @@ public final class ClericMending {
       case PASS -> ActionResult.PASS;
       case BUSY -> ActionResult.SUCCESS;
       case SILVER_FIRST -> {
-        player.sendMessage(Text.translatable(SILVER_FIRST), true);
+        Speech.sayOneOf(player, cleric, SILVER_FIRST);
         yield ActionResult.SUCCESS;
       }
       case REFUSE -> {
-        player.sendMessage(Text.translatable(REFUSED), true);
+        Speech.sayOneOf(player, cleric, REFUSED);
         yield ActionResult.FAIL;
       }
       case BEGIN -> {
@@ -99,7 +101,7 @@ public final class ClericMending {
             cleric.getBlockPos(),
             SoundEvents.ENTITY_VILLAGER_WORK_CLERIC,
             SoundCategory.NEUTRAL);
-        player.sendMessage(Text.translatable(BEGUN), true);
+        Speech.sayOneOf(player, cleric, BEGUN);
         if (player instanceof ServerPlayerEntity kneeler) {
           KNEELING.put(kneeler.getUuid(), new StillHold(kneeler.getPos(), kneeler.hurtTime));
           ClipShow.show(kneeler, MendingRite.KNEEL);
@@ -159,17 +161,17 @@ public final class ClericMending {
         Dismemberment.heal(player, rite.part());
         world.playSound(
             null, player.getBlockPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS);
-        player.sendMessage(Text.translatable(DONE), true);
+        Speech.sayOneOf(player, cleric, DONE);
         yield true;
       }
       case NO_APPLE -> {
         stand(player);
-        player.sendMessage(Text.translatable(NO_APPLE), true);
+        Speech.sayOneOf(player, cleric, NO_APPLE);
         yield true;
       }
       case BREAK -> {
         stand(player);
-        player.sendMessage(Text.translatable(BROKEN), true);
+        player.sendMessage(Text.translatable(BROKEN), false);
         yield true;
       }
     };

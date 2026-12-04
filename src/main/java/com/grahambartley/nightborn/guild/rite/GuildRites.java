@@ -155,7 +155,7 @@ public final class GuildRites {
             rite.light(),
             timing.castTicks() + timing.waitTicks() + timing.leaveTicks() + LIGHT_SPARE_TICKS);
     master.showPower(rite.clips().cast());
-    hunter.sendMessage(RiteSpeech.Line.BEGUN.by(sending.teller()), true);
+    hunter.sendMessage(RiteSpeech.Line.BEGUN.by(sending.teller()), false);
     SENDINGS.add(sending);
   }
 

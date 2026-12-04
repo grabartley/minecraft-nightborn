@@ -31,6 +31,7 @@ class LangAssetsTest {
 
   private static final Path LANG = Path.of("src/main/resources/assets/nightborn/lang");
   private static final Path ENCHANTMENTS = Path.of("src/main/resources/data/nightborn/enchantment");
+  private static final Path SPEECH = Path.of("src/main/resources/data/nightborn/nightborn/speech");
   private static final Path NAME_POOLS =
       Path.of("src/main/resources/data/nightborn/nightborn/name_pool");
   private static final Pattern PLACEHOLDER = Pattern.compile("%(?:\\d+\\$)?s|%%");
@@ -74,7 +75,7 @@ class LangAssetsTest {
 
   @Test
   @DisplayName(
-      "every setting, section, faction, blood quality, clothing piece, enchantment, naming problem and epithet has its English text")
+      "every setting, section, faction, blood quality, clothing piece, enchantment, naming problem, epithet and speech line has its English text")
   void englishCoversTheCode() throws IOException {
     final JsonObject english = read("en_us");
     final List<String> needed = new ArrayList<>();
@@ -113,6 +114,14 @@ class LangAssetsTest {
                 needed.add(Epithets.key(epithet.getAsString(), false));
                 needed.add(Epithets.key(epithet.getAsString(), true));
               });
+    }
+    try (Stream<Path> speeches = Files.walk(SPEECH)) {
+      for (final Path file : speeches.filter(Files::isRegularFile).toList()) {
+        JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8))
+            .getAsJsonObject()
+            .getAsJsonArray("lines")
+            .forEach(line -> needed.add(line.getAsString()));
+      }
     }
     needed.forEach(key -> assertTrue(english.has(key), key));
   }

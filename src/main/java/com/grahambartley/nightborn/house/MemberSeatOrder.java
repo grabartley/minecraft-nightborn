@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.look.VampireVoice;
 import com.grahambartley.nightborn.servant.job.Bearing;
 import com.grahambartley.nightborn.skill.SkillTree;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.wheel.CommandWheel;
 import com.grahambartley.nightborn.wheel.WheelAction;
 import com.grahambartley.nightborn.wheel.WheelEntry;
@@ -27,7 +28,7 @@ public final class MemberSeatOrder implements WheelAction<VampireEntity> {
   static final String LABEL = "nightborn.house.order.live_at";
   static final String LIVES_HERE = "nightborn.house.order.lives_here";
   static final String FURTHER = "nightborn.house.further";
-  static final String CUE = "nightborn.house.ordered.live_at";
+  static final Identifier LIVE_AT = Speech.lines("member/live_at");
   static final int FIRST_PAGE = -2;
   static final int PAGE_SLOTS = 8;
 
@@ -79,13 +80,12 @@ public final class MemberSeatOrder implements WheelAction<VampireEntity> {
     MemberLife.settle(world, member, moved);
     member.getNavigation().stop();
     member.speak(VampireVoice.TALK);
-    player.sendMessage(
+    Speech.sayOneOf(
+        player,
+        member,
+        LIVE_AT,
         Text.translatable(
-            CUE,
-            member.getDisplayName(),
-            Text.translatable(
-                Bearing.between(member.getBlockPos(), target.get().pos()).translationKey())),
-        true);
+            Bearing.between(member.getBlockPos(), target.get().pos()).translationKey()));
   }
 
   private static void show(

@@ -1,7 +1,10 @@
 package com.grahambartley.nightborn.servant.job;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
@@ -18,10 +21,16 @@ class DayJobTest {
     "SCOUT, nightborn.job.scout, nightborn:wheel/scout",
     "STAND_WATCH, nightborn.job.stand_watch, nightborn:wheel/stand_watch"
   })
-  @DisplayName("each day job has its own label, order message and icon")
+  @DisplayName("each day job has its own label, spoken reply and icon")
   void wheel(final DayJob job, final String key, final String icon) {
     assertEquals(key, job.translationKey());
-    assertEquals(key + ".ordered", job.orderedKey());
+    assertEquals(Identifier.of("nightborn", "servant/" + job.asString()), job.speech());
+    assertTrue(
+        Files.exists(
+            Path.of(
+                "src/main/resources/data/nightborn/nightborn/speech/"
+                    + job.speech().getPath()
+                    + ".json")));
     assertEquals(Identifier.of(icon), job.icon());
   }
 

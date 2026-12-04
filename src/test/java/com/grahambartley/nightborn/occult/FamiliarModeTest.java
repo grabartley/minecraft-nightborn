@@ -1,7 +1,10 @@
 package com.grahambartley.nightborn.occult;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,13 +33,19 @@ class FamiliarModeTest {
 
   @ParameterizedTest(name = "{0} -> {1}")
   @CsvSource({
-    "FIGHT, nightborn.familiar.mode.fight",
-    "CARRY, nightborn.familiar.mode.carry",
-    "SCOUT, nightborn.familiar.mode.scout"
+    "FIGHT, nightborn:ghost/fight",
+    "CARRY, nightborn:ghost/carry",
+    "SCOUT, nightborn:ghost/scout"
   })
-  @DisplayName("each task has its own message")
-  void translationKey(final FamiliarMode mode, final String expected) {
-    assertEquals(expected, mode.translationKey());
+  @DisplayName("each task has its own whispered reply, and the reply exists")
+  void speech(final FamiliarMode mode, final String expected) {
+    assertEquals(Identifier.of(expected), mode.speech());
+    assertTrue(
+        Files.exists(
+            Path.of(
+                "src/main/resources/data/nightborn/nightborn/speech/"
+                    + mode.speech().getPath()
+                    + ".json")));
   }
 
   @ParameterizedTest(name = "{0} -> {1}")

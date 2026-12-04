@@ -24,7 +24,7 @@ public final class TurningBiteToggle {
     }
     final boolean on = !TurningBite.isOn(player);
     TurningBite.set(player, on);
-    player.sendMessage(Text.translatable(messageKey(on)), true);
+    player.sendMessage(Text.translatable(messageKey(on)), false);
     return true;
   }
 
