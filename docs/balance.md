@@ -62,7 +62,7 @@ Every fighter is sampled every tick.
 | Health at spawn | `getMaxHealth()` at the fighter's first sample after its own first tick, once its body is built: a hunter mob has its rank and a vampire has its core boost |
 | Damage healed back | Health gained while standing, as a share of damage taken, counted from that first sample. A downed vampire's rise is not healing |
 | Hunter damage inside a window | Damage a hunter deals with a direct blow while `Holds.still(victim)` is true just before the blow lands, as a share of all hunter damage |
-| Time weakened | Ticks a standing vampire has `Weakened.sources(v).level(false)` above 0, and separately at 50 or more, as a share of its standing ticks |
+| Time weakened | Ticks a standing vampire has `Weakened.sources(v).level(false)` above 0, and separately with its powers stopped (`WeakenedPowers.stopped`, which follows `weakened.powersStopAt`), as a share of its standing ticks |
 | Time in reach | Ticks a standing fighter is within 3 blocks of its target |
 | Attackers on one target | Fighters with a target divided by distinct targets, for teams of 3 and 5 |
 | Leaves and returns | Times a vampire goes from within 3 blocks of its target to beyond 8 and back within 3 |
@@ -103,7 +103,7 @@ A row passes inside its band. Every row is reported, pass or fail. "Same-tier du
 | Any kit or pair of paths in a same-tier duel | within 10 points of that matchup's overall share |
 | Hunter damage inside a window | 40% or more |
 | Vampire damage healed back | 20% to 30% |
-| Vampire weakened at all, and weakened by 50 or more | under 45%, and under 25% |
+| Vampire weakened at all, and with its powers stopped | under 45%, and under 25% |
 | Powers used in a duel | 3 or more for each side |
 | Player-like fighter against an NPC of its tier | 40% to 60%, in 30 to 60 seconds |
 | Vampire health at spawn against hunter health | 2 to 3 times |

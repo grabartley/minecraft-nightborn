@@ -44,7 +44,7 @@ class SideStatsTest {
     assertEquals(0.25, sum.healedShare(), 1e-9);
     assertEquals(0.5, sum.reachShare(), 1e-9);
     assertEquals(0.25, sum.weakenedShare(), 1e-9);
-    assertEquals(0.1, sum.heavyWeakenedShare(), 1e-9);
+    assertEquals(0.1, sum.powersStoppedShare(), 1e-9);
     assertEquals(1.5, sum.attackersPerTarget(), 1e-9);
     assertEquals(0.4, sum.windowShare(), 1e-9);
   }

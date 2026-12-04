@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.balance;
 
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.weakened.Weakened;
+import com.grahambartley.nightborn.weakened.WeakenedPowers;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -49,7 +50,11 @@ final class RoundWatch {
         final double distance =
             target.map(foe -> (double) fighter.distanceTo(foe)).orElse(Double.NaN);
         final int weakened = side == Side.VAMPIRES ? Weakened.sources(fighter).level(false) : 0;
-        measures.standing(side, LeaveReturn.near(distance), weakened);
+        measures.standing(
+            side,
+            LeaveReturn.near(distance),
+            weakened,
+            side == Side.VAMPIRES && WeakenedPowers.stopped(fighter, false));
         if (side == Side.VAMPIRES
             && trips.computeIfAbsent(fighter.getUuid(), id -> new LeaveReturn()).update(distance)) {
           measures.returned(side);
