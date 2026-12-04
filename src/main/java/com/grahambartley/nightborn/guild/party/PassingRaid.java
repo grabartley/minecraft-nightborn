@@ -10,6 +10,7 @@ import com.grahambartley.nightborn.guild.raiding.RaidingParties;
 import com.grahambartley.nightborn.guild.raiding.RaidingParty;
 import com.grahambartley.nightborn.house.House;
 import com.grahambartley.nightborn.house.HousePlace;
+import com.grahambartley.nightborn.house.HouseSeats;
 import com.grahambartley.nightborn.house.Houses;
 import com.grahambartley.nightborn.hunt.HuntAttachment;
 import com.grahambartley.nightborn.hunt.HuntRecord;
@@ -64,7 +65,10 @@ public final class PassingRaid {
       return false;
     }
     for (final House house : Houses.get(server).all()) {
-      final Optional<GlobalPos> place = HousePlace.of(server, house);
+      final Optional<GlobalPos> place =
+          HouseSeats.nearest(
+              HousePlace.all(server, house),
+              GlobalPos.create(world.getRegistryKey(), master.getBlockPos()));
       if (place.isEmpty()) {
         continue;
       }

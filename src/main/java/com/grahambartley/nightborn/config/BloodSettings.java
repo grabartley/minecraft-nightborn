@@ -19,7 +19,8 @@ public record BloodSettings(
     int fastHealBlood,
     int healTicks,
     int fastHealTicks,
-    int healPauseSeconds) {
+    int healPauseSeconds,
+    int actionDrainPercent) {
 
   static final String SECTION = "blood";
 
@@ -74,6 +75,9 @@ public record BloodSettings(
       new IntSetting(SECTION, "fastHealTicks", 20, 1, 1200, c -> c.blood().fastHealTicks());
   public static final IntSetting HEAL_PAUSE_SECONDS =
       new IntSetting(SECTION, "healPauseSeconds", 3, 0, 60, c -> c.blood().healPauseSeconds());
+  public static final IntSetting ACTION_DRAIN_PERCENT =
+      new IntSetting(
+          SECTION, "actionDrainPercent", 25, 0, 100, c -> c.blood().actionDrainPercent());
 
   public static final List<Setting<?>> SETTINGS =
       List.of(
@@ -93,7 +97,8 @@ public record BloodSettings(
           FAST_HEAL_BLOOD,
           HEAL_TICKS,
           FAST_HEAL_TICKS,
-          HEAL_PAUSE_SECONDS);
+          HEAL_PAUSE_SECONDS,
+          ACTION_DRAIN_PERCENT);
 
   public BloodSettings {
     restingDrainSeconds = RESTING_DRAIN_SECONDS.clamp(restingDrainSeconds);
@@ -113,6 +118,7 @@ public record BloodSettings(
     healTicks = HEAL_TICKS.clamp(healTicks);
     fastHealTicks = FAST_HEAL_TICKS.clamp(fastHealTicks);
     healPauseSeconds = HEAL_PAUSE_SECONDS.clamp(healPauseSeconds);
+    actionDrainPercent = ACTION_DRAIN_PERCENT.clamp(actionDrainPercent);
   }
 
   static BloodSettings from(final SettingValues values) {
@@ -133,6 +139,7 @@ public record BloodSettings(
         values.get(FAST_HEAL_BLOOD),
         values.get(HEAL_TICKS),
         values.get(FAST_HEAL_TICKS),
-        values.get(HEAL_PAUSE_SECONDS));
+        values.get(HEAL_PAUSE_SECONDS),
+        values.get(ACTION_DRAIN_PERCENT));
   }
 }

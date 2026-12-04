@@ -149,12 +149,10 @@ public final class ScoutOrders<T extends PathAwareEntity & DayWorker> implements
   }
 
   static Text label(final BlockPos from, final Found place) {
-    final double dx = place.pos().getX() - from.getX();
-    final double dz = place.pos().getZ() - from.getZ();
     return Text.translatable(
         "nightborn.scout.place",
         ScoutTrip.placeName(place.structure()),
-        (int) Math.round(Math.sqrt(dx * dx + dz * dz)),
-        Text.translatable(Bearing.of(dx, dz).translationKey()));
+        Bearing.blocks(from, place.pos()),
+        Text.translatable(Bearing.between(from, place.pos()).translationKey()));
   }
 }

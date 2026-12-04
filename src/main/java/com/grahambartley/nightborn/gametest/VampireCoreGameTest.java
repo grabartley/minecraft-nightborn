@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.blood.BloodAttachment;
+import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.VampireTransitions;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.component.DataComponentTypes;
@@ -23,6 +24,7 @@ public class VampireCoreGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
   static final float HURT = 4.0F;
+  static final float ACTION = 2.0F;
   static final String HEALING_NIGHT = "vampire-core-healing-night";
 
   @GameTest(templateName = ARENA, tickLimit = 20)
@@ -71,6 +73,27 @@ public class VampireCoreGameTest implements FabricGameTest {
               thirsty.getHealth() > thirsty.getMaxHealth() - HURT, "under 8 blood never heals");
           TestPlayers.finish(context, fed, thirsty);
         });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = 20)
+  public void aVampireSpendsAShareOfAHumansHungerOnActions(final TestContext context) {
+    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
+    final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(5, 2, 4));
+    context.runAtTick(
+        3,
+        () -> {
+          final float share = ServerConfigService.current().blood().actionDrainPercent() / 100.0F;
+          context.assertTrue(
+              Math.abs(spent(vampire) - ACTION * share) < 1.0E-4F, "a vampire spends a share");
+          context.assertTrue(Math.abs(spent(human) - ACTION) < 1.0E-4F, "a human spends it all");
+          TestPlayers.finish(context, vampire, human);
+        });
+  }
+
+  private static float spent(final ServerPlayerEntity player) {
+    final float before = player.getHungerManager().getExhaustion();
+    player.addExhaustion(ACTION);
+    return player.getHungerManager().getExhaustion() - before;
   }
 
   @GameTest(templateName = ARENA, tickLimit = 20)

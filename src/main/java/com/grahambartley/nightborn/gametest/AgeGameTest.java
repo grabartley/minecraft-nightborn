@@ -9,6 +9,7 @@ import com.grahambartley.nightborn.blood.BloodAttachment;
 import com.grahambartley.nightborn.blood.BloodCapacity;
 import com.grahambartley.nightborn.guild.GuildMasterEntity;
 import com.grahambartley.nightborn.guild.GuildMobs;
+import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.VampireTransitions;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
@@ -53,7 +54,10 @@ public class AgeGameTest implements FabricGameTest {
           AgeDeeds.drained(vampire, villager);
           context.assertEquals(AgeAttachment.get(vampire).rank(), ADULT, "reaches adult");
           context.assertEquals(vampire.getMaxHealth(), ADULT_HEALTH, "an adult has 50 health");
-          context.assertEquals(BloodCapacity.of(vampire), 22, "an adult has a larger blood bar");
+          context.assertEquals(
+              BloodCapacity.of(vampire),
+              BloodAttachment.FULL + ServerConfigService.current().age().stageBlood(),
+              "an adult has a larger blood bar");
           context.assertEquals(StageRanks.of(vampire), ADULT, "an adult pays hunters as an adult");
           TestPlayers.finish(context, vampire);
         });

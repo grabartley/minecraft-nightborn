@@ -37,7 +37,7 @@ public record AgeSettings(
   public static final IntSetting STAGE_DAMAGE_PERCENT =
       new IntSetting(SECTION, "stageDamagePercent", 26, 0, 100, c -> c.age().stageDamagePercent());
   public static final IntSetting STAGE_BLOOD =
-      new IntSetting(SECTION, "stageBlood", 2, 0, 10, c -> c.age().stageBlood());
+      new IntSetting(SECTION, "stageBlood", 4, 0, 10, c -> c.age().stageBlood());
   public static final IntSetting STAGE_DRAIN_SLOWER =
       new IntSetting(SECTION, "stageDrainSlower", 10, 0, 30, c -> c.age().stageDrainSlower());
 

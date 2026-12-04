@@ -17,11 +17,10 @@ public record AgeGifts(double health, double damage, int bloodBar) {
         stages * settings.stageBlood());
   }
 
-  public static int drainSeconds(final int seconds, final int rank, final int slowerPercent) {
+  public static double drainShare(final int rank, final int slowerPercent) {
     final int slower =
-        Math.max(
-            0, Math.min(SLOWEST_DRAIN_PERCENT, Math.max(0, rank) * Math.max(0, slowerPercent)));
-    return (int) Math.min(Integer.MAX_VALUE, (long) seconds * 100L / (100 - slower));
+        Math.min(SLOWEST_DRAIN_PERCENT, Math.max(0, rank) * Math.max(0, slowerPercent));
+    return (100 - slower) / 100.0;
   }
 
   public double healthModifier(final double baseHealth, final double multiplier) {

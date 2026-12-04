@@ -14,9 +14,9 @@ class AgeGiftsTest {
   @CsvSource({
     "-1, 40, 4.0, 0",
     "0, 40, 4.0, 0",
-    "1, 50, 5.04, 2",
-    "2, 62, 6.35, 4",
-    "3, 78, 8.0, 6"
+    "1, 50, 5.04, 4",
+    "2, 62, 6.35, 8",
+    "3, 78, 8.0, 12"
   })
   @DisplayName("each stage grows health by a quarter and the bare-hand blow by a quarter again")
   void gifts(final int rank, final double health, final double blow, final int blood) {
@@ -44,20 +44,21 @@ class AgeGiftsTest {
         extra, AgeGifts.of(rank, NightbornConfig.DEFAULTS.age(), bareHands).damage(), 0.001);
   }
 
-  @ParameterizedTest(name = "{0} s, rank {1}, {2}% -> {3} s")
+  @ParameterizedTest(name = "rank {0}, {1}% -> x{2}")
   @CsvSource({
-    "300, 0, 10, 300",
-    "300, 1, 10, 333",
-    "300, 2, 10, 375",
-    "300, 3, 10, 428",
-    "300, 3, 0, 300",
-    "300, 3, 30, 3000",
-    "300, 9, 30, 3000",
-    "300, -2, 10, 300"
+    "0, 10, 1.0",
+    "1, 10, 0.9",
+    "2, 10, 0.8",
+    "3, 10, 0.7",
+    "3, 0, 1.0",
+    "3, 30, 0.1",
+    "9, 30, 0.1",
+    "-2, 10, 1.0",
+    "2, -5, 1.0"
   })
   @DisplayName("blood drains slower with each stage and never stops")
-  void drainsSlower(final int seconds, final int rank, final int percent, final int slowed) {
-    assertEquals(slowed, AgeGifts.drainSeconds(seconds, rank, percent));
+  void drainsSlower(final int rank, final int percent, final double share) {
+    assertEquals(share, AgeGifts.drainShare(rank, percent), 1e-9);
   }
 
   @ParameterizedTest(name = "{0} health over base {1} under x{2} -> {3}")

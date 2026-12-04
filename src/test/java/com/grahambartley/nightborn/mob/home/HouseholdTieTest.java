@@ -120,4 +120,21 @@ class HouseholdTieTest {
     assertEquals(Optional.empty(), tie.lord());
     assertEquals(Optional.empty(), tie.stance());
   }
+
+  @ParameterizedTest(name = "providing {0}")
+  @CsvSource({"true", "false"})
+  @DisplayName("moving to another structure drops a post but keeps the blood duty and the lord")
+  void movesHome(final boolean providing) {
+    final HouseholdTie tie = new HouseholdTie();
+    tie.join(LORD);
+    tie.sendOut(5, providing);
+    tie.moveHome();
+    assertEquals(providing, tie.provider());
+    assertEquals(true, tie.sentOutOn(5));
+    assertEquals(Optional.of(LORD), tie.lord());
+    tie.order(Stance.GUARD, POST);
+    tie.moveHome();
+    assertEquals(Optional.empty(), tie.stance());
+    assertEquals(Optional.empty(), tie.post());
+  }
 }

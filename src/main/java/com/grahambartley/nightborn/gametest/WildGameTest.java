@@ -10,7 +10,6 @@ import com.grahambartley.nightborn.structure.HouseholdRoll;
 import com.grahambartley.nightborn.wild.RumourMapOffer;
 import com.grahambartley.nightborn.wild.Wanderer;
 import com.grahambartley.nightborn.wild.WandererAttachment;
-import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
@@ -80,7 +79,7 @@ public final class WildGameTest implements FabricGameTest {
     Houses.get(server)
         .put(
             House.founded(UUID.randomUUID(), GlobalPos.create(at.dimension(), home.up()))
-                .seatedAt(Optional.of(at)));
+                .withSeat(at));
     context.assertFalse(
         HouseholdRefill.mayArrive(context.getWorld(), home),
         "a structure a player has claimed never takes a new household");
