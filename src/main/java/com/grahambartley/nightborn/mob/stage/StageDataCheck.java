@@ -36,6 +36,11 @@ public final class StageDataCheck {
                           problems.add(id + " weighs " + skill + ", which is not a vampire skill");
                         }
                       });
+              stage.skills().opening().stream()
+                  .filter(skill -> !vampireSkills.containsKey(skill))
+                  .forEach(
+                      skill ->
+                          problems.add(id + " opens with " + skill + ", which is not a vampire skill"));
               final int open =
                   SkillPicks.forStage(
                           vampireSkills,

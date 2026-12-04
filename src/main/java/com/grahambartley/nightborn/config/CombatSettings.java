@@ -55,10 +55,10 @@ public record CombatSettings(
       new IntSetting(SECTION, "retreatSpeed", 130, 50, 300, c -> c.combat().retreatSpeed());
   public static final IntSetting FEUD_DAMAGE_TO_VAMPIRES =
       new IntSetting(
-          SECTION, "feudDamageToVampires", 25, 5, 100, c -> c.combat().feudDamageToVampires());
+          SECTION, "feudDamageToVampires", 28, 5, 100, c -> c.combat().feudDamageToVampires());
   public static final IntSetting FEUD_DAMAGE_TO_HUNTERS =
       new IntSetting(
-          SECTION, "feudDamageToHunters", 20, 5, 100, c -> c.combat().feudDamageToHunters());
+          SECTION, "feudDamageToHunters", 16, 5, 100, c -> c.combat().feudDamageToHunters());
 
   public static final List<Setting<?>> SETTINGS =
       List.of(

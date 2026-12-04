@@ -34,6 +34,20 @@ class StageDataCheckTest {
         Optional.of(StageFixtures.age("elder")));
   }
 
+  private static VampireStage spender(final List<Identifier> opening) {
+    return new VampireStage(
+        2,
+        10,
+        StageBody.SAME,
+        new StageSkills(
+            ConstantIntProvider.create(0), Map.of(), 1, false, Optional.of(30), opening, 3),
+        StageCombat.PLAIN,
+        StageLook.PLAIN,
+        Optional.empty(),
+        Optional.empty(),
+        Optional.of(StageFixtures.age("elder")));
+  }
+
   static Stream<Arguments> stages() {
     return Stream.of(
         Arguments.of(
@@ -48,6 +62,14 @@ class StageDataCheckTest {
             Map.of(ELDER, elder(1, Map.of(StageFixtures.FAITH, 3))),
             List.of("nightborn:elder weighs nightborn:hunter/faith, which is not a vampire skill")),
         Arguments.of(
+            "a stage spending points with a good opening",
+            Map.of(ELDER, spender(List.of(StageFixtures.THICK))),
+            List.of()),
+        Arguments.of(
+            "an opening outside the tree",
+            Map.of(ELDER, spender(List.of(StageFixtures.FAITH))),
+            List.of("nightborn:elder opens with nightborn:hunter/faith, which is not a vampire skill")),
+        Arguments.of(
             "a stage wanting every skill",
             Map.of(ELDER, elder(4, Map.of())),
             List.of("nightborn:elder may want every vampire skill, which only the Eldest has")),
@@ -59,7 +81,8 @@ class StageDataCheckTest {
                     5,
                     1,
                     StageBody.SAME,
-                    new StageSkills(ConstantIntProvider.create(0), Map.of(), 1, true),
+                    new StageSkills(
+                        ConstantIntProvider.create(0), Map.of(), 1, true, Optional.empty(), List.of(), 1),
                     StageCombat.PLAIN,
                     StageLook.PLAIN,
                     Optional.empty(),

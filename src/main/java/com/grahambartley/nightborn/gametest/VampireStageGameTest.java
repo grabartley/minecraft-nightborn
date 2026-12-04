@@ -15,6 +15,7 @@ import com.grahambartley.nightborn.mob.stage.VampireStages;
 import com.grahambartley.nightborn.mob.stage.VampireStaging;
 import com.grahambartley.nightborn.skill.PowerCooldownAttachment;
 import com.grahambartley.nightborn.skill.PowerUse;
+import com.grahambartley.nightborn.skill.Skill;
 import com.grahambartley.nightborn.skill.Powers;
 import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.SkillTree;
@@ -34,6 +35,7 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -58,6 +60,7 @@ public class VampireStageGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
   static final Identifier FLEDGLING = Identifier.of(Nightborn.MOD_ID, "fledgling");
+  static final Identifier ELDER = Identifier.of(Nightborn.MOD_ID, "elder");
   static final Identifier ANCIENT = Identifier.of(Nightborn.MOD_ID, "ancient");
   static final Identifier BEAST = Identifier.of(Nightborn.MOD_ID, "beast");
   static final Identifier BEAST_BLOOD = Identifier.of(Nightborn.MOD_ID, "beast/beast_blood");
@@ -85,6 +88,32 @@ public class VampireStageGameTest implements FabricGameTest {
     context.assertTrue(ancient.stageRank() > fledgling.stageRank(), "the ancient ranks higher");
     context.assertFalse(
         ancient.getLootTableId().equals(fledgling.getLootTableId()), "each stage drops its loot");
+    context.complete();
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = 20)
+  public void anAncientSpendsItsPointsOnAtLeastFourPowers(final TestContext context) {
+    final VampireEntity ancient = staged(context, new BlockPos(4, 2, 4), ANCIENT);
+    final TreeProgress skills = SkillAttachment.owned(ancient);
+    final Map<Identifier, Skill> all = Skills.allSkills(context.getWorld().getRegistryManager());
+    final long powers =
+        skills.ownedInOrder().stream().filter(id -> all.get(id).active()).count();
+    context.assertTrue(powers >= 4, "an ancient holds at least four powers, not " + powers);
+    context.assertTrue(skills.spent() <= 48, "it spends no more than its 48 points");
+    context.assertTrue(skills.lines().size() <= 2, "it holds two bloodlines at most");
+    context.complete();
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = 20)
+  public void aVampireMobSavedWithFewerSkillsTopsUpWhenItLoads(final TestContext context) {
+    final VampireEntity saved = staged(context, new BlockPos(2, 2, 4), ELDER);
+    SkillAttachment.set(saved, SkillTree.VAMPIRE, TreeProgress.EMPTY);
+    final NbtCompound nbt = saved.writeNbt(new NbtCompound());
+    final VampireEntity loaded = NightbornMobs.VAMPIRE.create(context.getWorld());
+    loaded.readNbt(nbt);
+    final TreeProgress skills = SkillAttachment.owned(loaded);
+    context.assertTrue(skills.spent() > 0, "the loaded vampire bought skills for its stage");
+    context.assertTrue(skills.spent() <= 30, "and no more than an elder's 30 points");
     context.complete();
   }
 

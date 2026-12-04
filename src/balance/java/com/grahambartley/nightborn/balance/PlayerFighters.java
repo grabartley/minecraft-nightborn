@@ -28,6 +28,8 @@ import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
+import com.grahambartley.nightborn.mob.stage.VampireStages;
+import com.grahambartley.nightborn.mob.stage.VampireStaging;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
@@ -69,7 +71,8 @@ public final class PlayerFighters {
                 lines.add(id);
               }
             });
-    final List<Identifier> picked = SkillPlan.lines(lines, player.getRandom()::nextDouble);
+    final List<Identifier> picked =
+        roster.vampire() ? List.of() : SkillPlan.lines(lines, player.getRandom()::nextDouble);
     return new Build(
         picked,
         roster.vampire()
@@ -89,17 +92,23 @@ public final class PlayerFighters {
     final SkillTree tree = tree(roster);
     final int points =
         roster.vampire()
-            ? TierPoints.vampire(tier)
+            ? TierPoints.vampire(
+                VampireStages.stage(player.getRegistryManager(), Identifier.of(id)))
             : TierPoints.hunter(ServerConfigService.current().skills().rankNeeds(), tier);
     if (roster.vampire()) {
       run(player, "turn");
       run(player, "stage " + id);
+      BareHand.free(player);
     } else {
       run(player, "swear");
       run(player, "rank " + id);
     }
     run(player, "skills " + tree.asString() + " points " + points);
-    buySkills(player, tree, new HashSet<>(build.lines()));
+    if (roster.vampire()) {
+      buyAsAMob(player, Identifier.of(id));
+    } else {
+      buySkills(player, tree, new HashSet<>(build.lines()));
+    }
     build.kit().flatMap(kit -> kitOf(player, kit)).ifPresent(kit -> arm(player, kit));
   }
 
@@ -107,17 +116,27 @@ public final class PlayerFighters {
     player.setHealth(player.getMaxHealth());
   }
 
-  public static void rearm(final ServerPlayerEntity player) {
+  public static void rearm(final BalancePlayer player) {
     if (!player.getMainHandStack().isEmpty()) {
       return;
     }
-    final PlayerInventory inventory = player.getInventory();
-    Spares.next(inventory.main, inventory.selectedSlot)
+    player
+        .carried()
         .ifPresent(
-            slot -> {
-              final ItemStack spare = inventory.main.get(slot);
-              inventory.main.set(slot, ItemStack.EMPTY);
-              player.setStackInHand(Hand.MAIN_HAND, spare);
+            kit -> {
+              final PlayerInventory inventory = player.getInventory();
+              Finishers.slot(
+                      inventory.main.stream()
+                          .map(stack -> Registries.ITEM.getId(stack.getItem()))
+                          .toList(),
+                      inventory.selectedSlot,
+                      kit.main(HunterKit.Grip.CLOSE))
+                  .ifPresent(
+                      slot -> {
+                        final ItemStack spare = inventory.main.get(slot);
+                        inventory.main.set(slot, ItemStack.EMPTY);
+                        player.setStackInHand(Hand.MAIN_HAND, spare);
+                      });
             });
   }
 
@@ -174,6 +193,16 @@ public final class PlayerFighters {
         .getServer()
         .getCommandManager()
         .executeWithPrefix(source, "nightborn player @s " + order);
+  }
+
+  private static void buyAsAMob(final ServerPlayerEntity player, final Identifier stageId) {
+    VampireStages.stage(player.getRegistryManager(), stageId)
+        .map(
+            stage ->
+                VampireStaging.topUp(
+                    TreeProgress.EMPTY, player.getRegistryManager(), stage, player.getRandom()))
+        .ifPresent(
+            planned -> planned.bought().forEach(bought -> SkillShop.buy(player, bought.skill())));
   }
 
   private static void buySkills(

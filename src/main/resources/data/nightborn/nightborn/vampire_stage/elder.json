@@ -3,11 +3,13 @@
   "weight": 18,
   "body": { "speed": 0.1 },
   "skills": {
-    "count": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4 },
+    "points": 24,
+    "opening": ["nightborn:core/thick_blood"],
+    "power_weight": 3,
     "weights": { "nightborn:core/blood_rush": 4 }
   },
   "combat": {
-    "blood_floor": 3,
+    "blood_floor": 2,
     "think_ticks": 20,
     "sharpness": { "blur": 0.12, "reads": ["group", "place"], "foresight": 1.0 },
     "leap_chance": 45,

@@ -36,7 +36,7 @@ Every number here is the default, and lives in data or a server setting. Nobody 
 
 ## Vampire Tree
 
-A vampire has the core and picks two of the three bloodlines. Each bloodline ends in a capstone: an ultimate power that needs ancient, then one last passive.
+A vampire has the core and picks two of the three bloodlines. Each bloodline ends in a capstone: an ultimate power that needs ancient, then one last passive. A vampire mob picks its two bloodlines evenly and spends its stage's points by the same rules, as `skills.points` in `vampire_stage` sets them (HOME-15).
 
 ### Core
 

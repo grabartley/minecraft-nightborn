@@ -4,7 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.mob.brain.ChoiceFixtures;
+import com.grahambartley.nightborn.skill.Skill;
 import com.mojang.serialization.JsonOps;
+import java.nio.file.Path;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,12 +40,37 @@ class StageSkillsTest {
         "{\"count\": 65} | false",
         "{\"count\": -1} | false",
         "{\"count\": 2, \"weights\": {\"a:b\": 1001}} | false",
-        "{\"weights\": {}} | false"
+        "{\"weights\": {}} | true",
+        "{\"points\": 48} | true",
+        "{\"points\": 1000} | true",
+        "{\"points\": 1001} | false",
+        "{\"points\": -1} | false",
+        "{\"points\": 6, \"power_weight\": 1001} | false"
       })
-  @DisplayName("a stage picks between 0 and 64 skills with weights up to 1000")
+  @DisplayName("a stage picks up to 64 skills or spends up to 1000 points, with weights up to 1000")
   void bounds(final String json, final boolean loads) {
     assertEquals(
         loads, StageSkills.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).isSuccess());
+  }
+
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource({
+    "core/blood_rush, 6",
+    "core/vanish, 3",
+    "beast/bat_form, 3",
+    "core/thick_blood, 1",
+    "beast/swift_prowl, 1"
+  })
+  @DisplayName("a power weighs the power weight and a passive the other weight, unless named")
+  void weightBySkill(final String skill, final int weight) {
+    final StageSkills skills =
+        parse(
+            "{\"points\": 16, \"power_weight\": 3,"
+                + " \"weights\": {\"nightborn:core/blood_rush\": 6}}");
+    final Skill data =
+        ChoiceFixtures.parse(
+            Skill.CODEC, Path.of("src/main/resources/data/nightborn/nightborn/skill/" + skill + ".json"));
+    assertEquals(weight, skills.weight(Identifier.of("nightborn", skill), data));
   }
 
   @ParameterizedTest(name = "{0}: {1}")

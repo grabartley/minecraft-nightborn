@@ -49,8 +49,23 @@ public final class VampireStaging {
       final Identifier id,
       final Random random) {
     final VampireStage stage = VampireStages.stage(registries, id).orElse(VampireStage.PLAIN);
+    SkillAttachment.set(vampire, SkillTree.VAMPIRE, skills(vampire, registries, stage, random));
+    fit(vampire, stage);
+    SkillAttributes.apply(vampire);
+    vampire.setHealth(vampire.getMaxHealth());
+    return id;
+  }
+
+  static TreeProgress skills(
+      final LivingEntity vampire,
+      final DynamicRegistryManager registries,
+      final VampireStage stage,
+      final Random random) {
     final Map<Identifier, Skill> skills = Skills.allSkills(registries);
     final Map<Identifier, SkillBranch> branches = Skills.allBranches(registries);
+    if (stage.skills().points().isPresent()) {
+      return topUp(SkillAttachment.get(vampire, SkillTree.VAMPIRE), registries, stage, random);
+    }
     final Map<Identifier, Skill> open =
         SkillPicks.forStage(
             SkillPicks.ofTree(skills, branches, SkillTree.VAMPIRE),
@@ -62,11 +77,28 @@ public final class VampireStaging {
             ? SkillPicks.every(open)
             : SkillPicks.pick(
                 open, stage.skills(), stage.skills().count().get(random), random::nextDouble);
-    SkillAttachment.set(vampire, SkillTree.VAMPIRE, learned(picks, skills, branches));
-    fit(vampire, stage);
-    SkillAttributes.apply(vampire);
-    vampire.setHealth(vampire.getMaxHealth());
-    return id;
+    return learned(picks, skills, branches);
+  }
+
+  public static TreeProgress topUp(
+      final TreeProgress held,
+      final DynamicRegistryManager registries,
+      final VampireStage stage,
+      final Random random) {
+    return stage
+        .skills()
+        .points()
+        .map(
+            points ->
+                SkillSpend.spend(
+                    held,
+                    Skills.allSkills(registries),
+                    Skills.allBranches(registries),
+                    stage.skills(),
+                    points,
+                    skill -> StageGate.open(StageGate.needed(registries, skill), stage.rank()),
+                    random::nextDouble))
+        .orElse(held);
   }
 
   public static void refit(
@@ -77,8 +109,26 @@ public final class VampireStaging {
   public static void reload(final VampireEntity vampire) {
     if (!vampire.getWorld().isClient()) {
       BodyBases.restore(
-          vampire, () -> refit(vampire, vampire.getRegistryManager(), vampire.stageId()));
+          vampire,
+          () -> {
+            topUpSaved(vampire);
+            refit(vampire, vampire.getRegistryManager(), vampire.stageId());
+          });
     }
+  }
+
+  private static void topUpSaved(final VampireEntity vampire) {
+    final DynamicRegistryManager registries = vampire.getRegistryManager();
+    VampireStages.stage(registries, vampire.stageId())
+        .ifPresent(
+            stage -> {
+              final TreeProgress held = SkillAttachment.get(vampire, SkillTree.VAMPIRE);
+              final TreeProgress topped = topUp(held, registries, stage, vampire.getRandom());
+              if (!topped.equals(held)) {
+                SkillAttachment.set(vampire, SkillTree.VAMPIRE, topped);
+                SkillAttributes.apply(vampire);
+              }
+            });
   }
 
   static void fit(final LivingEntity vampire, final VampireStage stage) {

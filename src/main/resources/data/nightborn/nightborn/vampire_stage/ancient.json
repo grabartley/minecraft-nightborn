@@ -3,8 +3,15 @@
   "weight": 7,
   "body": { "speed": 0.2 },
   "skills": {
-    "count": { "type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 5 },
-    "weights": { "nightborn:core/blood_rush": 6 }
+    "points": 40,
+    "opening": ["nightborn:core/thick_blood"],
+    "power_weight": 3,
+    "weights": {
+      "nightborn:core/blood_rush": 6,
+      "nightborn:beast/night_terror": 6,
+      "nightborn:noble/sovereigns_gaze": 6,
+      "nightborn:occult/black_mass": 6
+    }
   },
   "combat": {
     "blood_floor": 0,
