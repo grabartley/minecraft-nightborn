@@ -5,17 +5,18 @@ import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.moment.Moments;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -272,17 +273,31 @@ final class Arena {
   }
 
   private void clear() {
+    ShotSweep.sweep(world.iterateEntities(), fighterIds());
     for (final PlayerPilot pilot : pilots) {
       PlayerFighters.leave(pilot.player());
     }
     pilots.clear();
-    for (final Entity entity :
-        world.getEntitiesByClass(
-            Entity.class,
-            SceneBuilder.bounds(origin).expand(8.0),
-            e -> !(e instanceof PlayerEntity))) {
-      entity.discard();
-    }
+    ArenaClearance.clear(world, SceneBuilder.bounds(origin).expand(8.0), allFighters());
     fighters.clear();
+  }
+
+  Set<UUID> fighterIds() {
+    final Set<UUID> fought = new HashSet<>();
+    allFighters().forEach(fighter -> fought.add(fighter.getUuid()));
+    pilots.forEach(pilot -> fought.add(pilot.player().getUuid()));
+    return fought;
+  }
+
+  private List<LivingEntity> allFighters() {
+    return fighters.values().stream().flatMap(List::stream).toList();
+  }
+
+  int roundsDone() {
+    return results.size();
+  }
+
+  int roundsWanted() {
+    return roundsWanted;
   }
 }
