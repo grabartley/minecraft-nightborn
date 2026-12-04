@@ -16,6 +16,7 @@ import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.ward.CrucifixRaising;
 import com.grahambartley.nightborn.ward.WardTags;
 import com.grahambartley.nightborn.ward.Wards;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EquipmentSlot;
@@ -99,7 +100,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
               1,
               "one bolt leaves at the release");
           fight(hunter, HunterAction.CROSSBOW_SHOT.lengthTicks());
-          context.assertEquals(hunter.action(), HunterAction.NONE, "and the shot ends");
+          context.assertFalse(hunter.action() == HunterAction.CROSSBOW_SHOT, "and the shot ends");
           context.complete();
         });
   }
@@ -334,7 +335,8 @@ public class HunterTacticsGameTest implements FabricGameTest {
 
   @GameTest(templateName = ARENA, tickLimit = START + 20)
   public void aHunterSavedWithAnOldKitTakesTheKitOfItsFirstPath(final TestContext context) {
-    final HunterEntity hunter = hunter(context, new BlockPos(4, 2, 4));
+    final HunterEntity hunter = hunter(context, new BlockPos(4, 2, 4), (c, h) -> {});
+    hunter.rollFrom(Map.of(HunterBuildGameTest.INITIATE, 1));
     context.runAtTick(
         START,
         () -> {

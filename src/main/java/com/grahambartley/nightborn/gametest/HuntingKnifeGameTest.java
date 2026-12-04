@@ -43,6 +43,15 @@ public class HuntingKnifeGameTest implements FabricGameTest {
     return WindowBlows.scale(vampire, source, dealt);
   }
 
+  private static void arm(final LivingEntity fighter) {
+    final ItemStack knife = new ItemStack(GearItems.HUNTING_KNIFE);
+    fighter.equipStack(EquipmentSlot.MAINHAND, knife);
+    knife.applyAttributeModifiers(
+        EquipmentSlot.MAINHAND,
+        (attribute, modifier) ->
+            fighter.getAttributeInstance(attribute).overwritePersistentModifier(modifier));
+  }
+
   @GameTest(templateName = ARENA, tickLimit = START + 5)
   public void aKnifeDealsSevenToAVampireAndTwentyEightToAHeldOne(final TestContext context) {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
@@ -54,8 +63,8 @@ public class HuntingKnifeGameTest implements FabricGameTest {
     context.runAtTick(
         START,
         () -> {
-          player.equipStack(EquipmentSlot.MAINHAND, new ItemStack(GearItems.HUNTING_KNIFE));
-          hunter.equipStack(EquipmentSlot.MAINHAND, new ItemStack(GearItems.HUNTING_KNIFE));
+          arm(player);
+          arm(hunter);
           context.assertEquals(blow(context, player, vampire), 7.0F, "a player's knife deals 7");
           context.assertEquals(blow(context, hunter, vampire), 7.0F, "a hunter's knife deals 7");
           Holds.hold(hunter, vampire, HoldKind.STAGGER, HELD_TICKS);
