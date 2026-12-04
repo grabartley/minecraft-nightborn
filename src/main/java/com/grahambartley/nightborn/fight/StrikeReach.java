@@ -1,37 +1,40 @@
 package com.grahambartley.nightborn.fight;
 
-import com.grahambartley.nightborn.dismember.LimbPenalties;
-import com.grahambartley.nightborn.guild.GuildFighter;
-import com.grahambartley.nightborn.vampire.Vampires;
-import java.util.Optional;
+import java.util.OptionalDouble;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.registry.entry.RegistryEntry;
 
 public final class StrikeReach {
 
+  static final RegistryEntry<EntityAttribute> REACH =
+      EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE;
+
   private StrikeReach() {}
 
-  public static boolean duellist(final boolean vampire, final boolean guild) {
-    return vampire || guild;
+  public static DefaultAttributeContainer.Builder addTo(
+      final DefaultAttributeContainer.Builder builder) {
+    return builder.add(REACH);
   }
 
-  public static double reach(final double base, final float limbReach) {
-    return base * Math.max(0.0, 1.0 + limbReach);
+  public static boolean strikes(
+      final OptionalDouble reach, final double squaredDistance, final boolean natural) {
+    return reach.isPresent()
+        ? squaredDistance < reach.getAsDouble() * reach.getAsDouble()
+        : natural;
   }
 
-  public static boolean within(final double squaredDistance, final double reach) {
-    return squaredDistance < reach * reach;
-  }
-
-  public static Optional<Boolean> inReach(final MobEntity mob, final LivingEntity target) {
-    if (!duellist(Vampires.isVampire(mob), mob instanceof GuildFighter)) {
-      return Optional.empty();
+  public static boolean inReach(
+      final MobEntity mob, final LivingEntity target, final boolean natural) {
+    if (!mob.getAttributes().hasAttribute(REACH)) {
+      return natural;
     }
-    final double reach =
-        reach(
-            EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE.value().getDefaultValue(),
-            LimbPenalties.cost(mob).reach());
-    return Optional.of(within(target.getBoundingBox().squaredMagnitude(mob.getEyePos()), reach));
+    return strikes(
+        OptionalDouble.of(mob.getAttributeValue(REACH)),
+        target.getBoundingBox().squaredMagnitude(mob.getEyePos()),
+        natural);
   }
 }

@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.guild;
 import com.grahambartley.nightborn.boss.BossWard;
 import com.grahambartley.nightborn.boss.SwornAlly;
 import com.grahambartley.nightborn.dismember.SilverLimbs;
+import com.grahambartley.nightborn.fight.StrikeReach;
 import com.grahambartley.nightborn.guild.build.GrowingHunter;
 import com.grahambartley.nightborn.guild.build.HunterBuildTicker;
 import com.grahambartley.nightborn.guild.build.HunterBuilds;
@@ -134,7 +135,7 @@ public class HunterEntity extends PathAwareEntity
   }
 
   public static DefaultAttributeContainer.Builder createHunterAttributes() {
-    return MobEntity.createMobAttributes()
+    return StrikeReach.addTo(MobEntity.createMobAttributes())
         .add(EntityAttributes.GENERIC_MAX_HEALTH, 20.0)
         .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3)
         .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 1.0)

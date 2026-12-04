@@ -94,7 +94,7 @@ abstract class MobEntityMixin {
   @ModifyReturnValue(method = "isInAttackRange", at = @At("RETURN"))
   private boolean nightborn$strikeByAPlayersReach(
       final boolean natural, final LivingEntity target) {
-    return StrikeReach.inReach((MobEntity) (Object) this, target).orElse(natural);
+    return StrikeReach.inReach((MobEntity) (Object) this, target, natural);
   }
 
   @Inject(method = "tryAttack", at = @At("HEAD"), cancellable = true)
