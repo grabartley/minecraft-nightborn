@@ -54,6 +54,26 @@ public final class CoffinOwnership {
         .ifPresent(coffin -> CoffinRespawn.forget(server, owner, coffin));
   }
 
+  public static Optional<GlobalPos> handOver(
+      final MinecraftServer server, final UUID from, final UUID to) {
+    final Optional<GlobalPos> coffin = CoffinOwnersState.get(server).coffinOf(from);
+    coffin.ifPresent(
+        taken -> {
+          release(server, from);
+          release(server, to);
+        });
+    return coffin
+        .filter(taken -> CoffinOwnersState.get(server).assign(to, taken))
+        .map(
+            taken -> {
+              final ServerPlayerEntity winner = server.getPlayerManager().getPlayer(to);
+              if (winner != null) {
+                CoffinRespawn.setAt(winner, taken);
+              }
+              return taken;
+            });
+  }
+
   public static void releaseAt(final ServerWorld world, final BlockPos head) {
     final GlobalPos coffin = at(world, head);
     CoffinOwnersState.get(world.getServer())

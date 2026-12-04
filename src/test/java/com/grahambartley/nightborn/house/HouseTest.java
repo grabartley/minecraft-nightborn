@@ -8,6 +8,8 @@ import static com.grahambartley.nightborn.house.HouseFixtures.at;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonParser;
+import com.grahambartley.nightborn.duel.Challenge;
+import com.grahambartley.nightborn.duel.Challenges;
 import com.grahambartley.nightborn.house.crest.Crest;
 import com.grahambartley.nightborn.house.crest.CrestCharge;
 import com.mojang.serialization.JsonOps;
@@ -47,7 +49,7 @@ class HouseTest {
                         Optional.of(
                             new Crest(CrestCharge.RAVEN, DyeColor.PURPLE, DyeColor.YELLOW))))
                 .withChallenges(
-                    HouseChallenges.NONE.lost(NPC, 12L).declared(Challenge.declared(PLAYER, 4L)))),
+                    Challenges.NONE.lost(NPC, 12L).declared(Challenge.declared(PLAYER, 4L)))),
         Arguments.of(
             new House(
                 LORD,
@@ -58,7 +60,7 @@ class HouseTest {
                 Map.of(),
                 Optional.empty(),
                 HouseIdentity.NONE,
-                HouseChallenges.NONE,
+                Challenges.NONE,
                 Map.of())));
   }
 
@@ -134,7 +136,7 @@ class HouseTest {
                 Map.of(),
                 Optional.empty(),
                 HouseIdentity.NONE,
-                HouseChallenges.NONE,
+                Challenges.NONE,
                 Map.of()),
             Optional.empty(),
             Optional.empty()));
@@ -260,7 +262,7 @@ class HouseTest {
             .withNpc(NPC)
             .ranked(LORD, 3)
             .ranked(PLAYER, 2)
-            .withChallenges(HouseChallenges.NONE.declared(Challenge.declared(PLAYER, 5L)));
+            .withChallenges(Challenges.NONE.declared(Challenge.declared(PLAYER, 5L)));
     return Stream.of(
         Arguments.of(house, true, List.of(LORD, STRANGER), true),
         Arguments.of(house, false, List.of(STRANGER), false));
@@ -301,7 +303,7 @@ class HouseTest {
             .withPlayer(PLAYER)
             .withPlayer(STRANGER)
             .withChallenges(
-                HouseChallenges.NONE.lost(STRANGER, 20L).declared(Challenge.declared(PLAYER, 3L)));
+                Challenges.NONE.lost(STRANGER, 20L).declared(Challenge.declared(PLAYER, 3L)));
     final House left = house.without(leaver);
     assertEquals(pendingKept, left.challenges().pending().isPresent());
     assertEquals(leaver.equals(STRANGER), !left.challenges().barred(STRANGER, 10L));

@@ -48,8 +48,14 @@ public final class CommandWheel {
         (handler, server) -> MENUS.remove(handler.getPlayer().getUuid()));
   }
 
+  @SuppressWarnings("unchecked")
   public static <T extends Entity> WheelSubject<T> subject(
       final Class<T> type, final SkillTree theme) {
+    final Optional<WheelSubject<?>> known =
+        SUBJECTS.stream().filter(subject -> subject.serves(type, theme)).findFirst();
+    if (known.isPresent()) {
+      return (WheelSubject<T>) known.get();
+    }
     final WheelSubject<T> subject = new WheelSubject<>(type, theme);
     SUBJECTS.add(subject);
     return subject;

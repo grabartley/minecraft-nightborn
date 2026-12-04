@@ -107,7 +107,8 @@ public final class HouseSuccession {
     return Houses.get(server)
         .ledBy(lord)
         .filter(
-            house -> ChallengeRules.mayDisband(house.challenges().pending().isPresent(), operator))
+            house ->
+                HouseChallengeRules.mayDisband(house.challenges().pending().isPresent(), operator))
         .map(
             house -> {
               end(server, house, DISBANDED);

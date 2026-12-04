@@ -2,7 +2,8 @@ package com.grahambartley.nightborn.house;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.age.StageRanks;
-import com.grahambartley.nightborn.house.duel.HouseDuels;
+import com.grahambartley.nightborn.duel.Challenge;
+import com.grahambartley.nightborn.duel.Duels;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.wheel.WheelAction;
 import com.grahambartley.nightborn.wheel.WheelEntry;
@@ -29,7 +30,7 @@ public final class HouseChallengeAction implements WheelAction<PlayerEntity> {
 
   @Override
   public boolean allows(final ServerPlayerEntity player, final PlayerEntity lord) {
-    return verdict(player, lord) == ChallengeRules.Verdict.DECLARED;
+    return verdict(player, lord) == HouseChallengeRules.Verdict.DECLARED;
   }
 
   @Override
@@ -40,14 +41,14 @@ public final class HouseChallengeAction implements WheelAction<PlayerEntity> {
   @Override
   public void perform(
       final ServerPlayerEntity player, final PlayerEntity lord, final WheelEntry chosen) {
-    final ChallengeRules.Verdict verdict = verdict(player, lord);
+    final HouseChallengeRules.Verdict verdict = verdict(player, lord);
     player.sendMessage(
         Text.translatable(
             verdict.key(),
             lord.getDisplayName(),
             ServerConfigService.current().houses().answerNights()),
         false);
-    if (verdict != ChallengeRules.Verdict.DECLARED) {
+    if (verdict != HouseChallengeRules.Verdict.DECLARED) {
       return;
     }
     final Houses houses = Houses.get(player.getServer());
@@ -61,7 +62,7 @@ public final class HouseChallengeAction implements WheelAction<PlayerEntity> {
                             .challenges()
                             .declared(
                                 Challenge.declared(
-                                    player.getUuid(), HouseDuels.night(player.getServer()))))));
+                                    player.getUuid(), Duels.night(player.getServer()))))));
     lord.sendMessage(
         Text.translatable(
             DECLARED_TO_LORD,
@@ -72,10 +73,11 @@ public final class HouseChallengeAction implements WheelAction<PlayerEntity> {
     player.playSoundToPlayer(SoundEvents.BLOCK_BELL_USE, SoundCategory.PLAYERS, 1.0F, 0.6F);
   }
 
-  static ChallengeRules.Verdict verdict(final ServerPlayerEntity player, final PlayerEntity lord) {
+  static HouseChallengeRules.Verdict verdict(
+      final ServerPlayerEntity player, final PlayerEntity lord) {
     final Optional<House> house = Houses.get(player.getServer()).ledBy(lord.getUuid());
-    final long night = HouseDuels.night(player.getServer());
-    return ChallengeRules.declare(
+    final long night = Duels.night(player.getServer());
+    return HouseChallengeRules.declare(
         house.filter(led -> led.players().contains(player.getUuid())).isPresent(),
         StageRanks.of(player),
         StageRanks.of(lord),

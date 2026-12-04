@@ -2,7 +2,8 @@ package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.age.Ageing;
 import com.grahambartley.nightborn.downed.Downed;
-import com.grahambartley.nightborn.house.Challenge;
+import com.grahambartley.nightborn.duel.Challenge;
+import com.grahambartley.nightborn.duel.Duels;
 import com.grahambartley.nightborn.house.House;
 import com.grahambartley.nightborn.house.HouseIdentity;
 import com.grahambartley.nightborn.house.HouseSuccession;
@@ -12,7 +13,6 @@ import com.grahambartley.nightborn.house.crest.CrestBannerBlock;
 import com.grahambartley.nightborn.house.crest.CrestBannerBlockEntity;
 import com.grahambartley.nightborn.house.crest.CrestBanners;
 import com.grahambartley.nightborn.house.crest.CrestCharge;
-import com.grahambartley.nightborn.house.duel.HouseDuels;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
@@ -96,14 +96,13 @@ public final class HouseSuccessionGameTest implements FabricGameTest {
                           .declared(
                               Challenge.declared(
                                   challenger.getUuid(),
-                                  HouseDuels.night(context.getWorld().getServer())))));
+                                  Duels.night(context.getWorld().getServer())))));
         });
     context.runAtTick(
         TestPlayers.READY + DUEL_TICKS,
         () -> {
           context.assertTrue(
-              HouseDuels.of(lord.getUuid()).isPresent(),
-              "the duel begins when both stand together");
+              Duels.of(lord.getUuid()).isPresent(), "the duel begins when both stand together");
           final float before = lord.getHealth();
           context.getWorld().getServer().setPvpEnabled(true);
           lord.damage(context.getWorld().getDamageSources().playerAttack(outsider), 4.0F);
@@ -118,7 +117,7 @@ public final class HouseSuccessionGameTest implements FabricGameTest {
               Houses.get(context.getWorld().getServer()).of(lord.getUuid()).map(House::lord),
               Optional.of(challenger.getUuid()),
               "the challenger is lord and the loser stays a member");
-          context.assertTrue(HouseDuels.of(lord.getUuid()).isEmpty(), "the circle opens");
+          context.assertTrue(Duels.of(lord.getUuid()).isEmpty(), "the circle opens");
           context.getWorld().getServer().setPvpEnabled(pvp);
           TestPlayers.finish(context, lord, challenger, outsider);
         });

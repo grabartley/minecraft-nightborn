@@ -87,4 +87,18 @@ class WheelSubjectTest {
     assertTrue(subject.cast(null).isEmpty());
     assertEquals(SkillTree.HUNTER, subject.theme());
   }
+
+  @ParameterizedTest(name = "{0} {1} -> {2}")
+  @CsvSource({
+    "net.minecraft.entity.Entity, VAMPIRE, true",
+    "net.minecraft.entity.Entity, HUNTER, false",
+    "net.minecraft.entity.LivingEntity, VAMPIRE, false"
+  })
+  @DisplayName("a subject serves only its own kind of target under its own theme")
+  void serves(final String kind, final SkillTree theme, final boolean serves)
+      throws ClassNotFoundException {
+    assertEquals(
+        serves,
+        new WheelSubject<>(Entity.class, SkillTree.VAMPIRE).serves(Class.forName(kind), theme));
+  }
 }

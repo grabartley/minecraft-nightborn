@@ -1,21 +1,8 @@
-package com.grahambartley.nightborn.house;
+package com.grahambartley.nightborn.duel;
 
-import java.util.Locale;
 import java.util.Optional;
 
 public final class ChallengeRules {
-
-  public enum Verdict {
-    DECLARED,
-    NOT_MEMBER,
-    TOO_YOUNG,
-    PENDING,
-    BARRED;
-
-    public String key() {
-      return "nightborn.house.challenge." + name().toLowerCase(Locale.ROOT);
-    }
-  }
 
   public enum Outcome {
     WAITING,
@@ -24,24 +11,6 @@ public final class ChallengeRules {
   }
 
   private ChallengeRules() {}
-
-  public static Verdict declare(
-      final boolean member,
-      final int challengerStage,
-      final int lordStage,
-      final boolean pending,
-      final boolean barred) {
-    if (!member) {
-      return Verdict.NOT_MEMBER;
-    }
-    if (challengerStage < lordStage) {
-      return Verdict.TOO_YOUNG;
-    }
-    if (pending) {
-      return Verdict.PENDING;
-    }
-    return barred ? Verdict.BARRED : Verdict.DECLARED;
-  }
 
   public static Outcome outcome(
       final Challenge challenge,
@@ -70,13 +39,11 @@ public final class ChallengeRules {
         outcome);
   }
 
-  public static boolean mayDisband(final boolean pendingChallenge, final boolean operator) {
-    return operator || !pendingChallenge;
-  }
-
-  public static Optional<Boolean> lordLosesByAbsence(
-      final boolean lordStanding, final boolean challengerStanding) {
-    return lordStanding == challengerStanding ? Optional.empty() : Optional.of(!lordStanding);
+  public static Optional<Boolean> defenderLosesByAbsence(
+      final boolean defenderStanding, final boolean challengerStanding) {
+    return defenderStanding == challengerStanding
+        ? Optional.empty()
+        : Optional.of(!defenderStanding);
   }
 
   public static long barredUntil(final long night, final int repeatNights) {

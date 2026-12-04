@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.coffin;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.coffin.duel.CoffinDuels;
 import com.grahambartley.nightborn.decor.DecorItemGroup;
 import java.util.EnumMap;
 import java.util.List;
@@ -49,6 +50,7 @@ public final class Coffins {
         .register(entries -> BLOCKS.values().forEach(entries::add));
     CoffinProtection.register();
     CoffinOwnerDeaths.register();
+    CoffinDuels.register();
   }
 
   public static Block get(final CoffinMaterial material) {

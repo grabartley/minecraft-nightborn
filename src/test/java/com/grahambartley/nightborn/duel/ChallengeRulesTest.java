@@ -1,11 +1,11 @@
-package com.grahambartley.nightborn.house;
+package com.grahambartley.nightborn.duel;
 
-import static com.grahambartley.nightborn.house.HouseFixtures.PLAYER;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -13,25 +13,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class ChallengeRulesTest {
 
-  @ParameterizedTest(name = "member {0}, stage {1} vs {2}, pending {3}, barred {4} -> {5}")
-  @CsvSource({
-    "true, 2, 2, false, false, DECLARED",
-    "true, 3, 2, false, false, DECLARED",
-    "true, 1, 2, false, false, TOO_YOUNG",
-    "false, 3, 2, false, false, NOT_MEMBER",
-    "true, 2, 2, true, false, PENDING",
-    "true, 2, 2, false, true, BARRED"
-  })
-  @DisplayName("only a member of the lord's stage or older may challenge, once at a time")
-  void declare(
-      final boolean member,
-      final int stage,
-      final int lordStage,
-      final boolean pending,
-      final boolean barred,
-      final ChallengeRules.Verdict verdict) {
-    assertEquals(verdict, ChallengeRules.declare(member, stage, lordStage, pending, barred));
-  }
+  static final UUID PLAYER = UUID.fromString("00000000-0000-0000-0000-000000000001");
 
   @ParameterizedTest(name = "offered {0} nights, last {1}, now {2}, apart {3} -> {4}")
   @CsvSource({
@@ -45,8 +27,7 @@ class ChallengeRulesTest {
     "1, 11, 11, 6.0, MEET",
     "1, 11, 11, 6.1, WAITING"
   })
-  @DisplayName(
-      "a lord loses the house only after three whole nights the challenger could be met on")
+  @DisplayName("a defender loses only after three whole nights the challenger could be met on")
   void outcome(
       final int offered,
       final long lastOffered,
@@ -63,12 +44,13 @@ class ChallengeRulesTest {
             6));
   }
 
-  @ParameterizedTest(name = "lord standing {0}, challenger standing {1} -> lord loses {2}")
+  @ParameterizedTest(name = "defender standing {0}, challenger standing {1} -> defender loses {2}")
   @CsvSource({"true, true,", "false, false,", "false, true, true", "true, false, false"})
   @DisplayName("a fighter who leaves the circle loses, and if both leave nobody does")
-  void absence(final boolean lord, final boolean challenger, final Boolean lordLoses) {
+  void absence(final boolean defender, final boolean challenger, final Boolean defenderLoses) {
     assertEquals(
-        Optional.ofNullable(lordLoses), ChallengeRules.lordLosesByAbsence(lord, challenger));
+        Optional.ofNullable(defenderLoses),
+        ChallengeRules.defenderLosesByAbsence(defender, challenger));
   }
 
   @ParameterizedTest(name = "lost on night {0} with {1} nights -> barred until {2}")
@@ -78,17 +60,7 @@ class ChallengeRulesTest {
     assertEquals(until, ChallengeRules.barredUntil(night, repeat));
   }
 
-  @ParameterizedTest(name = "{0}")
-  @CsvSource({
-    "DECLARED, nightborn.house.challenge.declared",
-    "TOO_YOUNG, nightborn.house.challenge.too_young"
-  })
-  @DisplayName("each verdict names its own line")
-  void key(final ChallengeRules.Verdict verdict, final String key) {
-    assertEquals(key, verdict.key());
-  }
-
-  @ParameterizedTest(name = "challenger online on nights {0} -> house lost on night {1}")
+  @ParameterizedTest(name = "challenger online on nights {0} -> lost on night {1}")
   @CsvSource({
     "11 12 13 14 15, 14",
     "11 12 13, 14",
@@ -97,7 +69,7 @@ class ChallengeRulesTest {
     "10 11, -1"
   })
   @DisplayName(
-      "reviewed night by night, the lord loses once the challenger has been there three whole nights")
+      "reviewed night by night, the defender loses once the challenger has been there three whole nights")
   void reviewsNightByNight(final String online, final long lostOn) {
     final Set<Long> present =
         Arrays.stream(online.split(" ")).map(Long::parseLong).collect(Collectors.toSet());
@@ -115,12 +87,5 @@ class ChallengeRulesTest {
       }
     }
     assertEquals(lostOn, lost);
-  }
-
-  @ParameterizedTest(name = "pending {0}, operator {1} -> {2}")
-  @CsvSource({"false, false, true", "true, false, false", "true, true, true", "false, true, true"})
-  @DisplayName("a lord cannot disband a challenged house, but an operator can")
-  void mayDisband(final boolean pending, final boolean operator, final boolean may) {
-    assertEquals(may, ChallengeRules.mayDisband(pending, operator));
   }
 }

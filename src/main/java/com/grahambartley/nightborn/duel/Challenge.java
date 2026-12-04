@@ -1,4 +1,4 @@
-package com.grahambartley.nightborn.house;
+package com.grahambartley.nightborn.duel;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

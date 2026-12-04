@@ -40,6 +40,10 @@ public final class WheelSubject<T extends Entity> {
     return title.apply(target);
   }
 
+  public boolean serves(final Class<?> kind, final SkillTree tree) {
+    return type == kind && theme == tree;
+  }
+
   public SkillTree theme() {
     return theme;
   }

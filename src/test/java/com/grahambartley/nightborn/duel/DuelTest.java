@@ -1,4 +1,4 @@
-package com.grahambartley.nightborn.house.duel;
+package com.grahambartley.nightborn.duel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class HouseDuelTest {
+class DuelTest {
 
   static final UUID LORD = UUID.fromString("00000000-0000-0000-0000-000000000001");
   static final UUID CHALLENGER = UUID.fromString("00000000-0000-0000-0000-000000000002");
@@ -25,8 +25,7 @@ class HouseDuelTest {
   })
   @DisplayName("a duel has two fighters, each the other's only foe")
   void fighters(final UUID who, final boolean involved, final UUID foe) {
-    final HouseDuel duel =
-        new HouseDuel(LORD, CHALLENGER, World.OVERWORLD, new Arena(BlockPos.ORIGIN, 8));
+    final Duel duel = new Duel(LORD, CHALLENGER, World.OVERWORLD, new Arena(BlockPos.ORIGIN, 8));
     assertEquals(involved, duel.involves(who));
     assertEquals(Optional.ofNullable(foe), duel.foe(who));
   }

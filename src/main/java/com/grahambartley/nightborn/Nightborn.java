@@ -11,6 +11,7 @@ import com.grahambartley.nightborn.decor.DecorBlockEntities;
 import com.grahambartley.nightborn.decor.DecorBlocks;
 import com.grahambartley.nightborn.decor.DecorEntities;
 import com.grahambartley.nightborn.decor.DecorItemGroup;
+import com.grahambartley.nightborn.duel.Duels;
 import com.grahambartley.nightborn.enchant.EnchantFeatures;
 import com.grahambartley.nightborn.faction.FactionAttachment;
 import com.grahambartley.nightborn.faction.OathAttachment;
@@ -102,6 +103,7 @@ public class Nightborn implements ModInitializer {
     AccessoryFeatures.register();
     NightbornStructures.initialize();
     RitualFeatures.register();
+    Duels.register();
     HouseFeatures.register();
     VillageFeatures.register();
     WildFeatures.register();
