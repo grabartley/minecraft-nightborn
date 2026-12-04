@@ -48,8 +48,11 @@ public class HuntingKnifeGameTest implements FabricGameTest {
     fighter.equipStack(EquipmentSlot.MAINHAND, knife);
     knife.applyAttributeModifiers(
         EquipmentSlot.MAINHAND,
-        (attribute, modifier) ->
-            fighter.getAttributeInstance(attribute).overwritePersistentModifier(modifier));
+        (attribute, modifier) -> {
+          if (fighter.getAttributes().hasAttribute(attribute)) {
+            fighter.getAttributeInstance(attribute).overwritePersistentModifier(modifier);
+          }
+        });
   }
 
   @GameTest(templateName = ARENA, tickLimit = START + 5)
