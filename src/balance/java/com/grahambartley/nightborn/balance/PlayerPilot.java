@@ -1,9 +1,9 @@
 package com.grahambartley.nightborn.balance;
 
+import com.grahambartley.nightborn.age.AgeLadder;
 import com.grahambartley.nightborn.age.StageRanks;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.mob.combat.WardStandOff;
-import com.grahambartley.nightborn.mob.stage.VampireStages;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerBar;
 import com.grahambartley.nightborn.skill.PowerLayout;
@@ -98,11 +98,9 @@ final class PlayerPilot {
   }
 
   private int standOff() {
-    final int rank = StageRanks.of(player);
-    return VampireStages.stages(player.getRegistryManager()).values().stream()
-        .filter(stage -> stage.rank() == rank && stage.age().isPresent())
-        .findFirst()
-        .map(stage -> stage.combat().wardStandOff())
+    return AgeLadder.of(player.getRegistryManager())
+        .rung(StageRanks.of(player))
+        .map(rung -> rung.stage().combat().wardStandOff())
         .orElse(0);
   }
 

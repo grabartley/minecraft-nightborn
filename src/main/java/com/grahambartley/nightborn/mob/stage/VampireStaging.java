@@ -15,6 +15,8 @@ import com.grahambartley.nightborn.skill.TreeProgress;
 import com.grahambartley.nightborn.vampire.BodyBases;
 import java.util.List;
 import java.util.Map;
+import java.util.function.DoubleSupplier;
+import java.util.function.Predicate;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.util.Identifier;
@@ -61,11 +63,11 @@ public final class VampireStaging {
       final DynamicRegistryManager registries,
       final VampireStage stage,
       final Random random) {
-    final Map<Identifier, Skill> skills = Skills.allSkills(registries);
-    final Map<Identifier, SkillBranch> branches = Skills.allBranches(registries);
     if (stage.skills().points().isPresent()) {
       return topUp(SkillAttachment.get(vampire, SkillTree.VAMPIRE), registries, stage, random);
     }
+    final Map<Identifier, Skill> skills = Skills.allSkills(registries);
+    final Map<Identifier, SkillBranch> branches = Skills.allBranches(registries);
     final Map<Identifier, Skill> open =
         SkillPicks.forStage(
             SkillPicks.ofTree(skills, branches, SkillTree.VAMPIRE),
@@ -85,19 +87,28 @@ public final class VampireStaging {
       final DynamicRegistryManager registries,
       final VampireStage stage,
       final Random random) {
+    return topUp(
+        held,
+        Skills.allSkills(registries),
+        Skills.allBranches(registries),
+        stage,
+        skill -> StageGate.open(StageGate.needed(registries, skill), stage.rank()),
+        random::nextDouble);
+  }
+
+  static TreeProgress topUp(
+      final TreeProgress held,
+      final Map<Identifier, Skill> skills,
+      final Map<Identifier, SkillBranch> branches,
+      final VampireStage stage,
+      final Predicate<Skill> reached,
+      final DoubleSupplier rolls) {
     return stage
         .skills()
         .points()
         .map(
             points ->
-                SkillSpend.spend(
-                    held,
-                    Skills.allSkills(registries),
-                    Skills.allBranches(registries),
-                    stage.skills(),
-                    points,
-                    skill -> StageGate.open(StageGate.needed(registries, skill), stage.rank()),
-                    random::nextDouble))
+                SkillSpend.spend(held, skills, branches, stage.skills(), points, reached, rolls))
         .orElse(held);
   }
 

@@ -90,6 +90,16 @@ class SkillSpendTest {
         "it stops only when nothing more can be bought");
   }
 
+  @ParameterizedTest(name = "seed {0}")
+  @CsvSource({"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"})
+  @DisplayName("an ancient always holds at least four powers")
+  void anAncientHoldsFourPowers(final long seed) {
+    final TreeProgress progress =
+        spend(TreeProgress.EMPTY, stage("ancient"), new Random(seed)::nextDouble);
+    assertTrue(
+        progress.ownedInOrder().stream().filter(id -> SKILLS.get(id).active()).count() >= 4);
+  }
+
   @ParameterizedTest(name = "{0} grown into {1}")
   @CsvSource({"fledgling, adult", "adult, elder", "elder, ancient", "fledgling, ancient"})
   @DisplayName("a vampire mob that grows keeps what it held and buys up to its new points")

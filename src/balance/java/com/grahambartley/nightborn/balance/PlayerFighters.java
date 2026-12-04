@@ -62,27 +62,22 @@ public final class PlayerFighters {
   }
 
   public static Build roll(final ServerPlayerEntity player, final Roster roster) {
-    final SkillTree tree = tree(roster);
+    if (roster.vampire()) {
+      return new Build(List.of(), Optional.empty());
+    }
     final List<Identifier> lines = new ArrayList<>();
     Skills.allBranches(player.getRegistryManager())
         .forEach(
             (id, branch) -> {
-              if (branch.tree() == tree && branch.line() && branch.learnable()) {
+              if (branch.tree() == SkillTree.HUNTER && branch.line() && branch.learnable()) {
                 lines.add(id);
               }
             });
-    final List<Identifier> picked =
-        roster.vampire() ? List.of() : SkillPlan.lines(lines, player.getRandom()::nextDouble);
+    final List<Identifier> picked = SkillPlan.lines(lines, player.getRandom()::nextDouble);
     return new Build(
         picked,
-        roster.vampire()
-            ? Optional.empty()
-            : KitChoice.choose(
-                kits(player),
-                Optional.empty(),
-                picked.stream().findFirst(),
-                false,
-                Optional.empty()));
+        KitChoice.choose(
+            kits(player), Optional.empty(), picked.stream().findFirst(), false, Optional.empty()));
   }
 
   public static void become(
@@ -202,7 +197,21 @@ public final class PlayerFighters {
                 VampireStaging.topUp(
                     TreeProgress.EMPTY, player.getRegistryManager(), stage, player.getRandom()))
         .ifPresent(
-            planned -> planned.bought().forEach(bought -> SkillShop.buy(player, bought.skill())));
+            planned ->
+                planned
+                    .bought()
+                    .forEach(
+                        bought -> {
+                          final SkillPurchase.Verdict verdict =
+                              SkillShop.buy(player, bought.skill());
+                          if (verdict != SkillPurchase.Verdict.ALLOWED) {
+                            throw new IllegalStateException(
+                                "a player-like vampire could not buy "
+                                    + bought.skill()
+                                    + " that a mob of its stage holds: "
+                                    + verdict);
+                          }
+                        }));
   }
 
   private static void buySkills(

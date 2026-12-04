@@ -66,6 +66,22 @@ class StageDataCheckTest {
             Map.of(ELDER, spender(List.of(StageFixtures.THICK))),
             List.of()),
         Arguments.of(
+            "a stage with both a count and points",
+            Map.of(
+                ELDER,
+                new VampireStage(
+                    2,
+                    10,
+                    StageBody.SAME,
+                    new StageSkills(
+                        ConstantIntProvider.create(2), Map.of(), 1, false, Optional.of(30), List.of(), 3),
+                    StageCombat.PLAIN,
+                    StageLook.PLAIN,
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.of(StageFixtures.age("elder")))),
+            List.of("nightborn:elder sets both a skill count and skill points, and only points count")),
+        Arguments.of(
             "an opening outside the tree",
             Map.of(ELDER, spender(List.of(StageFixtures.FAITH))),
             List.of(

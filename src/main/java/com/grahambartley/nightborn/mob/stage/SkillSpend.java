@@ -137,9 +137,6 @@ public final class SkillSpend {
       final Map<Identifier, Skill> tree,
       final Map<Identifier, SkillBranch> branches) {
     final Skill skill = tree.get(id);
-    return progress.buy(
-        id,
-        skill.nextCost(progress.rank(id)),
-        SkillPurchase.line(skill, branches.get(skill.branch())));
+    return SkillPurchase.apply(progress, id, skill, branches.get(skill.branch()));
   }
 }
