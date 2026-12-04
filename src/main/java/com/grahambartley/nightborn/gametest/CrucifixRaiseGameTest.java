@@ -109,6 +109,7 @@ public class CrucifixRaiseGameTest implements FabricGameTest {
           context.assertFalse(standOff.canStart(), "a lowered crucifix is not backed away from");
           raise(context, hunter, Hand.MAIN_HAND);
           context.assertTrue(standOff.canStart(), "a raised one in reach is");
+          vampire.setOnGround(true);
           standOff.start();
           final Path path = vampire.getNavigation().getCurrentPath();
           context.assertTrue(path != null, "it finds a way back");
