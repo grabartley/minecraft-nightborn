@@ -72,10 +72,8 @@ public final class FamiliarHiring {
             villager.hasCustomer(),
             registry.bondOf(player.getUuid()).isPresent());
     if (outcome != HireRules.Outcome.HIRE) {
-      spoken(outcome)
-          .ifPresentOrElse(
-              lines -> Speech.sayOneOf(player, villager, lines),
-              () -> player.sendMessage(Text.translatable(key(outcome)), false));
+      spoken(outcome).ifPresent(lines -> Speech.sayOneOf(player, villager, lines));
+      narrated(outcome).ifPresent(key -> player.sendMessage(Text.translatable(key), false));
       return outcome;
     }
     final VillagerData data = villager.getVillagerData();
@@ -109,7 +107,7 @@ public final class FamiliarHiring {
         null, hiredAt, SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 1.0F, 0.8F);
     world.playSound(
         null, hiredAt, SoundEvents.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1.0F, 0.9F);
-    Speech.sayOneOf(player, familiar, HIRED);
+    spoken(outcome).ifPresent(lines -> Speech.sayOneOf(player, familiar, lines));
     return outcome;
   }
 
@@ -121,7 +119,9 @@ public final class FamiliarHiring {
     };
   }
 
-  static String key(final HireRules.Outcome outcome) {
-    return "nightborn.familiar.hire." + outcome.name().toLowerCase(Locale.ROOT);
+  static Optional<String> narrated(final HireRules.Outcome outcome) {
+    return spoken(outcome).isPresent()
+        ? Optional.empty()
+        : Optional.of("nightborn.familiar.hire." + outcome.name().toLowerCase(Locale.ROOT));
   }
 }

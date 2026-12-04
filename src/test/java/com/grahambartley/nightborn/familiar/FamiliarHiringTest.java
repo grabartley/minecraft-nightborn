@@ -19,11 +19,9 @@ class FamiliarHiringTest {
     "ALREADY_KEEPS_ONE, , nightborn.familiar.hire.already_keeps_one"
   })
   @DisplayName(
-      "the villager answers a hire or a busy refusal itself, and the rest are told plainly")
+      "the villager answers a hire or a busy refusal itself, and every other outcome is told plainly instead")
   void told(final HireRules.Outcome outcome, final String spoken, final String narrated) {
     assertEquals(Optional.ofNullable(spoken).map(Identifier::of), FamiliarHiring.spoken(outcome));
-    if (narrated != null) {
-      assertEquals(narrated, FamiliarHiring.key(outcome));
-    }
+    assertEquals(Optional.ofNullable(narrated), FamiliarHiring.narrated(outcome));
   }
 }
