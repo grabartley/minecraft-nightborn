@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.house;
 
+import com.grahambartley.nightborn.duel.Challenges;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -21,7 +22,7 @@ public record House(
     Map<UUID, GlobalPos> homes,
     Optional<GlobalPos> store,
     HouseIdentity identity,
-    HouseChallenges challenges,
+    Challenges challenges,
     Map<UUID, Integer> ranks) {
 
   public static final Codec<House> CODEC =
@@ -53,8 +54,8 @@ public record House(
                       HouseIdentity.CODEC
                           .optionalFieldOf("identity", HouseIdentity.NONE)
                           .forGetter(House::identity),
-                      HouseChallenges.CODEC
-                          .optionalFieldOf("challenges", HouseChallenges.NONE)
+                      Challenges.CODEC
+                          .optionalFieldOf("challenges", Challenges.NONE)
                           .forGetter(House::challenges),
                       Codec.unboundedMap(Uuids.STRING_CODEC, Codec.INT)
                           .optionalFieldOf("ranks", Map.of())
@@ -102,7 +103,7 @@ public record House(
         Map.of(),
         Optional.empty(),
         HouseIdentity.NONE,
-        HouseChallenges.NONE,
+        Challenges.NONE,
         Map.of());
   }
 
@@ -235,7 +236,7 @@ public record House(
     return new House(lord, seats, anchor, players, npcs, homes, store, named, challenges, ranks);
   }
 
-  public House withChallenges(final HouseChallenges next) {
+  public House withChallenges(final Challenges next) {
     return new House(lord, seats, anchor, players, npcs, homes, store, identity, next, ranks);
   }
 

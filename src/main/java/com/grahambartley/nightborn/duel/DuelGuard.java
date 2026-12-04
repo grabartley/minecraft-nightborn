@@ -1,4 +1,4 @@
-package com.grahambartley.nightborn.house.duel;
+package com.grahambartley.nightborn.duel;
 
 import com.grahambartley.nightborn.Nightborn;
 import java.util.Optional;
@@ -12,7 +12,7 @@ import net.minecraft.util.Identifier;
 
 public final class DuelGuard {
 
-  static final Identifier PHASE = Identifier.of(Nightborn.MOD_ID, "house_duel");
+  static final Identifier PHASE = Identifier.of(Nightborn.MOD_ID, "duel");
 
   private DuelGuard() {}
 
@@ -21,15 +21,15 @@ public final class DuelGuard {
     ServerLivingEntityEvents.ALLOW_DAMAGE.register(PHASE, DuelGuard::allowDamage);
     ServerLivingEntityEvents.ALLOW_DEATH.addPhaseOrdering(PHASE, Event.DEFAULT_PHASE);
     ServerLivingEntityEvents.ALLOW_DEATH.register(
-        PHASE, (entity, source, amount) -> !HouseDuels.downed(entity));
+        PHASE, (entity, source, amount) -> !Duels.downed(entity));
   }
 
   static boolean allowDamage(
       final LivingEntity target, final DamageSource source, final float amount) {
-    final Optional<HouseDuel> targetDuel = HouseDuels.of(target.getUuid());
+    final Optional<Duel> targetDuel = Duels.of(target.getUuid());
     final Entity attacker = source.getAttacker();
-    final Optional<HouseDuel> attackerDuel =
-        attacker == null ? Optional.empty() : HouseDuels.of(attacker.getUuid());
+    final Optional<Duel> attackerDuel =
+        attacker == null ? Optional.empty() : Duels.of(attacker.getUuid());
     return DuelRules.allowsHarm(
         targetDuel.isPresent(),
         attackerDuel.isPresent(),
@@ -42,6 +42,6 @@ public final class DuelGuard {
   }
 
   public static boolean forcesPvp(final UUID one, final UUID other) {
-    return HouseDuels.of(one).flatMap(duel -> duel.foe(one)).filter(other::equals).isPresent();
+    return Duels.of(one).flatMap(duel -> duel.foe(one)).filter(other::equals).isPresent();
   }
 }

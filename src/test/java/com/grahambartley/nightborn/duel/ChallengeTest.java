@@ -1,4 +1,4 @@
-package com.grahambartley.nightborn.house;
+package com.grahambartley.nightborn.duel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

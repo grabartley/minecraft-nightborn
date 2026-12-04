@@ -38,6 +38,10 @@ public final class CoffinRespawn {
         player.getServerWorld().getRegistryKey(), head, player.getYaw(), false, true);
   }
 
+  static void setAt(final ServerPlayerEntity player, final GlobalPos coffin) {
+    player.setSpawnPoint(coffin.dimension(), coffin.pos(), player.getYaw(), false, true);
+  }
+
   static void forget(final MinecraftServer server, final UUID owner, final GlobalPos coffin) {
     final ServerPlayerEntity player = server.getPlayerManager().getPlayer(owner);
     if (player != null

@@ -1,4 +1,4 @@
-package com.grahambartley.nightborn.house.duel;
+package com.grahambartley.nightborn.duel;
 
 import com.grahambartley.nightborn.boss.Arena;
 import com.grahambartley.nightborn.smoke.SmokeParticles;
@@ -20,9 +20,9 @@ public final class DuelSeal {
 
   private final Map<UUID, Vec3d> held = new HashMap<>();
 
-  public void hold(final ServerWorld world, final HouseDuel duel) {
+  public void hold(final ServerWorld world, final Duel duel) {
     final Arena arena = duel.arena();
-    for (final UUID fighter : List.of(duel.lord(), duel.challenger())) {
+    for (final UUID fighter : List.of(duel.defender(), duel.challenger())) {
       if (world.getEntity(fighter) instanceof LivingEntity living && living.isAlive()) {
         keepIn(world, living, arena, living.getPos());
       }

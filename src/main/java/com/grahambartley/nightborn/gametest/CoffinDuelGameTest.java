@@ -1,0 +1,69 @@
+package com.grahambartley.nightborn.gametest;
+
+import com.grahambartley.nightborn.coffin.CoffinOwnership;
+import com.grahambartley.nightborn.coffin.duel.CoffinChallenges;
+import com.grahambartley.nightborn.downed.Downed;
+import com.grahambartley.nightborn.duel.Challenge;
+import com.grahambartley.nightborn.duel.Challenges;
+import com.grahambartley.nightborn.duel.Duels;
+import java.util.Optional;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+
+public final class CoffinDuelGameTest implements FabricGameTest {
+
+  static final int DUEL_TICKS = 40;
+  static final String BATCH = "coffin-duel";
+
+  @GameTest(
+      templateName = CoffinStage.YARD,
+      batchId = BATCH,
+      tickLimit = TestPlayers.READY + DUEL_TICKS + 20)
+  public void anOwnerDownedInTheDuelLosesTheirCoffinToTheChallenger(final TestContext context) {
+    final BlockPos head = CoffinStage.coffin(context, new BlockPos(5, 2, 6), Direction.EAST);
+    final ServerPlayerEntity owner = TestPlayers.vampire(context, new BlockPos(4, 2, 4));
+    final ServerPlayerEntity challenger = TestPlayers.vampire(context, new BlockPos(2, 2, 4));
+    final MinecraftServer server = context.getWorld().getServer();
+    final boolean pvp = server.isPvpEnabled();
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          server.setPvpEnabled(false);
+          CoffinOwnership.claim(context.getWorld(), context.getAbsolutePos(head), owner.getUuid());
+          CoffinChallenges.get(server)
+              .put(
+                  owner.getUuid(),
+                  Challenges.NONE.declared(
+                      Challenge.declared(challenger.getUuid(), Duels.night(server))));
+        });
+    context.runAtTick(
+        TestPlayers.READY + DUEL_TICKS,
+        () -> {
+          context.assertTrue(
+              Duels.of(owner.getUuid()).isPresent(), "the duel begins when both stand together");
+          owner.damage(
+              context.getWorld().getDamageSources().playerAttack(challenger), Float.MAX_VALUE);
+          context.assertTrue(owner.isAlive(), "the loser is not ended");
+          context.assertTrue(Downed.state(owner) == null, "the loser gets up at once");
+          context.assertEquals(
+              CoffinOwnership.owner(context.getWorld(), context.getAbsolutePos(head)),
+              Optional.of(challenger.getUuid()),
+              "the challenger is assigned the coffin");
+          context.assertEquals(
+              challenger.getSpawnPointPosition(),
+              context.getAbsolutePos(head),
+              "the challenger respawns at the coffin");
+          context.assertTrue(
+              CoffinChallenges.get(server).of(owner.getUuid()).pending().isEmpty(),
+              "the challenge is settled");
+          context.assertTrue(Duels.of(owner.getUuid()).isEmpty(), "the circle opens");
+          server.setPvpEnabled(pvp);
+          TestPlayers.finish(context, owner, challenger);
+        });
+  }
+}

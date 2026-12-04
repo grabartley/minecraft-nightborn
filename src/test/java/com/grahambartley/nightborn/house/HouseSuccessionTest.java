@@ -7,6 +7,8 @@ import static com.grahambartley.nightborn.house.HouseFixtures.STRANGER;
 import static com.grahambartley.nightborn.house.HouseFixtures.at;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.nightborn.duel.Challenge;
+import com.grahambartley.nightborn.duel.Challenges;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
@@ -31,7 +33,7 @@ class HouseSuccessionTest {
         Arguments.of(house, NPC, false),
         Arguments.of(house, LORD, false),
         Arguments.of(
-            house.withChallenges(HouseChallenges.NONE.declared(Challenge.declared(STRANGER, 2L))),
+            house.withChallenges(Challenges.NONE.declared(Challenge.declared(STRANGER, 2L))),
             PLAYER,
             false));
   }

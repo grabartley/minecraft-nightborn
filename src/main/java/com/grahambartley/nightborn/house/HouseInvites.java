@@ -4,7 +4,7 @@ import com.grahambartley.nightborn.age.StageRanks;
 import com.grahambartley.nightborn.challenge.Deed;
 import com.grahambartley.nightborn.challenge.DeedKinds;
 import com.grahambartley.nightborn.challenge.Deeds;
-import com.grahambartley.nightborn.house.duel.HouseDuels;
+import com.grahambartley.nightborn.duel.Duels;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -118,7 +118,7 @@ public final class HouseInvites {
       member.sendMessage(Text.translatable(LORD_STAYS), true);
       return false;
     }
-    if (HouseDuels.of(member.getUuid()).isPresent()) {
+    if (Duels.of(member.getUuid()).isPresent()) {
       member.sendMessage(Text.translatable(DUELLING), true);
       return false;
     }

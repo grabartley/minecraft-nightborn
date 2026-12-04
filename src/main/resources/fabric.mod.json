@@ -70,6 +70,7 @@
       "com.grahambartley.nightborn.gametest.GuildMasterFightGameTest",
       "com.grahambartley.nightborn.gametest.HunterBuildGameTest",
       "com.grahambartley.nightborn.gametest.CoffinGameTest",
+      "com.grahambartley.nightborn.gametest.CoffinDuelGameTest",
       "com.grahambartley.nightborn.gametest.CoffinOwnershipGameTest",
       "com.grahambartley.nightborn.gametest.CoffinLidGameTest",
       "com.grahambartley.nightborn.gametest.StandingCoffinGameTest",

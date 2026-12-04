@@ -1,4 +1,4 @@
-package com.grahambartley.nightborn.house.duel;
+package com.grahambartley.nightborn.duel;
 
 import com.grahambartley.nightborn.boss.Arena;
 import net.minecraft.util.math.BlockPos;
