@@ -19,6 +19,10 @@ public final class AnswerGap {
     return true;
   }
 
+  public void forget() {
+    lastSpoke.clear();
+  }
+
   int remembered() {
     return lastSpoke.size();
   }

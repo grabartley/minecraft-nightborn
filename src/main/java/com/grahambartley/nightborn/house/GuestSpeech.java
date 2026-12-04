@@ -7,8 +7,8 @@ import net.minecraft.util.Identifier;
 
 public final class GuestSpeech {
 
-  static final Identifier NOT_FULL = Speech.lines("guest/not_full");
-  static final Identifier WOULD_COME = Speech.lines("guest/would_come");
+  private static final Identifier NOT_FULL = Speech.lines("guest/not_full");
+  private static final Identifier WOULD_COME = Speech.lines("guest/would_come");
 
   public enum Offer {
     NOTHING,

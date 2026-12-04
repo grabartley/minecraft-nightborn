@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.house;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -34,7 +35,7 @@ class AnswerGapTest {
   void eachSpeakerHasItsOwnGap() {
     final AnswerGap gap = new AnswerGap();
     gap.speaks(SPEAKER, 100);
-    assertEquals(true, gap.speaks(OTHER, 101));
+    assertTrue(gap.speaks(OTHER, 101));
   }
 
   @Test
@@ -44,5 +45,14 @@ class AnswerGapTest {
     gap.speaks(SPEAKER, 0);
     gap.speaks(OTHER, AnswerGap.TICKS);
     assertEquals(1, gap.remembered());
+  }
+
+  @Test
+  @DisplayName("a stopped server leaves no vampire hushed")
+  void forget() {
+    final AnswerGap gap = new AnswerGap();
+    gap.speaks(SPEAKER, 100);
+    gap.forget();
+    assertTrue(gap.speaks(SPEAKER, 101));
   }
 }

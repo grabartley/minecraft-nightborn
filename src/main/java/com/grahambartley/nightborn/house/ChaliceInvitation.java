@@ -53,7 +53,7 @@ public final class ChaliceInvitation {
                 ? GuestSpeech.Offer.FULL_CHALICE
                 : GuestSpeech.Offer.EMPTY_CHALICE);
     if (refusal.isPresent()) {
-      GuestAsking.answer(lord, guest, refusal.get());
+      GuestAnswer.speak(lord, guest, refusal.get());
       return ActionResult.SUCCESS;
     }
     final Optional<BlockPos> formerHome =

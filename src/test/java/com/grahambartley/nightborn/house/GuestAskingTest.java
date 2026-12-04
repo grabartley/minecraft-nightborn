@@ -8,31 +8,21 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class GuestAskingTest {
 
-  @ParameterizedTest(
-      name =
-          "main {0}, empty {1}, sneak {2}, spectator {3}, vampire {4}, fight {5}, unable {6} -> {7}")
+  @ParameterizedTest(name = "bare hand {0}, vampire {1}, fighting {2}, unable {3} -> {4}")
   @CsvSource({
-    "true, true, false, false, true, false, false, true",
-    "false, true, false, false, true, false, false, false",
-    "true, false, false, false, true, false, false, false",
-    "true, true, true, false, true, false, false, false",
-    "true, true, false, true, true, false, false, false",
-    "true, true, false, false, false, false, false, false",
-    "true, true, false, false, true, true, false, false",
-    "true, true, false, false, true, false, true, false"
+    "true, true, false, false, true",
+    "false, true, false, false, false",
+    "true, false, false, false, false",
+    "true, true, true, false, false",
+    "true, true, false, true, false"
   })
   @DisplayName("a vampire answers a bare-handed vampire who is not fighting it")
   void asks(
-      final boolean mainHand,
-      final boolean emptyHand,
-      final boolean sneaking,
-      final boolean spectator,
+      final boolean bareHand,
       final boolean vampire,
       final boolean fighting,
       final boolean unable,
       final boolean answers) {
-    assertEquals(
-        answers,
-        GuestAsking.asks(mainHand, emptyHand, sneaking, spectator, vampire, fighting, unable));
+    assertEquals(answers, GuestAsking.asks(bareHand, vampire, fighting, unable));
   }
 }
