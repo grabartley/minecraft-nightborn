@@ -14,8 +14,8 @@ class FeudScaleTest {
 
   @ParameterizedTest(name = "{0} on {1} -> {2}%")
   @CsvSource({
-    "HUNTERS, VAMPIRES, 20",
-    "VAMPIRES, HUNTERS, 22",
+    "HUNTERS, VAMPIRES, 25",
+    "VAMPIRES, HUNTERS, 20",
     "VAMPIRES, VAMPIRES, 100",
     "HUNTERS, HUNTERS, 100",
     "VAMPIRES, NONE, 100",
