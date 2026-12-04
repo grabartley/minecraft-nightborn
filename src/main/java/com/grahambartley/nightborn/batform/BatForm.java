@@ -178,11 +178,13 @@ public final class BatForm {
 
   private static boolean perched(final LivingEntity vampire) {
     return vampire instanceof PlayerEntity
-        && BatFormRules.perched(
-            vampire.isOnGround(),
-            !vampire
-                .getWorld()
-                .isSpaceEmpty(vampire, vampire.getBoundingBox().offset(0.0, -FLOOR_PROBE, 0.0)));
+        && BatFormRules.perched(vampire.isOnGround(), floorBelow(vampire));
+  }
+
+  static boolean floorBelow(final LivingEntity vampire) {
+    return !vampire
+        .getWorld()
+        .isSpaceEmpty(vampire, vampire.getBoundingBox().offset(0.0, -FLOOR_PROBE, 0.0));
   }
 
   private static void stopCreativeFlight(final ServerPlayerEntity player) {

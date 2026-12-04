@@ -115,6 +115,13 @@ class BatFormRulesTest {
     assertEquals(expected, BatFormRules.perched(onGround, floorBelow));
   }
 
+  @ParameterizedTest(name = "on ground {0}, floor below {1} -> landed {2}")
+  @CsvSource({"true, true, true", "true, false, true", "false, true, true", "false, false, false"})
+  @DisplayName("a bat resting on a floor counts as landed even before it has moved into it")
+  void landed(final boolean onGround, final boolean floorBelow, final boolean expected) {
+    assertEquals(expected, BatFormRules.landed(onGround, floorBelow));
+  }
+
   @ParameterizedTest(name = "{0} damage against {1} -> {2}")
   @CsvSource({"5.9, 6, false", "6.0, 6, true", "12.0, 6, true", "1.0, 1, true", "0.5, 1, false"})
   @DisplayName("a blow at or above the heavy damage setting forces a bat back")
