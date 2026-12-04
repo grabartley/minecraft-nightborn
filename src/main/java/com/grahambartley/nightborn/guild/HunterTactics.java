@@ -195,7 +195,9 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
                     .getBoundingBox()
                     .expand(hunter.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE)),
                 other ->
-                    other.isAlive() && other instanceof GuildFighter fighter && fighter.carriesStake())
+                    other.isAlive()
+                        && other instanceof GuildFighter fighter
+                        && fighter.carriesStake())
             .stream()
             .map(other -> candidate(other, target))
             .toList());
