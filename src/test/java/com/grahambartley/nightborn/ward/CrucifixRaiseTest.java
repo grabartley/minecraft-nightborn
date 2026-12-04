@@ -2,8 +2,14 @@ package com.grahambartley.nightborn.ward;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.grahambartley.nightborn.config.NightbornConfig;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -105,5 +111,22 @@ class CrucifixRaiseTest {
     final ByteBuf buf = Unpooled.buffer();
     CrucifixRaise.PACKET_CODEC.encode(buf, raise);
     assertEquals(raise, CrucifixRaise.PACKET_CODEC.decode(buf));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"crucifix_raise_right", "crucifix_raise_left"})
+  @DisplayName("the player rig holds each raise for exactly the default raised time")
+  void playerClipLastsTheRaise(final String clip) throws IOException {
+    final JsonObject clips =
+        JsonParser.parseString(
+                Files.readString(
+                    Path.of(
+                        "src/client/resources/assets/nightborn/animations/entity/player.animation.json")))
+            .getAsJsonObject()
+            .getAsJsonObject("animations");
+    assertEquals(
+        NightbornConfig.DEFAULTS.wards().crucifixRaiseSeconds(),
+        clips.getAsJsonObject(clip).get("animation_length").getAsDouble(),
+        1.0E-9);
   }
 }
