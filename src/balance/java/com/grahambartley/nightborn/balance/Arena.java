@@ -17,7 +17,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -279,13 +278,10 @@ final class Arena {
       PlayerFighters.leave(pilot.player());
     }
     pilots.clear();
-    for (final Entity entity :
-        world.getEntitiesByClass(
-            Entity.class,
-            SceneBuilder.bounds(origin).expand(8.0),
-            e -> !(e instanceof PlayerEntity))) {
-      entity.discard();
-    }
+    ArenaClearance.clear(
+        world,
+        SceneBuilder.bounds(origin).expand(8.0),
+        fighters.values().stream().flatMap(List::stream).toList());
     fighters.clear();
   }
 

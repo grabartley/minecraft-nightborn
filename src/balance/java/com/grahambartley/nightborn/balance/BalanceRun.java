@@ -125,8 +125,10 @@ final class BalanceRun {
     final int stray = ShotSweep.outliving(server.getOverworld(), fighting);
     final double rate = (done - roundsAtLastReport) * 1000.0 / Math.max(1L, now - lastReport);
     Nightborn.LOGGER.info(
-        "{}, most common {}",
+        "{}, {} shots outliving their rounds {}, most common {}",
         Progress.line(phase + 1, phases.size(), done, wanted, rate, entities),
+        stray,
+        ShotSweep.describeOutliving(server.getOverworld(), fighting, 5),
         topTypes());
     lastReport = now;
     roundsAtLastReport = done;
@@ -135,7 +137,11 @@ final class BalanceRun {
     failure.ifPresent(
         reason -> {
           Nightborn.LOGGER.error(
-              "[balance] stopped: {}. Most common entities: {}", reason, topTypes());
+              "[balance] stopped: {}. Most common entities: {}. Shots that outlived their"
+                  + " rounds: {}",
+              reason,
+              topTypes(),
+              ShotSweep.describeOutliving(server.getOverworld(), fighting, 5));
           finished = true;
           server.stop(false);
         });
