@@ -211,7 +211,7 @@ public class RitualAltarBlock extends BlockWithEntity {
       final BlockPos pos,
       final RitualAltarBlockEntity altar,
       final PlayerEntity player) {
-    use.refusal().ifPresent(key -> player.sendMessage(Text.translatable(key), true));
+    use.refusal().ifPresent(key -> player.sendMessage(Text.translatable(key), false));
     if (use == AltarUse.TAKE_CHALICE) {
       altar
           .takeChalice()

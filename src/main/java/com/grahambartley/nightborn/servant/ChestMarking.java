@@ -60,7 +60,7 @@ public final class ChestMarking {
     return mark(owner, hit.getBlockPos())
         .map(
             mark -> {
-              owner.sendMessage(Text.translatable(mark.translationKey()), true);
+              owner.sendMessage(Text.translatable(mark.translationKey()), false);
               return ActionResult.SUCCESS;
             })
         .orElse(ActionResult.PASS);

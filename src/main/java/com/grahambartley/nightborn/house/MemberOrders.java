@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.home.HouseholdTie;
 import com.grahambartley.nightborn.mob.look.VampireVoice;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.wheel.WheelAction;
 import com.grahambartley.nightborn.wheel.WheelEntry;
 import java.util.Arrays;
@@ -58,7 +59,7 @@ public final class MemberOrders implements WheelAction<VampireEntity> {
               }
               member.getNavigation().stop();
               member.speak(VampireVoice.TALK);
-              player.sendMessage(Text.translatable(order.cueKey(), member.getDisplayName()), true);
+              Speech.sayOneOf(player, member, order.speech());
             });
   }
 }

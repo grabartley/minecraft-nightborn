@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.servant.job;
 
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.wheel.WheelEntry;
 import com.mojang.serialization.Codec;
 import java.util.Locale;
@@ -28,8 +29,8 @@ public enum DayJob implements StringIdentifiable {
     return "nightborn.job." + asString();
   }
 
-  public String orderedKey() {
-    return translationKey() + ".ordered";
+  public Identifier speech() {
+    return Speech.lines("servant/" + asString());
   }
 
   public static DayJob byIndex(final int index) {

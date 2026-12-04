@@ -27,7 +27,7 @@ public final class HouseNaming {
   public static boolean offer(final ServerPlayerEntity lord) {
     final Optional<House> house = Houses.get(lord.getServer()).ledBy(lord.getUuid());
     if (house.isEmpty()) {
-      lord.sendMessage(Text.translatable(NOT_LORD), true);
+      lord.sendMessage(Text.translatable(NOT_LORD), false);
       return false;
     }
     final HouseIdentity identity = house.get().identity();

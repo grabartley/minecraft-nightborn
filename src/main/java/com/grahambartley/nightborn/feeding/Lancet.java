@@ -146,7 +146,7 @@ public final class Lancet {
   }
 
   private static void refuse(final ServerPlayerEntity bleeder, final LancetRules rule) {
-    rule.refusal().ifPresent(key -> bleeder.sendMessage(Text.translatable(key), true));
+    rule.refusal().ifPresent(key -> bleeder.sendMessage(Text.translatable(key), false));
   }
 
   static boolean hasEmptyBottle(final PlayerInventory inventory) {

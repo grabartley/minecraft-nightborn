@@ -1,13 +1,17 @@
 package com.grahambartley.nightborn.occult;
 
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.wheel.CommandWheel;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 
 public final class FamiliarOrders {
+
+  static final Identifier FULL = Speech.lines("ghost/full");
+  static final Identifier RETURNED = Speech.lines("ghost/returned");
 
   public enum Order {
     WHEEL,
@@ -53,20 +57,15 @@ public final class FamiliarOrders {
     if (order == Order.GIVE) {
       final ItemStack left = familiar.carried().addStack(held.copy());
       if (left.getCount() == held.getCount()) {
-        tell(player, "nightborn.familiar.full", familiar);
+        Speech.sayOneOf(player, familiar, FULL);
         return ActionResult.CONSUME;
       }
       player.setStackInHand(hand, left);
     } else {
       familiar.returnCarried(player);
-      tell(player, "nightborn.familiar.returned", familiar);
+      Speech.sayOneOf(player, familiar, RETURNED);
     }
     FamiliarModeOrders.whisper(familiar);
     return ActionResult.SUCCESS;
-  }
-
-  private static void tell(
-      final PlayerEntity player, final String key, final GhostlyFamiliarEntity familiar) {
-    player.sendMessage(Text.translatable(key, familiar.getDisplayName()), true);
   }
 }

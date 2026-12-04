@@ -57,11 +57,7 @@ public final class FamiliarModeOrders implements WheelAction<GhostlyFamiliarEnti
     final FamiliarMode mode = FamiliarMode.byIndex(chosen.argument());
     familiar.order(mode, player);
     OrderCue.give(
-        familiar,
-        player,
-        Text.translatable(mode.translationKey(), familiar.getDisplayName()),
-        SoundEvents.PARTICLE_SOUL_ESCAPE.value(),
-        WHISPER_PITCH);
+        familiar, player, SoundEvents.PARTICLE_SOUL_ESCAPE.value(), WHISPER_PITCH, mode.speech());
   }
 
   static void whisper(final GhostlyFamiliarEntity familiar) {

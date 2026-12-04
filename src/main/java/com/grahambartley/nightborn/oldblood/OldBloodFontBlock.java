@@ -106,7 +106,7 @@ public class OldBloodFontBlock extends BlockWithEntity {
       return ActionResult.PASS;
     }
     if (player instanceof ServerPlayerEntity human) {
-      drink.refusal().ifPresent(key -> human.sendMessage(Text.translatable(key), true));
+      drink.refusal().ifPresent(key -> human.sendMessage(Text.translatable(key), false));
       if (drink == FontDrink.JOURNAL) {
         Journals.give(human, Journal.VAMPIRE);
       }

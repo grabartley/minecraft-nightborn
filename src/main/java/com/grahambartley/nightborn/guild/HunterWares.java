@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.Skills;
 import com.grahambartley.nightborn.skill.TreeProgress;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.mojang.serialization.DynamicOps;
 import java.util.List;
@@ -20,13 +21,16 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.village.Merchant;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOfferList;
 import org.jetbrains.annotations.Nullable;
 
 public final class HunterWares implements Merchant, GuildSeller {
+
+  static final Identifier BUSY = Speech.lines("hunter/busy");
+  static final Identifier NOTHING = Speech.lines("hunter/nothing");
 
   private final HunterEntity hunter;
   private final HunterStock stock = new HunterStock();
@@ -41,16 +45,11 @@ public final class HunterWares implements Merchant, GuildSeller {
       return;
     }
     if (customer != null) {
-      visitor.sendMessage(
-          Text.translatable("nightborn.hunter.busy", hunter.getDisplayName()), true);
+      Speech.sayOneOf(visitor, hunter, BUSY);
       return;
     }
     stock.restock(GuildRestock.day(world.getTimeOfDay()), () -> fresh(world));
-    GuildTill.open(
-        this,
-        visitor,
-        hunter.getDisplayName(),
-        Text.translatable("nightborn.hunter.nothing", hunter.getDisplayName()));
+    GuildTill.open(this, visitor, hunter, NOTHING);
   }
 
   void tick() {
