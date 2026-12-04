@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.guild;
 
+import com.grahambartley.nightborn.fight.StrikeReach;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.guild.build.HunterBuilds;
 import com.grahambartley.nightborn.guild.build.HunterSkills;
@@ -135,7 +136,7 @@ public class GuildMasterEntity extends MerchantEntity
   }
 
   public static DefaultAttributeContainer.Builder createGuildMasterAttributes() {
-    return MobEntity.createMobAttributes()
+    return StrikeReach.addTo(MobEntity.createMobAttributes())
         .add(EntityAttributes.GENERIC_MAX_HEALTH, 30.0)
         .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.5)
         .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 4.0)

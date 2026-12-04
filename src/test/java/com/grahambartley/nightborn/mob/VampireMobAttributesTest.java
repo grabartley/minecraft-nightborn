@@ -26,6 +26,7 @@ class VampireMobAttributesTest {
         Arguments.of(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3),
         Arguments.of(EntityAttributes.GENERIC_ATTACK_DAMAGE, 1.0),
         Arguments.of(EntityAttributes.GENERIC_FOLLOW_RANGE, 32.0),
+        Arguments.of(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE, 3.0),
         Arguments.of(MindAttributes.CHARM, 0.0),
         Arguments.of(MindAttributes.THRALL_LIMIT, 0.0),
         Arguments.of(OccultAttributes.FAMILIAR_LIMIT, 0.0),
