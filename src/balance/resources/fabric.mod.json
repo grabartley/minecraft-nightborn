@@ -11,7 +11,8 @@
       "com.grahambartley.nightborn.balance.NightbornBalance"
     ],
     "fabric-gametest": [
-      "com.grahambartley.nightborn.balance.BalancePlayerGameTest"
+      "com.grahambartley.nightborn.balance.BalancePlayerGameTest",
+      "com.grahambartley.nightborn.balance.RoundWatchGameTest"
     ]
   },
   "mixins": [

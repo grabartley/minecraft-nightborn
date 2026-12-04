@@ -1,9 +1,12 @@
 package com.grahambartley.nightborn.balance;
 
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.OptionalDouble;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 
 public final class Measures {
 
@@ -47,12 +50,16 @@ public final class Measures {
   }
 
   private final Map<Side, Running> sides = new EnumMap<>(Side.class);
+  private final Set<UUID> arrived = new HashSet<>();
 
   private Running of(final Side side) {
     return sides.computeIfAbsent(side, key -> new Running());
   }
 
-  public void spawned(final Side side, final float maxHealth) {
+  public void arrived(final Side side, final UUID fighter, final float maxHealth) {
+    if (!arrived.add(fighter)) {
+      return;
+    }
     final Running running = of(side);
     running.fighters++;
     running.spawnHealth += maxHealth;

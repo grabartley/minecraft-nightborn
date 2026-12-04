@@ -22,11 +22,6 @@ final class RoundWatch {
   private final Map<UUID, LeaveReturn> trips = new HashMap<>();
   private final HealLog heals = new HealLog();
 
-  void spawned(final Side side, final LivingEntity fighter) {
-    measures.spawned(side, fighter.getMaxHealth());
-    heals.healed(fighter.getUuid(), fighter.getHealth(), false);
-  }
-
   void sample(
       final Map<Side, List<LivingEntity>> fighters,
       final Function<LivingEntity, Optional<LivingEntity>> targets,
@@ -35,6 +30,10 @@ final class RoundWatch {
       final Side side = team.getKey();
       final List<Object> aimedAt = new ArrayList<>();
       for (final LivingEntity fighter : team.getValue()) {
+        if (fighter.age < 1) {
+          continue;
+        }
+        measures.arrived(side, fighter.getUuid(), fighter.getMaxHealth());
         final boolean alive = fighter.isAlive() && !fighter.isRemoved();
         final boolean helpless = alive && Downed.helpless(fighter);
         if (side == Side.VAMPIRES) {

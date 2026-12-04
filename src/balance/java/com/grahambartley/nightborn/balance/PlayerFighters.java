@@ -93,6 +93,9 @@ public final class PlayerFighters {
     run(player, "skills " + tree.asString() + " points " + points);
     buySkills(player, tree, new HashSet<>(build.lines()));
     build.kit().flatMap(kit -> kitOf(player, kit)).ifPresent(kit -> arm(player, kit));
+  }
+
+  public static void ready(final ServerPlayerEntity player) {
     player.setHealth(player.getMaxHealth());
   }
 

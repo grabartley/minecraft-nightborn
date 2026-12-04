@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Map;
 import java.util.OptionalDouble;
+import java.util.UUID;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -47,7 +48,7 @@ class MeasuresTest {
   @CsvSource({"2, 1200, 2.0", "3, 600, 6.0", "0, 1200, 0.0", "4, 0, 0.0"})
   void casts(final int casts, final int ticks, final double perMinute) {
     final Measures measures = new Measures();
-    measures.spawned(Side.HUNTERS, 20.0F);
+    measures.arrived(Side.HUNTERS, UUID.randomUUID(), 20.0F);
     for (int i = 0; i < casts; i++) {
       measures.cast(Side.HUNTERS, "nightborn:slayer/sidestep");
     }
@@ -74,7 +75,7 @@ class MeasuresTest {
   void returns(final int returns, final int fighters, final double each) {
     final Measures measures = new Measures();
     for (int i = 0; i < fighters; i++) {
-      measures.spawned(Side.VAMPIRES, 60.0F);
+      measures.arrived(Side.VAMPIRES, UUID.randomUUID(), 60.0F);
     }
     for (int i = 0; i < returns; i++) {
       measures.returned(Side.VAMPIRES);
@@ -92,5 +93,28 @@ class MeasuresTest {
     final Map<String, Double> byType = measures.stats(Side.VAMPIRES).takenByType();
     assertEquals(first + second, byType.get("minecraft:mob_attack"), 1e-6);
     assertEquals(sun > 0.0F, byType.containsKey("nightborn:sun"));
+  }
+
+  @ParameterizedTest(name = "a fighter read at {0} then {1} has {0} health at spawn")
+  @CsvSource({"30, 20", "20, 42", "45.1, 45.1"})
+  void arrivedOnce(final float first, final float later) {
+    final Measures measures = new Measures();
+    final UUID fighter = UUID.randomUUID();
+    measures.arrived(Side.HUNTERS, fighter, first);
+    measures.arrived(Side.HUNTERS, fighter, later);
+    measures.arrived(Side.HUNTERS, fighter, later);
+    final SideStats stats = measures.stats(Side.HUNTERS);
+    assertEquals(1, stats.fighters());
+    assertEquals(first, stats.averageSpawnHealth(), 1e-6);
+  }
+
+  @ParameterizedTest(name = "fighters of {0} and {1} health average {2}")
+  @CsvSource({"22, 30, 26", "40, 40, 40"})
+  void arrivedApart(final float first, final float second, final double average) {
+    final Measures measures = new Measures();
+    measures.arrived(Side.VAMPIRES, UUID.randomUUID(), first);
+    measures.arrived(Side.VAMPIRES, UUID.randomUUID(), second);
+    assertEquals(2, measures.stats(Side.VAMPIRES).fighters());
+    assertEquals(average, measures.stats(Side.VAMPIRES).averageSpawnHealth(), 1e-6);
   }
 }
