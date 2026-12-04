@@ -42,7 +42,7 @@ public final class SkillSpend {
               .filter(id -> allowed(current, id, tree, branches, lines, reached))
               .toList();
       final Optional<Identifier> next =
-          Weighted.pick(open, id -> stage.weight(id, tree.get(id)), rolls.getAsDouble());
+          Weighted.pick(open, id -> stage.spendWeight(id, tree.get(id)), rolls.getAsDouble());
       if (next.isEmpty()) {
         return progress;
       }

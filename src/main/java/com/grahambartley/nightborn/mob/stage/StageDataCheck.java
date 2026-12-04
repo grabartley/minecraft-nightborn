@@ -48,6 +48,19 @@ public final class StageDataCheck {
                   && !stage.skills().every()) {
                 problems.add(id + " is a stage players reach but gives its vampire mobs no skills");
               }
+              if (stage.skills().points().isPresent()
+                  && stage.skills().powerWeight() == 0
+                  && stage.skills().otherWeight() == 0
+                  && stage.skills().weights().values().stream().allMatch(w -> w == 0)) {
+                problems.add(id + " spends points but weighs every skill at 0");
+              }
+              final var buyable = SkillSpend.buyable(vampireSkills, branches);
+              stage.skills().opening().stream()
+                  .filter(vampireSkills::containsKey)
+                  .filter(skill -> !buyable.containsKey(skill))
+                  .forEach(
+                      skill ->
+                          problems.add(id + " opens with " + skill + ", which mobs never buy"));
               if (stage.skills().points().isPresent() && stage.skills().count().getMax() > 0) {
                 problems.add(
                     id + " sets both a skill count and skill points, and only points count");

@@ -64,6 +64,15 @@ class VampireStagingTest {
     assertTrue(topped.spent() <= Math.max(held.spent(), points));
   }
 
+  @ParameterizedTest(name = "from rank {0} to {1}: kept {2}")
+  @CsvSource({"0, 1, true", "1, 1, true", "2, 3, true", "3, 1, false", "1, 0, false"})
+  @DisplayName("a mob keeps its skills when it grows or stays, and starts again when it is set lower")
+  void keptOnlyWhenNotLower(final int from, final int to, final boolean kept) {
+    final TreeProgress held =
+        VampireStaging.learned(List.of(THICK), StageFixtures.SKILLS, StageFixtures.BRANCHES);
+    assertEquals(kept ? held : TreeProgress.EMPTY, VampireStaging.kept(held, from, to));
+  }
+
   @ParameterizedTest(name = "every {0}")
   @CsvSource({"false", "true"})
   @DisplayName(

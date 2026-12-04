@@ -90,11 +90,13 @@ final class PlayerPilot {
 
   private boolean warded() {
     return Vampires.isVampire(player)
-        && WardStandOff.backsOff(
+        && target.isAlive()
+        && WardStandOff.wards(
             CrucifixRaising.raised(target),
             player.canSee(target),
             player.distanceTo(target),
-            WardStandOff.reach(ServerConfigService.current().wards().crucifixRange(), standOff()));
+            ServerConfigService.current().wards().crucifixRange(),
+            standOff());
   }
 
   private int standOff() {

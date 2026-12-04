@@ -105,6 +105,26 @@ class StageDataCheckTest {
             List.of(
                 "nightborn:elder sets both a skill count and skill points, and only points count")),
         Arguments.of(
+            "an opening mobs never buy",
+            Map.of(ELDER, spender(List.of(StageFixtures.RALLY))),
+            List.of("nightborn:elder opens with nightborn:lord/rally, which mobs never buy")),
+        Arguments.of(
+            "a stage that spends points but weighs nothing",
+            Map.of(
+                ELDER,
+                new VampireStage(
+                    2,
+                    10,
+                    StageBody.SAME,
+                    new StageSkills(
+                        ConstantIntProvider.create(0), Map.of(), 0, false, Optional.of(30), List.of(), 0),
+                    StageCombat.PLAIN,
+                    StageLook.PLAIN,
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.of(StageFixtures.age("elder")))),
+            List.of("nightborn:elder spends points but weighs every skill at 0")),
+        Arguments.of(
             "an opening outside the tree",
             Map.of(ELDER, spender(List.of(StageFixtures.FAITH))),
             List.of(

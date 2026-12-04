@@ -66,7 +66,7 @@ public record StageSkills(
     return weights.getOrDefault(skill, otherWeight);
   }
 
-  public int weight(final Identifier id, final Skill skill) {
+  public int spendWeight(final Identifier id, final Skill skill) {
     return weights.getOrDefault(id, skill.active() ? powerWeight : otherWeight);
   }
 }

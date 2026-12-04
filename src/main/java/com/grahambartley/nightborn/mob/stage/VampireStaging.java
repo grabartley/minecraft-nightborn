@@ -64,7 +64,12 @@ public final class VampireStaging {
       final VampireStage stage,
       final Random random) {
     if (stage.skills().points().isPresent()) {
-      return topUp(SkillAttachment.get(vampire, SkillTree.VAMPIRE), registries, stage, random);
+      final int from = vampire instanceof Staged staged ? staged.stageRank() : 0;
+      return topUp(
+          kept(SkillAttachment.get(vampire, SkillTree.VAMPIRE), from, stage.rank()),
+          registries,
+          stage,
+          random);
     }
     final Map<Identifier, Skill> skills = Skills.allSkills(registries);
     final Map<Identifier, SkillBranch> branches = Skills.allBranches(registries);
@@ -80,6 +85,10 @@ public final class VampireStaging {
             : SkillPicks.pick(
                 open, stage.skills(), stage.skills().count().get(random), random::nextDouble);
     return learned(picks, skills, branches);
+  }
+
+  static TreeProgress kept(final TreeProgress held, final int fromRank, final int toRank) {
+    return toRank < fromRank ? TreeProgress.EMPTY : held;
   }
 
   public static TreeProgress topUp(

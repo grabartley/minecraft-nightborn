@@ -93,7 +93,6 @@ public final class PlayerFighters {
     if (roster.vampire()) {
       run(player, "turn");
       run(player, "stage " + id);
-      BareHand.free(player);
     } else {
       run(player, "swear");
       run(player, "rank " + id);
@@ -112,27 +111,9 @@ public final class PlayerFighters {
   }
 
   public static void rearm(final BalancePlayer player) {
-    if (!player.getMainHandStack().isEmpty()) {
-      return;
+    if (player.getMainHandStack().isEmpty()) {
+      grip(player, false);
     }
-    player
-        .carried()
-        .ifPresent(
-            kit -> {
-              final PlayerInventory inventory = player.getInventory();
-              Finishers.slot(
-                      inventory.main.stream()
-                          .map(stack -> Registries.ITEM.getId(stack.getItem()))
-                          .toList(),
-                      inventory.selectedSlot,
-                      kit.main(HunterKit.Grip.CLOSE))
-                  .ifPresent(
-                      slot -> {
-                        final ItemStack spare = inventory.main.get(slot);
-                        inventory.main.set(slot, ItemStack.EMPTY);
-                        player.setStackInHand(Hand.MAIN_HAND, spare);
-                      });
-            });
   }
 
   private static void arm(final ServerPlayerEntity player, final HunterKit kit) {

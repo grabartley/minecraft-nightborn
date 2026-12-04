@@ -71,7 +71,7 @@ class StageSkillsTest {
         ChoiceFixtures.parse(
             Skill.CODEC,
             Path.of("src/main/resources/data/nightborn/nightborn/skill/" + skill + ".json"));
-    assertEquals(weight, skills.weight(Identifier.of("nightborn", skill), data));
+    assertEquals(weight, skills.spendWeight(Identifier.of("nightborn", skill), data));
   }
 
   @ParameterizedTest(name = "{0}: {1}")

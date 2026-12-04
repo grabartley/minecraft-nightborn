@@ -11,6 +11,15 @@ public final class WardStandOff {
     return raised && sees && reach > 0.0 && distance < reach;
   }
 
+  public static boolean wards(
+      final boolean raised,
+      final boolean sees,
+      final double distance,
+      final double wardRange,
+      final int standOff) {
+    return backsOff(raised, sees, distance, reach(wardRange, standOff));
+  }
+
   public static double reach(final double wardRange, final int standOff) {
     return standOff > 0 ? wardRange + standOff : 0.0;
   }
