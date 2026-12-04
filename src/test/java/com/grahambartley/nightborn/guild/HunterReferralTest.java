@@ -33,6 +33,24 @@ class HunterReferralTest {
     assertEquals(expected, HunterReferral.answers(alive, refers, vampire, fighting));
   }
 
+  @ParameterizedTest(name = "alive {0}, refers {1}, vampire {2}, fighting {3} -> {4}")
+  @CsvSource({
+    "true, true, false, true, true",
+    "true, true, false, false, false",
+    "true, true, true, true, false",
+    "true, false, false, true, false",
+    "false, true, false, true, false"
+  })
+  @DisplayName("a hunter that would answer a human but is fighting says so")
+  void explainsFight(
+      final boolean alive,
+      final boolean refers,
+      final boolean vampire,
+      final boolean fighting,
+      final boolean expected) {
+    assertEquals(expected, HunterReferral.explainsFight(alive, refers, vampire, fighting));
+  }
+
   @ParameterizedTest(name = "master at ({0}, {1}) -> {2}")
   @CsvSource({"0, -5, NORTH", "6, 0, EAST", "-3, 3, SOUTH_WEST", "0, 2, SOUTH"})
   @DisplayName("the hunter names their Guild Master and which way he stands")

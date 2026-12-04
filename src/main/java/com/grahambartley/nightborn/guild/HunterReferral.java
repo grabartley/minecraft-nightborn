@@ -37,6 +37,23 @@ public final class HunterReferral {
     return alive && refers && !vampire && !fighting;
   }
 
+  static boolean explainsFight(
+      final boolean alive, final boolean refers, final boolean vampire, final boolean fighting) {
+    return alive && refers && !vampire && fighting;
+  }
+
+  static void explain(final HunterEntity hunter, final PlayerEntity player) {
+    if (player instanceof ServerPlayerEntity server
+        && explainsFight(
+            hunter.isAlive(),
+            !hunter.getType().isIn(NEVER_REFERS),
+            Vampires.isVampire(player),
+            hunter.getTarget() != null)) {
+      server.sendMessage(
+          Text.translatable("nightborn.hunter.fighting", hunter.getDisplayName()), true);
+    }
+  }
+
   static void refer(final HunterEntity hunter, final ServerPlayerEntity player) {
     if (!(hunter.getWorld() instanceof ServerWorld world)) {
       return;

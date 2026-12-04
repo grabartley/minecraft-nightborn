@@ -24,9 +24,15 @@ public final class GuildFoes {
       final T fighter, final LivingEntity target) {
     return fighter.foeOf(target)
         || threatens(target)
-        || FightBack.guildAnswers(
+        || answersBlow(
             target == fighter.getAttacker() || target == fighter.getTarget(),
-            target instanceof GuildFighter);
+            target instanceof GuildFighter,
+            Hunters.isHunter(target));
+  }
+
+  static boolean answersBlow(
+      final boolean struckOrFighting, final boolean guildFighter, final boolean swornHunter) {
+    return FightBack.guildAnswers(struckOrFighting, guildFighter || swornHunter);
   }
 
   public static boolean threatens(final LivingEntity target) {

@@ -28,9 +28,16 @@ class WheelMenuTest {
   })
   @DisplayName("a choice counts only if the server showed that entry for that entity")
   void find(final int entity, final String action, final int argument, final int found) {
-    final WheelMenu menu = new WheelMenu(7, List.of(STAY, GUARD));
+    final WheelMenu menu = new WheelMenu(7, List.of(STAY, GUARD), 0L);
     assertEquals(
         found < 0 ? Optional.empty() : Optional.of(found == 1 ? STAY : GUARD),
         menu.find(entity, Identifier.of(action), argument));
+  }
+
+  @ParameterizedTest(name = "menu on {0}, target {1} -> {2}")
+  @CsvSource({"7, 7, true", "7, 8, false", "0, 0, true"})
+  @DisplayName("a menu belongs only to the entity it was opened on")
+  void on(final int entity, final int target, final boolean expected) {
+    assertEquals(expected, new WheelMenu(entity, List.of(STAY), 0L).on(target));
   }
 }
