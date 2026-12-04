@@ -55,7 +55,18 @@ class StageDataCheckTest {
         Arguments.of("no stages", Map.of(), List.of("there are no vampire stages")),
         Arguments.of(
             "no weight",
-            Map.of(ELDER, StageFixtures.stage(2, 0)),
+            Map.of(
+                ELDER,
+                new VampireStage(
+                    2,
+                    0,
+                    StageBody.SAME,
+                    new StageSkills(ConstantIntProvider.create(1), Map.of(), 1),
+                    StageCombat.PLAIN,
+                    StageLook.PLAIN,
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.of(StageFixtures.age("elder")))),
             List.of("no vampire stage has any weight")),
         Arguments.of(
             "a skill outside the tree",
