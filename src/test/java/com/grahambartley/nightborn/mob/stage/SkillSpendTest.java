@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.DoubleSupplier;
+import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
@@ -90,8 +91,12 @@ class SkillSpendTest {
         "it stops only when nothing more can be bought");
   }
 
+  static LongStream seeds() {
+    return LongStream.rangeClosed(1, 200);
+  }
+
   @ParameterizedTest(name = "seed {0}")
-  @CsvSource({"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"})
+  @MethodSource("seeds")
   @DisplayName("an ancient always holds at least four powers")
   void anAncientHoldsFourPowers(final long seed) {
     final TreeProgress progress =
