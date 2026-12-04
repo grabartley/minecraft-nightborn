@@ -76,4 +76,31 @@ class CarriedKitTest {
     assertEquals(FAITHFUL.toString(), loaded.idString());
     assertEquals(3 - thrown, loaded.belt().holyWater());
   }
+
+  @ParameterizedTest(name = "saved {0}, armed with {1}: carries {2}")
+  @CsvSource({
+    "nightborn:faithful, nightborn:faithful, nightborn:faithful",
+    "nightborn:raid_silver, nightborn:faithful, nightborn:faithful",
+    "nightborn:raid_silver, '', ''"
+  })
+  @DisplayName("a loader that picks its own kit is handed the saved id and keeps the saved belt")
+  void loadsThroughTheOwnersArming(final String saved, final String picked, final String carried) {
+    final CarriedKit source = new CarriedKit();
+    source.arm(KITS, FAITHFUL.toString());
+    source.belt().takeHolyWater();
+    final NbtCompound nbt = new NbtCompound();
+    source.write(nbt);
+    nbt.putString(CarriedKit.KIT_KEY, saved);
+    final CarriedKit loaded = new CarriedKit();
+    final String[] handed = new String[1];
+    loaded.read(
+        nbt,
+        wanted -> {
+          handed[0] = wanted;
+          loaded.arm(KITS, picked);
+        });
+    assertEquals(saved, handed[0]);
+    assertEquals(carried, loaded.idString());
+    assertEquals(carried.isEmpty() ? 0 : 2, loaded.belt().holyWater());
+  }
 }

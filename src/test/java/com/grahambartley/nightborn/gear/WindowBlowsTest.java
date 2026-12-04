@@ -20,4 +20,28 @@ class WindowBlowsTest {
       final boolean vampire, final boolean melee, final boolean held, final boolean window) {
     assertEquals(window, WindowBlows.window(vampire, melee, held));
   }
+
+  @ParameterizedTest(name = "landed at {0}, now {1}, same blow {2}: earned {3}")
+  @CsvSource({
+    "100, 100, true, true",
+    "100, 100, false, false",
+    "100, 101, true, false",
+    "99, 100, true, false"
+  })
+  @DisplayName("only the blow that landed in the window shows and severs, and only in its tick")
+  void onlyTheLandingBlowEarnsTheWindow(
+      final long landedAt, final long now, final boolean sameBlow, final boolean earned) {
+    final Object blow = new Object();
+    assertEquals(
+        earned,
+        WindowBlows.earned(
+            new WindowBlows.Landed(landedAt, blow), now, sameBlow ? blow : new Object()));
+  }
+
+  @ParameterizedTest(name = "now {0}")
+  @CsvSource({"0", "100"})
+  @DisplayName("a vampire never struck in a window has earned nothing")
+  void nothingLandedEarnsNothing(final long now) {
+    assertEquals(false, WindowBlows.earned(null, now, new Object()));
+  }
 }

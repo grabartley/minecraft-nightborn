@@ -30,6 +30,11 @@ public final class HunterActionTimer {
     return true;
   }
 
+  public void cancel() {
+    action = HunterAction.NONE;
+    age = 0;
+  }
+
   public boolean busy() {
     return action.timed();
   }

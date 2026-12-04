@@ -22,8 +22,17 @@ public final class Lunges {
   private Lunges() {}
 
   public static boolean armed(final LivingEntity caster) {
-    return caster.getMainHandStack().isIn(VampireBane.STAKES)
-        || caster instanceof StakeDrawer drawer && drawer.carriesStake();
+    return armed(
+        caster.getMainHandStack().isIn(VampireBane.STAKES),
+        caster instanceof StakeDrawer drawer && drawer.carriesStake());
+  }
+
+  static boolean armed(final boolean holdsStake, final boolean carriesStake) {
+    return holdsStake || carriesStake;
+  }
+
+  static boolean drawsFirst(final boolean holdsStake, final boolean drawer) {
+    return !holdsStake && drawer;
   }
 
   public static Optional<Vec3d> destination(
@@ -49,8 +58,8 @@ public final class Lunges {
     if (caster.getWorld().isClient()) {
       return;
     }
-    if (!caster.getMainHandStack().isIn(VampireBane.STAKES)
-        && caster instanceof StakeDrawer drawer) {
+    if (caster instanceof StakeDrawer drawer
+        && drawsFirst(caster.getMainHandStack().isIn(VampireBane.STAKES), true)) {
       drawer.drawStake();
     }
     Landing.move(caster, to);

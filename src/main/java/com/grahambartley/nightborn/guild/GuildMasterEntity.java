@@ -612,10 +612,7 @@ public class GuildMasterEntity extends MerchantEntity
     if (!getWorld().isClient()) {
       equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
       wear(nbt.getString(GuildData.LOOK_KEY));
-      arm(nbt.getString(CarriedKit.KIT_KEY));
-      if (carried.kit() != null) {
-        carried.belt().read(nbt, carried.kit());
-      }
+      carried.read(nbt, this::arm);
     }
     CampHome.read(this, nbt, TENT_REACH);
     party =

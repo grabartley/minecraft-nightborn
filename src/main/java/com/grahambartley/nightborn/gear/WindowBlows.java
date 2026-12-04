@@ -11,14 +11,19 @@ import net.minecraft.util.Identifier;
 
 public final class WindowBlows {
 
-  static final AttachmentType<Long> LANDED =
+  record Landed(long tick, Object blow) {}
+
+  static final AttachmentType<Landed> LANDED =
       AttachmentRegistry.create(Identifier.of(Nightborn.MOD_ID, "window_blow"));
 
   private WindowBlows() {}
 
-  public static boolean landedOn(final LivingEntity victim) {
-    final Long tick = victim.getAttached(LANDED);
-    return tick != null && tick == victim.getWorld().getTime();
+  public static boolean landedBy(final LivingEntity victim, final DamageSource source) {
+    return earned(victim.getAttached(LANDED), victim.getWorld().getTime(), source);
+  }
+
+  static boolean earned(final Landed landed, final long now, final Object blow) {
+    return landed != null && landed.tick() == now && landed.blow() == blow;
   }
 
   public static boolean window(final boolean vampire, final boolean melee, final boolean held) {
@@ -37,7 +42,7 @@ public final class WindowBlows {
     final HunterWeapon weapon =
         HunterWeapons.of(target.getRegistryManager(), source.getWeaponStack());
     if (weapon.windowMultiplier() > 1.0) {
-      target.setAttached(LANDED, target.getWorld().getTime());
+      target.setAttached(LANDED, new Landed(target.getWorld().getTime(), source));
     }
     return weapon.windowBlow(amount, true);
   }

@@ -134,6 +134,10 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   }
 
   private void finishSwap(final HunterKit kit) {
+    if (!hunter.armed()) {
+      pending = HunterKit.Grip.FIGHT;
+      return;
+    }
     grip = pending;
     hunter.equipStack(EquipmentSlot.MAINHAND, weapon(kit, grip));
     if (!CrucifixRaising.raised(hunter)) {
@@ -145,6 +149,9 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   void sheathe() {
     drawn.sheathe();
     lowering.stop();
+    timer.cancel();
+    grip = HunterKit.Grip.FIGHT;
+    pending = HunterKit.Grip.FIGHT;
     hunter.setArmed(false);
     hunter.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
     hold(ItemStack.EMPTY);
@@ -168,6 +175,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     if (armed) {
       draw(kit);
     } else {
+      timer.cancel();
       hunter.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
       hold(ItemStack.EMPTY);
     }

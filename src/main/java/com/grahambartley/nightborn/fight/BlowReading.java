@@ -47,7 +47,7 @@ public final class BlowReading {
             edged(
                 VampireBane.meleeWith(source, SEVERING_WEAPONS),
                 VampireBane.meleeWith(source, WINDOW_SEVERING_WEAPONS),
-                WindowBlows.landedOn(victim)),
+                WindowBlows.landedBy(victim, source)),
             source.isDirect() && source.isIn(NightbornDamage.WEAPON_BLOWS)),
         barred(
             cutting,

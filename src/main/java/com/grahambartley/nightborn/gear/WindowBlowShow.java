@@ -17,7 +17,7 @@ public final class WindowBlowShow {
   static void register() {
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
         (entity, source, base, taken, blocked) -> {
-          if (shows(blocked, taken, WindowBlows.landedOn(entity))) {
+          if (shows(blocked, taken, WindowBlows.landedBy(entity, source))) {
             show(entity);
           }
         });

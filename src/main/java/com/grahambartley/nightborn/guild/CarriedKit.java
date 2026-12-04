@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.guild;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -62,7 +63,11 @@ public final class CarriedKit {
   }
 
   public void read(final NbtCompound nbt, final Map<Identifier, HunterKit> kits) {
-    arm(kits, nbt.getString(KIT_KEY));
+    read(nbt, wanted -> arm(kits, wanted));
+  }
+
+  public void read(final NbtCompound nbt, final Consumer<String> arming) {
+    arming.accept(nbt.getString(KIT_KEY));
     if (kit != null) {
       belt.read(nbt, kit);
     }
