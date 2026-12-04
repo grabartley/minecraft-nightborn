@@ -127,8 +127,7 @@ class SkillSpendTest {
   })
   @DisplayName("only vampire skills a mob would use are bought")
   void buyable(final String skill, final boolean buyable) {
-    assertEquals(
-        buyable, SkillSpend.buyable(SKILLS, BRANCHES).containsKey(Identifier.of(skill)));
+    assertEquals(buyable, SkillSpend.buyable(SKILLS, BRANCHES).containsKey(Identifier.of(skill)));
   }
 
   private static TreeProgress spend(
@@ -152,9 +151,7 @@ class SkillSpendTest {
   }
 
   private static List<Identifier> ids(final String spaced) {
-    return spaced.isBlank()
-        ? List.of()
-        : Stream.of(spaced.split(" ")).map(Identifier::of).toList();
+    return spaced.isBlank() ? List.of() : Stream.of(spaced.split(" ")).map(Identifier::of).toList();
   }
 
   private static <T> Map<Identifier, T> load(final String folder, final Codec<T> codec) {

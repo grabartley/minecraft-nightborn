@@ -69,7 +69,8 @@ class StageSkillsTest {
                 + " \"weights\": {\"nightborn:core/blood_rush\": 6}}");
     final Skill data =
         ChoiceFixtures.parse(
-            Skill.CODEC, Path.of("src/main/resources/data/nightborn/nightborn/skill/" + skill + ".json"));
+            Skill.CODEC,
+            Path.of("src/main/resources/data/nightborn/nightborn/skill/" + skill + ".json"));
     assertEquals(weight, skills.weight(Identifier.of("nightborn", skill), data));
   }
 

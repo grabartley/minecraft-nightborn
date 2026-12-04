@@ -115,14 +115,7 @@ public final class SkillSpend {
       return false;
     }
     return SkillPurchase.check(
-            true,
-            progress,
-            SkillTree.VAMPIRE,
-            id,
-            skill,
-            branch,
-            reached.test(skill),
-            true)
+            true, progress, SkillTree.VAMPIRE, id, skill, branch, reached.test(skill), true)
         == SkillPurchase.Verdict.ALLOWED;
   }
 

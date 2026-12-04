@@ -68,7 +68,8 @@ class StageDataCheckTest {
         Arguments.of(
             "an opening outside the tree",
             Map.of(ELDER, spender(List.of(StageFixtures.FAITH))),
-            List.of("nightborn:elder opens with nightborn:hunter/faith, which is not a vampire skill")),
+            List.of(
+                "nightborn:elder opens with nightborn:hunter/faith, which is not a vampire skill")),
         Arguments.of(
             "a stage wanting every skill",
             Map.of(ELDER, elder(4, Map.of())),
@@ -82,7 +83,13 @@ class StageDataCheckTest {
                     1,
                     StageBody.SAME,
                     new StageSkills(
-                        ConstantIntProvider.create(0), Map.of(), 1, true, Optional.empty(), List.of(), 1),
+                        ConstantIntProvider.create(0),
+                        Map.of(),
+                        1,
+                        true,
+                        Optional.empty(),
+                        List.of(),
+                        1),
                     StageCombat.PLAIN,
                     StageLook.PLAIN,
                     Optional.empty(),

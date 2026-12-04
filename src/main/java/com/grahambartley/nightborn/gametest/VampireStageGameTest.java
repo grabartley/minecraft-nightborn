@@ -15,8 +15,8 @@ import com.grahambartley.nightborn.mob.stage.VampireStages;
 import com.grahambartley.nightborn.mob.stage.VampireStaging;
 import com.grahambartley.nightborn.skill.PowerCooldownAttachment;
 import com.grahambartley.nightborn.skill.PowerUse;
-import com.grahambartley.nightborn.skill.Skill;
 import com.grahambartley.nightborn.skill.Powers;
+import com.grahambartley.nightborn.skill.Skill;
 import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.Skills;
@@ -96,8 +96,7 @@ public class VampireStageGameTest implements FabricGameTest {
     final VampireEntity ancient = staged(context, new BlockPos(4, 2, 4), ANCIENT);
     final TreeProgress skills = SkillAttachment.owned(ancient);
     final Map<Identifier, Skill> all = Skills.allSkills(context.getWorld().getRegistryManager());
-    final long powers =
-        skills.ownedInOrder().stream().filter(id -> all.get(id).active()).count();
+    final long powers = skills.ownedInOrder().stream().filter(id -> all.get(id).active()).count();
     context.assertTrue(powers >= 4, "an ancient holds at least four powers, not " + powers);
     context.assertTrue(skills.spent() <= 48, "it spends no more than its 48 points");
     context.assertTrue(skills.lines().size() <= 2, "it holds two bloodlines at most");

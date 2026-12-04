@@ -3,6 +3,8 @@ package com.grahambartley.nightborn.balance;
 import com.grahambartley.nightborn.guild.GuildData;
 import com.grahambartley.nightborn.guild.HunterKit;
 import com.grahambartley.nightborn.guild.KitChoice;
+import com.grahambartley.nightborn.mob.stage.VampireStages;
+import com.grahambartley.nightborn.mob.stage.VampireStaging;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.Skill;
 import com.grahambartley.nightborn.skill.SkillAttachment;
@@ -28,8 +30,6 @@ import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
-import com.grahambartley.nightborn.mob.stage.VampireStages;
-import com.grahambartley.nightborn.mob.stage.VampireStaging;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 

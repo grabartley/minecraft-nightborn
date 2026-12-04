@@ -24,8 +24,7 @@ public final class BareHand {
 
   public static void free(final ServerPlayerEntity player) {
     final PlayerInventory inventory = player.getInventory();
-    emptySlot(
-            inventory.main.subList(0, PlayerInventory.getHotbarSize()), inventory.selectedSlot)
+    emptySlot(inventory.main.subList(0, PlayerInventory.getHotbarSize()), inventory.selectedSlot)
         .ifPresent(slot -> inventory.selectedSlot = slot);
   }
 }

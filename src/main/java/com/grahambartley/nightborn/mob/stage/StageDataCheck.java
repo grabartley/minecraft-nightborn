@@ -40,7 +40,8 @@ public final class StageDataCheck {
                   .filter(skill -> !vampireSkills.containsKey(skill))
                   .forEach(
                       skill ->
-                          problems.add(id + " opens with " + skill + ", which is not a vampire skill"));
+                          problems.add(
+                              id + " opens with " + skill + ", which is not a vampire skill"));
               final int open =
                   SkillPicks.forStage(
                           vampireSkills,
