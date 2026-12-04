@@ -8,9 +8,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 import net.minecraft.entity.LivingEntity;
@@ -31,13 +34,17 @@ final class BalanceRun {
   private final Map<UUID, Boolean> heldBefore = new HashMap<>();
   private int phase;
   private boolean finished;
+  private final RunMonitor monitor;
+  private Optional<String> failure = Optional.empty();
 
   BalanceRun(
       final MinecraftServer server,
       final List<Matchup> matchups,
       final int rounds,
-      final int skill) {
+      final int skill,
+      final Watchdog watchdog) {
     this.server = server;
+    this.monitor = new RunMonitor(watchdog, started);
     final ServerWorld world = server.getOverworld();
     quiet(server, world);
     for (int i = 0; i < matchups.size(); i++) {
@@ -66,7 +73,22 @@ final class BalanceRun {
         finished = true;
         write();
         server.stop(false);
+        return;
       }
+    }
+    failure =
+        monitor.tick(
+            server.getOverworld(),
+            new Progress.Position(
+                Math.min(phase + 1, phases.size()),
+                phases.size(),
+                arenas.stream().mapToInt(Arena::roundsDone).sum(),
+                arenas.stream().mapToInt(Arena::roundsWanted).sum()),
+            this::stillFighting,
+            System.currentTimeMillis());
+    if (failure.isPresent()) {
+      finished = true;
+      server.stop(false);
     }
   }
 
@@ -85,6 +107,16 @@ final class BalanceRun {
 
   void staked(final LivingEntity vampire) {
     arenas.stream().filter(Arena::isOpen).forEach(arena -> arena.staked(vampire));
+  }
+
+  Optional<String> failure() {
+    return failure;
+  }
+
+  private Set<UUID> stillFighting() {
+    final Set<UUID> fighting = new HashSet<>();
+    arenas.stream().filter(Arena::isOpen).forEach(arena -> fighting.addAll(arena.fighterIds()));
+    return fighting;
   }
 
   private List<Arena> current() {

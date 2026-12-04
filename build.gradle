@@ -1,4 +1,5 @@
 import java.nio.charset.StandardCharsets
+import java.time.Duration
 
 import net.darkhax.curseforgegradle.TaskPublishCurseForge
 
@@ -41,6 +42,8 @@ repositories {
 sourceSets {
 	balance
 }
+
+def balanceMinutes = (project.findProperty('balanceMinutes') ?: '90') as int
 
 loom {
 	splitEnvironmentSourceSets()
@@ -85,6 +88,7 @@ loom {
 			vmArg "-Dnightborn.balance.rounds=${project.findProperty('balanceRounds') ?: '20'}"
 			vmArg "-Dnightborn.balance.matchups=${project.findProperty('balanceMatchups') ?: ''}"
 			vmArg "-Dnightborn.balance.skill=${project.findProperty('balanceSkill') ?: '70'}"
+			vmArg "-Dnightborn.balance.minutes=${balanceMinutes}"
 		}
 		serverSmoke {
 			server()
@@ -177,9 +181,12 @@ test {
 }
 
 tasks.named("runBalance") {
+	timeout = Duration.ofMinutes(balanceMinutes + 5)
 	doFirst {
 		def dir = file("build/balance")
 		delete file("build/balance/world")
+		delete file("build/balance/balance-report.md")
+		delete file("build/balance/balance-results.jsonl")
 		dir.mkdirs()
 		file("build/balance/eula.txt").text = "eula=true\n"
 		file("build/balance/server.properties").text = [
