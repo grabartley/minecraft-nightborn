@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.gear;
 
 import com.grahambartley.nightborn.Nightborn;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -21,10 +22,16 @@ public final class HunterWeapons {
   }
 
   public static HunterWeapon of(final DynamicRegistryManager registries, final ItemStack stack) {
+    return of(
+        id -> registries.getOptional(KEY).map(registry -> registry.get(id)).orElse(null), stack);
+  }
+
+  public static HunterWeapon of(
+      final Function<Identifier, HunterWeapon> lookup, final ItemStack stack) {
     if (stack == null || stack.isEmpty()) {
       return HunterWeapon.PLAIN;
     }
-    final Identifier id = Registries.ITEM.getId(stack.getItem());
-    return registries.getOptional(KEY).map(registry -> registry.get(id)).orElse(HunterWeapon.PLAIN);
+    final HunterWeapon found = lookup.apply(Registries.ITEM.getId(stack.getItem()));
+    return found == null ? HunterWeapon.PLAIN : found;
   }
 }

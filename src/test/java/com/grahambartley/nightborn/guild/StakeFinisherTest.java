@@ -18,7 +18,7 @@ class StakeFinisherTest {
             .map(
                 entry ->
                     new StakeFinisher.Candidate(
-                        Integer.parseInt(entry[0]), Double.parseDouble(entry[1])))
+                        Integer.parseInt(entry[0]), Double.parseDouble(entry[1]), entry.length < 3))
             .toList();
   }
 
@@ -29,12 +29,16 @@ class StakeFinisherTest {
     "1, 4.0, '2@9.0;3@16.0', true",
     "1, 9.0, '2@4.0', false",
     "1, 4.0, '2@4.0', true",
-    "2, 4.0, '1@4.0', false"
+    "2, 4.0, '1@4.0', false",
+    "1, 9.0, '2@4.0@idle', true",
+    "1, 9.0, '2@4.0@idle;3@1.0', false"
   })
-  @DisplayName("only the nearest hunter draws its stake, and a tie goes to the lower id")
+  @DisplayName(
+      "only the nearest hunter fighting the vampire draws its stake, and a tie goes to the lower id")
   void onlyTheNearestFinishes(
       final int id, final double distance, final String others, final boolean finishes) {
     assertEquals(
-        finishes, StakeFinisher.chosen(new StakeFinisher.Candidate(id, distance), others(others)));
+        finishes,
+        StakeFinisher.chosen(new StakeFinisher.Candidate(id, distance, true), others(others)));
   }
 }

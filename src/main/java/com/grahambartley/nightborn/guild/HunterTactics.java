@@ -18,6 +18,7 @@ import net.minecraft.component.type.ChargedProjectilesComponent;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.thrown.PotionEntity;
@@ -162,6 +163,8 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       return;
     }
     hunter.setArmed(armed);
+    grip = HunterKit.Grip.FIGHT;
+    pending = HunterKit.Grip.FIGHT;
     if (armed) {
       draw(kit);
     } else {
@@ -180,7 +183,9 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
             .getWorld()
             .getEntitiesByClass(
                 MobEntity.class,
-                target.getBoundingBox().expand(StakeFinisher.SEARCH_REACH),
+                target
+                    .getBoundingBox()
+                    .expand(hunter.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE)),
                 other ->
                     other.isAlive()
                         && other instanceof GuildFighter fighter
@@ -193,7 +198,10 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
 
   private static StakeFinisher.Candidate candidate(
       final LivingEntity fighter, final LivingEntity target) {
-    return new StakeFinisher.Candidate(fighter.getId(), fighter.squaredDistanceTo(target));
+    return new StakeFinisher.Candidate(
+        fighter.getId(),
+        fighter.squaredDistanceTo(target),
+        fighter instanceof MobEntity mob && mob.getTarget() == target);
   }
 
   @Override
@@ -206,12 +214,12 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     final LivingEntity target = hunter.getTarget();
     final boolean hunting = target != null && target.isAlive();
     ready(kit, hunting);
-    if (hunting) {
-      grip(
-          kit,
-          quarters.grip(
-              kit, hunter.belt().bolts() > 0, hunter.distanceTo(target), finishes(kit, target)));
-    }
+    grip(
+        kit,
+        hunting
+            ? quarters.grip(
+                kit, hunter.belt().bolts() > 0, hunter.distanceTo(target), finishes(kit, target))
+            : HunterKit.Grip.FIGHT);
     final HunterAction before = timer.action();
     final HunterActionTimer.Step step = timer.tick();
     if (step == HunterActionTimer.Step.RELEASE && hunting) {

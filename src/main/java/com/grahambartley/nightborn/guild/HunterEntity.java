@@ -528,7 +528,7 @@ public class HunterEntity extends PathAwareEntity
             kits,
             Optional.empty(),
             HunterSkills.firstPath(this),
-            OathAttachment.get(this).rank() == ladder.size() - 1,
+            ladder.top(OathAttachment.get(this).rank()),
             HunterBuilds.build(registries).masterKit(kits.keySet(), getRandom().nextDouble()))
         .ifPresent(id -> arm(id.toString()));
   }

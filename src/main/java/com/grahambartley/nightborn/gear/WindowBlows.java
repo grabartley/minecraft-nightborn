@@ -41,10 +41,10 @@ public final class WindowBlows {
     if (!lands(target, source)) {
       return amount;
     }
-    target.setAttached(LANDED, target.getWorld().getTime());
     final HunterWeapon weapon =
         HunterWeapons.of(target.getRegistryManager(), source.getWeaponStack());
     if (weapon.windowMultiplier() > 1.0) {
+      target.setAttached(LANDED, target.getWorld().getTime());
       show(target);
     }
     return weapon.windowBlow(amount, true);

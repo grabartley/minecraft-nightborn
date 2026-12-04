@@ -58,7 +58,7 @@ public final class HunterSkills {
             kits,
             wantedKit,
             paths.stream().findFirst(),
-            rank == ladder.size() - 1,
+            ladder.top(rank),
             build.masterKit(kits.keySet(), random.nextDouble()));
     store(
         mob,

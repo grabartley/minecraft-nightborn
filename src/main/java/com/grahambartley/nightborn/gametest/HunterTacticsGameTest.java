@@ -206,6 +206,11 @@ public class HunterTacticsGameTest implements FabricGameTest {
               "it draws the stake for a downed vampire");
           staker.tryAttack(vampire);
           context.assertFalse(vampire.isAlive(), "one blow of the stake finishes it");
+          staker.setTarget(null);
+          fight(staker, SWAP * 2 + 1);
+          context.assertTrue(
+              staker.getMainHandStack().isOf(GearItems.HUNTING_KNIFE),
+              "then it takes up its knife again");
           context.complete();
         });
   }

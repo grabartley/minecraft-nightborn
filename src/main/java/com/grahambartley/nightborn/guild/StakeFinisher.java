@@ -5,9 +5,7 @@ import java.util.List;
 
 public final class StakeFinisher {
 
-  public static final double SEARCH_REACH = 16.0;
-
-  public record Candidate(int id, double distanceSquared) {}
+  public record Candidate(int id, double distanceSquared, boolean engaged) {}
 
   private StakeFinisher() {}
 
@@ -15,7 +13,8 @@ public final class StakeFinisher {
     return others.stream()
         .noneMatch(
             other ->
-                other.id() != self.id()
+                other.engaged()
+                    && other.id() != self.id()
                     && Comparator.comparingDouble(Candidate::distanceSquared)
                             .thenComparingInt(Candidate::id)
                             .compare(other, self)
