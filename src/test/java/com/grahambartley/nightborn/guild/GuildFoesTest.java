@@ -8,18 +8,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class GuildFoesTest {
 
-  @ParameterizedTest(name = "struck or fighting {0}, guild mob {1}, sworn hunter {2} -> {3}")
-  @CsvSource({
-    "true, false, false, true",
-    "false, false, false, false",
-    "true, true, false, false",
-    "true, false, true, false",
-    "true, true, true, false",
-    "false, false, true, false"
-  })
-  @DisplayName("the guild fights back against anyone but its own, sworn hunters included")
-  void answersBlow(
-      final boolean struck, final boolean guildMob, final boolean sworn, final boolean expected) {
-    assertEquals(expected, GuildFoes.answersBlow(struck, guildMob, sworn));
+  @ParameterizedTest(name = "guild mob {0}, sworn hunter {1} -> {2}")
+  @CsvSource({"true, false, true", "false, true, true", "true, true, true", "false, false, false"})
+  @DisplayName("the guild counts its own mobs and every sworn hunter as one of its own")
+  void member(final boolean guildMob, final boolean sworn, final boolean expected) {
+    assertEquals(expected, GuildFoes.member(guildMob, sworn));
   }
 }

@@ -24,31 +24,34 @@ public final class HunterReferral {
 
   private HunterReferral() {}
 
+  enum Answer {
+    ANSWERS,
+    FIGHTING,
+    SILENT
+  }
+
   static boolean answers(final HunterEntity hunter, final PlayerEntity player) {
-    return answers(
+    return answer(hunter, player) == Answer.ANSWERS;
+  }
+
+  static Answer answer(final HunterEntity hunter, final PlayerEntity player) {
+    return answer(
         hunter.isAlive(),
         !hunter.getType().isIn(NEVER_REFERS),
         Vampires.isVampire(player),
         hunter.getTarget() != null);
   }
 
-  static boolean answers(
+  static Answer answer(
       final boolean alive, final boolean refers, final boolean vampire, final boolean fighting) {
-    return alive && refers && !vampire && !fighting;
+    if (!alive || !refers || vampire) {
+      return Answer.SILENT;
+    }
+    return fighting ? Answer.FIGHTING : Answer.ANSWERS;
   }
 
-  static boolean explainsFight(
-      final boolean alive, final boolean refers, final boolean vampire, final boolean fighting) {
-    return alive && refers && !vampire && fighting;
-  }
-
-  static void explain(final HunterEntity hunter, final PlayerEntity player) {
-    if (player instanceof ServerPlayerEntity server
-        && explainsFight(
-            hunter.isAlive(),
-            !hunter.getType().isIn(NEVER_REFERS),
-            Vampires.isVampire(player),
-            hunter.getTarget() != null)) {
+  static void tellFighting(final HunterEntity hunter, final PlayerEntity player) {
+    if (player instanceof ServerPlayerEntity server) {
       server.sendMessage(
           Text.translatable("nightborn.hunter.fighting", hunter.getDisplayName()), true);
     }

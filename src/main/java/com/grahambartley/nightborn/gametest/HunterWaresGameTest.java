@@ -83,9 +83,10 @@ public class HunterWaresGameTest implements FabricGameTest {
         TestPlayers.READY,
         () -> {
           context.assertTrue(CommandWheel.open(sworn, hunter), "the sworn hunter opens its wheel");
-          context.assertTrue(WheelHold.holds(hunter), "the hunter waits while the wheel is open");
+          context.assertTrue(
+              WheelHold.holdIfOpen(hunter), "the hunter waits while the wheel is open");
           CommandWheel.close(sworn, hunter.getId());
-          context.assertFalse(WheelHold.holds(hunter), "closing the wheel lets it go");
+          context.assertFalse(WheelHold.holdIfOpen(hunter), "closing the wheel lets it go");
           hunter.setTarget(sworn);
           context.assertFalse(
               hunter.canTarget(sworn), "the guild never holds a sworn hunter as a target");

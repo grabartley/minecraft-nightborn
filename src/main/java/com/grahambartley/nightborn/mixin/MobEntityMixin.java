@@ -70,7 +70,7 @@ abstract class MobEntityMixin {
 
   @Inject(method = "tickNewAi", at = @At("HEAD"))
   private void nightborn$faceAPlayerWithItsWheelOpen(final CallbackInfo ci) {
-    nightborn$heldByWheel = WheelHold.holds((MobEntity) (Object) this);
+    nightborn$heldByWheel = WheelHold.holdIfOpen((MobEntity) (Object) this);
   }
 
   @WrapWithCondition(

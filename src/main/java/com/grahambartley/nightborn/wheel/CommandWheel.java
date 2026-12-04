@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
@@ -134,20 +135,24 @@ public final class CommandWheel {
     MENUS.computeIfPresent(player.getUuid(), (uuid, menu) -> menu.on(entityId) ? null : menu);
   }
 
-  public static Optional<ServerPlayerEntity> holder(final Entity target) {
+  public record Holder(ServerPlayerEntity player, WheelMenu menu) {}
+
+  public static Optional<Holder> holder(final Entity target) {
     if (MENUS.isEmpty() || !(target.getWorld() instanceof ServerWorld world)) {
       return Optional.empty();
     }
     return MENUS.entrySet().stream()
         .filter(open -> open.getValue().on(target.getId()))
-        .map(open -> world.getPlayerByUuid(open.getKey()))
-        .filter(ServerPlayerEntity.class::isInstance)
-        .map(ServerPlayerEntity.class::cast)
+        .flatMap(
+            open ->
+                world.getPlayerByUuid(open.getKey()) instanceof ServerPlayerEntity player
+                    ? Stream.of(new Holder(player, open.getValue()))
+                    : Stream.empty())
         .findFirst();
   }
 
-  public static Optional<WheelMenu> menu(final ServerPlayerEntity player) {
-    return Optional.ofNullable(MENUS.get(player.getUuid()));
+  public static boolean hasOpen(final ServerPlayerEntity player) {
+    return MENUS.containsKey(player.getUuid());
   }
 
   private static void tell(

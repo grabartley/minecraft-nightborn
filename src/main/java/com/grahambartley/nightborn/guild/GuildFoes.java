@@ -24,15 +24,8 @@ public final class GuildFoes {
       final T fighter, final LivingEntity target) {
     return fighter.foeOf(target)
         || threatens(target)
-        || answersBlow(
-            target == fighter.getAttacker() || target == fighter.getTarget(),
-            target instanceof GuildFighter,
-            Hunters.isHunter(target));
-  }
-
-  static boolean answersBlow(
-      final boolean struckOrFighting, final boolean guildFighter, final boolean swornHunter) {
-    return FightBack.guildAnswers(struckOrFighting, guildFighter || swornHunter);
+        || FightBack.guildAnswers(
+            target == fighter.getAttacker() || target == fighter.getTarget(), member(target));
   }
 
   public static boolean threatens(final LivingEntity target) {
@@ -45,6 +38,10 @@ public final class GuildFoes {
   }
 
   private static boolean member(final LivingEntity entity) {
-    return entity instanceof GuildFighter || Hunters.isHunter(entity);
+    return member(entity instanceof GuildFighter, Hunters.isHunter(entity));
+  }
+
+  static boolean member(final boolean guildFighter, final boolean swornHunter) {
+    return guildFighter || swornHunter;
   }
 }
