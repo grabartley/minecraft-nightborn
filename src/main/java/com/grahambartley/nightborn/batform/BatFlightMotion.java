@@ -33,7 +33,7 @@ public final class BatFlightMotion {
             ? Vec3d.ZERO
             : BatFlightModel.next(
                 entity.getVelocity(),
-                entity.isOnGround(),
+                BatFormRules.landed(entity.isOnGround(), BatForm.floorBelow(entity)),
                 new BatFlightModel.Controls(
                     entity.getRotationVector(),
                     entity.getYaw(),
