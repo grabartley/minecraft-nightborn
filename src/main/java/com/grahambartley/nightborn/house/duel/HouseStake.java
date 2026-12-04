@@ -34,12 +34,12 @@ public record HouseStake(UUID lord) implements DuelStake {
   @Override
   public void settle(final MinecraftServer server, final Duel duel, final UUID loser) {
     final Houses houses = Houses.get(server);
-    final Optional<House> house = houses.ledBy(duel.defender());
+    final Optional<House> house = houses.ledBy(lord);
     if (house.isEmpty()) {
       return;
     }
-    final UUID winner = duel.foe(loser).orElse(duel.defender());
-    if (loser.equals(duel.defender())) {
+    final UUID winner = duel.foe(loser).orElse(lord);
+    if (loser.equals(lord)) {
       HouseSuccession.pass(server, house.get(), house.get().ledBy(duel.challenger(), true), WON);
       Deeds.record(server, Optional.of(duel.challenger()), Deed.of(DeedKinds.HOUSE_WON));
       Duels.tell(server, loser, Text.translatable(LOST));

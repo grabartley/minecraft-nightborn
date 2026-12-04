@@ -2,13 +2,17 @@ package com.grahambartley.nightborn.coffin.duel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.nightborn.duel.Challenge;
 import com.grahambartley.nightborn.duel.ChallengeRules;
 import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class CoffinChallengeRulesTest {
+
+  static final UUID CHALLENGER = UUID.fromString("00000000-0000-0000-0000-000000000002");
 
   @ParameterizedTest(name = "vampire {0}, owns coffin {1}, pending {2}, barred {3} -> {4}")
   @CsvSource({
@@ -55,5 +59,23 @@ class CoffinChallengeRulesTest {
   void handsOver(
       final ChallengeRules.Outcome outcome, final boolean ready, final boolean handsOver) {
     assertEquals(handsOver, CoffinChallengeRules.handsOver(Optional.ofNullable(outcome), ready));
+  }
+
+  @ParameterizedTest(name = "owns coffin {0}, challenger last met night {1}, now {2} -> lapses {3}")
+  @CsvSource({
+    "true, 10, 10, false",
+    "true, 10, 13, false",
+    "true, 10, 14, true",
+    "true, 12, 14, false",
+    "false, 10, 10, true"
+  })
+  @DisplayName(
+      "a challenge lapses once the coffin is gone or its challenger stays away three nights")
+  void lapses(
+      final boolean ownsCoffin, final long lastMet, final long night, final boolean lapses) {
+    assertEquals(
+        lapses,
+        CoffinChallengeRules.lapses(
+            ownsCoffin, new Challenge(CHALLENGER, 10L, 0, lastMet), night, 3));
   }
 }

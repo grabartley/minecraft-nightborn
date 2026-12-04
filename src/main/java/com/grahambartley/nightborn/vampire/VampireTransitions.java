@@ -10,6 +10,7 @@ import com.grahambartley.nightborn.blood.BloodGiftGrants;
 import com.grahambartley.nightborn.blood.StarvingAttachment;
 import com.grahambartley.nightborn.coffin.CoffinOwnership;
 import com.grahambartley.nightborn.coffin.Rested;
+import com.grahambartley.nightborn.coffin.duel.CoffinDuels;
 import com.grahambartley.nightborn.core.VampireCore;
 import com.grahambartley.nightborn.dismember.SilverLimbs;
 import com.grahambartley.nightborn.downed.Downed;
@@ -89,6 +90,7 @@ public final class VampireTransitions {
     Rested.remove(player);
     CoffinOwnership.release(player.server, player.getUuid());
     HouseSuccession.noLongerVampire(player.server, player.getUuid());
+    CoffinDuels.noLongerVampire(player.server, player.getUuid());
     SkillAttributes.apply(player);
     AccessoryGifts.apply(player);
     player.resetStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_REST));

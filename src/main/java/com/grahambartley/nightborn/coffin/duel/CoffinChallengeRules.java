@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.coffin.duel;
 
+import com.grahambartley.nightborn.duel.Challenge;
 import com.grahambartley.nightborn.duel.ChallengeRules;
 import java.util.Locale;
 import java.util.Optional;
@@ -35,6 +36,14 @@ public final class CoffinChallengeRules {
       return Verdict.PENDING;
     }
     return barred ? Verdict.BARRED : Verdict.DECLARED;
+  }
+
+  public static boolean lapses(
+      final boolean ownsCoffin,
+      final Challenge challenge,
+      final long night,
+      final int answerNights) {
+    return !ownsCoffin || night > challenge.lastOffered() + answerNights;
   }
 
   public static boolean handsOver(

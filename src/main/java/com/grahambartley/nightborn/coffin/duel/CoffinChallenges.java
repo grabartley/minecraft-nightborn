@@ -42,6 +42,13 @@ public final class CoffinChallenges extends PersistentState {
     }
   }
 
+  public void forget(final UUID player) {
+    put(player, Challenges.NONE);
+    for (final Map.Entry<UUID, Challenges> entry : Map.copyOf(byOwner).entrySet()) {
+      put(entry.getKey(), entry.getValue().forgetting(player));
+    }
+  }
+
   public Map<UUID, Challenges> all() {
     return Map.copyOf(byOwner);
   }

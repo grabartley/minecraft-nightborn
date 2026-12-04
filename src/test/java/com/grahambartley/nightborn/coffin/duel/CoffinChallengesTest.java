@@ -67,4 +67,25 @@ class CoffinChallengesTest {
   void loadsEmpty() {
     assertEquals(Map.of(), CoffinChallenges.fromNbt(new NbtCompound(), null).all());
   }
+
+  @ParameterizedTest(name = "{index}")
+  @MethodSource("saved")
+  @DisplayName("a vampire who is no longer one is forgotten as owner and as challenger")
+  void forget(final Map<UUID, Challenges> byOwner) {
+    final CoffinChallenges state = new CoffinChallenges();
+    byOwner.forEach(state::put);
+    state.forget(ANNA);
+    assertEquals(Challenges.NONE, state.of(ANNA));
+    state.all().values().forEach(left -> assertEquals(false, left.barred(ANNA, 0L)));
+    state
+        .all()
+        .values()
+        .forEach(
+            left ->
+                assertEquals(
+                    false,
+                    left.pending()
+                        .filter(pending -> pending.challenger().equals(ANNA))
+                        .isPresent()));
+  }
 }

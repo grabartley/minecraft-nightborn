@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.age.Ageing;
 import com.grahambartley.nightborn.coffin.CoffinOwnership;
 import com.grahambartley.nightborn.coffin.CoffinRespawn;
+import com.grahambartley.nightborn.coffin.duel.CoffinDuels;
 import com.grahambartley.nightborn.faction.Faction;
 import com.grahambartley.nightborn.faction.FactionAttachment;
 import com.grahambartley.nightborn.faction.Oath;
@@ -67,6 +68,7 @@ public final class HardcoreVampireDeath {
     }
     CoffinOwnership.release(player.server, player.getUuid());
     HouseSuccession.noLongerVampire(player.server, player.getUuid());
+    CoffinDuels.noLongerVampire(player.server, player.getUuid());
     CoffinRespawn.clear(player);
     Thralls.freeOwner(player.server, player.getUuid());
     FamiliarRelease.freeOwner(player.server, player.getUuid());

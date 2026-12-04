@@ -36,6 +36,12 @@ public final class CoffinDuelGameTest implements FabricGameTest {
         () -> {
           server.setPvpEnabled(false);
           CoffinOwnership.claim(context.getWorld(), context.getAbsolutePos(head), owner.getUuid());
+          owner.setSpawnPoint(
+              context.getWorld().getRegistryKey(),
+              context.getAbsolutePos(head),
+              0.0F,
+              false,
+              false);
           CoffinOwnership.claim(
               context.getWorld(), context.getAbsolutePos(held), challenger.getUuid());
           CoffinChallenges.get(server)
@@ -65,6 +71,8 @@ public final class CoffinDuelGameTest implements FabricGameTest {
               challenger.getSpawnPointPosition(),
               context.getAbsolutePos(head),
               "the challenger respawns at the coffin");
+          context.assertTrue(
+              owner.getSpawnPointPosition() == null, "the owner no longer respawns there");
           context.assertTrue(
               CoffinChallenges.get(server).of(owner.getUuid()).pending().isEmpty(),
               "the challenge is settled");

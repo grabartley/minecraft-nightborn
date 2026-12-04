@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.duel.Challenge;
 import com.grahambartley.nightborn.duel.ChallengeRules;
 import com.grahambartley.nightborn.duel.Challenges;
 import com.grahambartley.nightborn.duel.Duels;
+import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.wheel.CommandWheel;
 import java.util.Map;
@@ -22,15 +23,30 @@ public final class CoffinDuels {
     Duels.onReview(CoffinDuels::review);
   }
 
+  public static void noLongerVampire(final MinecraftServer server, final UUID player) {
+    CoffinChallenges.get(server).forget(player);
+  }
+
   private static void review(final MinecraftServer server) {
     final CoffinChallenges challenges = CoffinChallenges.get(server);
     final long night = Duels.night(server);
     for (final Map.Entry<UUID, Challenges> entry : challenges.all().entrySet()) {
       final UUID owner = entry.getKey();
+      final Challenges pruned = entry.getValue().pruned(night);
+      final boolean ownsCoffin = CoffinOwnersState.get(server).coffinOf(owner).isPresent();
       final Challenges kept =
-          CoffinOwnersState.get(server).coffinOf(owner).isPresent()
-              ? entry.getValue().pruned(night)
-              : entry.getValue().pruned(night).settled();
+          pruned
+                  .pending()
+                  .filter(
+                      challenge ->
+                          CoffinChallengeRules.lapses(
+                              ownsCoffin,
+                              challenge,
+                              night,
+                              ServerConfigService.current().houses().answerNights()))
+                  .isPresent()
+              ? pruned.settled()
+              : pruned;
       challenges.put(owner, kept);
       kept.pending().ifPresent(challenge -> answer(server, owner, challenge, challenges));
     }
