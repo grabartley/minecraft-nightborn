@@ -6,7 +6,6 @@ import com.grahambartley.nightborn.decor.DecorBlocks;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.look.VampireVoice;
 import com.grahambartley.nightborn.nemesis.Nemeses;
-import com.grahambartley.nightborn.speech.Speech;
 import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -47,14 +46,14 @@ public final class ChaliceInvitation {
     if (Houses.get(lord.getServer()).ledBy(lord.getUuid()).isEmpty()) {
       return ActionResult.PASS;
     }
-    if (!ChaliceBlock.contents(chalice).full()) {
-      Speech.sayOneOf(lord, guest, GuestSpeech.NOT_FULL);
-      return ActionResult.SUCCESS;
-    }
-    final HouseRules.Invite verdict = Lordship.judge(lord, guest);
-    final Optional<Identifier> refusal = GuestSpeech.of(verdict);
+    final Optional<Identifier> refusal =
+        GuestSpeech.of(
+            Lordship.judge(lord, guest),
+            ChaliceBlock.contents(chalice).full()
+                ? GuestSpeech.Offer.FULL_CHALICE
+                : GuestSpeech.Offer.EMPTY_CHALICE);
     if (refusal.isPresent()) {
-      Speech.sayOneOf(lord, guest, refusal.get());
+      GuestAsking.answer(lord, guest, refusal.get());
       return ActionResult.SUCCESS;
     }
     final Optional<BlockPos> formerHome =

@@ -21,5 +21,6 @@ public final class HouseFeatures {
     HouseNaming.register();
     HouseNames.register();
     UseEntityCallback.EVENT.register(ChaliceInvitation::onUse);
+    UseEntityCallback.EVENT.register(GuestAsking::onUse);
   }
 }
