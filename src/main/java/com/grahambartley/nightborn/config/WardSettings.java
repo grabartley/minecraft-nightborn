@@ -40,7 +40,7 @@ public record WardSettings(
           SECTION, "crucifixRaiseSeconds", 4, 1, 30, c -> c.wards().crucifixRaiseSeconds());
   public static final IntSetting CRUCIFIX_REST_SECONDS =
       new IntSetting(
-          SECTION, "crucifixRestSeconds", 4, 0, 60, c -> c.wards().crucifixRestSeconds());
+          SECTION, "crucifixRestSeconds", 5, 0, 60, c -> c.wards().crucifixRestSeconds());
   public static final IntSetting SHAPE_RANGE =
       new IntSetting(SECTION, "shapeRange", 8, 1, 32, c -> c.wards().shapeRange());
   public static final IntSetting SHAPE_STRENGTH =

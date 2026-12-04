@@ -42,7 +42,7 @@ class WardSettingsTest {
         Arguments.of(WardSettings.CRUCIFIX_STRENGTH, 40),
         Arguments.of(WardSettings.FAITH_BONUS, 10),
         Arguments.of(WardSettings.CRUCIFIX_RAISE_SECONDS, 4),
-        Arguments.of(WardSettings.CRUCIFIX_REST_SECONDS, 4));
+        Arguments.of(WardSettings.CRUCIFIX_REST_SECONDS, 5));
   }
 
   @ParameterizedTest(name = "{0} = {1}")
