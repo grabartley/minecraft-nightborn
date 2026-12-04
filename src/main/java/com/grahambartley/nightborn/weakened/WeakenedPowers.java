@@ -9,8 +9,8 @@ public final class WeakenedPowers {
   private WeakenedPowers() {}
 
   public static boolean stopped(
-      final WeakenedSources sources, final boolean atCap, final int stopAt) {
-    return atCap || sources.level(false) >= stopAt || sources.strength(Starvation.SOURCE) > 0;
+      final WeakenedSources sources, final boolean downed, final int stopAt) {
+    return downed || sources.level(false) >= stopAt || sources.strength(Starvation.SOURCE) > 0;
   }
 
   public static boolean stopped(final LivingEntity vampire, final boolean atCap) {

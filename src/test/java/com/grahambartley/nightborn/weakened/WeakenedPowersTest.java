@@ -39,11 +39,11 @@ class WeakenedPowersTest {
             WeakenedSources.NONE.with(Starvation.SOURCE, strength, 20), false, STOP_AT));
   }
 
-  @ParameterizedTest(name = "at the cap {0}: stopped {1}")
+  @ParameterizedTest(name = "downed {0}: stopped {1}")
   @CsvSource({"true, true", "false, false"})
-  @DisplayName("a downed vampire is at the cap and has no powers")
-  void atCap(final boolean atCap, final boolean stopped) {
-    assertEquals(stopped, WeakenedPowers.stopped(WeakenedSources.NONE, atCap, STOP_AT));
+  @DisplayName("a downed vampire has no powers")
+  void downed(final boolean downed, final boolean stopped) {
+    assertEquals(stopped, WeakenedPowers.stopped(WeakenedSources.NONE, downed, STOP_AT));
   }
 
   @ParameterizedTest(name = "stop at {0}, weakened {1}: stopped {2}")

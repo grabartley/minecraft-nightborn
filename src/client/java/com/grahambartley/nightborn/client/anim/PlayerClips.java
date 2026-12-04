@@ -19,6 +19,8 @@ import com.grahambartley.nightborn.render.PlayerRigRenderer;
 import com.grahambartley.nightborn.sun.SunFire;
 import com.grahambartley.nightborn.vampire.VisibleState;
 import com.grahambartley.nightborn.vampire.VisibleStateAttachment;
+import com.grahambartley.nightborn.ward.CrucifixRaise;
+import com.grahambartley.nightborn.ward.CrucifixRaising;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
@@ -39,6 +41,7 @@ public final class PlayerClips {
   private static final Map<PlayerEntity, PlayerClipState> STATES = new WeakHashMap<>();
   private static final Map<PlayerEntity, ThrustState> THRUSTS = new WeakHashMap<>();
   private static final Map<PlayerEntity, StrikeHold> REACHES = new WeakHashMap<>();
+  private static final Map<PlayerEntity, Long> CRUCIFIXES = new WeakHashMap<>();
 
   private PlayerClips() {}
 
@@ -58,6 +61,8 @@ public final class PlayerClips {
                                 SpeedSmoother.horizontalSpeed(player))));
     ClientTickEvents.END_WORLD_TICK.register(
         world -> world.getPlayers().forEach(PlayerClips::followSwing));
+    ClientTickEvents.END_WORLD_TICK.register(
+        world -> world.getPlayers().forEach(player -> raiseCrucifix(player, world.getTime())));
     ClientPlayNetworking.registerGlobalReceiver(
         PlayerCuePayload.ID,
         (payload, context) ->
@@ -194,6 +199,25 @@ public final class PlayerClips {
 
   private static double powerSeconds(final String clip) {
     return VampireClips.seconds(clip) + POWER_BLEND_SECONDS;
+  }
+
+  private static void raiseCrucifix(final PlayerEntity player, final long now) {
+    final CrucifixRaise raise = CrucifixRaising.get(player);
+    final String clip = CrucifixRaise.clip(raise.offHand(), player.getMainArm() == Arm.LEFT);
+    final CrucifixCue.Decision decision =
+        CrucifixCue.decide(
+            raise,
+            now,
+            CRUCIFIXES.getOrDefault(player, 0L),
+            (int) Math.round(VampireClips.seconds(clip) * OneShot.TICKS_PER_SECOND));
+    CRUCIFIXES.put(player, decision.shown());
+    switch (decision.act()) {
+      case START ->
+          state(player)
+              .power(clip, player.age - decision.elapsedTicks(), PlayerClips::powerSeconds);
+      case STOP -> state(player).power("", player.age, PlayerClips::powerSeconds);
+      case NONE -> {}
+    }
   }
 
   private static void followSwing(final PlayerEntity player) {

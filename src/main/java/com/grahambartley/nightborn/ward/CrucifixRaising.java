@@ -2,8 +2,6 @@ package com.grahambartley.nightborn.ward;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.config.WardSettings;
-import com.grahambartley.nightborn.network.PlayerCues;
-import com.grahambartley.nightborn.network.PowerClipPayload;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.sound.NightbornSounds;
 import com.grahambartley.nightborn.vampire.Vampires;
@@ -11,14 +9,11 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 
@@ -44,13 +39,6 @@ public final class CrucifixRaising {
             world
                 .getPlayers()
                 .forEach(player -> tick(player, ServerConfigService.current().wards())));
-    EntityTrackingEvents.START_TRACKING.register(
-        (tracked, watcher) -> {
-          if (tracked instanceof ServerPlayerEntity holder && raised(holder)) {
-            ServerPlayNetworking.send(
-                watcher, new PowerClipPayload(holder.getId(), clip(holder, get(holder))));
-          }
-        });
   }
 
   public static CrucifixRaise get(final LivingEntity entity) {
@@ -82,9 +70,6 @@ public final class CrucifixRaising {
               if (!entity.getWorld().isClient()) {
                 entity.setAttached(TYPE, raise);
                 sound(entity, NightbornSounds.CRUCIFIX_RAISE);
-                if (entity instanceof ServerPlayerEntity player) {
-                  PlayerCues.power(player, clip(player, raise));
-                }
               }
               return true;
             })
@@ -115,7 +100,6 @@ public final class CrucifixRaising {
   private static void lower(final LivingEntity entity, final int restTicks) {
     sound(entity, NightbornSounds.CRUCIFIX_LOWER);
     if (entity instanceof ServerPlayerEntity player) {
-      PlayerCues.stopPower(player);
       if (restTicks > 0) {
         Registries.ITEM
             .iterateEntries(WardTags.CRUCIFIXES)
@@ -136,10 +120,6 @@ public final class CrucifixRaising {
             entity instanceof ServerPlayerEntity ? SoundCategory.PLAYERS : SoundCategory.HOSTILE,
             1.0F,
             NightbornSounds.variedPitch(entity.getRandom()));
-  }
-
-  private static String clip(final ServerPlayerEntity player, final CrucifixRaise raise) {
-    return CrucifixRaise.clip(raise.offHand(), player.getMainArm() == Arm.LEFT);
   }
 
   private static Hand hand(final CrucifixRaise raise) {

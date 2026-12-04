@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.ward;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -150,7 +151,7 @@ class CrucifixRaiseTest {
     assertEquals(lowered, step.lowered());
     assertEquals(restLeft, step.restTicksLeft());
     assertEquals(cleared, step.cleared());
-    assertEquals(false, step.next().lowering(now));
-    assertEquals(false, step.next().step(now + 1, holding, REST).lowered());
+    assertFalse(step.next().lowering(now));
+    assertFalse(step.next().step(now + 1, holding, REST).lowered());
   }
 }

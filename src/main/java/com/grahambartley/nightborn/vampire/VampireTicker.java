@@ -63,8 +63,6 @@ public final class VampireTicker {
             feeding,
             downed != null && downed.isDowned(),
             glamoured ? 0 : weakened,
-            !glamoured
-                && WeakenedPowers.stopped(
-                    Weakened.sources(vampire), downed != null, config.weakened().powersStopAt())));
+            !glamoured && WeakenedPowers.stopped(vampire, downed != null)));
   }
 }
