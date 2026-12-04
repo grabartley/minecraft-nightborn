@@ -258,7 +258,9 @@ public class VampireEntity extends HostileEntity
 
   @Override
   public boolean tryAttack(final Entity target) {
-    return Headless.on(this) ? super.tryAttack(target) : hunt.bite(this, target);
+    return Headless.on(this)
+        ? super.tryAttack(target)
+        : hunt.attack(this, target, () -> super.tryAttack(target));
   }
 
   @Override
@@ -635,6 +637,7 @@ public class VampireEntity extends HostileEntity
           nbt.contains(WIDTH_KEY) ? nbt.getFloat(WIDTH_KEY) : 1.0F);
       dataTracker.set(BUST, BustNbt.read(nbt, rig()));
     }
+    VampireStaging.reload(this);
   }
 
   @Override

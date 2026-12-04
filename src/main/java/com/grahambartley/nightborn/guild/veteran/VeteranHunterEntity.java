@@ -74,11 +74,6 @@ public class VeteranHunterEntity extends HunterEntity {
     return veteranId;
   }
 
-  @Override
-  public float boltDamage() {
-    return veteran().map(Veteran::boltDamage).orElse(0.0F);
-  }
-
   private Optional<Veteran> veteran() {
     return VeteranData.veteran(getRegistryManager(), veteranId);
   }
@@ -96,6 +91,17 @@ public class VeteranHunterEntity extends HunterEntity {
   @Override
   protected void settle() {
     super.settle();
+    veteranBody();
+    setHealth(getMaxHealth());
+  }
+
+  @Override
+  public void refitBody() {
+    veteranBody();
+    super.refitBody();
+  }
+
+  private void veteranBody() {
     veteran()
         .ifPresent(
             kind -> {
@@ -104,7 +110,6 @@ public class VeteranHunterEntity extends HunterEntity {
                       .getBaseValue(EntityAttributes.GENERIC_MAX_HEALTH);
               base(EntityAttributes.GENERIC_MAX_HEALTH, kind.health(hunterHealth));
               base(EntityAttributes.GENERIC_ARMOR, kind.armor());
-              setHealth(getMaxHealth());
             });
   }
 

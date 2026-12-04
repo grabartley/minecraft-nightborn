@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class CombatSettingsTest {
@@ -29,5 +30,19 @@ class CombatSettingsTest {
         setting.min(), setting.get(NightbornConfig.DEFAULTS.with(setting, setting.min() - 1)));
     assertEquals(
         setting.max(), setting.get(NightbornConfig.DEFAULTS.with(setting, setting.max() + 1)));
+  }
+
+  @ParameterizedTest(name = "{0}: {1}%")
+  @CsvSource({"feudDamageToVampires, 20", "feudDamageToHunters, 22"})
+  @DisplayName(
+      "the feud scale starts at a fifth of a blow on a vampire and a little more on a hunter")
+  void feudDefaults(final String key, final int percent) {
+    assertEquals(
+        percent,
+        CombatSettings.SETTINGS.stream()
+            .filter(setting -> setting.key().equals(key))
+            .findFirst()
+            .orElseThrow()
+            .defaultValue());
   }
 }

@@ -17,6 +17,7 @@ import com.grahambartley.nightborn.dismember.LimbPenalties;
 import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.downed.DownedTargeting;
 import com.grahambartley.nightborn.faith.Kindling;
+import com.grahambartley.nightborn.fight.StrikeHealing;
 import com.grahambartley.nightborn.gear.StakedFall;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.hunt.Hunts;
@@ -37,6 +38,8 @@ import com.grahambartley.nightborn.vomit.Consumables;
 import com.grahambartley.nightborn.vomit.Vomiting;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
@@ -175,6 +178,31 @@ abstract class LivingEntityMixin {
   @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
   private float nightborn$wornDamage(final float amount, final DamageSource source) {
     return DamageTaken.scale((LivingEntity) (Object) this, source, amount);
+  }
+
+  @Inject(method = "damage", at = @At("HEAD"))
+  private void nightborn$healthBeforeTheBlow(
+      final DamageSource source,
+      final float amount,
+      final CallbackInfoReturnable<Boolean> cir,
+      @Share("before") final LocalFloatRef before) {
+    final LivingEntity self = (LivingEntity) (Object) this;
+    before.set(self.getHealth() + self.getAbsorptionAmount());
+  }
+
+  @Inject(method = "damage", at = @At("RETURN"))
+  private void nightborn$strikeHeals(
+      final DamageSource source,
+      final float amount,
+      final CallbackInfoReturnable<Boolean> cir,
+      @Share("before") final LocalFloatRef before) {
+    final LivingEntity self = (LivingEntity) (Object) this;
+    if (cir.getReturnValueZ() && !self.getWorld().isClient()) {
+      StrikeHealing.struck(
+          self,
+          source,
+          StrikeHealing.dealt(before.get(), self.getHealth() + self.getAbsorptionAmount()));
+    }
   }
 
   @ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)

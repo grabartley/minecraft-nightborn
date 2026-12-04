@@ -10,8 +10,9 @@ public record AgeSettings(
     int adultBlood,
     int elderBlood,
     int ancientBlood,
-    int stageHealth,
-    int stageDamage,
+    int vampireHealth,
+    int stageHealthPercent,
+    int stageDamagePercent,
     int stageBlood,
     int stageDrainSlower) {
 
@@ -29,10 +30,12 @@ public record AgeSettings(
       new IntSetting(SECTION, "elderBlood", 500, 0, 100000, c -> c.age().elderBlood());
   public static final IntSetting ANCIENT_BLOOD =
       new IntSetting(SECTION, "ancientBlood", 1500, 0, 100000, c -> c.age().ancientBlood());
-  public static final IntSetting STAGE_HEALTH =
-      new IntSetting(SECTION, "stageHealth", 4, 0, 40, c -> c.age().stageHealth());
-  public static final IntSetting STAGE_DAMAGE =
-      new IntSetting(SECTION, "stageDamage", 1, 0, 20, c -> c.age().stageDamage());
+  public static final IntSetting VAMPIRE_HEALTH =
+      new IntSetting(SECTION, "vampireHealth", 40, 1, 400, c -> c.age().vampireHealth());
+  public static final IntSetting STAGE_HEALTH_PERCENT =
+      new IntSetting(SECTION, "stageHealthPercent", 25, 0, 100, c -> c.age().stageHealthPercent());
+  public static final IntSetting STAGE_DAMAGE_PERCENT =
+      new IntSetting(SECTION, "stageDamagePercent", 26, 0, 100, c -> c.age().stageDamagePercent());
   public static final IntSetting STAGE_BLOOD =
       new IntSetting(SECTION, "stageBlood", 4, 0, 10, c -> c.age().stageBlood());
   public static final IntSetting STAGE_DRAIN_SLOWER =
@@ -46,8 +49,9 @@ public record AgeSettings(
           ADULT_BLOOD,
           ELDER_BLOOD,
           ANCIENT_BLOOD,
-          STAGE_HEALTH,
-          STAGE_DAMAGE,
+          VAMPIRE_HEALTH,
+          STAGE_HEALTH_PERCENT,
+          STAGE_DAMAGE_PERCENT,
           STAGE_BLOOD,
           STAGE_DRAIN_SLOWER);
 
@@ -58,8 +62,9 @@ public record AgeSettings(
     adultBlood = ADULT_BLOOD.clamp(adultBlood);
     elderBlood = ELDER_BLOOD.clamp(elderBlood);
     ancientBlood = ANCIENT_BLOOD.clamp(ancientBlood);
-    stageHealth = STAGE_HEALTH.clamp(stageHealth);
-    stageDamage = STAGE_DAMAGE.clamp(stageDamage);
+    vampireHealth = VAMPIRE_HEALTH.clamp(vampireHealth);
+    stageHealthPercent = STAGE_HEALTH_PERCENT.clamp(stageHealthPercent);
+    stageDamagePercent = STAGE_DAMAGE_PERCENT.clamp(stageDamagePercent);
     stageBlood = STAGE_BLOOD.clamp(stageBlood);
     stageDrainSlower = STAGE_DRAIN_SLOWER.clamp(stageDrainSlower);
   }
@@ -79,8 +84,9 @@ public record AgeSettings(
         values.get(ADULT_BLOOD),
         values.get(ELDER_BLOOD),
         values.get(ANCIENT_BLOOD),
-        values.get(STAGE_HEALTH),
-        values.get(STAGE_DAMAGE),
+        values.get(VAMPIRE_HEALTH),
+        values.get(STAGE_HEALTH_PERCENT),
+        values.get(STAGE_DAMAGE_PERCENT),
         values.get(STAGE_BLOOD),
         values.get(STAGE_DRAIN_SLOWER));
   }

@@ -8,6 +8,7 @@ import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.rank.GuildRanks;
 import com.grahambartley.nightborn.rank.RankBody;
 import com.grahambartley.nightborn.rank.RankDeed;
+import com.grahambartley.nightborn.rank.RankGifts;
 import com.grahambartley.nightborn.rank.RankLadder;
 import com.grahambartley.nightborn.rank.Ranking;
 import com.grahambartley.nightborn.server.ServerConfigService;
@@ -36,7 +37,6 @@ public class RankGameTest implements FabricGameTest {
   public void aSwornHunterRisesWithPointsAndADeedAndStrikesVampiresHarder(
       final TestContext context) {
     final ServerPlayerEntity hunter = sworn(context);
-    final float base = hunter.getMaxHealth();
     SkillAttachment.set(
         hunter,
         SkillTree.HUNTER,
@@ -47,7 +47,7 @@ public class RankGameTest implements FabricGameTest {
     context.assertEquals(GuildRanks.of(hunter), 1, "rank after the deed and the points");
     context.assertEquals(
         hunter.getMaxHealth(),
-        base + ServerConfigService.current().skills().rankHealth(),
+        (float) RankGifts.of(1, ServerConfigService.current().skills()).health(),
         "health after rising");
     context.assertEquals(
         RankLadder.of(hunter.getRegistryManager()).markOf(OathAttachment.get(hunter)),

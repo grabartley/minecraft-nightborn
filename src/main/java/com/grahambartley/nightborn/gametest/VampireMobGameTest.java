@@ -239,10 +239,8 @@ public class VampireMobGameTest implements FabricGameTest {
     final float fed = vampire.getHealth();
     context.assertTrue(fed > 10.0F, "blood heals the vampire mob: " + fed);
     context.assertTrue(feeding(vampire), "a vampire mob that just fed counts as fed");
-    context.assertFalse(vampire.tryAttack(golem), "an iron golem is not prey");
-    vampire.setTarget(golem);
-    context.assertTrue(vampire.tryAttack(golem), "a vampire mob fights back at its target");
-    context.assertEquals(vampire.getHealth(), fed, "a bloodless bite heals nothing");
+    context.assertTrue(vampire.tryAttack(golem), "a vampire mob strikes an iron golem");
+    context.assertEquals(vampire.getHealth(), fed, "a blow on a bloodless golem heals nothing");
     context.complete();
   }
 
@@ -337,7 +335,7 @@ public class VampireMobGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 10)
-  public void aVampireMobNeverBitesAVampirePlayerEvenWhenHit(final TestContext context) {
+  public void aVampireMobStrikesButNeverBitesAVampirePlayerThatHitIt(final TestContext context) {
     final VampireEntity vampire = still(context, new BlockPos(4, 2, 4));
     final ServerPlayerEntity player = TestPlayers.vampire(context, new BlockPos(5, 2, 4));
     context.runAtTick(
@@ -347,26 +345,25 @@ public class VampireMobGameTest implements FabricGameTest {
           vampire.damage(vampire.getDamageSources().playerAttack(player), 1.0F);
           vampire.setTarget(player);
           final float before = player.getHealth();
-          context.assertFalse(vampire.tryAttack(player), "a vampire mob does not bite back");
-          context.assertEquals(player.getHealth(), before, "the vampire player is unhurt");
+          context.assertTrue(vampire.tryAttack(player), "a vampire mob strikes back");
+          context.assertTrue(player.getHealth() < before, "the blow lands");
+          context.assertFalse(feeding(vampire), "but it never bites a vampire");
           TestPlayers.finish(context, player);
         });
   }
 
   @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 10)
-  public void aVampireMobBiteFeedsButNeverStartsOldBloodSickness(final TestContext context) {
+  public void aVampireMobStrikesAHumanPlayerWithoutFeedingOrTurningThem(final TestContext context) {
     final VampireEntity vampire = still(context, new BlockPos(4, 2, 4));
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(5, 2, 4));
     context.runAtTick(
         TestPlayers.READY,
         () -> {
           final float before = human.getHealth();
-          context.assertTrue(vampire.tryAttack(human), "a vampire mob bites a human");
-          context.assertTrue(human.getHealth() < before, "the bite draws blood");
-          context.assertFalse(
-              OldBloodSicknessAttachment.isSick(human), "a vampire mob's bite never turns");
-          context.assertTrue(
-              TestAdvancements.done(context, human, "love_bites"), "a bite earns Love Bites");
+          context.assertTrue(vampire.tryAttack(human), "a vampire mob strikes a human player");
+          context.assertTrue(human.getHealth() < before, "the blow lands");
+          context.assertFalse(feeding(vampire), "a human player is a hunter, never fed on");
+          context.assertFalse(OldBloodSicknessAttachment.isSick(human), "a blow never turns");
           TestPlayers.finish(context, human);
         });
   }

@@ -31,8 +31,9 @@ class AgeSettingsTest {
     assertEquals(
         List.of(new AgeNeeds(10, 100), new AgeNeeds(40, 500), new AgeNeeds(100, 1500)),
         age.needs());
-    assertEquals(4, age.stageHealth());
-    assertEquals(1, age.stageDamage());
+    assertEquals(40, age.vampireHealth());
+    assertEquals(25, age.stageHealthPercent());
+    assertEquals(26, age.stageDamagePercent());
     assertEquals(4, age.stageBlood());
     assertEquals(10, age.stageDrainSlower());
   }
@@ -40,11 +41,11 @@ class AgeSettingsTest {
   @Test
   @DisplayName("values outside their range are clamped on load")
   void clamps() {
-    final AgeSettings low = new AgeSettings(-1, -1, -1, -1, -1, -1, -1, -1, -1, -1);
+    final AgeSettings low = new AgeSettings(-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1);
     final AgeSettings high =
-        new AgeSettings(99999, 99999, 99999, 999999, 999999, 999999, 99, 99, 99, 99);
-    assertEquals(new AgeSettings(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), low);
+        new AgeSettings(99999, 99999, 99999, 999999, 999999, 999999, 999, 999, 999, 99, 99);
+    assertEquals(new AgeSettings(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0), low);
     assertEquals(
-        new AgeSettings(10000, 10000, 10000, 100000, 100000, 100000, 40, 20, 10, 30), high);
+        new AgeSettings(10000, 10000, 10000, 100000, 100000, 100000, 400, 100, 100, 10, 30), high);
   }
 }

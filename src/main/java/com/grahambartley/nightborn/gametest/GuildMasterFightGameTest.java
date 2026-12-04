@@ -17,6 +17,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -60,7 +61,7 @@ public class GuildMasterFightGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void aGuildMasterDrawsHisSilverStakeToFightAVampire(final TestContext context) {
+  public void aGuildMasterDrawsHisSwordToFightAVampire(final TestContext context) {
     final GuildMasterEntity master = master(context);
     final VampireEntity vampire = vampire(context);
     context.runAtTick(
@@ -71,8 +72,7 @@ public class GuildMasterFightGameTest implements FabricGameTest {
           master.setTarget(vampire);
           master.fight();
           context.assertTrue(master.armed(), "he readies himself for the fight");
-          context.assertTrue(
-              master.getMainHandStack().isOf(GearItems.SILVER_STAKE), "and draws a silver stake");
+          context.assertTrue(master.getMainHandStack().isOf(Items.IRON_SWORD), "and draws a sword");
           context.complete();
         });
   }

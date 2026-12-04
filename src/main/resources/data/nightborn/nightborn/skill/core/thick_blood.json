@@ -9,7 +9,7 @@
       "attributes": [
         {
           "attribute": "minecraft:generic.max_health",
-          "amount": 0.1,
+          "amount": 0.05,
           "operation": "add_multiplied_total"
         }
       ]
@@ -19,7 +19,7 @@
       "attributes": [
         {
           "attribute": "minecraft:generic.max_health",
-          "amount": 0.1,
+          "amount": 0.05,
           "operation": "add_multiplied_total"
         }
       ]
@@ -29,7 +29,7 @@
       "attributes": [
         {
           "attribute": "minecraft:generic.max_health",
-          "amount": 0.1,
+          "amount": 0.05,
           "operation": "add_multiplied_total"
         }
       ]

@@ -30,7 +30,11 @@ public final class HunterDataCheck {
     new TreeMap<>(kits)
         .forEach(
             (id, kit) -> {
-              Stream.of(Stream.of(kit.weapon()), kit.bolt().stream(), kit.crucifix().stream())
+              Stream.of(
+                      Stream.of(kit.weapon()),
+                      kit.finisher().stream(),
+                      kit.bolt().stream(),
+                      kit.crucifix().stream())
                   .flatMap(items -> items)
                   .filter(isItem.negate())
                   .forEach(item -> problems.add(id + " uses " + item + ", which is not an item"));

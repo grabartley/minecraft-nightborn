@@ -2,9 +2,11 @@ package com.grahambartley.nightborn.age;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.blood.BloodCapacity;
-import com.grahambartley.nightborn.config.AgeSettings;
+import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.core.CoreBoosts;
+import com.grahambartley.nightborn.vampire.HealthShare;
 import com.grahambartley.nightborn.vampire.Modifiers;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
@@ -17,22 +19,35 @@ public final class AgeBody {
 
   private AgeBody() {}
 
-  public static void apply(final PlayerEntity vampire, final AgeSettings settings) {
-    final AgeGifts gifts = AgeGifts.of(AgeAttachment.get(vampire).rank(), settings);
-    Modifiers.set(
+  public static void apply(final PlayerEntity vampire, final NightbornConfig config) {
+    apply(vampire, AgeAttachment.get(vampire).rank(), config);
+    BloodCapacity.setExtra(
         vampire,
-        EntityAttributes.GENERIC_MAX_HEALTH,
-        HEALTH,
-        gifts.healthBeforeMultiplier(CoreBoosts.DOUBLE_HEALTH),
-        Operation.ADD_VALUE);
-    Modifiers.set(
+        AgeGifts.of(AgeAttachment.get(vampire).rank(), config.age(), config.core().bareHandDamage())
+            .bloodBar());
+  }
+
+  public static void apply(
+      final LivingEntity vampire, final int rank, final NightbornConfig config) {
+    final AgeGifts gifts = AgeGifts.of(rank, config.age(), config.core().bareHandDamage());
+    HealthShare.across(
         vampire,
-        EntityAttributes.GENERIC_ATTACK_DAMAGE,
-        DAMAGE,
-        gifts.damage(),
-        Operation.ADD_VALUE);
-    Modifiers.clampHealth(vampire);
-    BloodCapacity.setExtra(vampire, gifts.bloodBar());
+        () -> {
+          Modifiers.set(
+              vampire,
+              EntityAttributes.GENERIC_MAX_HEALTH,
+              HEALTH,
+              gifts.healthModifier(
+                  Modifiers.defaultBase(vampire, EntityAttributes.GENERIC_MAX_HEALTH),
+                  CoreBoosts.DOUBLE_HEALTH),
+              Operation.ADD_VALUE);
+          Modifiers.set(
+              vampire,
+              EntityAttributes.GENERIC_ATTACK_DAMAGE,
+              DAMAGE,
+              gifts.damage(),
+              Operation.ADD_VALUE);
+        });
   }
 
   public static void remove(final PlayerEntity player) {

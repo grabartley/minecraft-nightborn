@@ -115,6 +115,34 @@ public final class PlayerFighters {
     for (int spare = 0; spare < SPARE_WEAPONS; spare++) {
       player.getInventory().insertStack(new ItemStack(Registries.ITEM.get(kit.weapon())));
     }
+    kit.finisher()
+        .ifPresent(
+            finisher ->
+                player.getInventory().insertStack(new ItemStack(Registries.ITEM.get(finisher))));
+    if (player instanceof BalancePlayer fighter) {
+      fighter.carry(kit);
+    }
+  }
+
+  public static void grip(final BalancePlayer player, final boolean finishing) {
+    player
+        .carried()
+        .ifPresent(
+            kit -> {
+              final PlayerInventory inventory = player.getInventory();
+              Finishers.slot(
+                      inventory.main.stream()
+                          .map(stack -> Registries.ITEM.getId(stack.getItem()))
+                          .toList(),
+                      inventory.selectedSlot,
+                      kit.hand(finishing))
+                  .ifPresent(
+                      slot -> {
+                        final ItemStack held = player.getMainHandStack();
+                        player.setStackInHand(Hand.MAIN_HAND, inventory.main.get(slot));
+                        inventory.main.set(slot, held);
+                      });
+            });
   }
 
   private static SkillTree tree(final Roster roster) {

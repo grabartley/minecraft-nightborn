@@ -1,7 +1,7 @@
 {
-  "weapon": "nightborn:silver_stake",
+  "weapon": "minecraft:iron_sword",
+  "finisher": "nightborn:silver_stake",
   "crucifix": "nightborn:silver_crucifix",
   "holy_water": true,
-  "weight": 1,
-  "damage": 11.0
+  "weight": 1
 }
