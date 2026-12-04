@@ -42,6 +42,12 @@ public final class StageDataCheck {
                       skill ->
                           problems.add(
                               id + " opens with " + skill + ", which is not a vampire skill"));
+              if (stage.age().isPresent()
+                  && stage.skills().points().isEmpty()
+                  && stage.skills().count().getMax() == 0
+                  && !stage.skills().every()) {
+                problems.add(id + " is a stage players reach but gives its vampire mobs no skills");
+              }
               if (stage.skills().points().isPresent() && stage.skills().count().getMax() > 0) {
                 problems.add(
                     id + " sets both a skill count and skill points, and only points count");

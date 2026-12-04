@@ -66,6 +66,10 @@ class StageDataCheckTest {
             Map.of(ELDER, spender(List.of(StageFixtures.THICK))),
             List.of()),
         Arguments.of(
+            "a player stage with no skills",
+            Map.of(ELDER, elder(0, Map.of())),
+            List.of("nightborn:elder is a stage players reach but gives its vampire mobs no skills")),
+        Arguments.of(
             "a stage with both a count and points",
             Map.of(
                 ELDER,
