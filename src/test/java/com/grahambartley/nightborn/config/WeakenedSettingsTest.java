@@ -23,9 +23,15 @@ class WeakenedSettingsTest {
   }
 
   @Test
+  @DisplayName("powers stop at half the cap by default")
+  void powersStopAtHalf() {
+    assertEquals(50, WeakenedSettings.POWERS_STOP_AT.get(NightbornConfig.DEFAULTS));
+  }
+
+  @Test
   @DisplayName("the constructor clamps values into bounds")
   void clamps() {
-    assertEquals(new WeakenedSettings(0, 0), new WeakenedSettings(-1, -1));
-    assertEquals(new WeakenedSettings(90, 90), new WeakenedSettings(100, 100));
+    assertEquals(new WeakenedSettings(0, 0, 1), new WeakenedSettings(-1, -1, 0));
+    assertEquals(new WeakenedSettings(90, 90, 100), new WeakenedSettings(100, 100, 200));
   }
 }

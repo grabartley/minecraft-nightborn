@@ -10,6 +10,7 @@ import com.grahambartley.nightborn.mob.brain.ActionReadiness;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.Vampires;
+import com.grahambartley.nightborn.ward.CrucifixRaising;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.component.DataComponentTypes;
@@ -24,6 +25,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 
 final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFighting.Moves {
@@ -36,7 +38,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   private final T hunter;
   private final HunterActionTimer timer = new HunterActionTimer();
   private final DrawnWeapon drawn = new DrawnWeapon();
-  private boolean raised;
+  private final CrucifixLowering lowering = new CrucifixLowering();
 
   HunterTactics(final T hunter) {
     this.hunter = hunter;
@@ -92,9 +94,10 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
 
   void sheathe() {
     drawn.sheathe();
-    raised = false;
+    lowering.stop();
     hunter.setArmed(false);
     hunter.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+    hold(ItemStack.EMPTY);
     hunter.show(HunterAction.NONE);
   }
 
@@ -123,6 +126,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     if (kit == null) {
       return;
     }
+    final boolean lowered = CrucifixRaising.tick(hunter, ServerConfigService.current().wards());
     final LivingEntity target = hunter.getTarget();
     final boolean hunting = target != null && target.isAlive();
     ready(kit, hunting);
@@ -134,19 +138,11 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       hunter.show(timer.action());
       return;
     }
-    if (raised
-        && !HunterSupport.holds(
-            hunting,
-            hunting && hunter.foeOf(target),
-            hunting && hunter.getVisibilityCache().canSee(target),
-            hunting ? hunter.distanceTo(target) : Double.MAX_VALUE,
-            ServerConfigService.current().wards().crucifixRange())) {
-      raised = false;
-    }
-    if (!raised) {
+    final HunterAction pose = lowering.tick(CrucifixRaising.raised(hunter), lowered);
+    if (pose == HunterAction.NONE) {
       hold(ItemStack.EMPTY);
     }
-    hunter.show(raised ? HunterAction.RAISE_CRUCIFIX : HunterAction.NONE);
+    hunter.show(pose);
   }
 
   @Override
@@ -164,7 +160,8 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
             hunter.distanceTo(target),
             timer.busy(),
             timer.canThrow(),
-            raised),
+            CrucifixRaising.raised(hunter),
+            CrucifixRaising.resting(hunter)),
         ServerConfigService.current().wards().crucifixRange());
   }
 
@@ -178,15 +175,19 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       if (!timer.begin(HunterAction.THROW_HOLY_WATER)) {
         return false;
       }
-      raised = false;
+      lowering.stop();
       hold(splash());
       hunter.show(timer.action());
       return true;
     }
     if (HunterSupport.CRUCIFIX.equals(action) && kit.crucifix().isPresent()) {
-      raised = true;
-      if (hold(stack(kit.crucifix()))) {
-        hunter.playSound(SoundEvents.ITEM_ARMOR_EQUIP_GOLD.value(), 1.0F, 1.0F);
+      if (CrucifixRaising.raised(hunter)) {
+        return true;
+      }
+      hold(stack(kit.crucifix()));
+      if (!CrucifixRaising.raise(hunter, Hand.OFF_HAND, ServerConfigService.current().wards())) {
+        hold(ItemStack.EMPTY);
+        return false;
       }
       hunter.show(HunterAction.RAISE_CRUCIFIX);
       return true;

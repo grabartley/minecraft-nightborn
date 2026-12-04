@@ -41,7 +41,7 @@ public final class VanishGameTest implements FabricGameTest {
   static final int FULL_BLOOD = 20;
   static final StageCombat ALWAYS_DODGES =
       new StageCombat(
-          0, 20, Sharpness.KEEN, true, 0, 0, 0, 100, 0, StageStuck.PLAIN, Optional.empty(), 80);
+          0, 20, Sharpness.KEEN, true, 0, 0, 0, 100, 0, StageStuck.PLAIN, Optional.empty(), 80, 0);
 
   private static void react(final VampireEntity vampire) {
     new MobFighting(new PowerCasting(), new CombatMoves<>(vampire, () -> ALWAYS_DODGES))

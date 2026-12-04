@@ -6,7 +6,10 @@ public enum HunterAction {
   NONE("", false, 0, 0),
   CROSSBOW_SHOT("crossbow_shot", false, 12, 20),
   THROW_HOLY_WATER("throw_holy_water", false, 8, 16),
-  RAISE_CRUCIFIX("raise_crucifix", true, 0, 0);
+  RAISE_CRUCIFIX("raise_crucifix", true, 0, 0),
+  LOWER_CRUCIFIX("lower_crucifix", false, 0, 0);
+
+  public static final int LOWER_TICKS = 6;
 
   private final String animation;
   private final RawAnimation clip;

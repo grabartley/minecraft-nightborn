@@ -8,6 +8,7 @@ import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.skill.StakedVampires;
 import com.grahambartley.nightborn.sun.ParasolEvents;
 import com.grahambartley.nightborn.sun.ParasolItems;
+import com.grahambartley.nightborn.ward.CrucifixRaising;
 import com.grahambartley.nightborn.ward.WardPoints;
 
 public final class GearFeatures {
@@ -22,6 +23,7 @@ public final class GearFeatures {
     SilverOreGeneration.register();
     GarlicGeneration.register();
     WardPoints.register();
+    CrucifixRaising.register();
     StakedVampires.register();
     StakedFall.register();
     HolyWater.register();

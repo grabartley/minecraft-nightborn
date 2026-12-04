@@ -135,7 +135,7 @@ public final class Wards {
 
   private static double crucifixReach(final LivingEntity holder, final double range) {
     return WornWard.reach(
-        holds(holder, WardTags.CRUCIFIXES),
+        CrucifixRaising.raised(holder),
         Vampires.isVampire(holder),
         GiftAttributes.value(holder, GiftAttributes.WORN_WARD),
         range);

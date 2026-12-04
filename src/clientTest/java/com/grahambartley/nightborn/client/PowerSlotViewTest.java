@@ -52,4 +52,16 @@ class PowerSlotViewTest {
   void unbound() {
     assertEquals("", PowerSlotView.keyLabel("Not bound", true));
   }
+
+  @ParameterizedTest(name = "stopped {0}, thirsty {1} -> {2}")
+  @CsvSource({
+    "false, false, PLAIN",
+    "false, true, THIRSTY",
+    "true, false, STOPPED",
+    "true, true, STOPPED"
+  })
+  @DisplayName("the bar greys only while powers are stopped, which outranks thirst")
+  void tint(final boolean stopped, final boolean thirsty, final PowerSlotView.Tint tint) {
+    assertEquals(tint, PowerSlotView.tint(stopped, thirsty));
+  }
 }

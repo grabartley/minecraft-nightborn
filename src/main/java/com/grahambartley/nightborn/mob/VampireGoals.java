@@ -14,6 +14,7 @@ import com.grahambartley.nightborn.mob.goal.SeekShadeGoal;
 import com.grahambartley.nightborn.mob.goal.SleepInCoffinGoal;
 import com.grahambartley.nightborn.mob.goal.StepBackGoal;
 import com.grahambartley.nightborn.mob.goal.WalkHomeGoal;
+import com.grahambartley.nightborn.mob.goal.WardStandOffGoal;
 import com.grahambartley.nightborn.mob.goal.WatchStrangerGoal;
 import com.grahambartley.nightborn.raid.HouseGuardGoal;
 import com.grahambartley.nightborn.raid.HouseWatch;
@@ -64,6 +65,8 @@ final class VampireGoals {
             () -> vampire.stage().combat().maimedFleeChance(),
             () -> vampire.homeLife().coffin().or(() -> vampire.homeLife().home()));
     goals.add(3, retreat);
+    goals.add(
+        3, new WardStandOffGoal(vampire, 1.15, () -> vampire.stage().combat().wardStandOff()));
     goals.add(4, new MeleeAttackGoal(vampire, 1.15, false));
     final MemberStance memberStance = new MemberStance(vampire);
     goals.add(4, new StancePostGoal(vampire, memberStance));

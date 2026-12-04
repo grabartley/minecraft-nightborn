@@ -21,7 +21,7 @@ import com.grahambartley.nightborn.sun.DirectSun;
 import com.grahambartley.nightborn.trap.Grounding;
 import com.grahambartley.nightborn.trap.MarkedGrounds;
 import com.grahambartley.nightborn.vampire.VampireAttributes;
-import com.grahambartley.nightborn.weakened.Weakened;
+import com.grahambartley.nightborn.weakened.WeakenedPowers;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -157,7 +157,7 @@ public final class Powers {
             power.map(SkillPower::leavesTheGround).orElse(false) && Grounding.on(caster),
             WingedForm.on(caster),
             BatForm.isBat(caster),
-            Weakened.sources(caster).level(Downed.state(caster) != null) > 0,
+            WeakenedPowers.stopped(caster, Downed.state(caster) != null),
             shifts && DirectSun.reaches(caster),
             id == null || FreePowers.free(caster, id)
                 ? 0L
