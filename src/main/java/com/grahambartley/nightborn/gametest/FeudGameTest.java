@@ -31,6 +31,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.AfterBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
@@ -201,6 +202,24 @@ public class FeudGameTest implements FabricGameTest {
           vampire.tryAttack(hunter);
           context.assertTrue(hunter.getHealth() < before, "the blow lands through the crucifix");
           context.assertEquals(BloodAttachment.get(vampire), 10, "but the vampire drinks nothing");
+          TestPlayers.finish(context, hunter);
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 10)
+  public void aVampireMobStrikesTheHolderOfARaisedCrucifix(final TestContext context) {
+    final ServerPlayerEntity hunter = TestPlayers.hunter(context, new BlockPos(3, 2, 3));
+    final VampireEntity vampire = staged(context, new BlockPos(4, 2, 3), "adult");
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          hunter.equipStack(EquipmentSlot.OFFHAND, new ItemStack(GearItems.GOLD_CRUCIFIX));
+          CrucifixRaiseGameTest.raise(context, hunter, Hand.OFF_HAND);
+          hunter.timeUntilRegen = 0;
+          final float before = hunter.getHealth();
+          vampire.tryAttack(hunter);
+          context.assertTrue(
+              hunter.getHealth() < before, "the blow lands past the raised crucifix");
           TestPlayers.finish(context, hunter);
         });
   }

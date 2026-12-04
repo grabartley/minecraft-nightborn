@@ -131,4 +131,26 @@ class CrucifixRaiseTest {
         clips.getAsJsonObject(clip).get("animation_length").getAsDouble(),
         1.0E-9);
   }
+
+  @ParameterizedTest(name = "tick {0}, holding {1}: lowered {2}, rest left {3}, cleared {4}")
+  @CsvSource({
+    "150, true, false, 0, false",
+    "150, false, true, 80, false",
+    "180, true, true, 80, false",
+    "260, true, true, 0, true"
+  })
+  @DisplayName("each tick lowers it when its time ends or the hand lets go, once, then clears it")
+  void step(
+      final long now,
+      final boolean holding,
+      final boolean lowered,
+      final int restLeft,
+      final boolean cleared) {
+    final CrucifixRaise.Step step = RAISED_AT_100.step(now, holding, REST);
+    assertEquals(lowered, step.lowered());
+    assertEquals(restLeft, step.restTicksLeft());
+    assertEquals(cleared, step.cleared());
+    assertEquals(false, step.next().lowering(now));
+    assertEquals(false, step.next().step(now + 1, holding, REST).lowered());
+  }
 }

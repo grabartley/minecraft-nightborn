@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.gametest;
 
+import com.grahambartley.nightborn.config.WardSettings;
 import com.grahambartley.nightborn.feeding.FeedingSessions;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.mob.VampireEntity;
@@ -20,8 +21,10 @@ public class CrucifixRaiseGameTest implements FabricGameTest {
 
   static final String ARENA = WardGameTest.ARENA;
   static final int SCANNED = WardGameTest.SCANNED;
-  static final int LOWERED = 4 * 20 + 3;
-  static final int RESTED = 8 * 20 + 3;
+  static final int REST_LIMIT = 200;
+  static final int STAND_OFF = 2;
+  static final int LOWERED = WardSettings.CRUCIFIX_RAISE_SECONDS.defaultValue() * 20 + 3;
+  static final int RESTED = LOWERED + WardSettings.CRUCIFIX_REST_SECONDS.defaultValue() * 20;
 
   @GameTest(templateName = ARENA, tickLimit = SCANNED + 5)
   public void aCrucifixThatIsOnlyHeldWardsNoOne(final TestContext context) {
@@ -37,7 +40,7 @@ public class CrucifixRaiseGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = RESTED + 5)
+  @GameTest(templateName = ARENA, tickLimit = REST_LIMIT)
   public void aRaisedCrucifixLowersAfterItsTimeAndRestsBeforeItRisesAgain(
       final TestContext context) {
     final VampireEntity vampire = WardGameTest.still(context, new BlockPos(2, 2, 4));
@@ -54,13 +57,16 @@ public class CrucifixRaiseGameTest implements FabricGameTest {
         LOWERED,
         () -> {
           context.assertFalse(CrucifixRaising.raised(hunter), "it lowers after four seconds");
-          context.assertEquals(
-              WardGameTest.strength(vampire, Wards.CRUCIFIX), 0, "and wards no one");
           context.assertTrue(
               hunter.getItemCooldownManager().isCoolingDown(GearItems.SILVER_CRUCIFIX),
               "the item shows its rest");
           context.assertFalse(use(context, hunter, Hand.MAIN_HAND), "it cannot rise while resting");
         });
+    context.runAtTick(
+        LOWERED + SCANNED,
+        () ->
+            context.assertEquals(
+                WardGameTest.strength(vampire, Wards.CRUCIFIX), 0, "once down it wards no one"));
     context.runAtTick(
         RESTED,
         () -> {
@@ -96,8 +102,7 @@ public class CrucifixRaiseGameTest implements FabricGameTest {
     final ServerPlayerEntity hunter = TestPlayers.human(context, new BlockPos(7, 2, 4));
     hunter.setStackInHand(Hand.MAIN_HAND, new ItemStack(GearItems.GOLD_CRUCIFIX));
     vampire.setTarget(hunter);
-    final WardStandOffGoal standOff =
-        new WardStandOffGoal(vampire, 1.0, () -> vampire.stage().combat().wardStandOff());
+    final WardStandOffGoal standOff = new WardStandOffGoal(vampire, 1.0, () -> STAND_OFF);
     context.runAtTick(
         5,
         () -> {

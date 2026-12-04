@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.ammo.BoltEntity;
+import com.grahambartley.nightborn.config.WardSettings;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.gear.GearItems;
@@ -34,7 +35,8 @@ public class HunterTacticsGameTest implements FabricGameTest {
   static final String CROSSBOW_KIT = "nightborn:crossbow";
   static final String SILVER_KIT = "nightborn:silver_stake";
   static final int DRAWN_FOR = 100;
-  static final int LOWERED = 4 * 20 + 1;
+  static final int RAISE_LIMIT = 120;
+  static final int LOWERED = WardSettings.CRUCIFIX_RAISE_SECONDS.defaultValue() * 20 + 1;
 
   private static HunterEntity hunter(final TestContext context, final BlockPos pos) {
     return hunter(context, pos, TestHunters::unskilled);
@@ -148,7 +150,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = START + LOWERED + HunterAction.LOWER_TICKS + 5)
+  @GameTest(templateName = ARENA, tickLimit = RAISE_LIMIT)
   public void aHunterRaisesItsCrucifixAtAVampireInReachAndLowersItAfter(final TestContext context) {
     final HunterEntity hunter = hunter(context, new BlockPos(3, 2, 4));
     final VampireEntity vampire = vampire(context, new BlockPos(5, 2, 4));

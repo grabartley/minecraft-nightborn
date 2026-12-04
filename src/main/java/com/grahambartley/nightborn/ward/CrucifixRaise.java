@@ -76,6 +76,18 @@ public record CrucifixRaise(long raisedUntil, long restUntil, boolean offHand, b
         : this;
   }
 
+  public record Step(CrucifixRaise next, boolean lowered, int restTicksLeft, boolean cleared) {}
+
+  public Step step(final long now, final boolean holding, final int restTicks) {
+    CrucifixRaise next = raised(now) && !holding ? lowered(now, restTicks) : this;
+    final boolean lowering = next.lowering(now);
+    final int restLeft = next.restTicksLeft(now);
+    if (lowering) {
+      next = next.settled();
+    }
+    return new Step(next, lowering, restLeft, next.ready(now));
+  }
+
   public static String clip(final boolean offHand, final boolean leftHanded) {
     return offHand == leftHanded ? RIGHT_CLIP : LEFT_CLIP;
   }

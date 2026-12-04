@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.ward;
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.config.WardSettings;
 import com.grahambartley.nightborn.network.PlayerCues;
+import com.grahambartley.nightborn.network.PowerClipPayload;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.sound.NightbornSounds;
 import com.grahambartley.nightborn.vampire.Vampires;
@@ -10,6 +11,8 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -41,6 +44,13 @@ public final class CrucifixRaising {
             world
                 .getPlayers()
                 .forEach(player -> tick(player, ServerConfigService.current().wards())));
+    EntityTrackingEvents.START_TRACKING.register(
+        (tracked, watcher) -> {
+          if (tracked instanceof ServerPlayerEntity holder && raised(holder)) {
+            ServerPlayNetworking.send(
+                watcher, new PowerClipPayload(holder.getId(), clip(holder, get(holder))));
+          }
+        });
   }
 
   public static CrucifixRaise get(final LivingEntity entity) {
@@ -73,8 +83,7 @@ public final class CrucifixRaising {
                 entity.setAttached(TYPE, raise);
                 sound(entity, NightbornSounds.CRUCIFIX_RAISE);
                 if (entity instanceof ServerPlayerEntity player) {
-                  PlayerCues.power(
-                      player, CrucifixRaise.clip(raise.offHand(), player.getMainArm() == Arm.LEFT));
+                  PlayerCues.power(player, clip(player, raise));
                 }
               }
               return true;
@@ -87,23 +96,20 @@ public final class CrucifixRaising {
     if (raise.equals(CrucifixRaise.NONE)) {
       return false;
     }
-    final long now = entity.getWorld().getTime();
-    final int restTicks = settings.crucifixRestSeconds() * TICKS_PER_SECOND;
-    CrucifixRaise current = raise;
-    if (current.raised(now) && !holds(entity, hand(current))) {
-      current = current.lowered(now, restTicks);
+    final CrucifixRaise.Step step =
+        raise.step(
+            entity.getWorld().getTime(),
+            holds(entity, hand(raise)),
+            settings.crucifixRestSeconds() * TICKS_PER_SECOND);
+    if (step.lowered()) {
+      lower(entity, step.restTicksLeft());
     }
-    final boolean lowered = current.lowering(now);
-    if (lowered) {
-      lower(entity, current.restTicksLeft(now));
-      current = current.settled();
-    }
-    if (current.ready(now)) {
+    if (step.cleared()) {
       entity.removeAttached(TYPE);
-    } else if (!current.equals(raise)) {
-      entity.setAttached(TYPE, current);
+    } else if (!step.next().equals(raise)) {
+      entity.setAttached(TYPE, step.next());
     }
-    return lowered;
+    return step.lowered();
   }
 
   private static void lower(final LivingEntity entity, final int restTicks) {
@@ -130,6 +136,10 @@ public final class CrucifixRaising {
             entity instanceof ServerPlayerEntity ? SoundCategory.PLAYERS : SoundCategory.HOSTILE,
             1.0F,
             NightbornSounds.variedPitch(entity.getRandom()));
+  }
+
+  private static String clip(final ServerPlayerEntity player, final CrucifixRaise raise) {
+    return CrucifixRaise.clip(raise.offHand(), player.getMainArm() == Arm.LEFT);
   }
 
   private static Hand hand(final CrucifixRaise raise) {
