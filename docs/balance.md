@@ -15,7 +15,7 @@ This starts a dedicated server on a fresh flat world in `build/balance`, fights 
 - `-PbalanceSkill=70` sets the player-like fighter's skill, from 0 to 100. The default is 70.
 - `-PbalanceMinutes=90` sets the most minutes a run may take. The default is 90, twice the 45 minutes a run of 300 rounds a matchup takes.
 
-Every 30 seconds the run prints a progress line: the phase, rounds done out of rounds expected, rounds a second, the number of entities in the world, the most common of them, an estimate of the minutes left, and how many shots outlived their rounds, naming up to five.
+Every 30 seconds the run prints a progress line: the phase, rounds done out of rounds expected, rounds a second, the number of entities in the world other than players, the most common of them, an estimate of the minutes left, and how many shots outlived their rounds, naming up to five.
 
 When a round ends, every fighter in it and every projectile its fighters fired is removed, wherever they are. A hunter that walks away from the house, or a bolt that flies out of an arena, does not carry on into later rounds.
 

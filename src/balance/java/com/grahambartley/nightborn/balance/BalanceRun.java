@@ -64,21 +64,6 @@ final class BalanceRun {
     }
     server.getOverworld().setTimeOfDay(phases.isEmpty() ? 0 : phases.get(phase));
     arenas.forEach(Arena::tick);
-    failure =
-        monitor.tick(
-            server.getOverworld(),
-            new Progress.Position(
-                phase + 1,
-                phases.size(),
-                arenas.stream().mapToInt(Arena::roundsDone).sum(),
-                arenas.stream().mapToInt(Arena::roundsWanted).sum()),
-            this::stillFighting,
-            System.currentTimeMillis());
-    if (failure.isPresent()) {
-      finished = true;
-      server.stop(false);
-      return;
-    }
     if (current().stream().allMatch(Arena::done)) {
       current().forEach(Arena::close);
       phase++;
@@ -88,7 +73,22 @@ final class BalanceRun {
         finished = true;
         write();
         server.stop(false);
+        return;
       }
+    }
+    failure =
+        monitor.tick(
+            server.getOverworld(),
+            new Progress.Position(
+                Math.min(phase + 1, phases.size()),
+                phases.size(),
+                arenas.stream().mapToInt(Arena::roundsDone).sum(),
+                arenas.stream().mapToInt(Arena::roundsWanted).sum()),
+            this::stillFighting,
+            System.currentTimeMillis());
+    if (failure.isPresent()) {
+      finished = true;
+      server.stop(false);
     }
   }
 
