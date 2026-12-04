@@ -79,7 +79,8 @@ class StageDataCheckTest {
         Arguments.of(
             "a player stage with no skills",
             Map.of(ELDER, elder(0, Map.of())),
-            List.of("nightborn:elder is a stage players reach but gives its vampire mobs no skills")),
+            List.of(
+                "nightborn:elder is a stage players reach but gives its vampire mobs no skills")),
         Arguments.of(
             "a stage with both a count and points",
             Map.of(
