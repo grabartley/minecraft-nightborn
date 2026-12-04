@@ -184,7 +184,8 @@ public class SunGameTest implements FabricGameTest {
     context.runAtTick(
         TestPlayers.READY + 45,
         () -> {
-          context.assertEquals(human.getHealth(), 20.0F, "the sun does not hurt humans");
+          context.assertEquals(
+              human.getHealth(), human.getMaxHealth(), "the sun does not hurt humans");
           context.assertFalse(human.isOnFire(), "humans do not catch fire in the sun");
           TestPlayers.finish(context, human);
         });

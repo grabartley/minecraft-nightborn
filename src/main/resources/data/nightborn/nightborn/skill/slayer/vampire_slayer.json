@@ -12,7 +12,7 @@
       "attributes": [
         {
           "attribute": "nightborn:vampire_damage",
-          "amount": 1.0,
+          "amount": 0.5,
           "operation": "add_value"
         }
       ]
@@ -22,7 +22,7 @@
       "attributes": [
         {
           "attribute": "nightborn:vampire_damage",
-          "amount": 1.0,
+          "amount": 0.5,
           "operation": "add_value"
         }
       ]
@@ -32,7 +32,7 @@
       "attributes": [
         {
           "attribute": "nightborn:vampire_damage",
-          "amount": 1.0,
+          "amount": 0.5,
           "operation": "add_value"
         }
       ]

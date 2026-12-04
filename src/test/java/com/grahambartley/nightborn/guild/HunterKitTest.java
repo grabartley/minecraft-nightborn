@@ -30,11 +30,11 @@ class HunterKitTest {
   private static HunterKit kit(final boolean bolt, final int weight) {
     return new HunterKit(
         id("weapon"),
+        Optional.empty(),
         bolt ? Optional.of(id("bolt")) : Optional.empty(),
         Optional.empty(),
         false,
-        weight,
-        0.0F);
+        weight);
   }
 
   private static final Map<Identifier, HunterKit> SAMPLE =
@@ -74,19 +74,50 @@ class HunterKitTest {
     assertEquals(Optional.empty(), HunterKit.pick(Map.of(), roll));
   }
 
-  @ParameterizedTest(name = "{0}: damage {1}")
+  @ParameterizedTest(name = "finisher {0}, finishing {1} -> {2}")
+  @CsvSource({"stake, false, sword", "stake, true, stake", "'', true, sword", "'', false, sword"})
+  @DisplayName("a kit fights with its weapon and draws its finisher only to finish")
+  void handsTheFinisherOnlyToFinish(
+      final String finisher, final boolean finishing, final String held) {
+    final HunterKit kit =
+        new HunterKit(
+            id("sword"),
+            finisher.isEmpty() ? Optional.empty() : Optional.of(id(finisher)),
+            Optional.empty(),
+            Optional.empty(),
+            false,
+            1);
+    assertEquals(id(held), kit.hand(finishing));
+  }
+
+  @ParameterizedTest(name = "armed {0}, wields {1}, holding {2}, finishing {3} -> swaps {4}")
   @CsvSource({
-    "'{\"weapon\": \"nightborn:wooden_stake\"}', 0.0",
-    "'{\"weapon\": \"nightborn:wooden_stake\", \"damage\": 6.0}', 6.0"
+    "true, true, sword, false, false",
+    "true, true, sword, true, true",
+    "true, true, stake, true, false",
+    "true, true, stake, false, true",
+    "true, true, '', true, false",
+    "false, true, sword, true, false",
+    "true, false, sword, true, false"
   })
-  @DisplayName("a kit reads its own damage, or none when it names none")
-  void readsItsOwnDamageOrNone(final String json, final float damage) {
+  @DisplayName(
+      "an armed hunter that can wield its kit swaps only when it holds the wrong one of the two")
+  void swapsOnlyWhenHoldingTheWrongOne(
+      final boolean armed,
+      final boolean wields,
+      final String held,
+      final boolean finishing,
+      final boolean swaps) {
+    final HunterKit kit =
+        new HunterKit(
+            id("sword"), Optional.of(id("stake")), Optional.empty(), Optional.empty(), false, 1);
     assertEquals(
-        damage,
-        HunterKit.CODEC
-            .parse(JsonOps.INSTANCE, JsonParser.parseString(json))
-            .getOrThrow()
-            .damage());
+        swaps,
+        kit.swaps(
+            armed,
+            wields,
+            held == null || held.isEmpty() ? Optional.empty() : Optional.of(id(held)),
+            finishing));
   }
 
   @ParameterizedTest(name = "bolt {0}: ranged {0}")
@@ -99,7 +130,19 @@ class HunterKitTest {
   @MethodSource("shippedKits")
   void everyShippedKitFinishesAVampireWithAStake(final Map.Entry<Identifier, HunterKit> kit) {
     final HunterKit shipped = kit.getValue();
-    final Identifier finisher = shipped.bolt().orElse(shipped.weapon());
+    final Identifier finisher = shipped.bolt().orElse(shipped.hand(true));
     assertTrue(finisher.getPath().contains("stake"), kit.getKey() + " ends with " + finisher);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("shippedKits")
+  @DisplayName("every melee kit fights with a sword and keeps its stake to finish")
+  void everyMeleeKitFightsWithASword(final Map.Entry<Identifier, HunterKit> kit) {
+    final HunterKit shipped = kit.getValue();
+    if (!shipped.ranged()) {
+      assertEquals(
+          Identifier.of("minecraft", "iron_sword"), shipped.hand(false), kit.getKey().toString());
+      assertTrue(shipped.finisher().isPresent(), kit.getKey() + " keeps a finisher");
+    }
   }
 }

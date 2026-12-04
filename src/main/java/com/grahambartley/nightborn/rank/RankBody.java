@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.rank;
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.config.SkillSettings;
 import com.grahambartley.nightborn.server.ServerConfigService;
+import com.grahambartley.nightborn.vampire.HealthShare;
 import com.grahambartley.nightborn.vampire.Modifiers;
 import com.grahambartley.nightborn.vampire.Vampires;
 import net.minecraft.entity.Entity;
@@ -19,13 +20,18 @@ public final class RankBody {
   private RankBody() {}
 
   public static void apply(final LivingEntity hunter, final SkillSettings settings) {
-    Modifiers.set(
+    HealthShare.across(
         hunter,
-        EntityAttributes.GENERIC_MAX_HEALTH,
-        HEALTH,
-        RankGifts.of(GuildRanks.of(hunter), settings).health(),
-        Operation.ADD_VALUE);
-    Modifiers.clampHealth(hunter);
+        () ->
+            Modifiers.set(
+                hunter,
+                EntityAttributes.GENERIC_MAX_HEALTH,
+                HEALTH,
+                RankGifts.of(GuildRanks.of(hunter), settings)
+                    .healthModifier(
+                        Modifiers.defaultBase(hunter, EntityAttributes.GENERIC_MAX_HEALTH),
+                        Vampires.isVampire(hunter)),
+                Operation.ADD_VALUE));
   }
 
   public static float strike(

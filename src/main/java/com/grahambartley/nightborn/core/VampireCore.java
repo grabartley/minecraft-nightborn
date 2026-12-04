@@ -18,6 +18,7 @@ public final class VampireCore {
 
   static final Identifier MAX_HEALTH = Identifier.of(Nightborn.MOD_ID, "vampire_health");
   static final Identifier BARE_HANDS = Identifier.of(Nightborn.MOD_ID, "vampire_bare_hands");
+  static final Identifier STRIKE_PACE = Identifier.of(Nightborn.MOD_ID, "vampire_strike_pace");
   static final Identifier NIGHT_SPEED = Identifier.of(Nightborn.MOD_ID, "vampire_night_speed");
   static final Identifier NIGHT_JUMP = Identifier.of(Nightborn.MOD_ID, "vampire_night_jump");
 
@@ -43,24 +44,36 @@ public final class VampireCore {
 
   public static void refreshBareHands(
       final LivingEntity vampire, final CoreSettings settings, final BloodSettings blood) {
+    hands(
+        vampire,
+        CoreBoosts.of(
+            settings,
+            blood,
+            vampire.getMainHandStack().isEmpty(),
+            false,
+            starving(vampire),
+            SkillBareHands.damage(vampire)));
+  }
+
+  private static void hands(final LivingEntity vampire, final CoreBoosts boosts) {
     Modifiers.set(
         vampire,
         EntityAttributes.GENERIC_ATTACK_DAMAGE,
         BARE_HANDS,
-        CoreBoosts.of(
-                settings,
-                blood,
-                vampire.getMainHandStack().isEmpty(),
-                false,
-                starving(vampire),
-                SkillBareHands.damage(vampire))
-            .bareHandDamage(),
+        boosts.bareHandDamage(),
+        Operation.ADD_VALUE);
+    Modifiers.set(
+        vampire,
+        EntityAttributes.GENERIC_ATTACK_SPEED,
+        STRIKE_PACE,
+        boosts.bareHandSpeed(),
         Operation.ADD_VALUE);
   }
 
   public static void remove(final LivingEntity entity) {
     Modifiers.remove(entity, EntityAttributes.GENERIC_MAX_HEALTH, MAX_HEALTH);
     Modifiers.remove(entity, EntityAttributes.GENERIC_ATTACK_DAMAGE, BARE_HANDS);
+    Modifiers.remove(entity, EntityAttributes.GENERIC_ATTACK_SPEED, STRIKE_PACE);
     Modifiers.remove(entity, EntityAttributes.GENERIC_MOVEMENT_SPEED, NIGHT_SPEED);
     Modifiers.remove(entity, EntityAttributes.GENERIC_JUMP_STRENGTH, NIGHT_JUMP);
     Modifiers.clampHealth(entity);
@@ -73,12 +86,7 @@ public final class VampireCore {
         MAX_HEALTH,
         boosts.maxHealthMultiplier(),
         Operation.ADD_MULTIPLIED_BASE);
-    Modifiers.set(
-        vampire,
-        EntityAttributes.GENERIC_ATTACK_DAMAGE,
-        BARE_HANDS,
-        boosts.bareHandDamage(),
-        Operation.ADD_VALUE);
+    hands(vampire, boosts);
     Modifiers.set(
         vampire,
         EntityAttributes.GENERIC_MOVEMENT_SPEED,

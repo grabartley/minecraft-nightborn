@@ -28,13 +28,13 @@ public class VampireCoreGameTest implements FabricGameTest {
   static final String HEALING_NIGHT = "vampire-core-healing-night";
 
   @GameTest(templateName = ARENA, tickLimit = 20)
-  public void aVampireHasDoubleAHumansHealthUntilMadeHuman(final TestContext context) {
+  public void aVampireHasItsOwnHealthUntilMadeHuman(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(5, 2, 4));
     context.runAtTick(
         3,
         () -> {
-          context.assertEquals(vampire.getMaxHealth(), 2 * human.getMaxHealth(), "double health");
+          context.assertEquals(vampire.getMaxHealth(), 40.0F, "a fledgling has 40 health");
           VampireTransitions.makeHuman(vampire);
           context.assertEquals(vampire.getMaxHealth(), human.getMaxHealth(), "human again");
           TestPlayers.finish(context, vampire, human);

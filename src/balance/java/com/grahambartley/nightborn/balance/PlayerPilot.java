@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.balance;
 
+import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.skill.PowerBar;
 import com.grahambartley.nightborn.skill.PowerLayout;
 import com.grahambartley.nightborn.skill.PowerUse;
@@ -7,6 +8,7 @@ import com.grahambartley.nightborn.skill.Powers;
 import com.grahambartley.nightborn.skill.Skill;
 import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.Skills;
+import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -58,6 +60,7 @@ final class PlayerPilot {
       return;
     }
     PlayerFighters.rearm(player);
+    PlayerFighters.grip(player, Vampires.isVampire(target) && Downed.helpless(target));
     player.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, target.getEyePos());
     player.setHeadYaw(player.getYaw());
     player.setBodyYaw(player.getYaw());

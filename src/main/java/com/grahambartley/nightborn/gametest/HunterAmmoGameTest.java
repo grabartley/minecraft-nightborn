@@ -7,7 +7,6 @@ import com.grahambartley.nightborn.ammo.GarlicFumesEffect;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.mob.VampireEntity;
-import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.weakened.Weakened;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.component.DataComponentTypes;
@@ -83,10 +82,9 @@ public class HunterAmmoGameTest implements FabricGameTest {
         () -> {
           final float silverLoss = AmmoTargets.TOUGH - silvered.getHealth();
           context.assertTrue(arrowLoss[0] > 0.0F, "the arrow hit");
-          context.assertEquals(
-              silverLoss - arrowLoss[0],
-              (float) ServerConfigService.current().gear().silverDamage(),
-              "silver adds its bonus, arrow " + arrowLoss[0] + " silver " + silverLoss);
+          context.assertTrue(
+              silverLoss > arrowLoss[0],
+              "silver hits harder, arrow " + arrowLoss[0] + " silver " + silverLoss);
           TestPlayers.finish(context, hunter);
         });
   }

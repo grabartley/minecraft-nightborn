@@ -16,6 +16,7 @@ import com.grahambartley.nightborn.faction.FactionAttachment;
 import com.grahambartley.nightborn.faction.OathAttachment;
 import com.grahambartley.nightborn.faith.FaithFeatures;
 import com.grahambartley.nightborn.familiar.Familiars;
+import com.grahambartley.nightborn.fight.BodyRefits;
 import com.grahambartley.nightborn.gear.GearFeatures;
 import com.grahambartley.nightborn.gramophone.MusicDiscs;
 import com.grahambartley.nightborn.guild.GuildFeatures;
@@ -85,6 +86,7 @@ public class Nightborn implements ModInitializer {
     GuildFeatures.register();
     Journals.register();
     RankFeatures.register();
+    BodyRefits.register();
     HuntFeatures.register();
     RaidFeatures.register();
     InquisitorFeatures.register();

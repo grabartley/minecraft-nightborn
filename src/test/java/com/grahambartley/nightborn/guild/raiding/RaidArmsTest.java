@@ -113,7 +113,7 @@ class RaidArmsTest {
     int holy = 0;
     for (final Identifier kitId : arms.hunterKits(100)) {
       final HunterKit kit = kit(kitId);
-      silvered += kit.weapon().getPath().startsWith("silver") ? 1 : 0;
+      silvered += kit.hand(true).getPath().startsWith("silver") ? 1 : 0;
       holy += kit.holyWater() ? 1 : 0;
       assertEquals(0, kit.weight(), kitId + " must never be picked for an ordinary hunter");
     }
@@ -136,7 +136,7 @@ class RaidArmsTest {
     int holy = 0;
     for (final Identifier kitId : arms.hunterKits(percent)) {
       final HunterKit kit = kit(kitId);
-      silvered += kit.weapon().getPath().startsWith("silver") ? 1 : 0;
+      silvered += kit.hand(true).getPath().startsWith("silver") ? 1 : 0;
       holy += kit.holyWater() ? 1 : 0;
     }
     assertEquals(size, arms.size(percent));

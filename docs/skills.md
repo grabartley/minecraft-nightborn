@@ -42,8 +42,8 @@ A vampire has the core and picks two of the three bloodlines. Each bloodline end
 
 | Skill | Kind | Ranks and cost | Needs | Gate | Blood | Cooldown | What it does |
 |---|---|---|---|---|---|---|---|
-| Thick Blood | Passive | 3 ranks: 1, 2, 3 | None | None | | | 10% more health each rank |
-| Grave Strength | Passive | 3 ranks: 2, 2, 3 | Thick Blood | None | | | 1 more attack damage each rank |
+| Thick Blood | Passive | 3 ranks: 1, 2, 3 | None | None | | | 5% more health each rank |
+| Grave Strength | Passive | 3 ranks: 2, 2, 3 | Thick Blood | None | | | 0.5 more attack damage each rank |
 | Vanish | Power | 2 | Thick Blood | None | 1 | 5 | Gone in a puff of smoke, back a moment later 4 blocks away the way the player is moving |
 | Blood Rush | Power | 2 | Thick Blood | None | 3 | 30 | Speed II and Strength I for 8 seconds |
 | Night Eyes | Passive | 3 ranks: 1, 1, 2 | Thick Blood | None | | | Rank 1 sees in the dark at any hour and in any place, not only at night. Rank 2 halves the time blindness and darkness last on the vampire. Rank 3 sees through Grave Fog |
@@ -60,7 +60,7 @@ The predator. Fast, hard-hitting and always on the move.
 | Skill | Kind | Ranks and cost | Needs | Gate | Blood | Cooldown | What it does |
 |---|---|---|---|---|---|---|---|
 | Beast Blood | Passive | 1 | None | None | | | Falls 3 blocks further before taking damage |
-| Beast Claws | Passive | 3 ranks: 1, 2, 2 | Beast Blood | None | | | Bare hands deal 2 more damage at rank 1, and 1 more with each rank after, so 4 more at rank 3 |
+| Beast Claws | Passive | 3 ranks: 1, 2, 2 | Beast Blood | None | | | Bare hands deal 1 more damage at rank 1, and 0.5 more with each rank after, so 2 more at rank 3 |
 | Swift Prowl | Passive | 3 ranks: 1, 2, 2 | Beast Blood | None | | | 10% more speed each rank |
 | Long Leap | Power | 2 | Swift Prowl | None | 1 | 5 | A long leap forward and up |
 | Bat Form | Power | 2 | Beast Blood | None | 2 | 5 | Turns into a bat and back (BAT-1 to BAT-8) |
@@ -122,7 +122,7 @@ What any hunter learns on the road, whichever paths they walk.
 | Second Wind | Power | 2 | Tracking | None | 45 | Speed I and Resistance I for 8 seconds |
 | Clear Eyes | Passive | 2 ranks: 1, 2 | Tracking | None | | Blindness and Darkness on the hunter last 25% less each rank |
 | Stakewright | Passive | 3 ranks: 1, 2, 2 | Weathered | None | | A stake's blow deals 10% more damage each rank |
-| Bind Wounds | Power | 2 | Second Wind | None | 30 | Heals 6 health over 4 seconds and closes every open wound at once, so a lost limb stops bleeding. Any power whose `heal` is marked `closes_wounds` in its data does the same. A hunter mob may bind the wounds of a badly hurt ally within 6 blocks instead, unless a heal is already working on that ally |
+| Bind Wounds | Power | 2 | Second Wind | None | 30 | Heals 2.5 health over 4 seconds and closes every open wound at once, so a lost limb stops bleeding. Any power whose `heal` is marked `closes_wounds` in its data does the same. A hunter mob may bind the wounds of a badly hurt ally within 6 blocks instead, unless a heal is already working on that ally |
 | Sure Footing | Passive | 2 ranks: 1, 1 | Clear Eyes | None | | Falls 2 blocks further before taking damage each rank |
 | Unyielding | Passive | 2 ranks: 2, 2 | Stakewright | Hunter | | 20% knockback resistance each rank |
 | Old Hand | Passive | 3 | Bind Wounds | Master | | Every hunter power's cooldown is 10% shorter |
@@ -151,14 +151,14 @@ Faith as a weapon, and the one who keeps the others alive.
 | Skill | Kind | Ranks and cost | Needs | Gate | Cooldown | What it does |
 |---|---|---|---|---|---|---|
 | Faith | Passive | 3 ranks: 2, 2, 3 | Tracking | None | | 1 more faith each rank, which makes crucifixes and holy water stronger |
-| Mend | Power | 2 | Faith | None | 45 | Heals the hunter and every human within a radius of 6 blocks for 6 health, and closes their open wounds. A hunter mob prays it over hurt allies as well as for itself |
+| Mend | Power | 2 | Faith | None | 45 | Heals the hunter and every human within a radius of 6 blocks for 2.5 health, and closes their open wounds. A hunter mob prays it over hurt allies as well as for itself |
 | Rebuke | Power | 2 | Faith | None | 30 | With a crucifix in hand, or a Crucifix On A Chain worn, throws back every vampire within 8 blocks in a quarter circle in front of the hunter, and stops their powers for 2 seconds |
 | Blessing | Power | 2 | Faith | None | 90 | Blesses the hunter's weapon, or the weapon of an ally they look at, for 60 seconds. A blessed weapon works as one coated with holy water (GEAR-9), with no limit on its hits until the time ends. The ally must be in sight within 8 blocks, and with no armed ally in sight the hunter's own weapon is blessed. A hunter mob blesses the weapon of an ally under attack. A blessing replaces any coating already on the weapon. It is refused when the hunter, or the one holding the weapon, stands inside a Blood Ward |
 | Grace | Passive | 3 ranks: 1, 2, 2 | Mend | None | | The hunter's healing prayers heal 25% more each rank |
 | Blood Fire | Power | 3 | Blessing | Hunter | 120 | The hunter cuts themself for 4 health and lights their weapon. For 90 seconds crimson flames lick along the blade and rise off it, it burns bright and glows in the dark, deals 3 more damage as fire and sets alight whatever it strikes. A vampire does not heal while it burns, and anything else heals as normal. A weapon can be blessed and alight at once. Each weapon blow sets its target alight for 5 seconds, and a target that cannot burn neither catches nor takes the extra damage. A hunter with 4 health or less cannot use it |
-| Sanctuary | Power | 3 | Mend | Hunter | 120 | A prayer of 10 seconds. Humans within a radius of 8 blocks heal 1 health each second, have their open wounds closed, are freed from mesmerise and cannot be mesmerised or cowed by Dread Presence. The prayer follows the hunter and ends if they die. A hunter mob prays it when an ally near it is under attack |
+| Sanctuary | Power | 3 | Mend | Hunter | 120 | A prayer of 10 seconds. Humans within a radius of 8 blocks heal 0.4 health each second, have their open wounds closed, are freed from mesmerise and cannot be mesmerised or cowed by Dread Presence. The prayer follows the hunter and ends if they die. A hunter mob prays it when an ally near it is under attack |
 | Consecrate | Power | 3 | Rebuke | Veteran | 120 | Blesses the ground in a circle with a radius of 5 blocks for 30 seconds. A vampire inside is weakened as by a crucifix, is forced out of Bat Form and Night Terror, and cannot levitate or use Vanish or Bat Form. The weakening is a crucifix's, raised by the hunter's faith. Night Terror is not barred, but a vampire in it over the ground is cast out within half a second. The ground reaches 8 blocks up. A boss on it is weakened but never cast out of the air or barred from a power |
-| Judgement | Power | 4 | Consecrate and Sanctuary | Master | 300 | Capstone. Calls a pillar of holy light with a radius of 2 blocks on a spot within 16 blocks for 5 seconds. It deals 3 damage each second to a vampire inside, burning as the sun does, and heals a human inside 2 health each second and closes their open wounds, from the moment it lands. The pillar reaches 8 blocks up as a slowly turning shaft of pale gold light over a bright disc, and ends if the hunter dies |
+| Judgement | Power | 4 | Consecrate and Sanctuary | Master | 300 | Capstone. Calls a pillar of holy light with a radius of 2 blocks on a spot within 16 blocks for 5 seconds. It deals 3 damage each second to a vampire inside, burning as the sun does, and heals a human inside 1 health each second and closes their open wounds, from the moment it lands. The pillar reaches 8 blocks up as a slowly turning shaft of pale gold light over a bright disc, and ends if the hunter dies |
 | Unshaken Faith | Passive | 3 | Judgement | Master | | Faithful cooldowns are 20% shorter, and the hunter's healing also clears Weakness |
 
 ### Slayer
@@ -170,10 +170,10 @@ The duellist. Reads a vampire's move and punishes it.
 | Bite Ward | Passive | 3 ranks: 2, 2, 3 | Tracking | None |  | 0.35 more bite resistance at ranks 1 and 2, and 0.1 more at rank 3, 0.8 in all (HUNT-4) |
 | Sidestep | Power | 2 | Tracking | None | 6 | A quick dash of 4 blocks the way the hunter is moving, or back when they stand still. Nothing can touch them for 0.3 seconds. If a vampire's attack would have landed within 0.25 seconds of the dash starting, the vampire is staggered for 1.5 seconds. That is a vampire mid swing at the hunter and in reach, or leaping or dashing at them, as the dash starts, or one whose blow reaches them in those 0.25 seconds |
 | Stake Throw | Power | 2 | Tracking | None | 10 | Throws a stake from the inventory up to 20 blocks for 4 damage. It staggers a vampire for 1 second, knocks it out of the air, and can be picked up again. A thrown stake never stakes: it deals damage only. The stake in hand is thrown first, then one from the pack, and it drops where it lands. It is refused with no stake to throw |
-| Vampire Slayer | Passive | 3 ranks: 1, 2, 2 | Bite Ward | None | | 1 more damage against vampires each rank, on every blow the hunter strikes and every shot they land |
+| Vampire Slayer | Passive | 3 ranks: 1, 2, 2 | Bite Ward | None | | 0.5 more damage against vampires each rank, on every blow the hunter strikes and every shot they land |
 | Riposte | Power | 2 | Sidestep | None | 12 | A guard held for half a second. A Long Leap, a Pounce, a Shadow Step or a vampire mob's leap, dash or lunge that meets it is turned back, and the vampire is staggered for 2 seconds. A charge meets the guard when the vampire comes within 2.5 blocks of the hunter within half a second of starting it, and it is thrown 3 blocks back |
 | Quick Shot | Power | 2 | Stake Throw | None | 15 | Fires a loaded crossbow at once, with no time to raise it. The crossbow can be in either hand, and the power is refused with none loaded |
-| Tough As Oak | Passive | 3 ranks: 1, 2, 2 | Bite Ward | None | | 2 more health each rank |
+| Tough As Oak | Passive | 3 ranks: 1, 2, 2 | Bite Ward | None | | 1 more health each rank |
 | Heartstrike | Power | 3 | Riposte | Hunter | 30 | A lunge of 5 blocks with a stake in hand. A vampire up to an elder that is snared, netted, pinned or staggered by a Riposte or a dodge, and below 40% health, is downed at once, not staked. Any other vampire takes a stake's blow with half as much damage again. The lunge needs a creature in sight within 5 blocks and room to stand beside it, and a downed vampire it strikes is staked as by any stake |
 | Last Stand | Passive | 3 | Tough As Oak | Veteran | 180 | When health falls below 25%, for 8 seconds the hunter cannot be bitten or mesmerised and deals 3 more damage. The 3 is added to the hunter's blows. A bite already under way breaks off, a vampire mob's bite is refused, and a vampire player that tries to bite is told the hunter stands fast |
 | Onslaught | Power | 4 | Heartstrike and Last Stand | Master | 300 | Capstone. For 6 seconds the hunter strikes twice as fast and deals half as much damage again to vampires. A blow on a vampire below 30% health downs it, up to an elder, and it must still be staked. An ancient is never downed by it. |

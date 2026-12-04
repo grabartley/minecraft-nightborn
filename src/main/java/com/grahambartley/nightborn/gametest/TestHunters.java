@@ -19,6 +19,10 @@ final class TestHunters {
     swear(hunter, ladder, ladder.size() - 1);
   }
 
+  static void ranked(final TestContext context, final LivingEntity hunter, final int rank) {
+    swear(hunter, ladder(context), rank);
+  }
+
   private static void swear(final LivingEntity hunter, final RankLadder ladder, final int rank) {
     OathAttachment.set(hunter, HunterGrowth.sworn(ladder, rank));
   }

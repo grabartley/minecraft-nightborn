@@ -19,7 +19,7 @@
     "prayer": {
       "radius": 8.0,
       "duration_ticks": 200,
-      "health_per_second": 1.0,
+      "health_per_second": 0.4,
       "shelters": true
     },
     "sound": {

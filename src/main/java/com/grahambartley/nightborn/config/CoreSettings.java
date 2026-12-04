@@ -4,6 +4,8 @@ import java.util.List;
 
 public record CoreSettings(
     int bareHandDamage,
+    int strikeTicks,
+    int strikeHealPercent,
     int nightSpeed,
     int nightJump,
     int levitationDrainSeconds,
@@ -15,6 +17,10 @@ public record CoreSettings(
 
   public static final IntSetting BARE_HAND_DAMAGE =
       new IntSetting(SECTION, "bareHandDamage", 3, 0, 20, c -> c.core().bareHandDamage());
+  public static final IntSetting STRIKE_TICKS =
+      new IntSetting(SECTION, "strikeTicks", 16, 4, 40, c -> c.core().strikeTicks());
+  public static final IntSetting STRIKE_HEAL_PERCENT =
+      new IntSetting(SECTION, "strikeHealPercent", 30, 0, 100, c -> c.core().strikeHealPercent());
   public static final IntSetting NIGHT_SPEED =
       new IntSetting(SECTION, "nightSpeed", 20, 0, 100, c -> c.core().nightSpeed());
   public static final IntSetting NIGHT_JUMP =
@@ -33,6 +39,8 @@ public record CoreSettings(
   public static final List<Setting<?>> SETTINGS =
       List.of(
           BARE_HAND_DAMAGE,
+          STRIKE_TICKS,
+          STRIKE_HEAL_PERCENT,
           NIGHT_SPEED,
           NIGHT_JUMP,
           LEVITATION_DRAIN_SECONDS,
@@ -42,6 +50,8 @@ public record CoreSettings(
 
   public CoreSettings {
     bareHandDamage = BARE_HAND_DAMAGE.clamp(bareHandDamage);
+    strikeTicks = STRIKE_TICKS.clamp(strikeTicks);
+    strikeHealPercent = STRIKE_HEAL_PERCENT.clamp(strikeHealPercent);
     nightSpeed = NIGHT_SPEED.clamp(nightSpeed);
     nightJump = NIGHT_JUMP.clamp(nightJump);
     levitationDrainSeconds = LEVITATION_DRAIN_SECONDS.clamp(levitationDrainSeconds);
@@ -53,6 +63,8 @@ public record CoreSettings(
   static CoreSettings from(final SettingValues values) {
     return new CoreSettings(
         values.get(BARE_HAND_DAMAGE),
+        values.get(STRIKE_TICKS),
+        values.get(STRIKE_HEAL_PERCENT),
         values.get(NIGHT_SPEED),
         values.get(NIGHT_JUMP),
         values.get(LEVITATION_DRAIN_SECONDS),

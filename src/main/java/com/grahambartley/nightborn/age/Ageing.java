@@ -35,7 +35,7 @@ public final class Ageing {
         NightDeeds.lived(vampire, step.nightsLived());
       }
     }
-    AgeBody.apply(vampire, settings);
+    AgeBody.apply(vampire, ServerConfigService.current());
   }
 
   public static void drank(final ServerPlayerEntity vampire, final int points) {
@@ -110,7 +110,7 @@ public final class Ageing {
   }
 
   private static void changed(final ServerPlayerEntity vampire) {
-    AgeBody.apply(vampire, ServerConfigService.current().age());
+    AgeBody.apply(vampire, ServerConfigService.current());
     StageNames.announce(vampire);
   }
 
