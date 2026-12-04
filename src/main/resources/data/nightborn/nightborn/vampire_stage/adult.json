@@ -1,7 +1,7 @@
 {
   "rank": 1,
   "weight": 35,
-  "skills": { "points": 14, "opening": ["nightborn:core/thick_blood"], "power_weight": 3 },
+  "skills": { "points": 16, "opening": ["nightborn:core/thick_blood"], "power_weight": 3 },
   "combat": {
     "blood_floor": 4,
     "think_ticks": 30,

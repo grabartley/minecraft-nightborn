@@ -3,7 +3,7 @@
   "weight": 18,
   "body": { "speed": 0.1 },
   "skills": {
-    "points": 24,
+    "points": 30,
     "opening": ["nightborn:core/thick_blood"],
     "power_weight": 3,
     "weights": { "nightborn:core/blood_rush": 4 }
