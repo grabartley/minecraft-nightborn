@@ -51,11 +51,11 @@ public final class HouseInvites {
   public static void invite(final ServerPlayerEntity lord, final ServerPlayerEntity guest) {
     final HouseRules.Invite verdict = Lordship.judge(lord, guest);
     if (verdict != HouseRules.Invite.WELCOME) {
-      lord.sendMessage(Text.translatable(verdict.key(), guest.getDisplayName()), true);
+      lord.sendMessage(Text.translatable(verdict.key(), guest.getDisplayName()), false);
       return;
     }
     PENDING.put(guest.getUuid(), lord.getUuid());
-    lord.sendMessage(Text.translatable(SENT, guest.getDisplayName()), true);
+    lord.sendMessage(Text.translatable(SENT, guest.getDisplayName()), false);
     guest.sendMessage(
         Text.translatable(
             RECEIVED,
@@ -69,24 +69,24 @@ public final class HouseInvites {
   public static boolean answer(final ServerPlayerEntity guest, final boolean accepts) {
     final UUID lordId = PENDING.remove(guest.getUuid());
     if (lordId == null) {
-      guest.sendMessage(Text.translatable(NONE), true);
+      guest.sendMessage(Text.translatable(NONE), false);
       return false;
     }
     final MinecraftServer server = guest.getServer();
     final ServerPlayerEntity lord = server.getPlayerManager().getPlayer(lordId);
     if (lord == null) {
-      guest.sendMessage(Text.translatable(GONE), true);
+      guest.sendMessage(Text.translatable(GONE), false);
       return false;
     }
     if (!accepts) {
-      lord.sendMessage(Text.translatable(DECLINED, guest.getDisplayName()), true);
-      guest.sendMessage(Text.translatable(REFUSED, lord.getDisplayName()), true);
+      lord.sendMessage(Text.translatable(DECLINED, guest.getDisplayName()), false);
+      guest.sendMessage(Text.translatable(REFUSED, lord.getDisplayName()), false);
       return true;
     }
     final HouseRules.Invite verdict = Lordship.judge(lord, guest);
     if (verdict != HouseRules.Invite.WELCOME) {
-      guest.sendMessage(Text.translatable(GONE), true);
-      lord.sendMessage(Text.translatable(verdict.key(), guest.getDisplayName()), true);
+      guest.sendMessage(Text.translatable(GONE), false);
+      lord.sendMessage(Text.translatable(verdict.key(), guest.getDisplayName()), false);
       return false;
     }
     final Houses houses = Houses.get(server);
@@ -111,15 +111,15 @@ public final class HouseInvites {
     final Houses houses = Houses.get(member.getServer());
     final Optional<House> house = houses.of(member.getUuid());
     if (house.isEmpty()) {
-      member.sendMessage(Text.translatable(NOT_MEMBER), true);
+      member.sendMessage(Text.translatable(NOT_MEMBER), false);
       return false;
     }
     if (house.get().lord().equals(member.getUuid())) {
-      member.sendMessage(Text.translatable(LORD_STAYS), true);
+      member.sendMessage(Text.translatable(LORD_STAYS), false);
       return false;
     }
     if (Duels.of(member.getUuid()).isPresent()) {
-      member.sendMessage(Text.translatable(DUELLING), true);
+      member.sendMessage(Text.translatable(DUELLING), false);
       return false;
     }
     houses.put(house.get().without(member.getUuid()));

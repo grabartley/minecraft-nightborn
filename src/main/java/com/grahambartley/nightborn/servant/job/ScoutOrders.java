@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.network.OpenWheelPayload;
 import com.grahambartley.nightborn.servant.OrderCue;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.SkillTree;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.structure.NearestStructures;
 import com.grahambartley.nightborn.structure.NearestStructures.Found;
 import com.grahambartley.nightborn.wheel.CommandWheel;
@@ -33,6 +34,7 @@ public final class ScoutOrders<T extends PathAwareEntity & DayWorker> implements
       TagKey.of(RegistryKeys.STRUCTURE, Identifier.of(Nightborn.MOD_ID, "scout_targets"));
   public static final Identifier ICON = DayJob.SCOUT.icon();
   public static final Identifier PLACE_ICON = WheelEntry.icon("place");
+  static final Identifier NOWHERE = Speech.lines("servant/nowhere");
 
   private static final Map<UUID, Offer> OFFERED = new ConcurrentHashMap<>();
 
@@ -87,13 +89,7 @@ public final class ScoutOrders<T extends PathAwareEntity & DayWorker> implements
     final Found place = offer.places().get(chosen.argument());
     worker.assign(
         JobOrder.scout(worker.getBlockPos(), ScoutTrip.to(place.pos(), place.structure())));
-    OrderCue.obey(
-        worker,
-        player,
-        Text.translatable(
-            DayJob.SCOUT.orderedKey(),
-            worker.getDisplayName(),
-            ScoutTrip.placeName(place.structure())));
+    OrderCue.obey(worker, player, DayJob.SCOUT.speech(), ScoutTrip.placeName(place.structure()));
   }
 
   private void offer(final ServerPlayerEntity player, final T worker, final ServerWorld world) {
@@ -123,8 +119,7 @@ public final class ScoutOrders<T extends PathAwareEntity & DayWorker> implements
       final BlockPos from,
       final List<Found> places) {
     if (places.isEmpty()) {
-      player.sendMessage(
-          Text.translatable("nightborn.scout.nowhere", worker.getDisplayName()), true);
+      Speech.sayOneOf(player, worker, NOWHERE);
       return;
     }
     OFFERED.put(player.getUuid(), new Offer(worker.getUuid(), places));

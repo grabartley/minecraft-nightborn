@@ -7,6 +7,7 @@ import com.grahambartley.nightborn.dismember.SilverLimbData;
 import com.grahambartley.nightborn.dismember.SilverLimbs;
 import com.grahambartley.nightborn.faction.GuildMembership;
 import com.grahambartley.nightborn.guild.rite.RiteTithe;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.wheel.WheelAction;
 import com.grahambartley.nightborn.wheel.WheelEntry;
 import java.util.Arrays;
@@ -21,8 +22,8 @@ public final class GuildLimbOrder implements WheelAction<GuildMasterEntity> {
   public static final Identifier ID = Identifier.of(Nightborn.MOD_ID, "guild_silver_limb");
   public static final Identifier ICON = WheelEntry.icon("silver_limb");
   static final String FIT = "nightborn.guild.silver_limb.";
-  static final String TOO_POOR = "nightborn.guild.silver_limb.too_poor";
-  static final String FITTED = "nightborn.guild.silver_limb.fitted";
+  static final Identifier TOO_POOR = Speech.lines("guild_master/too_poor");
+  static final Identifier FITTED = Speech.lines("guild_master/fitted");
 
   @Override
   public Identifier id() {
@@ -66,19 +67,24 @@ public final class GuildLimbOrder implements WheelAction<GuildMasterEntity> {
     final int price = price(player);
     switch (outcome(fittable(player).contains(kind), RiteTithe.held(player), price)) {
       case NONE -> {}
-      case TOO_POOR -> player.sendMessage(Text.translatable(TOO_POOR, price), true);
+      case TOO_POOR -> Speech.sayOneOf(player, master, TOO_POOR, price);
       case FIT ->
           SilverLimbs.fits(player, kind)
               .filter(part -> !LimbMoments.busy(player))
               .ifPresent(
                   part -> {
                     master.getLookControl().lookAt(player);
-                    LimbMoments.beginFitted(player, master, part, () -> seat(player, kind, price));
+                    LimbMoments.beginFitted(
+                        player, master, part, () -> seat(player, master, kind, price));
                   });
     }
   }
 
-  private static void seat(final ServerPlayerEntity player, final LimbKind kind, final int price) {
+  private static void seat(
+      final ServerPlayerEntity player,
+      final GuildMasterEntity master,
+      final LimbKind kind,
+      final int price) {
     if (!RiteTithe.affords(RiteTithe.held(player), price)) {
       return;
     }
@@ -86,7 +92,7 @@ public final class GuildLimbOrder implements WheelAction<GuildMasterEntity> {
         .ifPresent(
             fitted -> {
               RiteTithe.pay(player, price);
-              player.sendMessage(Text.translatable(FITTED), true);
+              Speech.sayOneOf(player, master, FITTED);
             });
   }
 

@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.servant.job.Bearing;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.wheel.CommandWheel;
 import com.grahambartley.nightborn.wheel.WheelGate;
@@ -20,6 +21,8 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
 public final class HunterReferral {
+
+  static final Identifier FIGHTING = Speech.lines("hunter/fighting");
 
   static final double REACH = 32.0;
   public static final TagKey<EntityType<?>> NEVER_REFERS =
@@ -59,8 +62,7 @@ public final class HunterReferral {
             hand == Hand.MAIN_HAND,
             player.getStackInHand(hand).isIn(CommandWheel.KEEPS_OWN_USE),
             player.isSpectator())) {
-      server.sendMessage(
-          Text.translatable("nightborn.hunter.fighting", hunter.getDisplayName()), true);
+      Speech.sayOneOf(server, hunter, FIGHTING);
     }
   }
 

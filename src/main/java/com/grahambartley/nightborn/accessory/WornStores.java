@@ -63,6 +63,6 @@ public final class WornStores {
     if (!left.isEmpty() && !vampire.getInventory().insertStack(left)) {
       vampire.dropItem(left, false);
     }
-    vampire.sendMessage(Text.translatable(SIPPED, store.getName()), true);
+    vampire.sendMessage(Text.translatable(SIPPED, store.getName()), false);
   }
 }

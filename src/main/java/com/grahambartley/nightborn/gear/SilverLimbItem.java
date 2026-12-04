@@ -38,7 +38,7 @@ public final class SilverLimbItem extends Item {
     }
     if (SilverLimbs.startFit(user, kind).isEmpty()) {
       user.sendMessage(
-          Text.translatable(Vampires.isVampire(user) ? VAMPIRE : NOTHING_TO_FIT), true);
+          Text.translatable(Vampires.isVampire(user) ? VAMPIRE : NOTHING_TO_FIT), false);
       return TypedActionResult.fail(stack);
     }
     return TypedActionResult.success(stack);

@@ -161,7 +161,7 @@ public final class CommandWheel {
       final ServerPlayerEntity player, final WheelChoice choice, final Entity target) {
     choice
         .line(target == null ? Text.empty() : target.getDisplayName())
-        .ifPresent(line -> player.sendMessage(line, true));
+        .ifPresent(line -> player.sendMessage(line, false));
   }
 
   private static <T extends Entity> boolean performWith(

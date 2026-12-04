@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.house;
 
 import com.grahambartley.nightborn.servant.Stance;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.wheel.WheelEntry;
 import java.util.Locale;
 import java.util.Optional;
@@ -34,8 +35,8 @@ public enum MemberOrder {
     return "nightborn.house.order." + name().toLowerCase(Locale.ROOT);
   }
 
-  public String cueKey() {
-    return "nightborn.house.ordered." + name().toLowerCase(Locale.ROOT);
+  public Identifier speech() {
+    return Speech.lines("member/" + name().toLowerCase(Locale.ROOT));
   }
 
   public boolean current(final Optional<Stance> held, final boolean providing) {

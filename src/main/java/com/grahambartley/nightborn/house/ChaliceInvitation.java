@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.decor.DecorBlocks;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.look.VampireVoice;
 import com.grahambartley.nightborn.nemesis.Nemeses;
+import com.grahambartley.nightborn.speech.Speech;
 import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -16,6 +17,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -23,7 +25,6 @@ import org.jetbrains.annotations.Nullable;
 
 public final class ChaliceInvitation {
 
-  static final String NOT_FULL = "nightborn.house.invite.chalice_not_full";
   static final String JOINED = "nightborn.house.invite.joined";
 
   private ChaliceInvitation() {}
@@ -47,12 +48,13 @@ public final class ChaliceInvitation {
       return ActionResult.PASS;
     }
     if (!ChaliceBlock.contents(chalice).full()) {
-      lord.sendMessage(Text.translatable(NOT_FULL), true);
+      Speech.sayOneOf(lord, guest, GuestSpeech.NOT_FULL);
       return ActionResult.SUCCESS;
     }
     final HouseRules.Invite verdict = Lordship.judge(lord, guest);
-    if (verdict != HouseRules.Invite.WELCOME) {
-      lord.sendMessage(Text.translatable(verdict.key(), guest.getDisplayName()), true);
+    final Optional<Identifier> refusal = GuestSpeech.of(verdict);
+    if (refusal.isPresent()) {
+      Speech.sayOneOf(lord, guest, refusal.get());
       return ActionResult.SUCCESS;
     }
     final Optional<BlockPos> formerHome =

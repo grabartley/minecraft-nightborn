@@ -25,6 +25,7 @@ import com.grahambartley.nightborn.mob.goal.SeekShadeGoal;
 import com.grahambartley.nightborn.mob.goal.SleepInCoffinGoal;
 import com.grahambartley.nightborn.mob.look.VampireRig;
 import com.grahambartley.nightborn.server.ServerConfigService;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.structure.HouseholdArrival;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
 import com.grahambartley.nightborn.vampire.Vampires;
@@ -78,7 +79,6 @@ public class EldestEntity extends BossVampireEntity implements ArenaFighter, Bla
       TagKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(Nightborn.MOD_ID, "eldest_shrugs_off"));
 
   static final int FORM_BLEND_TICKS = 14;
-  static final String CHAT_LINE = "chat.type.text";
   static final int RISE_AFTER_TICKS = 6;
   private static final TrackedData<String> FORM =
       DataTracker.registerData(EldestEntity.class, TrackedDataHandlerRegistry.STRING);
@@ -113,12 +113,7 @@ public class EldestEntity extends BossVampireEntity implements ArenaFighter, Bla
     summoner = vampire;
     plan()
         .flatMap(fight -> fight.summonerLine(getRandom().nextInt(Integer.MAX_VALUE)))
-        .ifPresent(
-            line -> {
-              final Text said =
-                  Text.translatable(CHAT_LINE, getDisplayName(), Text.translatable(line));
-              near.forEach(player -> player.sendMessage(said, false));
-            });
+        .ifPresent(line -> Speech.sayTo(near, this, Text.translatable(line)));
   }
 
   public boolean summonedBy(final Entity entity) {

@@ -89,7 +89,7 @@ public class BloodBottleItem extends Item {
       return TypedActionResult.fail(user.getStackInHand(hand));
     }
     if (Headless.on(user)) {
-      user.sendMessage(Text.translatable(Headless.NO_MOUTH), true);
+      user.sendMessage(Text.translatable(Headless.NO_MOUTH), false);
       return TypedActionResult.fail(user.getStackInHand(hand));
     }
     return ItemUsage.consumeHeldItem(world, user, hand);

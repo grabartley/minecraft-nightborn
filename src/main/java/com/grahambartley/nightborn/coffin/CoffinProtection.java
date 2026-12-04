@@ -46,7 +46,7 @@ public final class CoffinProtection {
     if (!shields(world, pos, player)) {
       return true;
     }
-    player.sendMessage(Text.translatable(OWNED), true);
+    player.sendMessage(Text.translatable(OWNED), false);
     resync(world, pos);
     return false;
   }

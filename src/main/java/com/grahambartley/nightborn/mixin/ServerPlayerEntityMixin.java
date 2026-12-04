@@ -81,7 +81,7 @@ abstract class ServerPlayerEntityMixin {
     RestRules.refusal(Vampires.isVampire(self), CoffinSleepers.isCoffin(self.getWorld(), pos))
         .ifPresent(
             key -> {
-              self.sendMessage(Text.translatable(key), true);
+              self.sendMessage(Text.translatable(key), false);
               cir.setReturnValue(Either.left(SleepFailureReason.OTHER_PROBLEM));
             });
   }

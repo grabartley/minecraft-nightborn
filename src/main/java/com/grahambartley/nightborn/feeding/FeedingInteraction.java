@@ -72,15 +72,15 @@ final class FeedingInteraction {
       if (decision.bites() || decision.finishes()) {
         FeedingSessions.hold(vampire, victim, quality.orElseThrow(), decision.finishes());
       } else if (decision == BiteRules.Decision.PVP_OFF) {
-        vampire.sendMessage(Text.translatable("nightborn.feeding.pvp_off"), true);
+        vampire.sendMessage(Text.translatable("nightborn.feeding.pvp_off"), false);
       } else if (decision == BiteRules.Decision.WARDED) {
-        vampire.sendMessage(Text.translatable("nightborn.feeding.warded"), true);
+        vampire.sendMessage(Text.translatable("nightborn.feeding.warded"), false);
       } else if (decision == BiteRules.Decision.STEADFAST) {
-        vampire.sendMessage(Text.translatable("nightborn.feeding.steadfast"), true);
+        vampire.sendMessage(Text.translatable("nightborn.feeding.steadfast"), false);
       } else if (decision == BiteRules.Decision.HEADLESS) {
-        vampire.sendMessage(Text.translatable(Headless.NO_MOUTH), true);
+        vampire.sendMessage(Text.translatable(Headless.NO_MOUTH), false);
       } else if (decision == BiteRules.Decision.GUARDED) {
-        vampire.sendMessage(Text.translatable("nightborn.feeding.guarded"), true);
+        vampire.sendMessage(Text.translatable("nightborn.feeding.guarded"), false);
       }
     }
     return ActionResult.SUCCESS;

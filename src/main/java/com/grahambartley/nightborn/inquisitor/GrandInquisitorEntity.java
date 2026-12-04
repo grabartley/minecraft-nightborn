@@ -28,6 +28,7 @@ import com.grahambartley.nightborn.mob.ClipCache;
 import com.grahambartley.nightborn.mob.ShownAction;
 import com.grahambartley.nightborn.mob.goal.LieDownedGoal;
 import com.grahambartley.nightborn.server.ServerConfigService;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.List;
@@ -85,7 +86,6 @@ public class GrandInquisitorEntity extends HunterEntity
   static final double CROWD_REACH = 32.0;
   static final int TICKS_PER_SECOND = 20;
   static final int BLEND_TICKS = 6;
-  static final String CHAT_LINE = "chat.type.text";
   static final String EMPTY_SINCE_KEY = "EmptySince";
   static final long NEVER = Long.MIN_VALUE;
 
@@ -169,12 +169,7 @@ public class GrandInquisitorEntity extends HunterEntity
     if (quarry.turnedOn().isPresent()) {
       plan()
           .flatMap(p -> p.summonerLine(getRandom().nextInt(Integer.MAX_VALUE)))
-          .ifPresent(
-              line -> {
-                final Text said =
-                    Text.translatable(CHAT_LINE, getDisplayName(), Text.translatable(line));
-                near.forEach(listener -> listener.sendMessage(said, false));
-              });
+          .ifPresent(line -> Speech.sayTo(near, this, Text.translatable(line)));
     }
   }
 

@@ -40,6 +40,7 @@ import com.grahambartley.nightborn.seeker.SeekerFeatures;
 import com.grahambartley.nightborn.servant.ServantFeatures;
 import com.grahambartley.nightborn.slayer.SlayerFeatures;
 import com.grahambartley.nightborn.sound.NightbornSounds;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.structure.NightbornStructures;
 import com.grahambartley.nightborn.sun.SunShafts;
 import com.grahambartley.nightborn.trap.TrapFeatures;
@@ -58,6 +59,7 @@ public class Nightborn implements ModInitializer {
 
   @Override
   public void onInitialize() {
+    Speech.register();
     MilestoneCriterion.register();
     DeedCriterion.register();
     AdvancementCatchUp.register();
