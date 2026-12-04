@@ -5,7 +5,6 @@ import java.util.Optional;
 
 record Watchdog(long limitMillis, long stallTicks, int strayCap) {
 
-  static final long DEFAULT_MINUTES = 70;
   static final int STRAY_CAP = 50;
 
   record Reading(

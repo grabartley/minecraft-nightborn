@@ -273,7 +273,7 @@ final class Arena {
   }
 
   private void clear() {
-    sweepShots();
+    ShotSweep.sweep(world, fighterIds());
     for (final PlayerPilot pilot : pilots) {
       PlayerFighters.leave(pilot.player());
     }
@@ -290,10 +290,6 @@ final class Arena {
     fighters.values().forEach(team -> team.forEach(fighter -> fought.add(fighter.getUuid())));
     pilots.forEach(pilot -> fought.add(pilot.player().getUuid()));
     return fought;
-  }
-
-  private void sweepShots() {
-    ShotSweep.sweep(world, fighterIds());
   }
 
   int roundsDone() {

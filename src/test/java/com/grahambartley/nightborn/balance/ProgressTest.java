@@ -15,6 +15,13 @@ class ProgressTest {
     assertEquals(due, Progress.due(since));
   }
 
+  @ParameterizedTest(name = "{0} rounds in {1} ms: {2} a second")
+  @CsvSource({"300, 30000, 10.0", "0, 30000, 0.0", "15, 30000, 0.5", "4, 0, 4000.0"})
+  @DisplayName("the rate is rounds a second, never dividing by zero")
+  void rate(final int rounds, final long millis, final double perSecond) {
+    assertEquals(perSecond, Progress.rate(rounds, millis), 1.0E-9);
+  }
+
   @ParameterizedTest(name = "{0} of {1} at {2} a second: {3} minutes")
   @CsvSource({
     "0, 600, 10.0, 1.0",

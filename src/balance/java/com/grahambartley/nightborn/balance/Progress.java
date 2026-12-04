@@ -12,6 +12,10 @@ final class Progress {
     return sinceLastMillis >= EVERY_MILLIS;
   }
 
+  static double rate(final int rounds, final long millis) {
+    return rounds * 1000.0 / Math.max(1L, millis);
+  }
+
   static double minutesLeft(final int done, final int wanted, final double roundsPerSecond) {
     if (done >= wanted) {
       return 0.0;

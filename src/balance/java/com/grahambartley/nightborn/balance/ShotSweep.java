@@ -14,6 +14,8 @@ import org.jetbrains.annotations.Nullable;
 
 final class ShotSweep {
 
+  record Strays(int count, List<String> examples) {}
+
   private ShotSweep() {}
 
   static int sweep(final ServerWorld world, final Set<UUID> roundFighters) {
@@ -28,51 +30,44 @@ final class ShotSweep {
     return fired.size();
   }
 
-  static int outliving(final ServerWorld world, final Set<UUID> stillFighting) {
+  static Strays outliving(
+      final ServerWorld world, final Set<UUID> stillFighting, final int examples) {
     int count = 0;
+    final List<String> named = new ArrayList<>();
     for (final Entity entity : world.iterateEntities()) {
-      if (entity instanceof ProjectileEntity shot
-          && !StrayShots.fromRound(owner(shot), stillFighting)) {
-        count++;
+      if (entity instanceof ProjectileEntity shot) {
+        final UUID owner = owner(shot);
+        if (!StrayShots.fromRound(owner, stillFighting)) {
+          count++;
+          if (named.size() < examples) {
+            named.add(describe(world, shot, owner));
+          }
+        }
       }
     }
-    return count;
+    return new Strays(count, named);
+  }
+
+  private static String describe(
+      final ServerWorld world, final ProjectileEntity shot, @Nullable final UUID ownerId) {
+    final Entity owner = ownerId == null ? null : world.getEntity(ownerId);
+    return String.format(
+        Locale.ROOT,
+        "%s at %s fired by %s",
+        EntityType.getId(shot.getType()),
+        shot.getBlockPos().toShortString(),
+        owner == null
+            ? "no one left in the world"
+            : String.format(
+                Locale.ROOT,
+                "a %s %s at %s",
+                owner.isAlive() ? "living" : "dead",
+                EntityType.getId(owner.getType()),
+                owner.getBlockPos().toShortString()));
   }
 
   @Nullable
   private static UUID owner(final ProjectileEntity shot) {
     return ((ProjectileOwnerAccessor) shot).nightborn$ownerUuid();
-  }
-
-  static List<String> describeOutliving(
-      final ServerWorld world, final Set<UUID> stillFighting, final int limit) {
-    final List<String> found = new ArrayList<>();
-    for (final Entity entity : world.iterateEntities()) {
-      if (found.size() < limit
-          && entity instanceof ProjectileEntity shot
-          && !StrayShots.fromRound(owner(shot), stillFighting)) {
-        final UUID id = owner(shot);
-        final Entity owner = id == null ? null : world.getEntity(id);
-        found.add(
-            String.format(
-                Locale.ROOT,
-                "%s at %d,%d,%d fired by %s",
-                EntityType.getId(shot.getType()),
-                shot.getBlockX(),
-                shot.getBlockY(),
-                shot.getBlockZ(),
-                owner == null
-                    ? "no one left in the world"
-                    : String.format(
-                        Locale.ROOT,
-                        "%s %s at %d,%d,%d",
-                        owner.isAlive() ? "a living" : "a dead",
-                        EntityType.getId(owner.getType()),
-                        owner.getBlockX(),
-                        owner.getBlockY(),
-                        owner.getBlockZ())));
-      }
-    }
-    return found;
   }
 }

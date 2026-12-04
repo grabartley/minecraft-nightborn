@@ -27,6 +27,8 @@ The run stops on its own, writes no report and exits with an error when any of t
 
 The message names the limit that was hit, the rounds done, the most common entities, and up to five of the shots that outlived their rounds, with who fired each one and where they are.
 
+These checks run between server ticks, so they cannot catch a tick that never ends. For that, Gradle stops `runBalance` 5 minutes after the time limit.
+
 It writes two files to `build/balance`:
 
 - `balance-report.md`: the Fight Balance Report, with a section for each scene, how each side fights, the tier grid, results by kit, path and bloodline, powers used, damage by source, the win share of every kit, path, bloodline, temperament and power, and the pass table.

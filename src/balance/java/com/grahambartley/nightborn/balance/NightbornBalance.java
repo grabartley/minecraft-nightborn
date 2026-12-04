@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.balance;
 
 import com.grahambartley.nightborn.gear.Staking;
 import com.grahambartley.nightborn.skill.PowerCastEvents;
+import java.util.Objects;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -10,6 +11,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 public final class NightbornBalance implements ModInitializer {
 
   static final String ROUNDS = "nightborn.balance.rounds";
+  static final String MINUTES = "nightborn.balance.minutes";
 
   private BalanceRun run;
 
@@ -27,7 +29,8 @@ public final class NightbornBalance implements ModInitializer {
                     Integer.getInteger(ROUNDS, 20),
                     Integer.getInteger("nightborn.balance.skill", Reflex.DEFAULT_SKILL),
                     Watchdog.of(
-                        Long.getLong("nightborn.balance.minutes", Watchdog.DEFAULT_MINUTES))));
+                        Objects.requireNonNull(
+                            Long.getLong(MINUTES), MINUTES + " sets the run's time limit"))));
     ServerLifecycleEvents.SERVER_STOPPED.register(
         server -> {
           if (run != null && run.failure().isPresent()) {

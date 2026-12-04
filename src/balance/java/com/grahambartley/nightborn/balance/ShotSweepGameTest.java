@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.ammo.BoltEntity;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import java.util.Set;
+import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.Entity;
 import net.minecraft.test.GameTest;
@@ -22,9 +23,10 @@ public class ShotSweepGameTest implements FabricGameTest {
     final BoltEntity fired = bolt(context, fought, new BlockPos(4, 3, 4));
     final BoltEntity other = bolt(context, elsewhere, new BlockPos(5, 3, 5));
     final BoltEntity ownerless = bolt(context, null, new BlockPos(3, 3, 3));
-    final Set<java.util.UUID> round = Set.of(fought.getUuid());
+    final Set<UUID> round = Set.of(fought.getUuid());
     context.assertEquals(
-        ShotSweep.outliving(context.getWorld(), Set.of(fought.getUuid(), elsewhere.getUuid())),
+        ShotSweep.outliving(context.getWorld(), Set.of(fought.getUuid(), elsewhere.getUuid()), 0)
+            .count(),
         1,
         "only the ownerless bolt outlives every round");
     context.assertEquals(ShotSweep.sweep(context.getWorld(), round), 1, "one bolt is swept");

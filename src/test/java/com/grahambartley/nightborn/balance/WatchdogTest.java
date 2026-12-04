@@ -29,18 +29,12 @@ class WatchdogTest {
         reason, THIRTY.stop(new Watchdog.Reading(elapsed, idle, stray, 10, 100)).orElse(""));
   }
 
-  @ParameterizedTest(name = "{0} minutes -> {1} ms")
-  @CsvSource({"30, 1800000", "1, 60000", "0, 60000", "-5, 60000"})
-  @DisplayName("the time limit is at least a minute")
-  void limit(final long minutes, final long millis) {
-    assertEquals(millis, Watchdog.of(minutes).limitMillis());
-  }
-
-  @ParameterizedTest(name = "stall after {0} ticks")
-  @CsvSource({"7200"})
-  @DisplayName("a stall is twice the longest a round may run")
-  void stall(final long ticks) {
-    assertEquals(ticks, THIRTY.stallTicks());
-    assertEquals(2L * RoundRule.TIME_LIMIT_TICKS, THIRTY.stallTicks());
+  @ParameterizedTest(name = "{0} minutes -> {1} ms, stall after {2} ticks")
+  @CsvSource({"30, 1800000, 7200", "1, 60000, 7200", "0, 60000, 7200", "-5, 60000, 7200"})
+  @DisplayName("the time limit is at least a minute and a stall is two 3 minute rounds")
+  void limits(final long minutes, final long millis, final long stall) {
+    final Watchdog watchdog = Watchdog.of(minutes);
+    assertEquals(millis, watchdog.limitMillis());
+    assertEquals(stall, watchdog.stallTicks());
   }
 }
