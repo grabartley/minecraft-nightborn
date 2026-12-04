@@ -52,7 +52,7 @@ public final class Dismemberment {
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
         (entity, source, base, taken, blocked) -> {
           if (!blocked && taken > 0.0F) {
-            onHit(entity, source, BlowReading.read(source), taken);
+            onHit(entity, source, BlowReading.read(source, entity), taken);
           }
         });
     ServerLivingEntityEvents.ALLOW_DEATH.register(

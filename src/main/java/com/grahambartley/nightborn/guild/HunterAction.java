@@ -7,7 +7,9 @@ public enum HunterAction {
   CROSSBOW_SHOT("crossbow_shot", false, 12, 20),
   THROW_HOLY_WATER("throw_holy_water", false, 8, 16),
   RAISE_CRUCIFIX("raise_crucifix", true, 0, 0),
-  LOWER_CRUCIFIX("lower_crucifix", false, 0, 0);
+  LOWER_CRUCIFIX("lower_crucifix", false, 0, 0),
+  SHEATHE_WEAPON("sheathe_weapon", false, 0, 6),
+  DRAW_WEAPON("draw_weapon", false, 0, 6);
 
   public static final int LOWER_TICKS = 6;
 

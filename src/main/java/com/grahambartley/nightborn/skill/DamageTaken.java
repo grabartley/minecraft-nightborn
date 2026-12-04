@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.accessory.WornDamage;
 import com.grahambartley.nightborn.accessory.WornStrikes;
 import com.grahambartley.nightborn.batform.WingedForm;
 import com.grahambartley.nightborn.faction.FeudScale;
+import com.grahambartley.nightborn.gear.WindowBlows;
 import com.grahambartley.nightborn.mind.BloodTithe;
 import com.grahambartley.nightborn.occult.MistForm;
 import com.grahambartley.nightborn.seeker.MarkedBlows;
@@ -34,7 +35,10 @@ public final class DamageTaken {
             PinnedBlows.scale(
                 entity,
                 source,
-                SlayerBlows.scale(entity, source, WornStrikes.scale(entity, source, amount))));
+                WindowBlows.scale(
+                    entity,
+                    source,
+                    SlayerBlows.scale(entity, source, WornStrikes.scale(entity, source, amount)))));
     final float worn = WornDamage.scale(entity, source, raised);
     final float formed = MistForm.harm(entity, source, worn * WingedForm.damageTaken(entity));
     final float kept = BloodTithe.share(entity, formed);

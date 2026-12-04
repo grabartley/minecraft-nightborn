@@ -172,7 +172,7 @@ public class HunterBuildGameTest implements FabricGameTest {
     context.runAtTick(
         START,
         () -> {
-          hunter.arm("nightborn:stake");
+          hunter.arm("nightborn:faithful");
           face(hunter);
           hunter.setTarget(vampire);
           hunter.fight();

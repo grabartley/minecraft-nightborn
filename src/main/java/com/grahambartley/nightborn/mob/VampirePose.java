@@ -28,6 +28,8 @@ public enum VampirePose {
   USE_ITEM_LEFT("use_item_left", Play.LOOP),
   STAKE_THRUST_RIGHT("stake_thrust_right", Play.ONCE),
   STAKE_THRUST_LEFT("stake_thrust_left", Play.ONCE),
+  KNIFE_STRIKE_RIGHT("knife_strike_right", Play.ONCE),
+  KNIFE_STRIKE_LEFT("knife_strike_left", Play.ONCE),
   FEED("feed", Play.LOOP, Hold.ARMS_AND_HEAD),
   DRAIN("drain", Play.ONCE, Hold.ARMS_AND_HEAD),
   FINISHER_BITE("finisher_bite", Play.ONCE, Hold.ARMS_AND_HEAD),
@@ -216,6 +218,10 @@ public enum VampirePose {
 
   public static VampirePose thrust(final boolean rightArm) {
     return rightArm ? STAKE_THRUST_RIGHT : STAKE_THRUST_LEFT;
+  }
+
+  public static VampirePose slash(final boolean rightArm) {
+    return rightArm ? KNIFE_STRIKE_RIGHT : KNIFE_STRIKE_LEFT;
   }
 
   public static <T extends GeoAnimatable> PlayState playOrStop(

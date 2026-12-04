@@ -1,0 +1,11 @@
+{
+  "path": "nightborn:seeker",
+  "main_hand": "minecraft:crossbow",
+  "bolt": "nightborn:stake_bolt",
+  "bolts": 16,
+  "off_hand": "nightborn:hunting_knife",
+  "melee_within": 4.0,
+  "ranged_beyond": 6.0,
+  "crucifix": "belt",
+  "stake": "nightborn:wooden_stake"
+}

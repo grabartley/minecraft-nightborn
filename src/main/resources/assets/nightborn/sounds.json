@@ -497,6 +497,21 @@
       "nightborn:item/silver_hit2"
     ]
   },
+  "item.hunting_knife.window_blow": {
+    "subtitle": "subtitles.nightborn.item.hunting_knife.window_blow",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.hit",
+        "type": "event",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:entity.player.attack.crit",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
   "item.holy_water.hiss": {
     "subtitle": "subtitles.nightborn.item.holy_water.hiss",
     "sounds": [

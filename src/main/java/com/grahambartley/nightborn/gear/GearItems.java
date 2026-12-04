@@ -29,6 +29,7 @@ public final class GearItems {
       item("wooden_stake", settings -> new StakeItem(ToolMaterials.WOOD, settings));
   public static final Item SILVER_STAKE =
       item("silver_stake", settings -> new StakeItem(SilverMaterial.SILVER, settings));
+  public static final Item HUNTING_KNIFE = item("hunting_knife", HuntingKnifeItem::new);
   public static final Item SILVER_SWORD =
       item(
           "silver_sword",
@@ -73,7 +74,7 @@ public final class GearItems {
     ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT)
         .register(
             entries -> {
-              entries.addAfter(Items.IRON_SWORD, SILVER_SWORD);
+              entries.addAfter(Items.IRON_SWORD, HUNTING_KNIFE, SILVER_SWORD);
               entries.addAfter(Items.IRON_AXE, SILVER_AXE);
               entries.addAfter(Items.NETHERITE_AXE, WOODEN_STAKE, SILVER_STAKE);
               entries.addAfter(SILVER_STAKE, GOLD_CRUCIFIX, SILVER_CRUCIFIX);

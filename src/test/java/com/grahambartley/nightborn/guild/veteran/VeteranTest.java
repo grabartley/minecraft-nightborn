@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
+import com.grahambartley.nightborn.guild.HunterKit;
 import com.grahambartley.nightborn.guild.build.HunterBuild;
 import com.grahambartley.nightborn.mob.brain.Disposition;
 import com.grahambartley.nightborn.mob.brain.Mind;
@@ -44,6 +45,7 @@ class VeteranTest {
         new Veteran(
             Identifier.of("nightborn", "sword"),
             Optional.empty(),
+            Optional.empty(),
             scale,
             0.0,
             List.of(),
@@ -60,6 +62,7 @@ class VeteranTest {
     final Veteran veteran =
         new Veteran(
             Identifier.of("nightborn", "sword"),
+            Optional.of(Identifier.of("nightborn", "stake")),
             crucifix ? Optional.of(Identifier.of("nightborn", "cross")) : Optional.empty(),
             2.0,
             0.0,
@@ -68,10 +71,12 @@ class VeteranTest {
             Optional.empty(),
             Optional.empty(),
             Optional.empty());
-    assertEquals(Identifier.of("nightborn", "sword"), veteran.kit().weapon());
-    assertEquals(crucifix, veteran.kit().crucifix().isPresent());
+    assertEquals(Identifier.of("nightborn", "sword"), veteran.kit().mainHand());
+    assertEquals(Identifier.of("nightborn", "stake"), veteran.kit().main(HunterKit.Grip.FINISH));
+    assertEquals(crucifix, veteran.kit().raisesCrucifix());
     assertFalse(veteran.kit().ranged());
-    assertFalse(veteran.kit().holyWater());
+    assertEquals(0, veteran.kit().holyWater());
+    assertTrue(veteran.kit().path().isEmpty());
   }
 
   @ParameterizedTest(name = "{0}")
@@ -127,6 +132,7 @@ class VeteranTest {
         ranked,
         new Veteran(
                 Identifier.of("nightborn", "silver_sword"),
+                Optional.empty(),
                 Optional.empty(),
                 1.0,
                 0.0,

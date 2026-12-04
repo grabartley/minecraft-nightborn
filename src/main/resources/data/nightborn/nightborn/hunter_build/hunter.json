@@ -27,67 +27,51 @@
   "core_weight": 2,
   "path_weight": 3,
   "kit_leanings": {
-    "nightborn:crossbow": {
-      "nightborn:slayer/stake_throw": 4,
-      "nightborn:slayer/quick_shot": 8,
-      "nightborn:trapper/snare": 4,
-      "nightborn:trapper/net_shot": 8
-    },
-    "nightborn:stake": {
+    "nightborn:slayer": {
       "nightborn:slayer/sidestep": 4,
       "nightborn:slayer/riposte": 4,
       "nightborn:slayer/heartstrike": 8,
-      "nightborn:hunter/faith": 4,
-      "nightborn:faithful/rebuke": 6
+      "nightborn:hunter/stakewright": 4
     },
-    "nightborn:silver_stake": {
-      "nightborn:slayer/heartstrike": 8,
+    "nightborn:faithful": {
       "nightborn:hunter/faith": 6,
       "nightborn:faithful/rebuke": 8,
-      "nightborn:faithful/blessing": 4
+      "nightborn:faithful/blessing": 4,
+      "nightborn:faithful/consecrate": 6
     },
-    "nightborn:raid_wooden": {
-      "nightborn:slayer/heartstrike": 8,
-      "nightborn:faithful/rebuke": 6
+    "nightborn:trapper": {
+      "nightborn:trapper/snare": 8,
+      "nightborn:trapper/net_shot": 8,
+      "nightborn:trapper/master_trapper": 4
     },
-    "nightborn:raid_silver": {
+    "nightborn:seeker": {
+      "nightborn:slayer/quick_shot": 8,
+      "nightborn:slayer/stake_throw": 4,
+      "nightborn:seeker/mark_quarry": 6
+    },
+    "nightborn:master": {
       "nightborn:slayer/heartstrike": 8,
       "nightborn:faithful/rebuke": 8
-    },
-    "nightborn:raid_silver_holy_water": {
-      "nightborn:hunter/faith": 6,
-      "nightborn:faithful/rebuke": 8,
-      "nightborn:faithful/consecrate": 6
     }
   },
-  "kit_paths": {
-    "nightborn:crossbow": [
-      { "nightborn:slayer": 1, "nightborn:trapper": 1 },
-      { "nightborn:seeker": 1 }
-    ],
-    "nightborn:stake": [
-      { "nightborn:slayer": 1 },
-      { "nightborn:faithful": 1, "nightborn:trapper": 1 }
-    ],
-    "nightborn:silver_stake": [{ "nightborn:faithful": 1 }, { "nightborn:slayer": 1 }],
-    "nightborn:raid_wooden": [{ "nightborn:slayer": 1 }],
-    "nightborn:raid_silver": [{ "nightborn:faithful": 1 }, { "nightborn:slayer": 1 }],
-    "nightborn:raid_silver_holy_water": [{ "nightborn:faithful": 1 }, { "nightborn:slayer": 1 }],
-    "nightborn:master_silver": [{ "nightborn:faithful": 1 }, { "nightborn:slayer": 1 }]
-  },
   "kit_dispositions": {
-    "nightborn:crossbow": { "aims": { "target": 1.25, "foes": 1.1 } },
-    "nightborn:stake": { "aims": { "target": 1.2 }, "thrift": 0.8 },
-    "nightborn:silver_stake": { "aims": { "ally": 1.25, "allies": 1.2, "foes": 1.15 } },
-    "nightborn:raid_wooden": { "aims": { "target": 1.2 }, "thrift": 0.7 },
-    "nightborn:raid_silver": { "aims": { "foes": 1.2, "ally": 1.15, "allies": 1.15 } },
-    "nightborn:raid_silver_holy_water": { "aims": { "foes": 1.25, "allies": 1.15 }, "thrift": 1.2 },
-    "nightborn:master_silver": { "aims": { "allies": 1.2, "ally": 1.2 } }
+    "nightborn:slayer": { "aims": { "target": 1.2 }, "thrift": 0.8 },
+    "nightborn:faithful": { "aims": { "ally": 1.25, "allies": 1.2, "foes": 1.15 } },
+    "nightborn:trapper": { "aims": { "target": 1.2 }, "thrift": 0.7 },
+    "nightborn:seeker": { "aims": { "target": 1.25, "foes": 1.1 } },
+    "nightborn:master": { "aims": { "allies": 1.2, "ally": 1.2 } }
+  },
+  "crucifixes": {
+    "nightborn:initiate": "nightborn:gold_crucifix",
+    "nightborn:hunter": "nightborn:gold_crucifix",
+    "nightborn:veteran": "nightborn:silver_crucifix",
+    "nightborn:master": "nightborn:silver_crucifix"
   },
   "trickle_experience": 10,
   "trickle_ticks": 1200,
   "stake_experience": 250,
   "master_kits": {
-    "nightborn:master_silver": 1
-  }
+    "nightborn:master": 1
+  },
+  "master_paths": ["nightborn:faithful", "nightborn:slayer"]
 }

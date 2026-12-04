@@ -3,6 +3,9 @@ package com.grahambartley.nightborn.guild.build;
 import com.grahambartley.nightborn.age.StageRanks;
 import com.grahambartley.nightborn.config.SkillSettings;
 import com.grahambartley.nightborn.faction.OathAttachment;
+import com.grahambartley.nightborn.guild.GuildData;
+import com.grahambartley.nightborn.guild.HunterKit;
+import com.grahambartley.nightborn.guild.KitChoice;
 import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.stage.StageGate;
 import com.grahambartley.nightborn.rank.RankBody;
@@ -14,6 +17,7 @@ import com.grahambartley.nightborn.skill.SkillAttributes;
 import com.grahambartley.nightborn.skill.SkillBranch;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.Skills;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
@@ -29,29 +33,39 @@ public final class HunterSkills {
     return OathAttachment.get(mob).sworn();
   }
 
-  public static void begin(
+  public static Optional<Identifier> begin(
       final LivingEntity mob,
       final Map<Identifier, Integer> odds,
       final Optional<Identifier> fixedRank,
-      final Optional<Identifier> kit) {
+      final Optional<Identifier> wantedKit) {
     final DynamicRegistryManager registries = mob.getRegistryManager();
     final HunterBuild build = HunterBuilds.build(registries);
     final RankLadder ladder = RankLadder.of(registries);
+    final Map<Identifier, HunterKit> kits = GuildData.kits(registries);
     final Random random = mob.getRandom();
     final int rank =
         RankRoll.choose(ladder, fixedRank, odds, build.rankWeights(), random.nextDouble());
     final int points =
         RankRoll.points(settings().rankNeeds(), rank, build.topRankSpread(), random.nextDouble());
-    final HunterPurchases.Shop shop = shop(mob, registries, build, ladder, kit);
+    final List<Identifier> paths =
+        PathPick.pick(
+            Skills.allBranches(registries),
+            SkillTree.HUNTER,
+            KitChoice.leanings(kits, wantedKit),
+            random::nextDouble);
+    final Optional<Identifier> kit =
+        KitChoice.choose(
+            kits,
+            wantedKit,
+            paths.stream().findFirst(),
+            rank == ladder.size() - 1,
+            build.masterKit(kits.keySet(), random.nextDouble()));
     store(
         mob,
         HunterGrowth.begin(
-            shop,
-            rank,
-            points,
-            PathPick.pick(shop.branches(), SkillTree.HUNTER, build.paths(kit), random::nextDouble),
-            random::nextDouble));
+            shop(mob, registries, build, ladder, kit), rank, points, paths, random::nextDouble));
     mob.setHealth(mob.getMaxHealth());
+    return kit;
   }
 
   public static void master(final LivingEntity mob, final Optional<Identifier> kit) {
@@ -65,7 +79,10 @@ public final class HunterSkills {
             shop,
             ladder.size() - 1,
             PathPick.pick(
-                shop.branches(), SkillTree.HUNTER, build.paths(kit), mob.getRandom()::nextDouble)));
+                shop.branches(),
+                SkillTree.HUNTER,
+                build.masterLeanings(),
+                mob.getRandom()::nextDouble)));
     mob.setHealth(mob.getMaxHealth());
   }
 
@@ -99,6 +116,10 @@ public final class HunterSkills {
   public static HunterGrowth.Standing standing(final LivingEntity mob) {
     return new HunterGrowth.Standing(
         OathAttachment.get(mob), SkillAttachment.get(mob, SkillTree.HUNTER));
+  }
+
+  public static Optional<Identifier> firstPath(final LivingEntity mob) {
+    return SkillAttachment.get(mob, SkillTree.HUNTER).lines().stream().findFirst();
   }
 
   public static Optional<Identifier> rank(final LivingEntity mob) {

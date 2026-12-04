@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.balance;
 
 import com.grahambartley.nightborn.guild.GuildData;
 import com.grahambartley.nightborn.guild.HunterKit;
+import com.grahambartley.nightborn.guild.KitChoice;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.Skill;
 import com.grahambartley.nightborn.skill.SkillAttachment;
@@ -17,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -69,9 +69,17 @@ public final class PlayerFighters {
                 lines.add(id);
               }
             });
+    final List<Identifier> picked = SkillPlan.lines(lines, player.getRandom()::nextDouble);
     return new Build(
-        SkillPlan.lines(lines, player.getRandom()::nextDouble),
-        roster.vampire() ? Optional.empty() : meleeKit(player));
+        picked,
+        roster.vampire()
+            ? Optional.empty()
+            : KitChoice.choose(
+                kits(player),
+                Optional.empty(),
+                picked.stream().findFirst(),
+                false,
+                Optional.empty()));
   }
 
   public static void become(
@@ -114,11 +122,12 @@ public final class PlayerFighters {
   }
 
   private static void arm(final ServerPlayerEntity player, final HunterKit kit) {
-    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Registries.ITEM.get(kit.weapon())));
+    final Identifier weapon = kit.main(HunterKit.Grip.CLOSE);
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Registries.ITEM.get(weapon)));
     for (int spare = 0; spare < SPARE_WEAPONS; spare++) {
-      player.getInventory().insertStack(new ItemStack(Registries.ITEM.get(kit.weapon())));
+      player.getInventory().insertStack(new ItemStack(Registries.ITEM.get(weapon)));
     }
-    kit.finisher()
+    kit.stake()
         .ifPresent(
             finisher ->
                 player.getInventory().insertStack(new ItemStack(Registries.ITEM.get(finisher))));
@@ -138,7 +147,7 @@ public final class PlayerFighters {
                           .map(stack -> Registries.ITEM.getId(stack.getItem()))
                           .toList(),
                       inventory.selectedSlot,
-                      kit.hand(finishing))
+                      kit.main(finishing ? HunterKit.Grip.FINISH : HunterKit.Grip.CLOSE))
                   .ifPresent(
                       slot -> {
                         final ItemStack held = player.getMainHandStack();
@@ -209,29 +218,11 @@ public final class PlayerFighters {
     return options;
   }
 
-  private static Map<Identifier, HunterKit> meleeKits(final ServerPlayerEntity player) {
-    final Map<Identifier, HunterKit> melee = new TreeMap<>();
-    player
-        .getRegistryManager()
-        .getOptional(GuildData.KIT)
-        .ifPresent(
-            kits ->
-                kits.getIds()
-                    .forEach(
-                        id -> {
-                          final HunterKit kit = kits.get(id);
-                          if (kit != null && !kit.ranged()) {
-                            melee.put(id, kit);
-                          }
-                        }));
-    return melee;
-  }
-
-  private static Optional<Identifier> meleeKit(final ServerPlayerEntity player) {
-    return HunterKit.pick(meleeKits(player), player.getRandom().nextDouble());
+  private static Map<Identifier, HunterKit> kits(final ServerPlayerEntity player) {
+    return GuildData.kits(player.getRegistryManager());
   }
 
   private static Optional<HunterKit> kitOf(final ServerPlayerEntity player, final Identifier id) {
-    return Optional.ofNullable(meleeKits(player).get(id));
+    return Optional.ofNullable(kits(player).get(id));
   }
 }

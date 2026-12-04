@@ -28,15 +28,8 @@ class HunterBuildCheckTest {
   private static final Set<Identifier> PATHS =
       Set.of(id("faithful"), id("seeker"), id("slayer"), id("trapper"));
   private static final Set<Identifier> KITS =
-      Set.of(
-          id("crossbow"),
-          id("stake"),
-          id("silver_stake"),
-          id("raid_wooden"),
-          id("raid_silver"),
-          id("raid_silver_holy_water"),
-          id("master_silver"));
-  private static final Map<Identifier, Integer> MASTER_KITS = Map.of(id("master_silver"), 1);
+      Set.of(id("slayer"), id("faithful"), id("trapper"), id("seeker"), id("master"));
+  private static final Map<Identifier, Integer> MASTER_KITS = Map.of(id("master"), 1);
 
   @ParameterizedTest(name = "{0}")
   @ValueSource(strings = {"hunter"})
@@ -49,12 +42,12 @@ class HunterBuildCheckTest {
 
   @ParameterizedTest(name = "{0}")
   @CsvSource({
-    "baron, master, crossbow, slayer/quick_shot, rank weight names nightborn:baron",
-    "master, baron, crossbow, slayer/quick_shot, think ticks name nightborn:baron",
+    "baron, master, seeker, slayer/quick_shot, rank weight names nightborn:baron",
+    "master, baron, seeker, slayer/quick_shot, think ticks name nightborn:baron",
     "master, master, sling, slayer/quick_shot, kit leanings name nightborn:sling",
-    "master, master, crossbow, slayer/fireball, nightborn:crossbow leans toward nightborn:slayer"
+    "master, master, seeker, slayer/fireball, nightborn:seeker leans toward nightborn:slayer"
         + "/fireball",
-    "master, master, crossbow, core/blood_rush, nightborn:crossbow leans toward nightborn:core"
+    "master, master, seeker, core/blood_rush, nightborn:seeker leans toward nightborn:core"
         + "/blood_rush"
   })
   @DisplayName("a build that names something unknown is reported")
@@ -79,7 +72,8 @@ class HunterBuildCheckTest {
             1200,
             0,
             MASTER_KITS,
-            Map.of());
+            Map.of(),
+            List.of());
     final List<String> problems =
         HunterBuildCheck.problems(build, RANKS, HUNTER_SKILLS, PATHS, KITS);
     assertEquals(1, problems.size(), problems.toString());
@@ -105,7 +99,8 @@ class HunterBuildCheckTest {
             1200,
             0,
             MASTER_KITS,
-            Map.of());
+            Map.of(),
+            List.of());
     assertEquals(
         List.of("no rank has a weight above zero"),
         HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS));
@@ -141,7 +136,8 @@ class HunterBuildCheckTest {
             1200,
             0,
             MASTER_KITS,
-            Map.of());
+            Map.of(),
+            List.of());
     assertEquals(
         reported ? 1 : 0,
         HunterBuildCheck.problems(build, RANKS, HUNTER_SKILLS, PATHS, KITS).size());
@@ -151,11 +147,11 @@ class HunterBuildCheckTest {
   @CsvSource(
       delimiter = '|',
       value = {
-        "master_silver=1 | ''",
-        "master_silver=0 | no Guild Master kit has a weight above zero",
+        "master=1 | ''",
+        "master=0 | no Guild Master kit has a weight above zero",
         "'' | no Guild Master kit has a weight above zero",
-        "master_silver=1,sling=2 | master kits name nightborn:sling",
-        "stake=1,silver_stake=3 | ''"
+        "master=1,sling=2 | master kits name nightborn:sling",
+        "slayer=1,faithful=3 | ''"
       })
   @DisplayName("a build whose Guild Master kits are missing or unknown is reported")
   void reportsMasterKits(final String kits, final String problem) {
@@ -181,7 +177,8 @@ class HunterBuildCheckTest {
             1200,
             0,
             masterKits,
-            Map.of());
+            Map.of(),
+            List.of());
     final List<String> problems =
         HunterBuildCheck.problems(build, RANKS, HUNTER_SKILLS, PATHS, KITS);
     assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
@@ -191,8 +188,8 @@ class HunterBuildCheckTest {
 
   @ParameterizedTest(name = "sharpness for {0}, disposition for {1}")
   @CsvSource({
-    "master, crossbow, ''",
-    "baron, crossbow, sharpness name nightborn:baron",
+    "master, seeker, ''",
+    "baron, seeker, sharpness name nightborn:baron",
     "master, sling, kit dispositions name nightborn:sling"
   })
   @DisplayName("a sharpness for an unknown rank or a disposition for an unknown kit is reported")
@@ -212,38 +209,17 @@ class HunterBuildCheckTest {
             1200,
             0,
             MASTER_KITS,
-            Map.of());
+            Map.of(),
+            List.of());
     final List<String> problems = HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS);
     assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
     problems.forEach(line -> assertEquals(true, line.startsWith(problem), line));
   }
 
-  @ParameterizedTest(name = "{0} paths {1}")
-  @CsvSource(
-      delimiter = '|',
-      value = {
-        "crossbow | slayer=1;seeker=1 | ''",
-        "crossbow | slayer=1,trapper=1;seeker=1 | ''",
-        "crossbow | slayer=1 | ''",
-        "sling | slayer=1 | kit paths name nightborn:sling",
-        "crossbow | slayer=1;core=1 | nightborn:crossbow path 2 names nightborn:core",
-        "crossbow | beast=1 | nightborn:crossbow path 1 names nightborn:beast",
-        "crossbow | slayer=0;seeker=1 | nightborn:crossbow path 1 has no path with a weight",
-        "crossbow | slayer=1;slayer=1 | nightborn:crossbow path 2 weighs only paths an earlier",
-        "crossbow | slayer=1,trapper=1;slayer=1 | ''"
-      })
-  @DisplayName("kit paths that name an unknown kit or path, or can never be filled, are reported")
-  void reportsKitPaths(final String kit, final String slots, final String problem) {
-    final List<Map<Identifier, Integer>> paths =
-        Arrays.stream(slots.split(";"))
-            .map(
-                slot ->
-                    Arrays.stream(slot.split(","))
-                        .map(entry -> entry.split("="))
-                        .collect(
-                            Collectors.toMap(
-                                entry -> id(entry[0]), entry -> Integer.parseInt(entry[1]))))
-            .toList();
+  @ParameterizedTest(name = "crucifix for {0}: {1}")
+  @CsvSource({"veteran, ''", "baron, crucifixes name nightborn:baron"})
+  @DisplayName("a crucifix for an unknown rank is reported")
+  void reportsUnknownCrucifixRanks(final String rank, final String problem) {
     final HunterBuild build =
         new HunterBuild(
             Map.of(id("master"), 1),
@@ -253,13 +229,41 @@ class HunterBuildCheckTest {
             1,
             1,
             Map.of(),
-            Map.of(id(kit), paths),
+            Map.of(id(rank), id("silver_crucifix")),
             Map.of(),
             0,
             1200,
             0,
             MASTER_KITS,
-            Map.of());
+            Map.of(),
+            List.of());
+    final List<String> problems = HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS);
+    assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
+    assertEquals(
+        true, problem.isEmpty() || problems.getFirst().startsWith(problem), problems.toString());
+  }
+
+  @ParameterizedTest(name = "master paths {0}: {1}")
+  @CsvSource({"faithful;slayer, ''", "faithful;beast, master paths name nightborn:beast"})
+  @DisplayName("a Guild Master path that is not a hunter path is reported")
+  void reportsUnknownMasterPaths(final String paths, final String problem) {
+    final HunterBuild build =
+        new HunterBuild(
+            Map.of(id("master"), 1),
+            Map.of(),
+            Map.of(),
+            0,
+            1,
+            1,
+            Map.of(),
+            Map.of(),
+            Map.of(),
+            0,
+            1200,
+            0,
+            MASTER_KITS,
+            Map.of(),
+            Arrays.stream(paths.split(";")).map(HunterBuildFixtures::id).toList());
     final List<String> problems = HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS);
     assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
     assertEquals(

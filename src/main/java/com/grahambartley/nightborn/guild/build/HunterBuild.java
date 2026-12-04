@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 import net.minecraft.util.Identifier;
 
 public record HunterBuild(
@@ -24,13 +23,14 @@ public record HunterBuild(
     int coreWeight,
     int pathWeight,
     Map<Identifier, Map<Identifier, Integer>> kitLeanings,
-    Map<Identifier, List<Map<Identifier, Integer>>> kitPaths,
+    Map<Identifier, Identifier> crucifixes,
     Map<Identifier, Disposition> kitDispositions,
     int trickleExperience,
     int trickleTicks,
     int stakeExperience,
     Map<Identifier, Integer> masterKits,
-    Map<Identifier, Integer> maimedFleeChance) {
+    Map<Identifier, Integer> maimedFleeChance,
+    List<Identifier> masterPaths) {
 
   public static final int MOST_THINK_TICKS = 400;
   public static final int MOST_SPREAD = 100;
@@ -54,7 +54,8 @@ public record HunterBuild(
           PLAIN_TRICKLE_TICKS,
           0,
           Map.of(),
-          Map.of());
+          Map.of(),
+          List.of());
 
   private static final Codec<Integer> WEIGHT = Codec.intRange(0, Weighted.MAX_WEIGHT);
 
@@ -81,12 +82,9 @@ public record HunterBuild(
                               Identifier.CODEC, Codec.unboundedMap(Identifier.CODEC, WEIGHT))
                           .optionalFieldOf("kit_leanings", Map.of())
                           .forGetter(HunterBuild::kitLeanings),
-                      Codec.unboundedMap(
-                              Identifier.CODEC,
-                              Codec.unboundedMap(Identifier.CODEC, WEIGHT)
-                                  .listOf(0, SkillPurchase.LINE_LIMIT))
-                          .optionalFieldOf("kit_paths", Map.of())
-                          .forGetter(HunterBuild::kitPaths),
+                      Codec.unboundedMap(Identifier.CODEC, Identifier.CODEC)
+                          .optionalFieldOf("crucifixes", Map.of())
+                          .forGetter(HunterBuild::crucifixes),
                       Codec.unboundedMap(Identifier.CODEC, Disposition.CODEC)
                           .optionalFieldOf("kit_dispositions", Map.of())
                           .forGetter(HunterBuild::kitDispositions),
@@ -104,7 +102,11 @@ public record HunterBuild(
                           .forGetter(HunterBuild::masterKits),
                       Codec.unboundedMap(Identifier.CODEC, Codec.intRange(0, 100))
                           .optionalFieldOf("maimed_flee_chance", Map.of())
-                          .forGetter(HunterBuild::maimedFleeChance))
+                          .forGetter(HunterBuild::maimedFleeChance),
+                      Identifier.CODEC
+                          .listOf(0, SkillPurchase.LINE_LIMIT)
+                          .optionalFieldOf("master_paths", List.of())
+                          .forGetter(HunterBuild::masterPaths))
                   .apply(instance, HunterBuild::new));
 
   public HunterBuild {
@@ -112,15 +114,15 @@ public record HunterBuild(
     thinkTicks = Map.copyOf(thinkTicks);
     sharpness = Map.copyOf(sharpness);
     kitLeanings = Map.copyOf(kitLeanings);
-    kitPaths =
-        kitPaths.entrySet().stream()
-            .collect(
-                Collectors.toUnmodifiableMap(
-                    Map.Entry::getKey,
-                    entry -> entry.getValue().stream().map(Map::copyOf).toList()));
+    crucifixes = Map.copyOf(crucifixes);
     kitDispositions = Map.copyOf(kitDispositions);
     masterKits = Map.copyOf(masterKits);
     maimedFleeChance = Map.copyOf(maimedFleeChance);
+    masterPaths = List.copyOf(masterPaths);
+  }
+
+  public List<Map<Identifier, Integer>> masterLeanings() {
+    return masterPaths.stream().map(path -> Map.of(path, 1)).toList();
   }
 
   public int maimedFleeChance(final Optional<Identifier> rank) {
@@ -141,8 +143,8 @@ public record HunterBuild(
     return (path ? pathWeight : coreWeight) + leaning;
   }
 
-  public List<Map<Identifier, Integer>> paths(final Optional<Identifier> kit) {
-    return kit.map(id -> kitPaths.getOrDefault(id, List.of())).orElse(List.of());
+  public Optional<Identifier> crucifix(final Optional<Identifier> rank) {
+    return rank.map(crucifixes::get);
   }
 
   public Optional<Identifier> masterKit(final Set<Identifier> carried, final double roll) {

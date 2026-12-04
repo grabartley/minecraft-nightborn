@@ -109,7 +109,7 @@ The sorcerer. Shadow, fog and the dead.
 
 ## Hunter Tree
 
-A hunter has the core and picks two of the four paths. A hunter mob's two paths follow its kit: `kit_paths` in the hunter build gives each kit a list of up to two slots, each weighing the paths that may fill it, where a path left out of a slot is never picked for it and a slot the kit does not list is picked evenly. Each path ends in a capstone: an ultimate power that needs Master, then one last passive. Hunter powers cost no blood.
+A hunter has the core and picks two of the four paths. A hunter mob picks its two paths evenly and then takes the kit of its first path, each kit naming its path in `hunter_kit`. A hunter sent with a kit, as a raiding party sends them, holds that kit's path first, and a Guild Master holds the paths `master_paths` in the hunter build names. Each path ends in a capstone: an ultimate power that needs Master, then one last passive. Hunter powers cost no blood.
 
 ### Core
 
@@ -121,7 +121,7 @@ What any hunter learns on the road, whichever paths they walk.
 | Weathered | Passive | 3 ranks: 1, 2, 3 | Tracking | None | | 1 more armour each rank |
 | Second Wind | Power | 2 | Tracking | None | 45 | Speed I and Resistance I for 8 seconds |
 | Clear Eyes | Passive | 2 ranks: 1, 2 | Tracking | None | | Blindness and Darkness on the hunter last 25% less each rank |
-| Stakewright | Passive | 3 ranks: 1, 2, 2 | Weathered | None | | A stake's blow deals 10% more damage each rank |
+| Stakewright | Passive | 3 ranks: 1, 2, 2 | Weathered | None | | A stake's blow deals 10% more damage each rank. The stake finishes a downed vampire; the hunting knife is the working blade, so this matters most to the finishing blow and Heartstrike |
 | Bind Wounds | Power | 2 | Second Wind | None | 30 | Heals 2.5 health over 4 seconds and closes every open wound at once, so a lost limb stops bleeding. Any power whose `heal` is marked `closes_wounds` in its data does the same. A hunter mob may bind the wounds of a badly hurt ally within 6 blocks instead, unless a heal is already working on that ally |
 | Sure Footing | Passive | 2 ranks: 1, 1 | Clear Eyes | None | | Falls 2 blocks further before taking damage each rank |
 | Unyielding | Passive | 2 ranks: 2, 2 | Stakewright | Hunter | | 20% knockback resistance each rank |
@@ -142,7 +142,7 @@ The fight is won before it starts.
 | Silver Edge | Passive | 3 ranks: 2, 2, 3 | Net Shot | Hunter |  | A snare or a net deals 2 silver damage each rank to the vampire it catches, and a flash trap 2 more each rank |
 | Flash Trap | Power | 3 | Snare | Hunter | 60 | Sets a trap on the block looked at within 4 blocks. It lasts 5 minutes and bursts when a vampire comes within 3 blocks: 6 damage that burns as the sun does, and 3 seconds of blindness. One can be set at once |
 | Killing Ground | Power | 4 | Flash Trap and Net Shot | Master | 300 | Capstone. Marks a circle with a radius of 10 blocks, reaching 10 blocks up, for 20 seconds. Traps inside reset the moment they spring, and a vampire inside cannot use Vanish, Shadow Step, Bat Form or Mist Form |
-| Master Trapper | Passive | 3 | Killing Ground | Master | | Trapper cooldowns are 20% shorter, and a pinned vampire takes 25% more damage |
+| Master Trapper | Passive | 3 | Killing Ground | Master | | Trapper cooldowns are 20% shorter, and a pinned vampire takes 25% more damage, on top of the weapon's window multiplier (a knife's blow on a pinned vampire deals 4 times its damage, then 25% more) |
 
 ### Faithful
 
@@ -174,7 +174,7 @@ The duellist. Reads a vampire's move and punishes it.
 | Riposte | Power | 2 | Sidestep | None | 12 | A guard held for half a second. A Long Leap, a Pounce, a Shadow Step or a vampire mob's leap, dash or lunge that meets it is turned back, and the vampire is staggered for 2 seconds. A charge meets the guard when the vampire comes within 2.5 blocks of the hunter within half a second of starting it, and it is thrown 3 blocks back |
 | Quick Shot | Power | 2 | Stake Throw | None | 15 | Fires a loaded crossbow at once, with no time to raise it. The crossbow can be in either hand, and the power is refused with none loaded |
 | Tough As Oak | Passive | 3 ranks: 1, 2, 2 | Bite Ward | None | | 1 more health each rank |
-| Heartstrike | Power | 3 | Riposte | Hunter | 30 | A lunge of 5 blocks with a stake in hand. A vampire up to an elder that is snared, netted, pinned or staggered by a Riposte or a dodge, and below 40% health, is downed at once, not staked. Any other vampire takes a stake's blow with half as much damage again. The lunge needs a creature in sight within 5 blocks and room to stand beside it, and a downed vampire it strikes is staked as by any stake |
+| Heartstrike | Power | 3 | Riposte | Hunter | 30 | A lunge of 5 blocks with a stake in hand. A hunter mob carries its stake at the belt and draws it to cast. A vampire up to an elder that is snared, netted, pinned or staggered by a Riposte or a dodge, and below 40% health, is downed at once, not staked. Any other vampire takes a stake's blow with half as much damage again. The lunge needs a creature in sight within 5 blocks and room to stand beside it, and a downed vampire it strikes is staked as by any stake |
 | Last Stand | Passive | 3 | Tough As Oak | Veteran | 180 | When health falls below 25%, for 8 seconds the hunter cannot be bitten or mesmerised and deals 3 more damage. The 3 is added to the hunter's blows. A bite already under way breaks off, a vampire mob's bite is refused, and a vampire player that tries to bite is told the hunter stands fast |
 | Onslaught | Power | 4 | Heartstrike and Last Stand | Master | 300 | Capstone. For 6 seconds the hunter strikes twice as fast and deals half as much damage again to vampires. A blow on a vampire below 30% health downs it, up to an elder, and it must still be staked. An ancient is never downed by it. |
 | Slayer's Calm | Passive | 3 | Onslaught | Master | | Slayer cooldowns are 20% shorter, Last Stand's among them, and a dodge that staggers gives Sidestep back at once |

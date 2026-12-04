@@ -1,6 +1,6 @@
 package com.grahambartley.nightborn.mixin.client;
 
-import com.grahambartley.nightborn.client.sun.ParasolHeldModel;
+import com.grahambartley.nightborn.render.HeldItemModels;
 import com.grahambartley.nightborn.render.SheenLayers;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.render.RenderLayer;
@@ -22,11 +22,11 @@ abstract class ItemRendererMixin {
           "renderItem(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/json/ModelTransformationMode;ZLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;IILnet/minecraft/client/render/model/BakedModel;)V",
       at = @At("HEAD"),
       argsOnly = true)
-  private BakedModel nightborn$parasolInHand(
+  private BakedModel nightborn$heldModel(
       final BakedModel model,
       @Local(argsOnly = true) final ItemStack stack,
       @Local(argsOnly = true) final ModelTransformationMode mode) {
-    return ParasolHeldModel.modelFor(stack, mode, model);
+    return HeldItemModels.modelFor(stack, mode, model);
   }
 
   @ModifyVariable(

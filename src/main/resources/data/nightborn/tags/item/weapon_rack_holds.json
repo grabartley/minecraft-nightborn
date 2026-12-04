@@ -7,6 +7,7 @@
     "minecraft:crossbow",
     "minecraft:trident",
     "minecraft:mace",
-    "#nightborn:stakes"
+    "#nightborn:stakes",
+    "nightborn:hunting_knife"
   ]
 }

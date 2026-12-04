@@ -9,6 +9,7 @@ import net.minecraft.util.Identifier;
 public final class GearTags {
 
   public static final TagKey<Item> REVERSE_GRIP = tag("reverse_grip");
+  public static final TagKey<Item> SLASH_GRIP = tag("slash_grip");
   public static final TagKey<Item> ANTI_VAMPIRE = tag("anti_vampire");
   public static final TagKey<Item> TWO_HANDED = tag("two_handed");
 

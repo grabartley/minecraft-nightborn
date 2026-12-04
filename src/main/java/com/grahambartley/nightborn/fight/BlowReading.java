@@ -4,9 +4,11 @@ import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.dismember.BodyRuleData;
 import com.grahambartley.nightborn.gear.Staking;
 import com.grahambartley.nightborn.gear.VampireBane;
+import com.grahambartley.nightborn.gear.WindowBlows;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.player.PlayerEntity;
@@ -20,6 +22,8 @@ public final class BlowReading {
 
   public static final TagKey<Item> SEVERING_WEAPONS =
       TagKey.of(RegistryKeys.ITEM, Identifier.of(Nightborn.MOD_ID, "severing_weapons"));
+  public static final TagKey<Item> WINDOW_SEVERING_WEAPONS =
+      TagKey.of(RegistryKeys.ITEM, Identifier.of(Nightborn.MOD_ID, "window_severing_weapons"));
   public static final TagKey<DamageType> SEVERING =
       TagKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(Nightborn.MOD_ID, "severing"));
   public static final TagKey<DamageType> NEVER_SEVERS =
@@ -29,7 +33,7 @@ public final class BlowReading {
 
   private BlowReading() {}
 
-  public static Blow read(final DamageSource source) {
+  public static Blow read(final DamageSource source, final LivingEntity victim) {
     final Cutting cutting = BodyRuleData.cutting(source.getAttacker());
     final boolean stake = Staking.staked(source);
     final Entity direct = source.getSource();
@@ -40,7 +44,10 @@ public final class BlowReading {
         VampireBane.isSilverBlow(source),
         cutting.severing(
             marked,
-            VampireBane.meleeWith(source, SEVERING_WEAPONS),
+            edged(
+                VampireBane.meleeWith(source, SEVERING_WEAPONS),
+                VampireBane.meleeWith(source, WINDOW_SEVERING_WEAPONS),
+                WindowBlows.landedOn(victim)),
             source.isDirect() && source.isIn(NightbornDamage.WEAPON_BLOWS)),
         barred(
             cutting,
@@ -52,6 +59,11 @@ public final class BlowReading {
                 && player.getMainHandStack().isEmpty(),
             source.getAttacker() != null,
             blast(source)));
+  }
+
+  public static boolean edged(
+      final boolean severingWeapon, final boolean windowWeapon, final boolean window) {
+    return severingWeapon || windowWeapon && window;
   }
 
   public static boolean blast(final DamageSource source) {

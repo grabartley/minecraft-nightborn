@@ -18,6 +18,7 @@ public final class GearFeatures {
   public static void register() {
     GearBlocks.initialize();
     GearItems.register();
+    HunterWeapons.register();
     ParasolItems.register();
     ParasolEvents.register();
     SilverOreGeneration.register();

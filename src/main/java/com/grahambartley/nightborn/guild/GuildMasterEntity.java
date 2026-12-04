@@ -124,6 +124,7 @@ public class GuildMasterEntity extends MerchantEntity
   private WanderAroundFarGoal wander;
   private String kitId = "";
   @Nullable private HunterKit kit;
+  private final KitBelt belt = new KitBelt();
   private long lastRestock;
   private List<Integer> offerRanks = new ArrayList<>();
   private final MasterStance stance = new MasterStance();
@@ -254,6 +255,16 @@ public class GuildMasterEntity extends MerchantEntity
   }
 
   @Override
+  public boolean carriesStake() {
+    return tactics.carriesStake();
+  }
+
+  @Override
+  public void drawStake() {
+    tactics.drawStake();
+  }
+
+  @Override
   public boolean tryAttack(final Entity target) {
     return HunterCries.strike(this, super.tryAttack(target));
   }
@@ -313,7 +324,21 @@ public class GuildMasterEntity extends MerchantEntity
                         .masterKit(kits.keySet(), getRandom().nextDouble()))
             .map(Identifier::toString)
             .orElse("");
-    kit = heldKit().map(kits::get).orElse(null);
+    final HunterKit carried = heldKit().map(kits::get).orElse(null);
+    if (carried != null && carried != kit) {
+      belt.fill(carried);
+    }
+    kit = carried;
+  }
+
+  @Override
+  public KitBelt belt() {
+    return belt;
+  }
+
+  @Override
+  public Optional<Identifier> crucifix() {
+    return HunterBuilds.build(getRegistryManager()).crucifix(shownRank());
   }
 
   @Override
@@ -568,6 +593,7 @@ public class GuildMasterEntity extends MerchantEntity
     nbt.putIntArray(OFFER_RANKS, offerRanks);
     nbt.putString(GuildData.LOOK_KEY, dataTracker.get(LOOK));
     nbt.putString(KIT_KEY, kitId);
+    belt.write(nbt);
     CampHome.write(this, nbt);
     if (party != null) {
       HunterParty.CODEC
@@ -595,6 +621,9 @@ public class GuildMasterEntity extends MerchantEntity
       equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
       wear(nbt.getString(GuildData.LOOK_KEY));
       arm(nbt.getString(KIT_KEY));
+      if (kit != null) {
+        belt.read(nbt, kit);
+      }
     }
     CampHome.read(this, nbt, TENT_REACH);
     party =

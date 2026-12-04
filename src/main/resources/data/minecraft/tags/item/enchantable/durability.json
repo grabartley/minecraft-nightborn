@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#nightborn:stakes"
+    "#nightborn:stakes",
+    "nightborn:hunting_knife"
   ]
 }

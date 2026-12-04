@@ -43,6 +43,6 @@
   "slots": [
     "mainhand"
   ],
-  "supported_items": "#minecraft:enchantable/weapon",
+  "supported_items": "#nightborn:enchantable/daybreak",
   "weight": 2
 }

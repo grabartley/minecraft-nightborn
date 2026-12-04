@@ -9,10 +9,12 @@ import com.grahambartley.nightborn.guild.CrossbowGoal;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterAction;
 import com.grahambartley.nightborn.guild.HunterEntity;
+import com.grahambartley.nightborn.guild.build.HunterSkills;
 import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.ward.CrucifixRaising;
+import com.grahambartley.nightborn.ward.WardTags;
 import com.grahambartley.nightborn.ward.Wards;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -21,19 +23,20 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.thrown.PotionEntity;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public class HunterTacticsGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
   static final int START = 5;
-  static final String STAKE_KIT = "nightborn:stake";
-  static final String CROSSBOW_KIT = "nightborn:crossbow";
-  static final String SILVER_KIT = "nightborn:silver_stake";
+  static final String SLAYER_KIT = "nightborn:slayer";
+  static final String SEEKER_KIT = "nightborn:seeker";
+  static final String FAITHFUL_KIT = "nightborn:faithful";
+  static final int SWAP = HunterAction.SHEATHE_WEAPON.lengthTicks();
   static final int DRAWN_FOR = 100;
   static final int RAISE_LIMIT = 120;
   static final int LOWERED = WardSettings.CRUCIFIX_RAISE_SECONDS.defaultValue() * 20 + 1;
@@ -71,7 +74,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
     context.runAtTick(
         START,
         () -> {
-          hunter.arm(CROSSBOW_KIT);
+          hunter.arm(SEEKER_KIT);
           hunter.setTarget(vampire);
           fight(hunter, 1);
           context.assertTrue(
@@ -109,7 +112,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
     context.runAtTick(
         START,
         () -> {
-          hunter.arm(SILVER_KIT);
+          hunter.arm(SLAYER_KIT);
           fight(hunter, 1);
           context.assertFalse(hunter.armed(), "a hunter with nothing to hunt is at ease");
           context.assertTrue(hunter.getMainHandStack().isEmpty(), "with nothing in its hand");
@@ -117,13 +120,13 @@ public class HunterTacticsGameTest implements FabricGameTest {
           fight(hunter, 1);
           context.assertTrue(hunter.armed(), "it readies itself when it hunts");
           context.assertTrue(
-              hunter.getMainHandStack().isOf(Items.IRON_SWORD), "and draws its sword");
+              hunter.getMainHandStack().isOf(GearItems.HUNTING_KNIFE), "and draws its knife");
           hunter.setTarget(null);
           fight(hunter, DRAWN_FOR - 1);
           context.assertTrue(hunter.armed(), "it stays ready for a while after");
           fight(hunter, 1);
           context.assertFalse(hunter.armed(), "then stands at ease again");
-          context.assertTrue(hunter.getMainHandStack().isEmpty(), "and puts its sword away");
+          context.assertTrue(hunter.getMainHandStack().isEmpty(), "and puts its knife away");
           context.complete();
         });
   }
@@ -136,8 +139,8 @@ public class HunterTacticsGameTest implements FabricGameTest {
     context.runAtTick(
         START,
         () -> {
-          archer.arm(CROSSBOW_KIT);
-          staker.arm(STAKE_KIT);
+          archer.arm(SEEKER_KIT);
+          staker.arm(SLAYER_KIT);
           archer.setTarget(vampire);
           staker.setTarget(vampire);
           context.assertTrue(
@@ -145,7 +148,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
               "a crossbow hunter stands off and shoots");
           context.assertFalse(
               new CrossbowGoal(staker, staker::standsOff).canStart(),
-              "a stake hunter closes in instead");
+              "a knife hunter closes in instead");
           context.complete();
         });
   }
@@ -157,7 +160,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
     context.runAtTick(
         START,
         () -> {
-          hunter.arm(STAKE_KIT);
+          hunter.arm(SLAYER_KIT);
           context.assertFalse(Wards.wards(hunter), "it holds no crucifix with nothing to hunt");
           hunter.setTarget(vampire);
           fight(hunter, 1);
@@ -187,13 +190,17 @@ public class HunterTacticsGameTest implements FabricGameTest {
     context.runAtTick(
         START,
         () -> {
-          staker.arm(STAKE_KIT);
+          staker.arm(SLAYER_KIT);
           staker.setTarget(vampire);
           fight(staker, 1);
           context.assertTrue(
-              staker.getMainHandStack().isOf(Items.IRON_SWORD), "it fights with its sword");
+              staker.getMainHandStack().isOf(GearItems.HUNTING_KNIFE), "it fights with its knife");
           vampire.setAttached(Downed.TYPE, new DownedState(DownedState.Phase.DOWNED, 200));
           fight(staker, 1);
+          context.assertEquals(
+              staker.action(), HunterAction.SHEATHE_WEAPON, "it sheathes the knife first");
+          fight(staker, SWAP);
+          context.assertEquals(staker.action(), HunterAction.DRAW_WEAPON, "then draws");
           context.assertTrue(
               staker.getMainHandStack().isOf(GearItems.WOODEN_STAKE),
               "it draws the stake for a downed vampire");
@@ -210,7 +217,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
     context.runAtTick(
         START,
         () -> {
-          hunter.arm(STAKE_KIT);
+          hunter.arm(FAITHFUL_KIT);
           hunter.setTarget(vampire);
           fight(hunter, 1);
           context.assertEquals(
@@ -228,7 +235,10 @@ public class HunterTacticsGameTest implements FabricGameTest {
                   .size(),
               1,
               "one flask of holy water is in the air");
-          context.assertTrue(hunter.getOffHandStack().isEmpty(), "and its hand is empty again");
+          context.assertTrue(
+              hunter.getOffHandStack().isIn(WardTags.CRUCIFIXES),
+              "and takes up its crucifix again");
+          context.assertEquals(hunter.belt().holyWater(), 2, "with one flask fewer on its belt");
           fight(hunter, HunterAction.THROW_HOLY_WATER.lengthTicks() * 2);
           context.assertEquals(
               context
@@ -258,6 +268,82 @@ public class HunterTacticsGameTest implements FabricGameTest {
           loaded.fight();
           context.assertFalse(loaded.armed(), "a loaded hunter with nothing to hunt is at ease");
           context.assertTrue(loaded.getMainHandStack().isEmpty(), "with nothing in its hand");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = START + 20)
+  public void onlyTheNearestHunterDrawsItsStakeForADownedVampire(final TestContext context) {
+    final HunterEntity near = hunter(context, new BlockPos(3, 2, 4));
+    final HunterEntity far = hunter(context, new BlockPos(1, 2, 4));
+    final VampireEntity vampire = vampire(context, new BlockPos(4, 2, 4));
+    context.runAtTick(
+        START,
+        () -> {
+          near.arm(SLAYER_KIT);
+          far.arm(FAITHFUL_KIT);
+          near.setTarget(vampire);
+          far.setTarget(vampire);
+          fight(near, 1);
+          fight(far, 1);
+          vampire.setAttached(Downed.TYPE, new DownedState(DownedState.Phase.DOWNED, 200));
+          fight(near, SWAP + 1);
+          fight(far, SWAP + 1);
+          context.assertTrue(
+              near.getMainHandStack().isOf(GearItems.WOODEN_STAKE), "the nearest draws its stake");
+          context.assertTrue(
+              far.getMainHandStack().isOf(GearItems.HUNTING_KNIFE), "the other keeps its knife");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = START + 40)
+  public void aSeekerTakesItsKnifeInsideFourBlocksAndItsCrossbowBeyondSix(
+      final TestContext context) {
+    final HunterEntity seeker = hunter(context, new BlockPos(1, 2, 4));
+    final VampireEntity vampire = vampire(context, new BlockPos(8, 2, 4));
+    context.runAtTick(
+        START,
+        () -> {
+          seeker.arm(SEEKER_KIT);
+          seeker.setTarget(vampire);
+          fight(seeker, 1);
+          context.assertTrue(
+              seeker.getMainHandStack().getItem() instanceof CrossbowItem, "it shoots from afar");
+          vampire.refreshPositionAndAngles(
+              context.getAbsolute(new Vec3d(4.5, 2.0, 4.5)), 0.0F, 0.0F);
+          fight(seeker, SWAP * 3);
+          context.assertTrue(
+              seeker.getMainHandStack().isOf(GearItems.HUNTING_KNIFE),
+              "it takes its knife close in");
+          context.assertFalse(seeker.standsOff(), "and stops shooting");
+          vampire.refreshPositionAndAngles(
+              context.getAbsolute(new Vec3d(8.5, 2.0, 4.5)), 0.0F, 0.0F);
+          fight(seeker, SWAP * 3);
+          context.assertTrue(
+              seeker.getMainHandStack().getItem() instanceof CrossbowItem,
+              "and its crossbow again beyond six blocks");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = START + 20)
+  public void aHunterSavedWithAnOldKitTakesTheKitOfItsFirstPath(final TestContext context) {
+    final HunterEntity hunter = hunter(context, new BlockPos(4, 2, 4));
+    context.runAtTick(
+        START,
+        () -> {
+          final NbtCompound saved = new NbtCompound();
+          hunter.writeNbt(saved);
+          saved.putString("Kit", "nightborn:raid_silver");
+          final HunterEntity loaded = GuildMobs.HUNTER.create(context.getWorld());
+          loaded.readNbt(saved);
+          loaded.tick();
+          context.assertTrue(loaded.carriedKit() != null, "it carries a kit again");
+          context.assertEquals(
+              loaded.carriedKit().path(),
+              HunterSkills.firstPath(loaded),
+              "the kit of its first path");
           context.complete();
         });
   }

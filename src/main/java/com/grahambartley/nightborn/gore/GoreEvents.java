@@ -28,11 +28,11 @@ public final class GoreEvents {
   }
 
   public static Optional<Gore> onHit(final LivingEntity entity, final DamageSource source) {
-    return onHit(entity, BlowReading.read(source));
+    return onHit(entity, BlowReading.read(source, entity));
   }
 
   public static Optional<Gore> onDeath(final LivingEntity entity, final DamageSource source) {
-    return onDeath(entity, BlowReading.read(source));
+    return onDeath(entity, BlowReading.read(source, entity));
   }
 
   private static Optional<Gore> onHit(final LivingEntity entity, final Blow blow) {

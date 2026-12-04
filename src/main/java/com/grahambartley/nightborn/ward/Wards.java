@@ -41,7 +41,7 @@ public final class Wards {
         || !WardCadence.due(world.getTime(), vampire.getId(), SCAN_TICKS)) {
       return;
     }
-    if (holds(vampire, WardTags.GARLIC)) {
+    if (holds(vampire, WardTags.GARLIC) || BurningHands.burnsHands(vampire)) {
       touch(vampire, settings);
     }
     final int strings = stringsAround(world, vampire, settings);

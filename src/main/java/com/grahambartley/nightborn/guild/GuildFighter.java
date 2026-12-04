@@ -1,10 +1,12 @@
 package com.grahambartley.nightborn.guild;
 
+import com.grahambartley.nightborn.gear.StakeDrawer;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-public interface GuildFighter {
+public interface GuildFighter extends StakeDrawer {
 
   boolean armed();
 
@@ -20,4 +22,8 @@ public interface GuildFighter {
 
   @Nullable
   HunterKit carriedKit();
+
+  KitBelt belt();
+
+  Optional<Identifier> crucifix();
 }
