@@ -8,6 +8,7 @@ import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.wheel.CommandWheel;
 import com.grahambartley.nightborn.wheel.WheelEntry;
+import com.grahambartley.nightborn.wheel.WheelHold;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.ItemStack;
@@ -70,6 +71,39 @@ public class HunterWaresGameTest implements FabricGameTest {
           context.assertTrue(hunter.wares().getCustomer() == null, "closing ends the trade");
           context.assertFalse(CommandWheel.open(vampire, hunter), "a vampire gets no wheel");
           TestPlayers.finish(context, human, vampire);
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
+  public void aHunterWaitsWhileItsWheelIsOpen(final TestContext context) {
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(4, 2, 4));
+    hunter.setAiDisabled(true);
+    final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(2, 2, 4));
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          context.assertTrue(CommandWheel.open(human, hunter), "the human opens its wheel");
+          context.assertTrue(
+              WheelHold.holdIfOpen(hunter), "the hunter waits while the wheel is open");
+          CommandWheel.close(human, hunter.getId());
+          context.assertFalse(WheelHold.holdIfOpen(hunter), "closing the wheel lets it go");
+          TestPlayers.finish(context, human);
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
+  public void aHunterNeverHoldsASwornHunterAsATarget(final TestContext context) {
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(4, 2, 4));
+    hunter.setAiDisabled(true);
+    final ServerPlayerEntity sworn = TestPlayers.hunter(context, new BlockPos(2, 2, 4));
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          hunter.setTarget(sworn);
+          context.assertFalse(
+              hunter.canTarget(sworn), "the guild never holds a sworn hunter as a target");
+          hunter.setTarget(null);
+          TestPlayers.finish(context, sworn);
         });
   }
 }

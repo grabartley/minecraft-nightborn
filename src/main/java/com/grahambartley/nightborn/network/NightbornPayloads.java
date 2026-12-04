@@ -35,6 +35,7 @@ public final class NightbornPayloads {
     PayloadTypeRegistry.playC2S().register(NameServantPayload.ID, NameServantPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(NameHousePayload.ID, NameHousePayload.CODEC);
     PayloadTypeRegistry.playC2S().register(ChooseWheelPayload.ID, ChooseWheelPayload.CODEC);
+    PayloadTypeRegistry.playC2S().register(CloseWheelPayload.ID, CloseWheelPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(ChooseTitlePayload.ID, ChooseTitlePayload.CODEC);
   }
 }

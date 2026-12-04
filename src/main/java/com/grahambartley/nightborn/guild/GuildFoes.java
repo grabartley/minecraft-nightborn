@@ -25,8 +25,7 @@ public final class GuildFoes {
     return fighter.foeOf(target)
         || threatens(target)
         || FightBack.guildAnswers(
-            target == fighter.getAttacker() || target == fighter.getTarget(),
-            target instanceof GuildFighter);
+            target == fighter.getAttacker() || target == fighter.getTarget(), member(target));
   }
 
   public static boolean threatens(final LivingEntity target) {
@@ -39,6 +38,10 @@ public final class GuildFoes {
   }
 
   private static boolean member(final LivingEntity entity) {
-    return entity instanceof GuildFighter || Hunters.isHunter(entity);
+    return member(entity instanceof GuildFighter, Hunters.isHunter(entity));
+  }
+
+  static boolean member(final boolean guildFighter, final boolean swornHunter) {
+    return guildFighter || swornHunter;
   }
 }

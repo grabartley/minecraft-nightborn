@@ -16,21 +16,24 @@ class HunterReferralTest {
 
   @ParameterizedTest(name = "alive {0}, refers {1}, vampire {2}, fighting {3} -> {4}")
   @CsvSource({
-    "true, true, false, false, true",
-    "true, true, true, false, false",
-    "true, false, false, false, false",
-    "false, true, false, false, false",
-    "true, true, false, true, false",
-    "true, true, true, true, false"
+    "true, true, false, false, ANSWERS",
+    "true, true, false, true, FIGHTING",
+    "true, true, true, false, SILENT",
+    "true, true, true, true, SILENT",
+    "true, false, false, false, SILENT",
+    "true, false, false, true, SILENT",
+    "false, true, false, false, SILENT",
+    "false, true, false, true, SILENT"
   })
-  @DisplayName("a living hunter out of a fight answers a human, never a vampire or the boss")
-  void answers(
+  @DisplayName(
+      "a living hunter answers a human, or says it is fighting, and never a vampire or the boss")
+  void answer(
       final boolean alive,
       final boolean refers,
       final boolean vampire,
       final boolean fighting,
-      final boolean expected) {
-    assertEquals(expected, HunterReferral.answers(alive, refers, vampire, fighting));
+      final HunterReferral.Answer expected) {
+    assertEquals(expected, HunterReferral.answer(alive, refers, vampire, fighting));
   }
 
   @ParameterizedTest(name = "master at ({0}, {1}) -> {2}")
