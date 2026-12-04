@@ -1,22 +1,15 @@
 package com.grahambartley.nightborn.gear;
 
 import com.grahambartley.nightborn.Nightborn;
-import com.grahambartley.nightborn.gore.GoreParticles;
 import com.grahambartley.nightborn.hold.Holds;
-import com.grahambartley.nightborn.sound.NightbornSounds;
 import com.grahambartley.nightborn.vampire.Vampires;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 
 public final class WindowBlows {
-
-  static final int BURST = 12;
-  static final double SPREAD = 0.25;
-  static final double BURST_SPEED = 0.15;
 
   static final AttachmentType<Long> LANDED =
       AttachmentRegistry.create(Identifier.of(Nightborn.MOD_ID, "window_blow"));
@@ -45,31 +38,7 @@ public final class WindowBlows {
         HunterWeapons.of(target.getRegistryManager(), source.getWeaponStack());
     if (weapon.windowMultiplier() > 1.0) {
       target.setAttached(LANDED, target.getWorld().getTime());
-      show(target);
     }
     return weapon.windowBlow(amount, true);
-  }
-
-  private static void show(final LivingEntity target) {
-    if (!(target.getWorld() instanceof ServerWorld world)) {
-      return;
-    }
-    world.playSound(
-        null,
-        target.getBlockPos(),
-        NightbornSounds.WINDOW_BLOW,
-        target.getSoundCategory(),
-        1.0F,
-        NightbornSounds.variedPitch(target.getRandom()));
-    world.spawnParticles(
-        GoreParticles.SPLAT,
-        target.getX(),
-        target.getBodyY(0.6),
-        target.getZ(),
-        BURST,
-        SPREAD,
-        SPREAD,
-        SPREAD,
-        BURST_SPEED);
   }
 }

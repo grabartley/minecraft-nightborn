@@ -497,8 +497,8 @@
       "nightborn:item/silver_hit2"
     ]
   },
-  "item.hunting_knife.window_blow": {
-    "subtitle": "subtitles.nightborn.item.hunting_knife.window_blow",
+  "item.window_blow": {
+    "subtitle": "subtitles.nightborn.item.window_blow",
     "sounds": [
       {
         "name": "minecraft:item.trident.hit",

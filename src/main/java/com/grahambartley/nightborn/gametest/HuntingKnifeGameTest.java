@@ -67,4 +67,35 @@ public class HuntingKnifeGameTest implements FabricGameTest {
           context.complete();
         });
   }
+
+  @GameTest(templateName = ARENA, tickLimit = START + 5)
+  public void aHuntersRealKnifeBlowOnAHeldVampireBitesFourTimesAsDeep(final TestContext context) {
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(3, 2, 4));
+    hunter.setAiDisabled(true);
+    TestHunters.unskilled(context, hunter);
+    final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, new BlockPos(4, 2, 4));
+    vampire.setAiDisabled(true);
+    context.runAtTick(
+        START,
+        () -> {
+          hunter.equipStack(EquipmentSlot.MAINHAND, new ItemStack(GearItems.HUNTING_KNIFE));
+          vampire.getAttributeInstance(EntityAttributes.GENERIC_ARMOR).setBaseValue(0.0);
+          vampire.setHealth(vampire.getMaxHealth());
+          context.assertFalse(Holds.still(vampire), "the vampire is free");
+          final float before = vampire.getHealth();
+          hunter.tryAttack(vampire);
+          final float open = before - vampire.getHealth();
+          vampire.timeUntilRegen = 0;
+          vampire.setHealth(vampire.getMaxHealth());
+          Holds.hold(hunter, vampire, HoldKind.STAGGER, HELD_TICKS);
+          final float held = vampire.getHealth();
+          hunter.tryAttack(vampire);
+          final float window = held - vampire.getHealth();
+          context.assertTrue(open > 0.0F, "a free vampire is hurt, by " + open);
+          context.assertTrue(
+              Math.abs(window / open - 4.0F) < 0.01F,
+              "a held vampire is hurt four times as much: " + window + " against " + open);
+          context.complete();
+        });
+  }
 }

@@ -94,7 +94,6 @@ public class GuildMasterEntity extends MerchantEntity
   static final int TENT_REACH = 3;
   static final float LOOK_TURN = 30.0F;
   static final String PARTY_KEY = "Party";
-  static final String KIT_KEY = "Kit";
   static final double CHARGE_SPEED = 0.7;
   @Nullable private HunterParty party;
 
@@ -122,9 +121,7 @@ public class GuildMasterEntity extends MerchantEntity
   private final HunterAnimator animator = new HunterAnimator();
   private final StallWatch stall = new StallWatch();
   private WanderAroundFarGoal wander;
-  private String kitId = "";
-  @Nullable private HunterKit kit;
-  private final KitBelt belt = new KitBelt();
+  private final CarriedKit carried = new CarriedKit();
   private long lastRestock;
   private List<Integer> offerRanks = new ArrayList<>();
   private final MasterStance stance = new MasterStance();
@@ -212,7 +209,7 @@ public class GuildMasterEntity extends MerchantEntity
   @Override
   @Nullable
   public HunterKit carriedKit() {
-    return kit;
+    return carried.kit();
   }
 
   @Override
@@ -298,14 +295,14 @@ public class GuildMasterEntity extends MerchantEntity
   }
 
   private Optional<Identifier> armedKit() {
-    if (kit == null) {
-      arm(kitId);
+    if (carried.kit() == null) {
+      arm(carried.idString());
     }
     return heldKit();
   }
 
   private Optional<Identifier> heldKit() {
-    return Optional.ofNullable(Identifier.tryParse(kitId));
+    return carried.id();
   }
 
   @Override
@@ -315,7 +312,7 @@ public class GuildMasterEntity extends MerchantEntity
 
   private void arm(final String wanted) {
     final var kits = GuildData.kits(getRegistryManager());
-    kitId =
+    final String picked =
         Optional.ofNullable(Identifier.tryParse(wanted))
             .filter(kits::containsKey)
             .or(
@@ -324,16 +321,12 @@ public class GuildMasterEntity extends MerchantEntity
                         .masterKit(kits.keySet(), getRandom().nextDouble()))
             .map(Identifier::toString)
             .orElse("");
-    final HunterKit carried = heldKit().map(kits::get).orElse(null);
-    if (carried != null && carried != kit) {
-      belt.fill(carried);
-    }
-    kit = carried;
+    carried.arm(kits, picked);
   }
 
   @Override
   public KitBelt belt() {
-    return belt;
+    return carried.belt();
   }
 
   @Override
@@ -427,7 +420,7 @@ public class GuildMasterEntity extends MerchantEntity
     }
     if (!hasPositionTarget()) {
       wear(dataTracker.get(LOOK));
-      arm(kitId);
+      arm(carried.idString());
     }
     CampHome.keep(this, TENT_REACH);
     if (!HunterSkills.built(this)) {
@@ -592,8 +585,7 @@ public class GuildMasterEntity extends MerchantEntity
     nbt.putLong(LAST_RESTOCK, lastRestock);
     nbt.putIntArray(OFFER_RANKS, offerRanks);
     nbt.putString(GuildData.LOOK_KEY, dataTracker.get(LOOK));
-    nbt.putString(KIT_KEY, kitId);
-    belt.write(nbt);
+    carried.write(nbt);
     CampHome.write(this, nbt);
     if (party != null) {
       HunterParty.CODEC
@@ -620,9 +612,9 @@ public class GuildMasterEntity extends MerchantEntity
     if (!getWorld().isClient()) {
       equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
       wear(nbt.getString(GuildData.LOOK_KEY));
-      arm(nbt.getString(KIT_KEY));
-      if (kit != null) {
-        belt.read(nbt, kit);
+      arm(nbt.getString(CarriedKit.KIT_KEY));
+      if (carried.kit() != null) {
+        carried.belt().read(nbt, carried.kit());
       }
     }
     CampHome.read(this, nbt, TENT_REACH);

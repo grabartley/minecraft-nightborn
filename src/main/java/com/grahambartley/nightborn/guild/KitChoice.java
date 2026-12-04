@@ -16,12 +16,12 @@ public final class KitChoice {
       final Optional<Identifier> firstPath,
       final boolean master,
       final Optional<Identifier> masterKit) {
+    if (master && masterKit.filter(kits::containsKey).isPresent()) {
+      return masterKit;
+    }
     final Optional<Identifier> known = wanted.filter(kits::containsKey);
     if (known.isPresent()) {
       return known;
-    }
-    if (master && masterKit.filter(kits::containsKey).isPresent()) {
-      return masterKit;
     }
     return firstPath.flatMap(
         path ->

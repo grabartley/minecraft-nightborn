@@ -13,7 +13,7 @@ public final class NightbornSounds {
   public static final SoundEvent SIZZLE = register("entity.vampire.sizzle");
   public static final SoundEvent STAKE_HIT = register("item.stake.hit");
   public static final SoundEvent SILVER_HIT = register("item.silver.hit");
-  public static final SoundEvent WINDOW_BLOW = register("item.hunting_knife.window_blow");
+  public static final SoundEvent WINDOW_BLOW = register("item.window_blow");
   public static final SoundEvent HOLY_WATER_HISS = register("item.holy_water.hiss");
   public static final SoundEvent COFFIN_OPEN = register("block.coffin.open");
   public static final SoundEvent COFFIN_CLOSE = register("block.coffin.close");

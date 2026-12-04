@@ -47,10 +47,11 @@ class KitChoiceTest {
     "'', faithful, false, ''",
     "'', '', false, ''",
     "'', slayer, true, master",
-    "seeker, slayer, true, seeker",
+    "seeker, slayer, true, master",
+    "seeker, slayer, false, seeker",
     "stake, slayer, false, slayer"
   })
-  @DisplayName("a raid's kit wins, then a Master's kit, then the kit of the first path")
+  @DisplayName("a Master takes the Master's kit, then a raid's kit wins, then the first path's")
   void choosesTheKit(
       final String wanted, final String firstPath, final boolean master, final String kit) {
     assertEquals(

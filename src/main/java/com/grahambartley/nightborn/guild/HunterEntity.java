@@ -91,7 +91,6 @@ public class HunterEntity extends PathAwareEntity
         GuildFighter {
 
   static final String FEMALE_KEY = "Female";
-  static final String KIT_KEY = "Kit";
   public static final int ANIMATION_BLEND_TICKS = 4;
   static final int CAMP_REACH = 12;
   static final String PARTY_LEADER_KEY = "PartyLeader";
@@ -123,9 +122,7 @@ public class HunterEntity extends PathAwareEntity
       new MobFighting(new PowerCasting(), new JoinedMoves(tactics, this::extraMoves));
   private final WornLook worn = new WornLook();
   private final HunterBuildTicker building = new HunterBuildTicker();
-  private String kitId = "";
-  private HunterKit kit;
-  private final KitBelt belt = new KitBelt();
+  private final CarriedKit carried = new CarriedKit();
   private final HunterAnimator animator = new HunterAnimator();
   private final StallWatch stall = new StallWatch();
   private WanderAroundFarGoal wander;
@@ -244,13 +241,13 @@ public class HunterEntity extends PathAwareEntity
   }
 
   public String kit() {
-    return kitId;
+    return carried.idString();
   }
 
   @Override
   @Nullable
   public HunterKit carriedKit() {
-    return kit;
+    return carried.kit();
   }
 
   public boolean standsOff() {
@@ -335,7 +332,8 @@ public class HunterEntity extends PathAwareEntity
             || shownRank().isEmpty())) {
       showRank();
     }
-    if (grows() && kit == null && HunterSkills.built(this)) {
+    if (grows() && carried.seeks() && HunterSkills.built(this)) {
+      carried.sought();
       followFirstPath();
     }
     wares.tick();
@@ -381,7 +379,7 @@ public class HunterEntity extends PathAwareEntity
   }
 
   private Optional<Identifier> heldKit() {
-    return Optional.ofNullable(Identifier.tryParse(kitId));
+    return carried.id();
   }
 
   private void showRank() {
@@ -514,10 +512,7 @@ public class HunterEntity extends PathAwareEntity
   }
 
   public void arm(final String wanted) {
-    final var kits = GuildData.kits(getRegistryManager());
-    final Optional<Identifier> known =
-        Optional.ofNullable(Identifier.tryParse(wanted)).filter(kits::containsKey);
-    carry(known.map(Identifier::toString).orElse(""), known.map(kits::get).orElse(null));
+    carried.arm(GuildData.kits(getRegistryManager()), wanted);
   }
 
   private void followFirstPath() {
@@ -533,17 +528,13 @@ public class HunterEntity extends PathAwareEntity
         .ifPresent(id -> arm(id.toString()));
   }
 
-  protected void carry(final String id, @Nullable final HunterKit carried) {
-    kitId = id;
-    kit = carried;
-    if (carried != null) {
-      belt.fill(carried);
-    }
+  protected void carry(final String id, @Nullable final HunterKit kit) {
+    carried.carry(id, kit);
   }
 
   @Override
   public KitBelt belt() {
-    return belt;
+    return carried.belt();
   }
 
   @Override
@@ -596,8 +587,7 @@ public class HunterEntity extends PathAwareEntity
     nbt.putBoolean(FEMALE_KEY, dataTracker.get(FEMALE));
     BustNbt.write(nbt, bust());
     nbt.putString(GuildData.LOOK_KEY, dataTracker.get(LOOK));
-    nbt.putString(KIT_KEY, kitId);
-    belt.write(nbt);
+    carried.write(nbt);
     CampHome.write(this, nbt);
     if (partyLeader != null) {
       nbt.putUuid(PARTY_LEADER_KEY, partyLeader);
@@ -619,10 +609,7 @@ public class HunterEntity extends PathAwareEntity
       equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
       equipStack(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
       wear(nbt.getString(GuildData.LOOK_KEY));
-      arm(nbt.getString(KIT_KEY));
-      if (kit != null) {
-        belt.read(nbt, kit);
-      }
+      carried.read(nbt, GuildData.kits(getRegistryManager()));
     }
     CampHome.read(this, nbt, CAMP_REACH);
     partyLeader = nbt.containsUuid(PARTY_LEADER_KEY) ? nbt.getUuid(PARTY_LEADER_KEY) : null;
