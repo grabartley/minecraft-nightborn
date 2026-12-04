@@ -55,8 +55,7 @@ public final class DayJobOrders<T extends PathAwareEntity & DayWorker> implement
         .ifPresent(
             place -> {
               worker.assign(JobOrder.at(job, place));
-              OrderCue.obey(
-                  worker, player, Text.translatable(job.orderedKey(), worker.getDisplayName()));
+              OrderCue.obey(worker, player, job.speech());
             });
   }
 

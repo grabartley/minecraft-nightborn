@@ -79,7 +79,7 @@ public final class ChaliceUse {
         yield changed(world, pos, player, contents.less(), SoundEvents.ENTITY_GENERIC_DRINK);
       }
       case WRONG_QUALITY, BRIMMING -> {
-        pour.refusal().ifPresent(key -> player.sendMessage(Text.translatable(key), true));
+        pour.refusal().ifPresent(key -> player.sendMessage(Text.translatable(key), false));
         yield contents;
       }
     };

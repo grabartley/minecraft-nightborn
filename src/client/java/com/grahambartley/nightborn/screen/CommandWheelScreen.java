@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.screen;
 
 import com.grahambartley.nightborn.network.ChooseWheelPayload;
+import com.grahambartley.nightborn.network.CloseWheelPayload;
 import com.grahambartley.nightborn.network.OpenWheelPayload;
 import com.grahambartley.nightborn.wheel.WheelEntry;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -35,6 +36,7 @@ public class CommandWheelScreen extends Screen {
   private final SkillTheme theme;
   private final List<WheelEntry> entries;
   private int hovered = -1;
+  private boolean chosen;
 
   public CommandWheelScreen(final OpenWheelPayload payload) {
     super(payload.title());
@@ -226,6 +228,7 @@ public class CommandWheelScreen extends Screen {
       return false;
     }
     final WheelEntry entry = entries.get(index);
+    chosen = true;
     ClientPlayNetworking.send(new ChooseWheelPayload(entityId, entry.action(), entry.argument()));
     if (client != null) {
       client
@@ -234,5 +237,21 @@ public class CommandWheelScreen extends Screen {
     }
     close();
     return true;
+  }
+
+  @Override
+  public void removed() {
+    if (sendsClose(
+        chosen,
+        client != null
+            && client.getNetworkHandler() != null
+            && ClientPlayNetworking.canSend(CloseWheelPayload.ID))) {
+      ClientPlayNetworking.send(new CloseWheelPayload(entityId));
+    }
+    super.removed();
+  }
+
+  static boolean sendsClose(final boolean chosen, final boolean connected) {
+    return !chosen && connected;
   }
 }

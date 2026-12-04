@@ -40,12 +40,12 @@ class BindRulesTest {
 
   @ParameterizedTest(name = "{0}")
   @CsvSource({
-    "BOUND, nightborn.thrall.bind.bound",
+    "BOUND, ''",
     "AT_LIMIT, nightborn.thrall.bind.at_limit",
     "REFUSED, nightborn.thrall.bind.refused",
     "NO_BOND, ''"
   })
-  @DisplayName("the owner is told the outcome, except when no bond was tried")
+  @DisplayName("the owner is told a refusal plainly, and a bound thrall answers for itself")
   void keys(final BindRules.Outcome outcome, final String key) {
     assertEquals(key.isEmpty() ? Optional.empty() : Optional.of(key), outcome.translationKey());
   }

@@ -7,6 +7,7 @@ import com.grahambartley.nightborn.mind.MindTies;
 import com.grahambartley.nightborn.name.ServantNaming;
 import com.grahambartley.nightborn.servant.ChestMarking;
 import com.grahambartley.nightborn.server.ServerConfigService;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.village.TakenNeighbour;
 import com.grahambartley.nightborn.village.VillageSuspicion;
 import java.util.Optional;
@@ -33,6 +34,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.village.VillagerData;
 
 public final class Thralls {
+
+  static final Identifier BOUND = Speech.lines("thrall/bound");
 
   public static final EntityType<ThrallEntity> THRALL =
       Registry.register(
@@ -72,7 +75,7 @@ public final class Thralls {
     outcome
         .translationKey()
         .ifPresent(
-            key -> vampire.sendMessage(Text.translatable(key, victim.getDisplayName()), true));
+            key -> vampire.sendMessage(Text.translatable(key, victim.getDisplayName()), false));
     return outcome;
   }
 
@@ -99,6 +102,7 @@ public final class Thralls {
     thrall.setHealth(villager.getHealth());
     registry.bind(vampire.getUuid(), thrall.getUuid());
     ServantNaming.offer(vampire, thrall);
+    Speech.sayOneOf(vampire, thrall, BOUND);
     final ServerWorld world = vampire.getServerWorld();
     world.spawnParticles(
         ParticleTypes.SOUL, thrall.getX(), thrall.getEyeY(), thrall.getZ(), 8, 0.3, 0.4, 0.3, 0.01);

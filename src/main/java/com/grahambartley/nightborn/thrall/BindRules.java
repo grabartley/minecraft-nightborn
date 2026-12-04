@@ -12,7 +12,7 @@ public final class BindRules {
     REFUSED;
 
     public Optional<String> translationKey() {
-      return this == NO_BOND
+      return this == NO_BOND || this == BOUND
           ? Optional.empty()
           : Optional.of("nightborn.thrall.bind." + name().toLowerCase(Locale.ROOT));
     }

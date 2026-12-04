@@ -404,9 +404,14 @@ public class HunterEntity extends PathAwareEntity
 
   @Override
   public ActionResult interactMob(final PlayerEntity player, final Hand hand) {
-    return HunterReferral.answers(this, player)
-        ? CommandWheel.use(player, hand, this)
-        : super.interactMob(player, hand);
+    final HunterReferral.Answer answer = HunterReferral.answer(this, player);
+    if (answer == HunterReferral.Answer.ANSWERS) {
+      return CommandWheel.use(player, hand, this);
+    }
+    if (answer == HunterReferral.Answer.FIGHTING) {
+      HunterReferral.tellFighting(this, player, hand);
+    }
+    return super.interactMob(player, hand);
   }
 
   public HunterWares wares() {

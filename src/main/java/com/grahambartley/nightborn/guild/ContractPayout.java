@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.challenge.DeedKinds;
 import com.grahambartley.nightborn.challenge.Deeds;
 import com.grahambartley.nightborn.config.SkillSettings;
 import com.grahambartley.nightborn.skill.SkillEarning;
+import com.grahambartley.nightborn.speech.Speech;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameterSet;
@@ -14,14 +15,17 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 public final class ContractPayout {
+
+  static final Identifier PAID = Speech.lines("guild_master/paid");
 
   private ContractPayout() {}
 
   public static void pay(
       final ServerPlayerEntity hunter,
+      final GuildMasterEntity master,
       final ItemStack contractStack,
       final HunterContract contract,
       final SkillSettings settings) {
@@ -38,7 +42,7 @@ public final class ContractPayout {
     table.generateLoot(parameters).forEach(stack -> hunter.getInventory().offerOrDrop(stack));
     SkillEarning.fromContract(hunter, settings);
     Deeds.record(hunter, Deed.of(DeedKinds.CONTRACT_FINISHED));
-    hunter.sendMessage(Text.translatable("nightborn.contract.paid", contract.description()), true);
+    Speech.sayOneOf(hunter, master, PAID, contract.description());
     world.playSound(
         null,
         hunter.getBlockPos(),

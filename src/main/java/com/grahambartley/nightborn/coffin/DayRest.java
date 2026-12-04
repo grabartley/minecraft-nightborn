@@ -52,7 +52,7 @@ public final class DayRest {
             false,
             true));
     player.sendMessage(
-        Text.translatable(level == RestedRules.RESTED_AT_HOME ? RESTED_AT_HOME : RESTED), true);
+        Text.translatable(level == RestedRules.RESTED_AT_HOME ? RESTED_AT_HOME : RESTED), false);
     player.playSoundToPlayer(
         SoundEvents.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, SoundCategory.PLAYERS, 0.6F, 0.8F);
     Deeds.record(player, Deed.of(DeedKinds.WOKE_RESTED));

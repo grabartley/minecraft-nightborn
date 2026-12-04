@@ -1,7 +1,10 @@
 package com.grahambartley.nightborn.servant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,13 +33,19 @@ class StanceTest {
 
   @ParameterizedTest(name = "{0}")
   @CsvSource({
-    "FOLLOW, nightborn.thrall.mode.follow",
-    "STAY, nightborn.thrall.mode.stay",
-    "GUARD, nightborn.thrall.mode.guard"
+    "FOLLOW, nightborn:thrall/follow",
+    "STAY, nightborn:thrall/stay",
+    "GUARD, nightborn:thrall/guard"
   })
-  @DisplayName("each order names itself to the owner")
-  void keys(final Stance mode, final String key) {
-    assertEquals(key, mode.translationKey());
+  @DisplayName("the thrall answers each order with its own reply, and the reply exists")
+  void speech(final Stance mode, final String lines) {
+    assertEquals(Identifier.of(lines), mode.speech());
+    assertTrue(
+        Files.exists(
+            Path.of(
+                "src/main/resources/data/nightborn/nightborn/speech/"
+                    + mode.speech().getPath()
+                    + ".json")));
   }
 
   @ParameterizedTest(name = "\"{0}\" -> {1}")

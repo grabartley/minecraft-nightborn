@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.servant;
 
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.wheel.WheelEntry;
 import java.util.Locale;
 import net.minecraft.util.Identifier;
@@ -19,8 +20,8 @@ public enum Stance {
     return icon;
   }
 
-  public String translationKey() {
-    return "nightborn.thrall.mode." + name().toLowerCase(Locale.ROOT);
+  public Identifier speech() {
+    return Speech.lines("thrall/" + name().toLowerCase(Locale.ROOT));
   }
 
   public String labelKey() {

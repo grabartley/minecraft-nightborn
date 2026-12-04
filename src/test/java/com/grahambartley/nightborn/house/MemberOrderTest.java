@@ -1,8 +1,11 @@
 package com.grahambartley.nightborn.house;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.nightborn.servant.Stance;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Optional;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
@@ -20,13 +23,19 @@ class MemberOrderTest {
     "BRING_BLOOD, nightborn:wheel/bring_blood, ",
     "LEAVE, nightborn:wheel/leave, "
   })
-  @DisplayName("each order has its own icon, label and cue, and the stances map to theirs")
+  @DisplayName("each order has its own icon, label and reply, and the stances map to theirs")
   void wheel(final MemberOrder order, final String icon, final Stance stance) {
     assertEquals(Identifier.of(icon), order.icon());
     assertEquals(Optional.ofNullable(stance), order.stance());
     final String name = order.name().toLowerCase(java.util.Locale.ROOT);
     assertEquals("nightborn.house.order." + name, order.labelKey());
-    assertEquals("nightborn.house.ordered." + name, order.cueKey());
+    assertEquals(Identifier.of("nightborn", "member/" + name), order.speech());
+    assertTrue(
+        Files.exists(
+            Path.of(
+                "src/main/resources/data/nightborn/nightborn/speech/"
+                    + order.speech().getPath()
+                    + ".json")));
   }
 
   @ParameterizedTest(name = "{0} -> {1}")

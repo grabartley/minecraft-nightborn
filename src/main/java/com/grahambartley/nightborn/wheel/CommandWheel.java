@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.wheel;
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.moment.Moments;
 import com.grahambartley.nightborn.network.ChooseWheelPayload;
+import com.grahambartley.nightborn.network.CloseWheelPayload;
 import com.grahambartley.nightborn.network.OpenWheelPayload;
 import com.grahambartley.nightborn.skill.SkillTree;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
@@ -19,6 +21,7 @@ import net.minecraft.item.Item;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -39,6 +42,8 @@ public final class CommandWheel {
   public static void register() {
     ServerPlayNetworking.registerGlobalReceiver(
         ChooseWheelPayload.ID, (payload, context) -> choose(context.player(), payload));
+    ServerPlayNetworking.registerGlobalReceiver(
+        CloseWheelPayload.ID, (payload, context) -> close(context.player(), payload.entityId()));
     ServerPlayConnectionEvents.DISCONNECT.register(
         (handler, server) -> MENUS.remove(handler.getPlayer().getUuid()));
   }
@@ -93,7 +98,8 @@ public final class CommandWheel {
       final List<WheelEntry> entries) {
     final List<WheelEntry> shown =
         entries.subList(0, Math.min(entries.size(), OpenWheelPayload.MOST_ENTRIES));
-    MENUS.put(player.getUuid(), new WheelMenu(target.getId(), shown));
+    MENUS.put(
+        player.getUuid(), new WheelMenu(target.getId(), shown, player.getServerWorld().getTime()));
     ServerPlayNetworking.send(player, new OpenWheelPayload(target.getId(), theme, title, shown));
   }
 
@@ -105,16 +111,51 @@ public final class CommandWheel {
     final Optional<WheelEntry> chosen =
         menu.find(payload.entityId(), payload.action(), payload.argument());
     final Entity target = player.getServerWorld().getEntityById(payload.entityId());
-    if (!WheelChoice.accepted(
-        chosen.isPresent(),
-        target != null,
-        target != null && target.isAlive(),
-        target != null && player.canInteractWithEntity(target, REACH_SLACK))) {
+    final WheelChoice choice =
+        WheelChoice.of(
+            chosen.isPresent(),
+            target != null,
+            target != null && target.isAlive(),
+            target != null && player.canInteractWithEntity(target, REACH_SLACK));
+    if (choice != WheelChoice.ACCEPTED) {
+      tell(player, choice, target);
       return false;
     }
-    return SUBJECTS.stream()
-        .filter(subject -> subject.has(chosen.get().action()))
-        .anyMatch(subject -> performWith(subject, player, target, chosen.get()));
+    final boolean performed =
+        SUBJECTS.stream()
+            .filter(subject -> subject.has(chosen.get().action()))
+            .anyMatch(subject -> performWith(subject, player, target, chosen.get()));
+    if (!performed) {
+      tell(player, WheelChoice.BUSY, target);
+    }
+    return performed;
+  }
+
+  public static void close(final ServerPlayerEntity player, final int entityId) {
+    MENUS.computeIfPresent(player.getUuid(), (uuid, menu) -> menu.on(entityId) ? null : menu);
+  }
+
+  public record Holder(ServerPlayerEntity player, WheelMenu menu) {}
+
+  public static Optional<Holder> holder(final Entity target) {
+    if (MENUS.isEmpty() || !(target.getWorld() instanceof ServerWorld world)) {
+      return Optional.empty();
+    }
+    return MENUS.entrySet().stream()
+        .filter(open -> open.getValue().on(target.getId()))
+        .flatMap(
+            open ->
+                world.getPlayerByUuid(open.getKey()) instanceof ServerPlayerEntity player
+                    ? Stream.of(new Holder(player, open.getValue()))
+                    : Stream.empty())
+        .findFirst();
+  }
+
+  private static void tell(
+      final ServerPlayerEntity player, final WheelChoice choice, final Entity target) {
+    choice
+        .line(target == null ? Text.empty() : target.getDisplayName())
+        .ifPresent(line -> player.sendMessage(line, false));
   }
 
   private static <T extends Entity> boolean performWith(

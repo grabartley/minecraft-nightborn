@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.familiar;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.wheel.WheelAction;
 import com.grahambartley.nightborn.wheel.WheelEntry;
 import java.util.List;
@@ -35,8 +36,7 @@ public final class AskAfter implements WheelAction<HumanFamiliarEntity> {
       final ServerPlayerEntity player,
       final HumanFamiliarEntity familiar,
       final WheelEntry chosen) {
-    player.sendMessage(
-        Text.translatable(FamiliarMood.of(familiar.loyalty(), familiar.turned()).translationKey()),
-        true);
+    Speech.sayOneOf(
+        player, familiar, FamiliarMood.of(familiar.loyalty(), familiar.turned()).speech());
   }
 }

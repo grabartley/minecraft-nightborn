@@ -1,6 +1,8 @@
 package com.grahambartley.nightborn.familiar;
 
+import com.grahambartley.nightborn.speech.Speech;
 import java.util.Locale;
+import net.minecraft.util.Identifier;
 
 public enum FamiliarMood {
   DEVOTED(75),
@@ -26,7 +28,7 @@ public enum FamiliarMood {
     return RESENTFUL;
   }
 
-  public String translationKey() {
-    return "nightborn.familiar.mood." + name().toLowerCase(Locale.ROOT);
+  public Identifier speech() {
+    return Speech.lines("familiar/mood/" + name().toLowerCase(Locale.ROOT));
   }
 }

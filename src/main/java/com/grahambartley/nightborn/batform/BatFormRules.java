@@ -28,6 +28,10 @@ public final class BatFormRules {
     return onGround && floorBelow;
   }
 
+  public static boolean landed(final boolean onGround, final boolean floorBelow) {
+    return onGround || floorBelow;
+  }
+
   public static boolean heavyHit(final float damage, final int heavyDamage) {
     return damage >= heavyDamage;
   }

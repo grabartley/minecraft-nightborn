@@ -40,7 +40,7 @@ public final class SkillShop {
             StageRanks.of(player),
             GuildRanks.of(player));
     if (lookup.verdict() != SkillPurchase.Verdict.ALLOWED) {
-      player.sendMessage(Text.translatable(lookup.verdict().translationKey(tree)), true);
+      player.sendMessage(Text.translatable(lookup.verdict().translationKey(tree)), false);
       return lookup.verdict();
     }
     final TreeProgress bought = SkillPurchase.apply(progress, id, lookup.skill(), lookup.branch());
@@ -59,7 +59,7 @@ public final class SkillShop {
                   DeedKinds.SHARE, LineShare.percent(Skills.allSkills(registries), bought, line)));
     }
     SkillAttributes.apply(player);
-    player.sendMessage(bought(id, bought.rank(id), lookup.skill().maxRank()), true);
+    player.sendMessage(bought(id, bought.rank(id), lookup.skill().maxRank()), false);
     player
         .getServerWorld()
         .playSound(

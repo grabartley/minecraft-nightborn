@@ -20,6 +20,7 @@ import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerShow;
 import com.grahambartley.nightborn.skill.SkillHolder;
 import com.grahambartley.nightborn.skill.SkillTree;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.wheel.CommandWheel;
 import java.util.ArrayList;
@@ -57,7 +58,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -83,6 +83,9 @@ public class GuildMasterEntity extends MerchantEntity
         GuildFighter,
         PowerShow,
         RangedAttackMob {
+
+  static final Identifier REFUSE = Speech.lines("guild_master/refuse");
+  static final Identifier NOTHING = Speech.lines("guild_master/nothing");
 
   static final String LAST_RESTOCK = "LastRestock";
   static final String OFFER_RANKS = "OfferRanks";
@@ -340,7 +343,11 @@ public class GuildMasterEntity extends MerchantEntity
                     .ifPresent(
                         contract ->
                             ContractPayout.pay(
-                                visitor, stack, contract, ServerConfigService.current().skills())));
+                                visitor,
+                                this,
+                                stack,
+                                contract,
+                                ServerConfigService.current().skills())));
         return ActionResult.CONSUME;
       }
       default -> {
@@ -352,7 +359,7 @@ public class GuildMasterEntity extends MerchantEntity
   private void refuse(final ServerPlayerEntity visitor) {
     setHeadRollingTimeLeft(HEAD_SHAKE_TICKS);
     playSound(SoundEvents.ENTITY_VILLAGER_NO, getSoundVolume(), getSoundPitch());
-    visitor.sendMessage(Text.translatable("nightborn.guild.refuse"), true);
+    Speech.sayOneOf(visitor, this, REFUSE);
   }
 
   void openCounter(final ServerPlayerEntity visitor, final GuildCounter.Kind kind) {
@@ -363,8 +370,8 @@ public class GuildMasterEntity extends MerchantEntity
     GuildTill.open(
         new GuildCounter(this, kind.from(getOffers(), offerRanks, GuildRanks.of(visitor))),
         visitor,
-        getDisplayName(),
-        Text.translatable("nightborn.guild.nothing"));
+        this,
+        NOTHING);
   }
 
   private void restockIfNewDay() {

@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.familiar;
 
 import com.grahambartley.nightborn.config.FamiliarSettings;
 import com.grahambartley.nightborn.server.ServerConfigService;
+import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
 import com.grahambartley.nightborn.wheel.CommandWheel;
 import java.util.OptionalLong;
@@ -14,11 +15,14 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 
 public final class FamiliarCare {
+
+  static final Identifier WAGE_AHEAD = Speech.lines("familiar/wage_ahead");
+  static final Identifier WAGE_PAID = Speech.lines("familiar/wage_paid");
 
   private FamiliarCare() {}
 
@@ -53,14 +57,12 @@ public final class FamiliarCare {
             settings.wageDaysPerEmerald(),
             settings.wageDaysAhead());
     if (paidThrough.isEmpty()) {
-      player.sendMessage(Text.translatable("nightborn.familiar.wage.ahead"), true);
+      Speech.sayOneOf(player, familiar, WAGE_AHEAD);
       return;
     }
     familiar.paidThroughDay(paidThrough.getAsLong());
     emeralds.decrementUnlessCreative(1, player);
-    player.sendMessage(
-        Text.translatable("nightborn.familiar.wage.paid", paidThrough.getAsLong() - today + 1),
-        true);
+    Speech.sayOneOf(player, familiar, WAGE_PAID, paidThrough.getAsLong() - today + 1);
     final ServerWorld world = (ServerWorld) familiar.getWorld();
     world.playSound(
         null,
