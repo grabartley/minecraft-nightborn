@@ -81,7 +81,7 @@ public class GuildMasterEntity extends MerchantEntity
         NameBearer,
         SkillHolder,
         RankBearer,
-        GuildFighter,
+        KitWielder,
         PowerShow,
         RangedAttackMob {
 
@@ -140,6 +140,16 @@ public class GuildMasterEntity extends MerchantEntity
         .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 4.0)
         .add(EntityAttributes.GENERIC_ARMOR, 4.0)
         .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32.0);
+  }
+
+  @Override
+  public CarriedKit carried() {
+    return carried;
+  }
+
+  @Override
+  public HunterTactics<?> tactics() {
+    return tactics;
   }
 
   @Override
@@ -207,12 +217,6 @@ public class GuildMasterEntity extends MerchantEntity
   }
 
   @Override
-  @Nullable
-  public HunterKit carriedKit() {
-    return carried.kit();
-  }
-
-  @Override
   public boolean armed() {
     return dataTracker.get(ARMED);
   }
@@ -240,25 +244,6 @@ public class GuildMasterEntity extends MerchantEntity
   public void showPower(final String clip) {
     dataTracker.set(POWER, clip);
     dataTracker.set(POWER_SEQUENCE, dataTracker.get(POWER_SEQUENCE) + 1);
-  }
-
-  @Override
-  public void shootAt(final LivingEntity target, final float pullProgress) {
-    tactics.shoot();
-  }
-
-  public boolean standsOff() {
-    return tactics.shoots();
-  }
-
-  @Override
-  public boolean carriesStake() {
-    return tactics.carriesStake();
-  }
-
-  @Override
-  public void drawStake() {
-    tactics.drawStake();
   }
 
   @Override
@@ -322,11 +307,6 @@ public class GuildMasterEntity extends MerchantEntity
             .map(Identifier::toString)
             .orElse("");
     carried.arm(kits, picked);
-  }
-
-  @Override
-  public KitBelt belt() {
-    return carried.belt();
   }
 
   @Override

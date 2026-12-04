@@ -122,7 +122,25 @@ class HunterDataCheckTest {
             EVERY_RIG,
             Map.of(KIT, kit(KNIFE, BOLT)),
             List.of(),
-            List.of("nightborn:kit has a bolt but nightborn:knife is not a crossbow")));
+            List.of("nightborn:kit has a bolt but nightborn:knife is not a crossbow")),
+        Arguments.of(
+            "a bolt with none carried",
+            EVERY_RIG,
+            Map.of(
+                KIT,
+                new HunterKit(
+                    Optional.of(SLAYER),
+                    CROSSBOW,
+                    Optional.empty(),
+                    Optional.of(BOLT),
+                    0,
+                    Optional.of(STAKE),
+                    Optional.of(HunterKit.CrucifixPlace.BELT),
+                    0,
+                    0.0,
+                    0.0)),
+            List.of(),
+            List.of("nightborn:kit has a bolt but carries no bolts")));
   }
 
   @ParameterizedTest(name = "{0}")

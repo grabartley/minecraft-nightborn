@@ -69,12 +69,15 @@ public final class HunterSkills {
       final int rank) {
     final DynamicRegistryManager registries = mob.getRegistryManager();
     final Map<Identifier, HunterKit> kits = GuildData.kits(registries);
+    final boolean master = RankLadder.of(registries).top(rank);
     return KitChoice.choose(
         kits,
         wantedKit,
         firstPath,
-        RankLadder.of(registries).top(rank),
-        HunterBuilds.build(registries).masterKit(kits.keySet(), mob.getRandom().nextDouble()));
+        master,
+        master
+            ? HunterBuilds.build(registries).masterKit(kits.keySet(), mob.getRandom().nextDouble())
+            : Optional.empty());
   }
 
   public static void master(final LivingEntity mob, final Optional<Identifier> kit) {

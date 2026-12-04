@@ -75,6 +75,9 @@ public final class HunterDataCheck {
         && !items.isCrossbow().test(kit.mainHand())) {
       problems.add(id + " has a bolt but " + kit.mainHand() + " is not a crossbow");
     }
+    if (kit.bolt().isPresent() && kit.bolts() <= 0) {
+      problems.add(id + " has a bolt but carries no bolts");
+    }
     if (kit.crucifixInHand() && kit.offHand().isPresent()) {
       problems.add(id + " holds both its crucifix and " + kit.offHand().get() + " in its off hand");
     }

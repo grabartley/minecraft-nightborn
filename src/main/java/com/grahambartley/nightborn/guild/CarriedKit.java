@@ -62,10 +62,6 @@ public final class CarriedKit {
     belt.write(nbt);
   }
 
-  public void read(final NbtCompound nbt, final Map<Identifier, HunterKit> kits) {
-    read(nbt, wanted -> arm(kits, wanted));
-  }
-
   public void read(final NbtCompound nbt, final Consumer<String> arming) {
     arming.accept(nbt.getString(KIT_KEY));
     if (kit != null) {

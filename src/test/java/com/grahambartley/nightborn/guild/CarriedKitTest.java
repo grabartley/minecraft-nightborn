@@ -72,7 +72,7 @@ class CarriedKitTest {
     final NbtCompound nbt = new NbtCompound();
     kit.write(nbt);
     final CarriedKit loaded = new CarriedKit();
-    loaded.read(nbt, KITS);
+    loaded.read(nbt, wanted -> loaded.arm(KITS, wanted));
     assertEquals(FAITHFUL.toString(), loaded.idString());
     assertEquals(3 - thrown, loaded.belt().holyWater());
   }

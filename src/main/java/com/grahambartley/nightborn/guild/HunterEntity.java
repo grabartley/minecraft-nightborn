@@ -87,7 +87,7 @@ public class HunterEntity extends PathAwareEntity
         PowerShow,
         RankBearer,
         GrowingHunter,
-        GuildFighter {
+        KitWielder {
 
   static final String FEMALE_KEY = "Female";
   public static final int ANIMATION_BLEND_TICKS = 4;
@@ -140,6 +140,16 @@ public class HunterEntity extends PathAwareEntity
         .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 1.0)
         .add(EntityAttributes.GENERIC_ARMOR, 2.0)
         .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32.0);
+  }
+
+  @Override
+  public CarriedKit carried() {
+    return carried;
+  }
+
+  @Override
+  public HunterTactics<?> tactics() {
+    return tactics;
   }
 
   @Override
@@ -230,37 +240,12 @@ public class HunterEntity extends PathAwareEntity
         rig(), dataTracker.get(LOOK), look -> GuildData.texture(getRegistryManager(), look, rig()));
   }
 
-  @Override
-  public void shootAt(final LivingEntity target, final float pullProgress) {
-    tactics.shoot();
-  }
-
   public String look() {
     return dataTracker.get(LOOK);
   }
 
   public String kit() {
     return carried.idString();
-  }
-
-  @Override
-  @Nullable
-  public HunterKit carriedKit() {
-    return carried.kit();
-  }
-
-  public boolean standsOff() {
-    return tactics.shoots();
-  }
-
-  @Override
-  public boolean carriesStake() {
-    return tactics.carriesStake();
-  }
-
-  @Override
-  public void drawStake() {
-    tactics.drawStake();
   }
 
   @Override
@@ -525,11 +510,6 @@ public class HunterEntity extends PathAwareEntity
   }
 
   @Override
-  public KitBelt belt() {
-    return carried.belt();
-  }
-
-  @Override
   public Optional<Identifier> crucifix() {
     return HunterBuilds.build(getRegistryManager()).crucifix(shownRank());
   }
@@ -601,7 +581,7 @@ public class HunterEntity extends PathAwareEntity
       equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
       equipStack(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
       wear(nbt.getString(GuildData.LOOK_KEY));
-      carried.read(nbt, GuildData.kits(getRegistryManager()));
+      carried.read(nbt, this::arm);
     }
     CampHome.read(this, nbt, CAMP_REACH);
     partyLeader = nbt.containsUuid(PARTY_LEADER_KEY) ? nbt.getUuid(PARTY_LEADER_KEY) : null;

@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -39,19 +40,30 @@ class BurningHandsTest {
     "nightborn:ashen_silver_stake, true",
     "nightborn:silver_bolt, true",
     "#nightborn:crucifixes, true",
+    "nightborn:holy_water_bolt, true",
     "nightborn:wooden_stake, false",
-    "nightborn:hunting_knife, false"
+    "nightborn:hunting_knife, false",
+    "nightborn:silver_ingot, false"
   })
-  @DisplayName("the tag holds silver and crucifixes, not wood or iron")
+  @DisplayName("the tag holds silver arms, holy water bolts and crucifixes, not wood, iron or bars")
   void tagHoldsSilverNotWood(final String entry, final boolean listed) throws IOException {
-    final List<String> values =
-        JsonParser.parseString(Files.readString(TAG))
+    assertEquals(listed, entries(TAG).contains(entry));
+  }
+
+  private static List<String> entries(final Path tag) throws IOException {
+    final List<String> entries = new ArrayList<>();
+    for (final var value :
+        JsonParser.parseString(Files.readString(tag))
             .getAsJsonObject()
             .getAsJsonArray("values")
-            .asList()
-            .stream()
-            .map(value -> value.getAsString())
-            .toList();
-    assertEquals(listed, values.contains(entry));
+            .asList()) {
+      final String entry = value.getAsString();
+      entries.add(entry);
+      final Path nested = TAG.resolveSibling(entry.replace("#nightborn:", "") + ".json");
+      if (entry.startsWith("#nightborn:") && Files.exists(nested)) {
+        entries.addAll(entries(nested));
+      }
+    }
+    return entries;
   }
 }

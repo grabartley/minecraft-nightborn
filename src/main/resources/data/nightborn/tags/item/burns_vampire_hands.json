@@ -1,12 +1,7 @@
 {
   "values": [
-    "nightborn:silver_sword",
-    "nightborn:silver_axe",
-    "nightborn:silver_stake",
-    "nightborn:ashen_silver_sword",
-    "nightborn:ashen_silver_axe",
-    "nightborn:ashen_silver_stake",
-    "nightborn:silver_bolt",
+    "#nightborn:silver_weapons",
+    "#nightborn:silver_ammo",
     "nightborn:holy_water_bolt",
     "#nightborn:crucifixes"
   ]

@@ -58,9 +58,9 @@ public final class Lunges {
     if (caster.getWorld().isClient()) {
       return;
     }
-    if (drawsFirst(
-        caster.getMainHandStack().isIn(VampireBane.STAKES), caster instanceof StakeDrawer)) {
-      ((StakeDrawer) caster).drawStake();
+    if (caster instanceof StakeDrawer drawer
+        && drawsFirst(caster.getMainHandStack().isIn(VampireBane.STAKES), drawer.carriesStake())) {
+      drawer.drawStake();
     }
     Landing.move(caster, to);
     caster.swingHand(Hand.MAIN_HAND, true);

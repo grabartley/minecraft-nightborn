@@ -2,7 +2,6 @@ package com.grahambartley.nightborn.fight;
 
 import com.grahambartley.nightborn.age.AgeBody;
 import com.grahambartley.nightborn.config.NightbornConfig;
-import com.grahambartley.nightborn.gear.KnifeStamp;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.stage.VampireStaging;
@@ -33,7 +32,6 @@ public final class BodyRefits {
     final NightbornConfig config = ServerConfigService.current();
     for (final ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
       refit(player, config);
-      KnifeStamp.restamp(player);
     }
     for (final ServerWorld world : server.getWorlds()) {
       for (final Entity entity : world.iterateEntities()) {
@@ -41,7 +39,6 @@ public final class BodyRefits {
           VampireStaging.refit(vampire, world.getRegistryManager(), vampire.stageId());
         } else if (entity instanceof HunterEntity hunter) {
           hunter.refitBody();
-          KnifeStamp.restamp(hunter);
         }
       }
     }

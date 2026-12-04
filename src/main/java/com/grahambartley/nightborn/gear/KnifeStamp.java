@@ -4,9 +4,12 @@ import com.grahambartley.nightborn.config.GearSettings;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.AttributeModifiersComponent;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
 
 public final class KnifeStamp {
 
@@ -19,17 +22,26 @@ public final class KnifeStamp {
             stamp(current, ServerConfigService.current().gear());
           }
         });
-  }
-
-  public static void restamp(final LivingEntity entity) {
-    stamp(entity.getMainHandStack(), ServerConfigService.current().gear());
+    ServerConfigService.onChange(
+        (server, config) -> {
+          for (final ServerWorld world : server.getWorlds()) {
+            for (final Entity entity : world.iterateEntities()) {
+              if (entity instanceof LivingEntity living) {
+                stamp(living.getMainHandStack(), config.gear());
+              }
+            }
+          }
+        });
   }
 
   static void stamp(final ItemStack stack, final GearSettings gear) {
-    if (stack.getItem() instanceof HuntingKnifeItem) {
-      stack.set(
-          DataComponentTypes.ATTRIBUTE_MODIFIERS,
-          HuntingKnifeItem.modifiers(gear.huntingKnifeDamage(), gear.huntingKnifeBlowTicks()));
+    if (!(stack.getItem() instanceof HuntingKnifeItem)) {
+      return;
+    }
+    final AttributeModifiersComponent stats =
+        HuntingKnifeItem.modifiers(gear.huntingKnifeDamage(), gear.huntingKnifeBlowTicks());
+    if (!stats.equals(stack.get(DataComponentTypes.ATTRIBUTE_MODIFIERS))) {
+      stack.set(DataComponentTypes.ATTRIBUTE_MODIFIERS, stats);
     }
   }
 }

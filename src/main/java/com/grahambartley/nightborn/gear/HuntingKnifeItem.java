@@ -1,9 +1,11 @@
 package com.grahambartley.nightborn.gear;
 
 import com.grahambartley.nightborn.config.GearSettings;
+import com.grahambartley.nightborn.server.ServerConfigService;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -49,6 +51,18 @@ public class HuntingKnifeItem extends ToolItem implements GeoItem {
                 EntityAttributeModifier.Operation.ADD_VALUE),
             AttributeModifierSlot.MAINHAND)
         .build();
+  }
+
+  @Override
+  public void inventoryTick(
+      final ItemStack stack,
+      final World world,
+      final Entity entity,
+      final int slot,
+      final boolean selected) {
+    if (!world.isClient()) {
+      KnifeStamp.stamp(stack, ServerConfigService.current().gear());
+    }
   }
 
   @Override
