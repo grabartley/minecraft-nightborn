@@ -7,9 +7,9 @@ import java.util.Optional;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 
-public record CrucifixRaise(long raisedUntil, long restUntil, boolean offHand) {
+public record CrucifixRaise(long raisedUntil, long restUntil, boolean offHand, boolean down) {
 
-  public static final CrucifixRaise NONE = new CrucifixRaise(0L, 0L, false);
+  public static final CrucifixRaise NONE = new CrucifixRaise(0L, 0L, false, true);
 
   public static final String RIGHT_CLIP = "crucifix_raise_right";
   public static final String LEFT_CLIP = "crucifix_raise_left";
@@ -21,7 +21,8 @@ public record CrucifixRaise(long raisedUntil, long restUntil, boolean offHand) {
                   .group(
                       Codec.LONG.fieldOf("raisedUntil").forGetter(CrucifixRaise::raisedUntil),
                       Codec.LONG.fieldOf("restUntil").forGetter(CrucifixRaise::restUntil),
-                      Codec.BOOL.fieldOf("offHand").forGetter(CrucifixRaise::offHand))
+                      Codec.BOOL.fieldOf("offHand").forGetter(CrucifixRaise::offHand),
+                      Codec.BOOL.fieldOf("down").forGetter(CrucifixRaise::down))
                   .apply(instance, CrucifixRaise::new));
 
   public static final PacketCodec<ByteBuf, CrucifixRaise> PACKET_CODEC =
@@ -32,6 +33,8 @@ public record CrucifixRaise(long raisedUntil, long restUntil, boolean offHand) {
           CrucifixRaise::restUntil,
           PacketCodecs.BOOL,
           CrucifixRaise::offHand,
+          PacketCodecs.BOOL,
+          CrucifixRaise::down,
           CrucifixRaise::new);
 
   public boolean raised(final long now) {
@@ -46,8 +49,12 @@ public record CrucifixRaise(long raisedUntil, long restUntil, boolean offHand) {
     return now >= restUntil && !raised(now);
   }
 
-  public boolean lowersAt(final long now) {
-    return raised(now - 1) && !raised(now);
+  public boolean lowering(final long now) {
+    return !down && !raised(now);
+  }
+
+  public CrucifixRaise settled() {
+    return new CrucifixRaise(raisedUntil, restUntil, offHand, true);
   }
 
   public int restTicksLeft(final long now) {
@@ -60,11 +67,13 @@ public record CrucifixRaise(long raisedUntil, long restUntil, boolean offHand) {
       return Optional.empty();
     }
     final long until = now + raiseTicks;
-    return Optional.of(new CrucifixRaise(until, until + Math.max(0, restTicks), inOffHand));
+    return Optional.of(new CrucifixRaise(until, until + Math.max(0, restTicks), inOffHand, false));
   }
 
   public CrucifixRaise lowered(final long now, final int restTicks) {
-    return raised(now) ? new CrucifixRaise(now, now + Math.max(0, restTicks), offHand) : this;
+    return raised(now)
+        ? new CrucifixRaise(now, now + Math.max(0, restTicks), offHand, false)
+        : this;
   }
 
   public static String clip(final boolean offHand, final boolean leftHanded) {

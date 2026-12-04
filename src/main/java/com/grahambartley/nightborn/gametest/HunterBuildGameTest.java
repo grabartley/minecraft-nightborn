@@ -21,7 +21,7 @@ import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.Skills;
 import com.grahambartley.nightborn.skill.TreeProgress;
-import com.grahambartley.nightborn.ward.Wards;
+import com.grahambartley.nightborn.ward.CrucifixRaising;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -176,7 +176,8 @@ public class HunterBuildGameTest implements FabricGameTest {
           face(hunter);
           hunter.setTarget(vampire);
           hunter.fight();
-          context.assertTrue(Wards.wards(hunter), "it raises its crucifix at the vampire first");
+          context.assertTrue(
+              CrucifixRaising.raised(hunter), "it raises its crucifix at the vampire first");
           final int think =
               HunterSkills.mind(hunter, hunter.shownRank(), Optional.empty()).thinkTicks();
           context.assertTrue(

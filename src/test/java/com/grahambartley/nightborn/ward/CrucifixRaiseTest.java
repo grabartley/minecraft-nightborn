@@ -19,7 +19,7 @@ class CrucifixRaiseTest {
 
   private static final int RAISE = 80;
   private static final int REST = 80;
-  private static final CrucifixRaise RAISED_AT_100 = new CrucifixRaise(180L, 260L, false);
+  private static final CrucifixRaise RAISED_AT_100 = new CrucifixRaise(180L, 260L, false, false);
 
   @ParameterizedTest(name = "tick {0}: raised {1}, resting {2}, ready {3}")
   @CsvSource({
@@ -49,7 +49,7 @@ class CrucifixRaiseTest {
   @DisplayName("a fresh raise holds for its time, rests after and remembers the hand")
   void freshRaise(final boolean offHand) {
     assertEquals(
-        Optional.of(new CrucifixRaise(180L, 260L, offHand)),
+        Optional.of(new CrucifixRaise(180L, 260L, offHand, false)),
         CrucifixRaise.NONE.raise(100L, offHand, RAISE, REST));
   }
 
@@ -65,9 +65,9 @@ class CrucifixRaiseTest {
   @DisplayName("swapping it out of the hand lowers it at once and starts the rest from then")
   void loweredEarly(final long now, final long restUntil) {
     final CrucifixRaise lowered = RAISED_AT_100.lowered(now, REST);
-    assertEquals(new CrucifixRaise(now, restUntil, false), lowered);
+    assertEquals(new CrucifixRaise(now, restUntil, false, false), lowered);
     assertEquals(false, lowered.raised(now));
-    assertEquals(true, lowered.lowersAt(now));
+    assertEquals(true, lowered.lowering(now));
   }
 
   @ParameterizedTest(name = "lowering at {0} changes nothing")
@@ -77,11 +77,12 @@ class CrucifixRaiseTest {
     assertEquals(RAISED_AT_100, RAISED_AT_100.lowered(now, REST));
   }
 
-  @ParameterizedTest(name = "tick {0}: lowers {1}")
-  @CsvSource({"179, false", "180, true", "181, false"})
-  @DisplayName("it lowers on exactly one tick")
-  void lowersOnce(final long now, final boolean lowers) {
-    assertEquals(lowers, RAISED_AT_100.lowersAt(now));
+  @ParameterizedTest(name = "tick {0}: lowering {1}, once settled {2}")
+  @CsvSource({"179, false, false", "180, true, false", "400, true, false"})
+  @DisplayName("it is seen lowering from the first tick it is down until that is settled, once")
+  void lowersOnce(final long now, final boolean lowering, final boolean afterSettled) {
+    assertEquals(lowering, RAISED_AT_100.lowering(now));
+    assertEquals(afterSettled, RAISED_AT_100.settled().lowering(now));
   }
 
   @ParameterizedTest(name = "tick {0}: {1} rest ticks left")
@@ -103,11 +104,12 @@ class CrucifixRaiseTest {
     assertEquals(clip, CrucifixRaise.clip(offHand, leftHanded));
   }
 
-  @ParameterizedTest(name = "{0}, {1}, off hand {2}")
-  @CsvSource({"0, 0, false", "180, 260, true", "5000000000, 5000000080, false"})
+  @ParameterizedTest(name = "{0}, {1}, off hand {2}, down {3}")
+  @CsvSource({"0, 0, false, true", "180, 260, true, false", "5000000000, 5000000080, false, false"})
   @DisplayName("the state travels to every client intact")
-  void packetRoundTrip(final long raisedUntil, final long restUntil, final boolean offHand) {
-    final CrucifixRaise raise = new CrucifixRaise(raisedUntil, restUntil, offHand);
+  void packetRoundTrip(
+      final long raisedUntil, final long restUntil, final boolean offHand, final boolean down) {
+    final CrucifixRaise raise = new CrucifixRaise(raisedUntil, restUntil, offHand, down);
     final ByteBuf buf = Unpooled.buffer();
     CrucifixRaise.PACKET_CODEC.encode(buf, raise);
     assertEquals(raise, CrucifixRaise.PACKET_CODEC.decode(buf));

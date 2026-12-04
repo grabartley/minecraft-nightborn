@@ -93,9 +93,10 @@ public final class CrucifixRaising {
     if (current.raised(now) && !holds(entity, hand(current))) {
       current = current.lowered(now, restTicks);
     }
-    final boolean lowered = current.lowersAt(now);
+    final boolean lowered = current.lowering(now);
     if (lowered) {
       lower(entity, current.restTicksLeft(now));
+      current = current.settled();
     }
     if (current.ready(now)) {
       entity.removeAttached(TYPE);

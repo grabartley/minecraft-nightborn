@@ -12,6 +12,7 @@ import com.grahambartley.nightborn.hunter.HunterAttributes;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.server.ServerConfigService;
+import com.grahambartley.nightborn.ward.CrucifixRaising;
 import com.grahambartley.nightborn.ward.CrucifixShapes;
 import com.grahambartley.nightborn.ward.WardTags;
 import com.grahambartley.nightborn.ward.Wards;
@@ -106,12 +107,13 @@ public class WardGameTest implements FabricGameTest {
   public void aCrucifixOutOfRangeDoesNothing(final TestContext context) {
     final ServerPlayerEntity hunter = TestPlayers.human(context, new BlockPos(1, 2, 4));
     hunter.setStackInHand(Hand.MAIN_HAND, new ItemStack(GearItems.GOLD_CRUCIFIX));
+    CrucifixRaiseGameTest.raise(context, hunter, Hand.MAIN_HAND);
     final VampireEntity near = still(context, new BlockPos(3, 2, 4));
     final VampireEntity far = still(context, new BlockPos(6, 2, 4));
     context.runAtTick(
         SCANNED,
         () -> {
-          context.assertEquals(strength(near, Wards.CRUCIFIX), 60, "in range");
+          context.assertEquals(strength(near, Wards.CRUCIFIX), 40, "in range");
           context.assertEquals(strength(far, Wards.CRUCIFIX), 0, "out of range");
           TestPlayers.finish(context, hunter);
         });
@@ -355,13 +357,14 @@ public class WardGameTest implements FabricGameTest {
     final double free = vampire.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
     final ServerPlayerEntity hunter = TestPlayers.human(context, new BlockPos(6, 2, 4));
     hunter.setStackInHand(hand, crucifix);
+    CrucifixRaiseGameTest.raise(context, hunter, hand);
     context.runAtTick(
         SCANNED,
         () -> {
           context.assertTrue(crucifix.isIn(WardTags.CRUCIFIXES), "the crucifix is tagged");
-          context.assertEquals(strength(vampire, Wards.CRUCIFIX), 60, "a crucifix in sight");
+          context.assertEquals(strength(vampire, Wards.CRUCIFIX), 40, "a raised crucifix in sight");
           context.assertTrue(
-              vampire.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) < free * 0.8,
+              vampire.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) < free * 0.9,
               "the vampire is plainly slowed");
           TestPlayers.finish(context, hunter);
         });
@@ -373,12 +376,13 @@ public class WardGameTest implements FabricGameTest {
     final double free = vampire.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
     final ServerPlayerEntity hunter = TestPlayers.human(context, new BlockPos(6, 2, 4));
     hunter.setStackInHand(Hand.OFF_HAND, new ItemStack(GearItems.SILVER_CRUCIFIX));
+    CrucifixRaiseGameTest.raise(context, hunter, Hand.OFF_HAND);
     context.runAtTick(
         SCANNED,
         () -> {
-          context.assertEquals(strength(vampire, Wards.CRUCIFIX), 60, "a crucifix in sight");
+          context.assertEquals(strength(vampire, Wards.CRUCIFIX), 40, "a raised crucifix in sight");
           context.assertTrue(
-              vampire.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) < free * 0.8,
+              vampire.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) < free * 0.9,
               "the vampire player is slowed");
           TestPlayers.finish(context, vampire, hunter);
         });
@@ -389,6 +393,8 @@ public class WardGameTest implements FabricGameTest {
     final VampireEntity vampire = still(context, new BlockPos(2, 2, 4));
     final ServerPlayerEntity holder = TestPlayers.vampire(context, new BlockPos(6, 2, 4));
     holder.setStackInHand(Hand.MAIN_HAND, new ItemStack(GearItems.GOLD_CRUCIFIX));
+    holder.getStackInHand(Hand.MAIN_HAND).use(context.getWorld(), holder, Hand.MAIN_HAND);
+    context.assertFalse(CrucifixRaising.raised(holder), "a vampire cannot raise it");
     context.runAtTick(
         SCANNED,
         () -> {
@@ -402,6 +408,7 @@ public class WardGameTest implements FabricGameTest {
     final VampireEntity vampire = still(context, new BlockPos(2, 2, 4));
     final ServerPlayerEntity hunter = TestPlayers.human(context, new BlockPos(6, 2, 4));
     hunter.setStackInHand(Hand.MAIN_HAND, new ItemStack(GearItems.GOLD_CRUCIFIX));
+    CrucifixRaiseGameTest.raise(context, hunter, Hand.MAIN_HAND);
     for (int z = 2; z <= 6; z++) {
       context.setBlockState(new BlockPos(4, 2, z), Blocks.STONE);
       context.setBlockState(new BlockPos(4, 3, z), Blocks.STONE);
@@ -420,10 +427,11 @@ public class WardGameTest implements FabricGameTest {
     final ServerPlayerEntity hunter = TestPlayers.human(context, new BlockPos(6, 2, 4));
     hunter.getAttributeInstance(HunterAttributes.FAITH).setBaseValue(2.0);
     hunter.setStackInHand(Hand.MAIN_HAND, new ItemStack(GearItems.GOLD_CRUCIFIX));
+    CrucifixRaiseGameTest.raise(context, hunter, Hand.MAIN_HAND);
     context.runAtTick(
         SCANNED,
         () -> {
-          context.assertEquals(strength(vampire, Wards.CRUCIFIX), 90, "two points of faith");
+          context.assertEquals(strength(vampire, Wards.CRUCIFIX), 48, "two points of faith");
           TestPlayers.finish(context, hunter);
         });
   }
@@ -562,7 +570,7 @@ public class WardGameTest implements FabricGameTest {
     context.setBlockState(centre.offset(arms.getOpposite()), material);
   }
 
-  private static VampireEntity still(final TestContext context, final BlockPos at) {
+  static VampireEntity still(final TestContext context, final BlockPos at) {
     final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, at);
     vampire.setAiDisabled(true);
     return vampire;
@@ -577,12 +585,12 @@ public class WardGameTest implements FabricGameTest {
     return vampire;
   }
 
-  private static int strength(final LivingEntity vampire, final String source) {
+  static int strength(final LivingEntity vampire, final String source) {
     final WeakenedSources.Source found = Weakened.sources(vampire).sources().get(source);
     return found == null ? 0 : found.strength();
   }
 
-  private static void hold(
+  static void hold(
       final TestContext context, final ServerPlayerEntity vampire, final LivingEntity victim) {
     vampire.setSneaking(true);
     UseEntityCallback.EVENT

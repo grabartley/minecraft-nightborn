@@ -336,13 +336,8 @@ public class SkillGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 20)
-  public void aWeakenedVampireCannotUsePowers(final TestContext context) {
-    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
-    SkillAttachment.set(
-        vampire,
-        SkillTree.VAMPIRE,
-        TreeProgress.EMPTY.withEarned(3).buy(THICK_BLOOD, 1, null).buy(BLOOD_RUSH, 2, null));
-    Weakened.add(vampire, "test", 50, 200);
+  public void aHeavilyWeakenedVampireCannotUsePowers(final TestContext context) {
+    final ServerPlayerEntity vampire = weakenedBy(context, 52);
     context.runAtTick(
         3,
         () -> {
@@ -350,6 +345,29 @@ public class SkillGameTest implements FabricGameTest {
           context.assertFalse(vampire.hasStatusEffect(StatusEffects.SPEED), "no effect given");
           TestPlayers.finish(context, vampire);
         });
+  }
+
+  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 20)
+  public void aLightlyWeakenedVampireStillUsesPowers(final TestContext context) {
+    final ServerPlayerEntity vampire = weakenedBy(context, 40);
+    context.runAtTick(
+        3,
+        () -> {
+          context.assertEquals(Powers.use(vampire, 0), PowerUse.Verdict.READY, "cast");
+          context.assertTrue(vampire.hasStatusEffect(StatusEffects.SPEED), "the effect is given");
+          TestPlayers.finish(context, vampire);
+        });
+  }
+
+  private static ServerPlayerEntity weakenedBy(final TestContext context, final int strength) {
+    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
+    SkillAttachment.set(
+        vampire,
+        SkillTree.VAMPIRE,
+        TreeProgress.EMPTY.withEarned(3).buy(THICK_BLOOD, 1, null).buy(BLOOD_RUSH, 2, null));
+    BloodAttachment.set(vampire, 10);
+    Weakened.add(vampire, "test", strength, 200);
+    return vampire;
   }
 
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 20)
