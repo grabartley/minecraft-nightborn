@@ -122,6 +122,7 @@
       "com.grahambartley.nightborn.gametest.GoreGameTest",
       "com.grahambartley.nightborn.gametest.DismembermentGameTest",
       "com.grahambartley.nightborn.gametest.SilverLimbGameTest",
+      "com.grahambartley.nightborn.gametest.StrikeReachGameTest",
       "com.grahambartley.nightborn.gametest.WardGameTest",
       "com.grahambartley.nightborn.gametest.CrucifixRaiseGameTest",
       "com.grahambartley.nightborn.gametest.HolyWaterGameTest",
