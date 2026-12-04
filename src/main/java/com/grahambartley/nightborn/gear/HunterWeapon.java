@@ -23,8 +23,8 @@ public record HunterWeapon(double windowMultiplier, float vampireDamage) {
                           .forGetter(HunterWeapon::vampireDamage))
                   .apply(instance, HunterWeapon::new));
 
-  public float windowBlow(final float amount, final boolean window) {
-    return window ? (float) (amount * windowMultiplier) : amount;
+  public float windowBlow(final float amount) {
+    return (float) (amount * windowMultiplier);
   }
 
   public float vampireBonus(final boolean vampire) {

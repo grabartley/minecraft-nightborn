@@ -516,15 +516,8 @@ public class HunterEntity extends PathAwareEntity
   }
 
   private void followFirstPath() {
-    final var registries = getRegistryManager();
-    final var kits = GuildData.kits(registries);
-    final RankLadder ladder = RankLadder.of(registries);
-    KitChoice.choose(
-            kits,
-            Optional.empty(),
-            HunterSkills.firstPath(this),
-            ladder.top(OathAttachment.get(this).rank()),
-            HunterBuilds.build(registries).masterKit(kits.keySet(), getRandom().nextDouble()))
+    HunterSkills.kitFor(
+            this, Optional.empty(), HunterSkills.firstPath(this), OathAttachment.get(this).rank())
         .ifPresent(id -> arm(id.toString()));
   }
 

@@ -19,6 +19,8 @@ public final class GearFeatures {
     GearBlocks.initialize();
     GearItems.register();
     HunterWeapons.register();
+    KnifeStamp.register();
+    SweepGuard.register();
     WindowBlowShow.register();
     ParasolItems.register();
     ParasolEvents.register();

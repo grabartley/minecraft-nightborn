@@ -35,9 +35,13 @@ public final class VampireBane {
 
   private static float bladeBonus(final ItemStack weapon, final Entity target) {
     return target instanceof LivingEntity living
-        ? HunterWeapons.of(living.getRegistryManager(), weapon)
-            .vampireBonus(Vampires.isVampire(living))
+        ? bladeBonus(
+            HunterWeapons.of(living.getRegistryManager(), weapon), Vampires.isVampire(living))
         : 0.0F;
+  }
+
+  static float bladeBonus(final HunterWeapon weapon, final boolean vampire) {
+    return weapon.vampireBonus(vampire);
   }
 
   public static float strike(final ItemStack weapon, final Entity target, final float damage) {

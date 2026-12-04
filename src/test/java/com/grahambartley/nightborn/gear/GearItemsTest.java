@@ -41,7 +41,8 @@ class GearItemsTest {
         Arguments.of("gold_crucifix", GearItems.GOLD_CRUCIFIX, CrucifixItem.class),
         Arguments.of("silver_crucifix", GearItems.SILVER_CRUCIFIX, CrucifixItem.class),
         Arguments.of("silver_arm", GearItems.SILVER_ARM, SilverLimbItem.class),
-        Arguments.of("silver_leg", GearItems.SILVER_LEG, SilverLimbItem.class));
+        Arguments.of("silver_leg", GearItems.SILVER_LEG, SilverLimbItem.class),
+        Arguments.of("hunting_knife", GearItems.HUNTING_KNIFE, HuntingKnifeItem.class));
   }
 
   static Stream<Arguments> limbs() {

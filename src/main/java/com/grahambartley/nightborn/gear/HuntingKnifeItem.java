@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.gear;
 
+import com.grahambartley.nightborn.config.GearSettings;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
@@ -20,34 +21,31 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class HuntingKnifeItem extends ToolItem implements GeoItem {
 
-  public static final float BLADE_DAMAGE = 4.0F;
-  public static final float BLOW_TICKS = 12.0F;
-  public static final float HAND_SPEED = 4.0F;
-
   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
   public HuntingKnifeItem(final Settings settings) {
-    super(ToolMaterials.IRON, settings.attributeModifiers(modifiers()));
+    super(
+        ToolMaterials.IRON,
+        settings.attributeModifiers(
+            modifiers(
+                GearSettings.HUNTING_KNIFE_DAMAGE.defaultValue(),
+                GearSettings.HUNTING_KNIFE_BLOW_TICKS.defaultValue())));
   }
 
-  public static float attackSpeedModifier() {
-    return 20.0F / BLOW_TICKS - HAND_SPEED;
-  }
-
-  private static AttributeModifiersComponent modifiers() {
+  public static AttributeModifiersComponent modifiers(final int damage, final int blowTicks) {
     return AttributeModifiersComponent.builder()
         .add(
             EntityAttributes.GENERIC_ATTACK_DAMAGE,
             new EntityAttributeModifier(
                 BASE_ATTACK_DAMAGE_MODIFIER_ID,
-                BLADE_DAMAGE,
+                KnifeStats.damageModifier(damage),
                 EntityAttributeModifier.Operation.ADD_VALUE),
             AttributeModifierSlot.MAINHAND)
         .add(
             EntityAttributes.GENERIC_ATTACK_SPEED,
             new EntityAttributeModifier(
                 BASE_ATTACK_SPEED_MODIFIER_ID,
-                attackSpeedModifier(),
+                KnifeStats.speedModifier(blowTicks),
                 EntityAttributeModifier.Operation.ADD_VALUE),
             AttributeModifierSlot.MAINHAND)
         .build();

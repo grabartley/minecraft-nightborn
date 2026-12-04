@@ -7,12 +7,12 @@ import net.minecraft.util.Hand;
 
 public final class ThrustState {
 
-  public enum Grip {
+  public enum Swing {
     NONE,
     THRUST,
     SLASH;
 
-    public static Grip of(final boolean reverse, final boolean slash) {
+    public static Swing of(final boolean reverse, final boolean slash) {
       if (reverse) {
         return THRUST;
       }
@@ -32,7 +32,7 @@ public final class ThrustState {
   public void swing(
       final boolean swinging,
       final int swingTicks,
-      final Grip grip,
+      final Swing swing,
       final boolean rightArm,
       final boolean showable,
       final double age,
@@ -40,14 +40,14 @@ public final class ThrustState {
     final boolean started = swinging && (!this.swinging || swingTicks < this.swingTicks);
     this.swinging = swinging;
     this.swingTicks = swingTicks;
-    if (grip == Grip.NONE) {
+    if (swing == Swing.NONE) {
       thrust.clear();
       return;
     }
     if (!started || !showable || playing(age, lengths).isPresent()) {
       return;
     }
-    pose = grip == Grip.THRUST ? VampirePose.thrust(rightArm) : VampirePose.slash(rightArm);
+    pose = swing == Swing.THRUST ? VampirePose.thrust(rightArm) : VampirePose.slash(rightArm);
     fresh = true;
     thrust.start(age);
   }

@@ -468,6 +468,13 @@ class VampirePoseTest {
   }
 
   @ParameterizedTest(name = "right arm {0}: {1}")
+  @CsvSource({"true, KNIFE_STRIKE_RIGHT", "false, KNIFE_STRIKE_LEFT"})
+  @DisplayName("a knife slash plays on the arm holding the knife")
+  void slash(final boolean rightArm, final VampirePose pose) {
+    assertEquals(pose, VampirePose.slash(rightArm));
+  }
+
+  @ParameterizedTest(name = "right arm {0}: {1}")
   @CsvSource({"true, STAKE_THRUST_RIGHT", "false, STAKE_THRUST_LEFT"})
   @DisplayName("a thrust plays on the arm holding the stake")
   void thrust(final boolean rightArm, final VampirePose pose) {

@@ -53,19 +53,28 @@ public final class HunterSkills {
             SkillTree.HUNTER,
             KitChoice.leanings(kits, wantedKit),
             random::nextDouble);
-    final Optional<Identifier> kit =
-        KitChoice.choose(
-            kits,
-            wantedKit,
-            paths.stream().findFirst(),
-            ladder.top(rank),
-            build.masterKit(kits.keySet(), random.nextDouble()));
+    final Optional<Identifier> kit = kitFor(mob, wantedKit, paths.stream().findFirst(), rank);
     store(
         mob,
         HunterGrowth.begin(
             shop(mob, registries, build, ladder, kit), rank, points, paths, random::nextDouble));
     mob.setHealth(mob.getMaxHealth());
     return kit;
+  }
+
+  public static Optional<Identifier> kitFor(
+      final LivingEntity mob,
+      final Optional<Identifier> wantedKit,
+      final Optional<Identifier> firstPath,
+      final int rank) {
+    final DynamicRegistryManager registries = mob.getRegistryManager();
+    final Map<Identifier, HunterKit> kits = GuildData.kits(registries);
+    return KitChoice.choose(
+        kits,
+        wantedKit,
+        firstPath,
+        RankLadder.of(registries).top(rank),
+        HunterBuilds.build(registries).masterKit(kits.keySet(), mob.getRandom().nextDouble()));
   }
 
   public static void master(final LivingEntity mob, final Optional<Identifier> kit) {

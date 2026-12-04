@@ -11,7 +11,7 @@ import net.minecraft.util.Identifier;
 
 public final class WindowBlows {
 
-  record Landed(long tick, Object blow) {}
+  record Landed(long tick, DamageSource blow) {}
 
   static final AttachmentType<Landed> LANDED =
       AttachmentRegistry.create(Identifier.of(Nightborn.MOD_ID, "window_blow"));
@@ -22,7 +22,7 @@ public final class WindowBlows {
     return earned(victim.getAttached(LANDED), victim.getWorld().getTime(), source);
   }
 
-  static boolean earned(final Landed landed, final long now, final Object blow) {
+  static boolean earned(final Landed landed, final long now, final DamageSource blow) {
     return landed != null && landed.tick() == now && landed.blow() == blow;
   }
 
@@ -44,6 +44,6 @@ public final class WindowBlows {
     if (weapon.windowMultiplier() > 1.0) {
       target.setAttached(LANDED, new Landed(target.getWorld().getTime(), source));
     }
-    return weapon.windowBlow(amount, true);
+    return weapon.windowBlow(amount);
   }
 }

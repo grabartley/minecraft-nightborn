@@ -229,7 +229,7 @@ public final class PlayerClips {
         .swing(
             player.handSwinging,
             player.handSwingTicks,
-            ThrustState.Grip.of(
+            ThrustState.Swing.of(
                 player.getStackInHand(hand).isIn(GearTags.REVERSE_GRIP),
                 player.getStackInHand(hand).isIn(GearTags.SLASH_GRIP)),
             ThrustState.swingsRightArm(hand, player.getMainArm()),

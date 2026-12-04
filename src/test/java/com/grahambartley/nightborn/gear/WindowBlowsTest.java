@@ -2,6 +2,9 @@ package com.grahambartley.nightborn.gear;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageType;
+import net.minecraft.registry.entry.RegistryEntry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -31,17 +34,20 @@ class WindowBlowsTest {
   @DisplayName("only the blow that landed in the window shows and severs, and only in its tick")
   void onlyTheLandingBlowEarnsTheWindow(
       final long landedAt, final long now, final boolean sameBlow, final boolean earned) {
-    final Object blow = new Object();
+    final DamageSource blow = blow();
     assertEquals(
         earned,
-        WindowBlows.earned(
-            new WindowBlows.Landed(landedAt, blow), now, sameBlow ? blow : new Object()));
+        WindowBlows.earned(new WindowBlows.Landed(landedAt, blow), now, sameBlow ? blow : blow()));
   }
 
   @ParameterizedTest(name = "now {0}")
   @CsvSource({"0", "100"})
   @DisplayName("a vampire never struck in a window has earned nothing")
   void nothingLandedEarnsNothing(final long now) {
-    assertEquals(false, WindowBlows.earned(null, now, new Object()));
+    assertEquals(false, WindowBlows.earned(null, now, blow()));
+  }
+
+  private static DamageSource blow() {
+    return new DamageSource(RegistryEntry.of(new DamageType("test", 0.0F)));
   }
 }

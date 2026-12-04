@@ -16,17 +16,11 @@ class HunterWeaponTest {
   private static final Path WEAPONS =
       Path.of("src/main/resources/data/nightborn/nightborn/hunter_weapon");
 
-  @ParameterizedTest(name = "{0} x{1}, window {2}: {3}")
-  @CsvSource({
-    "7.0, 4.0, true, 28.0",
-    "7.0, 4.0, false, 7.0",
-    "6.0, 2.0, true, 12.0",
-    "5.0, 1.0, true, 5.0"
-  })
+  @ParameterizedTest(name = "{0} x{1}: {2}")
+  @CsvSource({"7.0, 4.0, 28.0", "6.0, 2.0, 12.0", "5.0, 1.0, 5.0"})
   @DisplayName("a window blow deals the weapon's multiple of its damage")
-  void multipliesInsideAWindow(
-      final float amount, final double multiplier, final boolean window, final float dealt) {
-    assertEquals(dealt, new HunterWeapon(multiplier, 0.0F).windowBlow(amount, window), 1.0E-4F);
+  void multipliesInsideAWindow(final float amount, final double multiplier, final float dealt) {
+    assertEquals(dealt, new HunterWeapon(multiplier, 0.0F).windowBlow(amount), 1.0E-4F);
   }
 
   @ParameterizedTest(name = "bonus {0}, vampire {1}: {2}")

@@ -45,7 +45,7 @@ public final class CarriedKit {
   }
 
   public Optional<Identifier> id() {
-    return Optional.ofNullable(Identifier.tryParse(id)).filter(parsed -> !id.isEmpty());
+    return id.isEmpty() ? Optional.empty() : Optional.ofNullable(Identifier.tryParse(id));
   }
 
   @Nullable
