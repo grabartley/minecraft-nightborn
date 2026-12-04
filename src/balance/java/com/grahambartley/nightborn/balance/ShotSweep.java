@@ -18,23 +18,25 @@ final class ShotSweep {
 
   private ShotSweep() {}
 
-  static int sweep(final ServerWorld world, final Set<UUID> roundFighters) {
+  static void sweep(final Iterable<Entity> entities, final Set<UUID> roundFighters) {
     final List<Entity> fired = new ArrayList<>();
-    for (final Entity entity : world.iterateEntities()) {
+    for (final Entity entity : entities) {
       if (entity instanceof ProjectileEntity shot
           && StrayShots.fromRound(owner(shot), roundFighters)) {
         fired.add(entity);
       }
     }
     fired.forEach(Entity::discard);
-    return fired.size();
   }
 
   static Strays outliving(
-      final ServerWorld world, final Set<UUID> stillFighting, final int examples) {
+      final ServerWorld world,
+      final Iterable<Entity> entities,
+      final Set<UUID> stillFighting,
+      final int examples) {
     int count = 0;
     final List<String> named = new ArrayList<>();
-    for (final Entity entity : world.iterateEntities()) {
+    for (final Entity entity : entities) {
       if (entity instanceof ProjectileEntity shot) {
         final UUID owner = owner(shot);
         if (!StrayShots.fromRound(owner, stillFighting)) {

@@ -67,7 +67,7 @@ final class BalanceRun {
     failure =
         monitor.tick(
             server.getOverworld(),
-            new RunMonitor.Position(
+            new Progress.Position(
                 phase + 1,
                 phases.size(),
                 arenas.stream().mapToInt(Arena::roundsDone).sum(),

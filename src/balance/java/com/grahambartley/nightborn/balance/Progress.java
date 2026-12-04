@@ -1,8 +1,11 @@
 package com.grahambartley.nightborn.balance;
 
+import java.util.List;
 import java.util.Locale;
 
 final class Progress {
+
+  record Position(int phase, int phases, int roundsDone, int roundsWanted) {}
 
   static final long EVERY_MILLIS = 30_000L;
 
@@ -26,22 +29,27 @@ final class Progress {
   }
 
   static String line(
-      final int phase,
-      final int phases,
-      final int done,
-      final int wanted,
+      final Position position,
       final double roundsPerSecond,
-      final int entities) {
-    final double left = minutesLeft(done, wanted, roundsPerSecond);
+      final int entities,
+      final int strays,
+      final List<String> named,
+      final List<String> common) {
+    final double left =
+        minutesLeft(position.roundsDone(), position.roundsWanted(), roundsPerSecond);
     return String.format(
         Locale.ROOT,
-        "[balance] phase %d of %d, rounds %d of %d, %.1f rounds a second, %d entities, %s left",
-        phase,
-        phases,
-        done,
-        wanted,
+        "[balance] phase %d of %d, rounds %d of %d, %.1f rounds a second, %d entities, %s left,"
+            + " %d shots outliving their rounds %s, most common %s",
+        position.phase(),
+        position.phases(),
+        position.roundsDone(),
+        position.roundsWanted(),
         roundsPerSecond,
         entities,
-        Double.isInfinite(left) ? "unknown" : String.format(Locale.ROOT, "%.1f minutes", left));
+        Double.isInfinite(left) ? "unknown" : String.format(Locale.ROOT, "%.1f minutes", left),
+        strays,
+        named,
+        common);
   }
 }

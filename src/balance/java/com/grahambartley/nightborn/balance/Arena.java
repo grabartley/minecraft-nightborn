@@ -273,23 +273,24 @@ final class Arena {
   }
 
   private void clear() {
-    ShotSweep.sweep(world, fighterIds());
+    ShotSweep.sweep(world.iterateEntities(), fighterIds());
     for (final PlayerPilot pilot : pilots) {
       PlayerFighters.leave(pilot.player());
     }
     pilots.clear();
-    ArenaClearance.clear(
-        world,
-        SceneBuilder.bounds(origin).expand(8.0),
-        fighters.values().stream().flatMap(List::stream).toList());
+    ArenaClearance.clear(world, SceneBuilder.bounds(origin).expand(8.0), allFighters());
     fighters.clear();
   }
 
   Set<UUID> fighterIds() {
     final Set<UUID> fought = new HashSet<>();
-    fighters.values().forEach(team -> team.forEach(fighter -> fought.add(fighter.getUuid())));
+    allFighters().forEach(fighter -> fought.add(fighter.getUuid()));
     pilots.forEach(pilot -> fought.add(pilot.player().getUuid()));
     return fought;
+  }
+
+  private List<LivingEntity> allFighters() {
+    return fighters.values().stream().flatMap(List::stream).toList();
   }
 
   int roundsDone() {

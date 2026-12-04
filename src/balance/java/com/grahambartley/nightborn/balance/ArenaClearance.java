@@ -12,7 +12,7 @@ final class ArenaClearance {
 
   private ArenaClearance() {}
 
-  static int clear(
+  static void clear(
       final ServerWorld world, final Box ground, final Collection<? extends Entity> fighters) {
     final Set<Entity> leaving =
         new LinkedHashSet<>(
@@ -21,6 +21,5 @@ final class ArenaClearance {
         .filter(fighter -> !(fighter instanceof PlayerEntity) && !fighter.isRemoved())
         .forEach(leaving::add);
     leaving.forEach(Entity::discard);
-    return leaving.size();
   }
 }

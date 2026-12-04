@@ -27,7 +27,7 @@ Each run deletes the last run's report when it starts. The run stops on its own,
 
 The message names the limit that was hit, the rounds done, the most common entities, and up to five of the shots that outlived their rounds, with who fired each one and where they are.
 
-These checks run between server ticks, so they cannot catch a tick that never ends. For that, Gradle stops `runBalance` 5 minutes after the time limit.
+The time and stall checks run every server tick. Stray shots are counted with each progress line. None of these can catch a tick that never ends. For that, Gradle stops `runBalance` 5 minutes after the time limit.
 
 It writes two files to `build/balance`:
 

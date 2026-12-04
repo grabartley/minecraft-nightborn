@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.balance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -38,18 +39,34 @@ class ProgressTest {
   @CsvSource(
       delimiter = '|',
       value = {
-        "2 | 2 | 300 | 600 | 5.0 | 120 | [balance] phase 2 of 2, rounds 300 of 600, 5.0 rounds a second, 120 entities, 1.0 minutes left",
-        "1 | 2 | 10 | 600 | 0.0 | 40 | [balance] phase 1 of 2, rounds 10 of 600, 0.0 rounds a second, 40 entities, unknown left"
+        "2 | 300 | 5.0 | 120 | 0 | '' | bolt=9 | [balance] phase 2 of 2, rounds 300 of 600, 5.0 rounds a"
+            + " second, 120 entities, 1.0 minutes left, 0 shots outliving their rounds [], most"
+            + " common [bolt=9]",
+        "1 | 10 | 0.0 | 40 | 2 | bolt at 1, 2, 3 fired by no one left in the world | hunter=4"
+            + " bolt=2 | [balance] phase 1 of 2, rounds 10 of 600, 0.0 rounds a second, 40"
+            + " entities, unknown left, 2 shots outliving their rounds [bolt at 1, 2, 3 fired by no"
+            + " one left in the world], most common [hunter=4, bolt=2]"
       })
-  @DisplayName("the progress line names the phase, rounds, rate, entities and time left")
+  @DisplayName(
+      "the progress line names the phase, rounds, rate, entities, time left, stray shots and the"
+          + " most common entities")
   void line(
       final int phase,
-      final int phases,
       final int done,
-      final int wanted,
       final double rate,
       final int entities,
+      final int strays,
+      final String named,
+      final String common,
       final String line) {
-    assertEquals(line, Progress.line(phase, phases, done, wanted, rate, entities));
+    assertEquals(
+        line,
+        Progress.line(
+            new Progress.Position(phase, 2, done, 600),
+            rate,
+            entities,
+            strays,
+            named.isEmpty() ? List.of() : List.of(named),
+            List.of(common.split(" "))));
   }
 }

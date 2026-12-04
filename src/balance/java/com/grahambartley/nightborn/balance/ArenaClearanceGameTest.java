@@ -19,10 +19,7 @@ public class ArenaClearanceGameTest implements FabricGameTest {
     final HunterEntity strayed = hunter(context, new BlockPos(7, 2, 7));
     final HunterEntity bystander = hunter(context, new BlockPos(6, 2, 7));
     final Box ground = new Box(context.getAbsolutePos(new BlockPos(0, 1, 0))).expand(2.0);
-    context.assertEquals(
-        ArenaClearance.clear(context.getWorld(), ground, List.of(inside, strayed)),
-        2,
-        "the fighter inside and the one that strayed are both cleared");
+    ArenaClearance.clear(context.getWorld(), ground, List.of(inside, strayed));
     context.assertTrue(inside.isRemoved(), "the fighter inside the arena is gone");
     context.assertTrue(strayed.isRemoved(), "the fighter that strayed out is gone");
     context.assertFalse(bystander.isRemoved(), "a mob outside that never fought stays");
