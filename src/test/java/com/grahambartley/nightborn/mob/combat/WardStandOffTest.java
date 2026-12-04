@@ -36,7 +36,8 @@ class WardStandOffTest {
     "false, true, 3.0, 6.0, 2, false",
     "true, true, 3.0, 6.0, 0, false"
   })
-  @DisplayName("a vampire, mob or player-like, wards off a raised crucifix it sees within range and stand-off")
+  @DisplayName(
+      "a vampire, mob or player-like, wards off a raised crucifix it sees within range and stand-off")
   void wards(
       final boolean raised,
       final boolean sees,
