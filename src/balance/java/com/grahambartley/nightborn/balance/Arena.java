@@ -100,6 +100,7 @@ final class Arena {
     if (readying) {
       if (pilots.stream().noneMatch(pilot -> Moments.locked(pilot.player()))) {
         readying = false;
+        pilots.forEach(pilot -> PlayerFighters.ready(pilot.player()));
         arrive();
       }
       return;
@@ -226,7 +227,6 @@ final class Arena {
         }
         fighter = mob;
       }
-      watch.spawned(side, fighter);
       team.add(fighter);
     }
     return team;

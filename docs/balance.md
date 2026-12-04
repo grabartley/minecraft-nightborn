@@ -59,8 +59,8 @@ Every fighter is sampled every tick.
 
 | Measure | How |
 |---|---|
-| Health at spawn | `getMaxHealth()` when the fighter spawns |
-| Damage healed back | Health gained while standing, as a share of damage taken. A downed vampire's rise is not healing |
+| Health at spawn | `getMaxHealth()` at the fighter's first sample after its own first tick, once its body is built: a hunter mob has its rank and a vampire has its core boost |
+| Damage healed back | Health gained while standing, as a share of damage taken, counted from that first sample. A downed vampire's rise is not healing |
 | Hunter damage inside a window | Damage a hunter deals with a direct blow while `Holds.still(victim)` is true just before the blow lands, as a share of all hunter damage |
 | Time weakened | Ticks a standing vampire has `Weakened.sources(v).level(false)` above 0, and separately at 50 or more, as a share of its standing ticks |
 | Time in reach | Ticks a standing fighter is within 3 blocks of its target |
@@ -76,6 +76,7 @@ A player-like fighter is a real player body, so a player's own rules apply to it
 
 - It is a Fabric `FakePlayer` that can be hurt and is ticked like a connected player. It joins the server's player list, so every per-player tick in the mod runs for it in the same order as for a real player.
 - It is made a vampire of a stage or a sworn hunter of a rank with the operator commands (`/nightborn player @s turn`, `stage`, `swear`, `rank` and `skills ... points`).
+- It starts each round at full health once its body is built, as an NPC does.
 - A hunter gets the server's `hunterRankPoints`, `veteranRankPoints` or `masterRankPoints` for its rank. The game has no fixed points for a vampire stage yet, so the ruler gives a fledgling, adult, elder and ancient 6, 16, 30 and 48, the values step 9 ([#528](https://github.com/grabartley/minecraft-nightborn/issues/528)) sets for stage data. It spends them on the core first, then on two bloodlines or two paths picked at random, cheapest first.
 - A hunter holds the melee weapon of a hunter kit, picked by kit weight, and carries the kit's stake. The kits have no weapon per rank, and the script only fights in melee, so ranged kits are left out. It carries 4 spare weapons and draws one when its weapon breaks, and takes up the stake while its foe is downed, as a hunter mob does.
 - One script drives both sides: walk at the nearest foe, attack whenever the attack cooldown is full and the foe is in reach, and use each power on the bar when it is ready and its own check allows.
