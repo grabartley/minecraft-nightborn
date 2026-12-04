@@ -3280,7 +3280,7 @@
   "nightborn.hunter.busy": "%s handelt schon mit jemandem",
   "nightborn.hunter.fighting": "%s steckt mitten in einem Kampf",
   "nightborn.wheel.out_of_reach": "%s ist zu weit weg",
-  "nightborn.wheel.gone": "Sie sind nicht mehr da",
+  "nightborn.wheel.gone": "Niemand ist mehr da",
   "nightborn.wheel.busy": "%s kann das jetzt nicht tun",
   "nightborn.villager.mutter.0": "%1$s murmelt: Im alten Haus %2$s haust etwas. Das Vieh dort draußen findet man blutleer.",
   "nightborn.villager.mutter.1": "%1$s murmelt: Meide nach Einbruch der Dunkelheit die Straße %2$s. Wer sie nimmt, kommt nicht heim.",

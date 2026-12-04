@@ -151,10 +151,6 @@ public final class CommandWheel {
         .findFirst();
   }
 
-  public static boolean hasOpen(final ServerPlayerEntity player) {
-    return MENUS.containsKey(player.getUuid());
-  }
-
   private static void tell(
       final ServerPlayerEntity player, final WheelChoice choice, final Entity target) {
     choice

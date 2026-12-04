@@ -75,18 +75,30 @@ public class HunterWaresGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
-  public void aHunterWaitsAtItsWheelAndLetsGoOfASwornHunter(final TestContext context) {
+  public void aHunterWaitsWhileItsWheelIsOpen(final TestContext context) {
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(4, 2, 4));
+    hunter.setAiDisabled(true);
+    final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(2, 2, 4));
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          context.assertTrue(CommandWheel.open(human, hunter), "the human opens its wheel");
+          context.assertTrue(
+              WheelHold.holdIfOpen(hunter), "the hunter waits while the wheel is open");
+          CommandWheel.close(human, hunter.getId());
+          context.assertFalse(WheelHold.holdIfOpen(hunter), "closing the wheel lets it go");
+          TestPlayers.finish(context, human);
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
+  public void aHunterNeverHoldsASwornHunterAsATarget(final TestContext context) {
     final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(4, 2, 4));
     hunter.setAiDisabled(true);
     final ServerPlayerEntity sworn = TestPlayers.hunter(context, new BlockPos(2, 2, 4));
     context.runAtTick(
         TestPlayers.READY,
         () -> {
-          context.assertTrue(CommandWheel.open(sworn, hunter), "the sworn hunter opens its wheel");
-          context.assertTrue(
-              WheelHold.holdIfOpen(hunter), "the hunter waits while the wheel is open");
-          CommandWheel.close(sworn, hunter.getId());
-          context.assertFalse(WheelHold.holdIfOpen(hunter), "closing the wheel lets it go");
           hunter.setTarget(sworn);
           context.assertFalse(
               hunter.canTarget(sworn), "the guild never holds a sworn hunter as a target");

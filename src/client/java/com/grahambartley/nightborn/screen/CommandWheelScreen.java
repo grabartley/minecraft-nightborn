@@ -241,12 +241,17 @@ public class CommandWheelScreen extends Screen {
 
   @Override
   public void removed() {
-    if (!chosen
-        && client != null
-        && client.getNetworkHandler() != null
-        && ClientPlayNetworking.canSend(CloseWheelPayload.ID)) {
+    if (sendsClose(
+        chosen,
+        client != null
+            && client.getNetworkHandler() != null
+            && ClientPlayNetworking.canSend(CloseWheelPayload.ID))) {
       ClientPlayNetworking.send(new CloseWheelPayload(entityId));
     }
     super.removed();
+  }
+
+  static boolean sendsClose(final boolean chosen, final boolean connected) {
+    return !chosen && connected;
   }
 }

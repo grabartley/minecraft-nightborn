@@ -405,8 +405,8 @@ public class HunterEntity extends PathAwareEntity
     if (answer == HunterReferral.Answer.ANSWERS) {
       return CommandWheel.use(player, hand, this);
     }
-    if (answer == HunterReferral.Answer.FIGHTING && hand == Hand.MAIN_HAND) {
-      HunterReferral.tellFighting(this, player);
+    if (answer == HunterReferral.Answer.FIGHTING) {
+      HunterReferral.tellFighting(this, player, hand);
     }
     return super.interactMob(player, hand);
   }

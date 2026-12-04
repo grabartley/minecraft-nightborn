@@ -3,6 +3,8 @@ package com.grahambartley.nightborn.guild;
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.servant.job.Bearing;
 import com.grahambartley.nightborn.vampire.Vampires;
+import com.grahambartley.nightborn.wheel.CommandWheel;
+import com.grahambartley.nightborn.wheel.WheelGate;
 import java.util.Comparator;
 import java.util.Optional;
 import net.minecraft.entity.EntityType;
@@ -12,6 +14,7 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -50,8 +53,12 @@ public final class HunterReferral {
     return fighting ? Answer.FIGHTING : Answer.ANSWERS;
   }
 
-  static void tellFighting(final HunterEntity hunter, final PlayerEntity player) {
-    if (player instanceof ServerPlayerEntity server) {
+  static void tellFighting(final HunterEntity hunter, final PlayerEntity player, final Hand hand) {
+    if (player instanceof ServerPlayerEntity server
+        && WheelGate.opens(
+            hand == Hand.MAIN_HAND,
+            player.getStackInHand(hand).isIn(CommandWheel.KEEPS_OWN_USE),
+            player.isSpectator())) {
       server.sendMessage(
           Text.translatable("nightborn.hunter.fighting", hunter.getDisplayName()), true);
     }

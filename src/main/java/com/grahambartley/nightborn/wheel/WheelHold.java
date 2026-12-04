@@ -20,7 +20,6 @@ public final class WheelHold {
   private static boolean keepsFor(final MobEntity mob, final CommandWheel.Holder holder) {
     final ServerPlayerEntity player = holder.player();
     return keeps(
-        !player.isRemoved(),
         mob.isAlive(),
         mob.getTarget() != null,
         player.canInteractWithEntity(mob, CommandWheel.REACH_SLACK),
@@ -34,11 +33,7 @@ public final class WheelHold {
   }
 
   static boolean keeps(
-      final boolean holderThere,
-      final boolean alive,
-      final boolean fighting,
-      final boolean inReach,
-      final long openTicks) {
-    return holderThere && alive && !fighting && inReach && openTicks < MOST_TICKS;
+      final boolean alive, final boolean fighting, final boolean inReach, final long openTicks) {
+    return alive && !fighting && inReach && openTicks < MOST_TICKS;
   }
 }

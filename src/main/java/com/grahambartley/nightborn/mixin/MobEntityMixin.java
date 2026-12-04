@@ -53,8 +53,8 @@ abstract class MobEntityMixin {
   @WrapWithCondition(
       method = "tickNewAi",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/ai/goal/GoalSelector;tick()V"))
-  private boolean nightborn$noGoalsWhileHeldFromFighting(final GoalSelector goals) {
-    return !Holds.stopsAttacks((MobEntity) (Object) this);
+  private boolean nightborn$noGoalsWhileHeld(final GoalSelector goals) {
+    return runsGoals(goals);
   }
 
   @WrapWithCondition(
@@ -63,32 +63,20 @@ abstract class MobEntityMixin {
           @At(
               value = "INVOKE",
               target = "Lnet/minecraft/entity/ai/goal/GoalSelector;tickGoals(Z)V"))
-  private boolean nightborn$noGoalTicksWhileHeldFromFighting(
+  private boolean nightborn$noGoalTicksWhileHeld(
       final GoalSelector goals, final boolean everyTick) {
-    return !Holds.stopsAttacks((MobEntity) (Object) this);
+    return runsGoals(goals);
+  }
+
+  @Unique
+  private boolean runsGoals(final GoalSelector goals) {
+    return !Holds.stopsAttacks((MobEntity) (Object) this)
+        && (goals != goalSelector || !nightborn$heldByWheel);
   }
 
   @Inject(method = "tickNewAi", at = @At("HEAD"))
   private void nightborn$faceAPlayerWithItsWheelOpen(final CallbackInfo ci) {
     nightborn$heldByWheel = WheelHold.holdIfOpen((MobEntity) (Object) this);
-  }
-
-  @WrapWithCondition(
-      method = "tickNewAi",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/ai/goal/GoalSelector;tick()V"))
-  private boolean nightborn$noMovingGoalsWhileHeldByWheel(final GoalSelector goals) {
-    return goals != goalSelector || !nightborn$heldByWheel;
-  }
-
-  @WrapWithCondition(
-      method = "tickNewAi",
-      at =
-          @At(
-              value = "INVOKE",
-              target = "Lnet/minecraft/entity/ai/goal/GoalSelector;tickGoals(Z)V"))
-  private boolean nightborn$noMovingGoalTicksWhileHeldByWheel(
-      final GoalSelector goals, final boolean everyTick) {
-    return goals != goalSelector || !nightborn$heldByWheel;
   }
 
   @ModifyReturnValue(method = "getMainArm", at = @At("RETURN"))
