@@ -1,21 +1,25 @@
 package com.grahambartley.nightborn.balance;
 
+import com.grahambartley.nightborn.balance.mixin.ProjectileOwnerAccessor;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.moment.Moments;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -272,6 +276,7 @@ final class Arena {
   }
 
   private void clear() {
+    sweepShots();
     for (final PlayerPilot pilot : pilots) {
       PlayerFighters.leave(pilot.player());
     }
@@ -284,5 +289,32 @@ final class Arena {
       entity.discard();
     }
     fighters.clear();
+  }
+
+  Set<UUID> fighterIds() {
+    final Set<UUID> fought = new HashSet<>();
+    fighters.values().forEach(team -> team.forEach(fighter -> fought.add(fighter.getUuid())));
+    pilots.forEach(pilot -> fought.add(pilot.player().getUuid()));
+    return fought;
+  }
+
+  private void sweepShots() {
+    final Set<UUID> fought = fighterIds();
+    final List<Entity> stray = new ArrayList<>();
+    for (final Entity entity : world.iterateEntities()) {
+      if (entity instanceof ProjectileEntity shot
+          && StrayShots.fromRound(((ProjectileOwnerAccessor) shot).nightborn$ownerUuid(), fought)) {
+        stray.add(entity);
+      }
+    }
+    stray.forEach(Entity::discard);
+  }
+
+  int roundsDone() {
+    return results.size();
+  }
+
+  int roundsWanted() {
+    return roundsWanted;
   }
 }

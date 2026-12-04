@@ -13,6 +13,19 @@ This starts a dedicated server on a fresh flat world in `build/balance`, fights 
 - `-PbalanceRounds=300` sets the rounds per matchup. The default is 20.
 - `-PbalanceMatchups=adult-hunter-3,player-adult-hunter-1` runs only those matchups.
 - `-PbalanceSkill=70` sets the player-like fighter's skill, from 0 to 100. The default is 70.
+- `-PbalanceMinutes=30` sets the most minutes a run may take. The default is 30.
+
+Every 30 seconds the run prints a progress line: the phase, rounds done out of rounds expected, rounds a second, the number of entities in the world, the most common of them, and an estimate of the minutes left.
+
+When a round ends, every projectile its fighters fired is removed, wherever it landed, so bolts and thrown flasks that fly out of an arena do not pile up across rounds.
+
+The run stops on its own, writes no report and exits with an error when any of these happens:
+
+- it passes its time limit;
+- no round finishes anywhere for twice the round time limit;
+- more than 50 projectiles are in the world whose shooter is not fighting in any open round, which means shots are no longer being cleared.
+
+The message names the limit that was hit, the rounds done and the most common entities.
 
 It writes two files to `build/balance`:
 

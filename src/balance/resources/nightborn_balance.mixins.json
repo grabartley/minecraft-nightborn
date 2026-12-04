@@ -3,7 +3,8 @@
 	"package": "com.grahambartley.nightborn.balance.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"FakePlayerMixin"
+		"FakePlayerMixin",
+		"ProjectileOwnerAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

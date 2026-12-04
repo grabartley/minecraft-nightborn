@@ -25,7 +25,15 @@ public final class NightbornBalance implements ModInitializer {
                     server,
                     Matchup.chosen(System.getProperty("nightborn.balance.matchups")),
                     Integer.getInteger(ROUNDS, 20),
-                    Integer.getInteger("nightborn.balance.skill", Reflex.DEFAULT_SKILL)));
+                    Integer.getInteger("nightborn.balance.skill", Reflex.DEFAULT_SKILL),
+                    Watchdog.of(
+                        Long.getLong("nightborn.balance.minutes", Watchdog.DEFAULT_MINUTES))));
+    ServerLifecycleEvents.SERVER_STOPPED.register(
+        server -> {
+          if (run != null && run.failure().isPresent()) {
+            Runtime.getRuntime().halt(1);
+          }
+        });
     ServerTickEvents.END_SERVER_TICK.register(
         server -> {
           if (run != null) {
