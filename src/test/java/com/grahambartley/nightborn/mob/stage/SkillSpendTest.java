@@ -96,8 +96,7 @@ class SkillSpendTest {
   void anAncientHoldsFourPowers(final long seed) {
     final TreeProgress progress =
         spend(TreeProgress.EMPTY, stage("ancient"), new Random(seed)::nextDouble);
-    assertTrue(
-        progress.ownedInOrder().stream().filter(id -> SKILLS.get(id).active()).count() >= 4);
+    assertTrue(progress.ownedInOrder().stream().filter(id -> SKILLS.get(id).active()).count() >= 4);
   }
 
   @ParameterizedTest(name = "{0} grown into {1}")

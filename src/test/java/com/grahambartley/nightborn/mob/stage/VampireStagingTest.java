@@ -49,7 +49,8 @@ class VampireStagingTest {
   @CsvSource({"0", "1", "3", "4", "9"})
   @DisplayName("a stage with points spends up to them, and keeps what the mob held")
   void topUpSpends(final int points) {
-    final TreeProgress held = VampireStaging.learned(List.of(THICK), StageFixtures.SKILLS, StageFixtures.BRANCHES);
+    final TreeProgress held =
+        VampireStaging.learned(List.of(THICK), StageFixtures.SKILLS, StageFixtures.BRANCHES);
     final TreeProgress topped =
         VampireStaging.topUp(
             held,
@@ -65,9 +66,11 @@ class VampireStagingTest {
 
   @ParameterizedTest(name = "every {0}")
   @CsvSource({"false", "true"})
-  @DisplayName("a stage without points, as the lord's and the Eldest's, leaves a mob's skills alone")
+  @DisplayName(
+      "a stage without points, as the lord's and the Eldest's, leaves a mob's skills alone")
   void topUpLeavesCountedStagesAlone(final boolean every) {
-    final TreeProgress held = VampireStaging.learned(List.of(THICK), StageFixtures.SKILLS, StageFixtures.BRANCHES);
+    final TreeProgress held =
+        VampireStaging.learned(List.of(THICK), StageFixtures.SKILLS, StageFixtures.BRANCHES);
     final VampireStage counted =
         withSkills(
             new StageSkills(
@@ -81,7 +84,13 @@ class VampireStagingTest {
   private static VampireStage withPoints(final int points) {
     return withSkills(
         new StageSkills(
-            ConstantIntProvider.create(0), Map.of(), 1, false, Optional.of(points), List.of(THICK), 3));
+            ConstantIntProvider.create(0),
+            Map.of(),
+            1,
+            false,
+            Optional.of(points),
+            List.of(THICK),
+            3));
   }
 
   private static VampireStage withSkills(final StageSkills skills) {

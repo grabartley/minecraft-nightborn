@@ -43,7 +43,8 @@ public final class StageDataCheck {
                           problems.add(
                               id + " opens with " + skill + ", which is not a vampire skill"));
               if (stage.skills().points().isPresent() && stage.skills().count().getMax() > 0) {
-                problems.add(id + " sets both a skill count and skill points, and only points count");
+                problems.add(
+                    id + " sets both a skill count and skill points, and only points count");
               }
               final int open =
                   SkillPicks.forStage(
