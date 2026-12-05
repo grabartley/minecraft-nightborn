@@ -24,7 +24,8 @@ class ReportMarkdownTest {
         "2;adult-hunter-1;| adult-hunter-1 | vampires | nightborn:noble/mesmerise | 2 | 2.00 |",
         "2;adult-hunter-1;| adult-hunter-1 | hunters | nightborn:sun | 4.0 |",
         "2;adult-hunter-1;| 2 | 2 | 0 | 0 | 100% | 30.0 | 2 | 2 | 0 | 1.5 |",
-        "2;adult-hunter-1;| Same-tier duel, average seconds | adult-hunter-1 | 30.0 s | 30.0 s to 60.0 s | yes |",
+        "2;adult-hunter-1;| Same-tier duel, average seconds | adult-hunter-1 | 30.0 s |  | 30.0 s to 60.0 s | yes | yes |",
+        "2;adult-hunter-1;| Lone duel, open ground at night, vampire share | adult-hunter-1 | 100% | 34% to 100% | 55% to 65% | no | no |",
         "2;adult-hunter-3;| 2.50 |"
       })
   void sections(final int rounds, final String key, final String expected) {

@@ -7,7 +7,29 @@ import java.util.function.ToDoubleFunction;
 
 public final class PassRule {
 
-  public record Check(String measure, String subject, double value, Band band, boolean judged) {
+  public record Check(
+      String measure, String subject, double value, Band band, boolean judged, int rounds) {
+
+    public Check(
+        final String measure,
+        final String subject,
+        final double value,
+        final Band band,
+        final boolean judged) {
+      this(measure, subject, value, band, judged, 0);
+    }
+
+    public boolean winShare() {
+      return rounds > 0;
+    }
+
+    public WinRange range() {
+      return WinRange.of(value, rounds);
+    }
+
+    public boolean settled() {
+      return !winShare() || range().settles(band);
+    }
 
     public boolean passes() {
       return judged && band.contains(value);
@@ -49,45 +71,45 @@ public final class PassRule {
     final List<MatchupRow> duels = sameTier(rows, Scene.OPEN, 1);
     each(
         checks, "Same-tier duel, average seconds", duels, DUEL_SECONDS, MatchupRow::averageSeconds);
-    each(
+    shares(
         checks,
         "Lone duel, open ground at night, vampire share",
         duels,
         LONE_DUEL,
         MatchupRow::vampireShare);
     checks.add(spread(duels));
-    each(
+    shares(
         checks,
         "Three against three, open ground at night",
         sameTier(rows, Scene.OPEN, 3),
         THREES,
         MatchupRow::vampireShare);
-    each(
+    shares(
         checks,
         "Five against five, open ground at night",
         sameTier(rows, Scene.OPEN, 5),
         FIVES,
         MatchupRow::vampireShare);
-    each(
+    shares(
         checks,
         "Prepared ground, duel",
         sameTier(rows, Scene.PREPARED, 1),
         PREPARED,
         MatchupRow::vampireShare);
-    each(
+    shares(
         checks,
         "A vampire's house, duel",
         sameTier(rows, Scene.HOUSE, 1),
         HOUSE,
         MatchupRow::vampireShare);
-    each(
+    shares(
         checks,
         "Sunlight in reach, duel",
         sameTier(rows, Scene.SUNLIGHT, 1),
         SUNLIGHT,
         MatchupRow::vampireShare);
-    each(checks, "One tier above", gap(rows, 1, 1), ONE_TIER, PassRule::higherShare);
-    each(
+    shares(checks, "One tier above", gap(rows, 1, 1), ONE_TIER, PassRule::higherShare);
+    shares(
         checks,
         "Two tiers above",
         gap(rows, 2, Integer.MAX_VALUE),
@@ -148,7 +170,7 @@ public final class PassRule {
         row -> row.castsPerRound(Side.HUNTERS));
     final List<MatchupRow> players =
         rows.stream().filter(row -> row.matchup().playerSide().isPresent()).toList();
-    each(
+    shares(
         checks,
         "Player-like fighter against an NPC of its tier, share",
         players,
@@ -213,6 +235,24 @@ public final class PassRule {
               return row.matchup().crossTier() && gap >= low && gap <= high && row.rounds() > 0;
             })
         .toList();
+  }
+
+  private static void shares(
+      final List<Check> checks,
+      final String measure,
+      final List<MatchupRow> rows,
+      final Band band,
+      final ToDoubleFunction<MatchupRow> value) {
+    for (final MatchupRow row : rows) {
+      checks.add(
+          new Check(
+              measure,
+              row.matchup().key(),
+              value.applyAsDouble(row),
+              band,
+              row.decided() > 0,
+              row.decided()));
+    }
   }
 
   private static void each(

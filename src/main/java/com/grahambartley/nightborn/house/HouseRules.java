@@ -47,15 +47,6 @@ public final class HouseRules {
 
   private HouseRules() {}
 
-  public static boolean opensWheel(
-      final boolean mainHand,
-      final boolean emptyHand,
-      final boolean sneaking,
-      final boolean spectator,
-      final boolean houseSubject) {
-    return mainHand && emptyHand && !sneaking && !spectator && houseSubject;
-  }
-
   public static boolean marksStore(
       final boolean mainHand,
       final boolean sneaking,

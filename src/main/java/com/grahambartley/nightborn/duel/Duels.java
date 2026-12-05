@@ -1,7 +1,7 @@
 package com.grahambartley.nightborn.duel;
 
 import com.grahambartley.nightborn.config.DownedSettings;
-import com.grahambartley.nightborn.config.HouseSettings;
+import com.grahambartley.nightborn.config.DuelSettings;
 import com.grahambartley.nightborn.core.NightTime;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedRules;
@@ -70,7 +70,7 @@ public final class Duels {
     if (of(defender).isPresent() || of(challenge.challenger()).isPresent()) {
       return Optional.empty();
     }
-    final HouseSettings settings = ServerConfigService.current().houses();
+    final DuelSettings settings = ServerConfigService.current().duels();
     final ServerPlayerEntity held = server.getPlayerManager().getPlayer(defender);
     final ServerPlayerEntity challenger =
         server.getPlayerManager().getPlayer(challenge.challenger());
@@ -110,7 +110,7 @@ public final class Duels {
       final ServerPlayerEntity defender,
       final ServerPlayerEntity challenger,
       final DuelStake stake,
-      final HouseSettings settings) {
+      final DuelSettings settings) {
     final Duel duel =
         new Duel(
             defender.getUuid(),

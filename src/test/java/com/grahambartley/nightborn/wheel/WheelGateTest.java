@@ -24,4 +24,23 @@ class WheelGateTest {
       final boolean opens) {
     assertEquals(opens, WheelGate.opens(mainHand, keepsOwnUse, spectator));
   }
+
+  @ParameterizedTest(name = "main hand {0}, empty {1}, sneaking {2}, spectator {3} -> {4}")
+  @CsvSource({
+    "true, true, false, false, true",
+    "false, true, false, false, false",
+    "true, false, false, false, false",
+    "true, true, true, false, false",
+    "true, true, false, true, false",
+    "false, false, true, true, false"
+  })
+  @DisplayName("a bare main hand opens the wheel unless sneaking to bite or spectating")
+  void opensBareHanded(
+      final boolean mainHand,
+      final boolean emptyHand,
+      final boolean sneaking,
+      final boolean spectator,
+      final boolean opens) {
+    assertEquals(opens, WheelGate.opensBareHanded(mainHand, emptyHand, sneaking, spectator));
+  }
 }
