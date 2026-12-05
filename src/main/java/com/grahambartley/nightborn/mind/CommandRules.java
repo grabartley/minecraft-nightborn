@@ -34,6 +34,10 @@ public final class CommandRules {
         .min(Comparator.comparingDouble(distance));
   }
 
+  public static Optional<CommandOrder> mobOrder(final boolean foe) {
+    return foe ? Optional.of(CommandOrder.ATTACK) : Optional.empty();
+  }
+
   public static boolean closesIn(final double distance, final double gap) {
     return distance > gap;
   }

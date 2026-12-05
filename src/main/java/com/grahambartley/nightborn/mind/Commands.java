@@ -43,21 +43,22 @@ public final class Commands {
 
   public static Optional<CommandAim> aim(final LivingEntity caster, final CommandPower power) {
     return subject(caster, power.range())
-        .map(
+        .flatMap(
             subject -> {
               if (caster instanceof MobEntity mob) {
                 final Optional<LivingEntity> foe =
                     CommandRules.nearestFoe(
                         subject, GroupViews.foes(mob), mob::distanceTo, power.range());
-                return new CommandAim(
-                    subject, CommandOrder.pick(false, foe.isPresent()), foe, Optional.empty());
+                return CommandRules.mobOrder(foe.isPresent())
+                    .map(order -> new CommandAim(subject, order, foe, Optional.empty()));
               }
               final Optional<LivingEntity> foe =
                   CommandRules.foe(subject, PowerSight.looked(caster, power.range()))
                       .filter(looked -> PowerReach.touches(caster, looked));
               final Optional<BlockPos> door = door(caster, power.range());
-              return new CommandAim(
-                  subject, CommandOrder.pick(door.isPresent(), foe.isPresent()), foe, door);
+              return Optional.of(
+                  new CommandAim(
+                      subject, CommandOrder.pick(door.isPresent(), foe.isPresent()), foe, door));
             });
   }
 

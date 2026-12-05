@@ -291,10 +291,12 @@ public class MindGameTest implements FabricGameTest {
     final VampireEntity vampire = commander(context);
     final HunterEntity held = heldHunter(context, vampire, new BlockPos(4, 2, 4));
     vampire.setTarget(held);
+    context.assertTrue(
+        commandScore(vampire).isEmpty(), "Command is not weighed with no other foe to send");
     context.assertEquals(
-        commandScore(vampire).orElse(null),
-        0.0,
-        "Command is ready but scores nothing with no other foe");
+        Powers.cast(vampire, NobleSkills.COMMAND),
+        PowerUse.Verdict.NO_SUBJECT,
+        "Command has nothing to send the hunter against");
     context.assertFalse(Commands.commanded(held), "the hunter is never ordered");
     context.complete();
   }

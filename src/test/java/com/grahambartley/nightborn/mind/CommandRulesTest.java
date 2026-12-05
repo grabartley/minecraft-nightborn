@@ -75,4 +75,11 @@ class CommandRulesTest {
         Optional.ofNullable(sent),
         CommandRules.nearestFoe("hunter", distances.keySet(), distances::get, 12.0));
   }
+
+  @ParameterizedTest(name = "foe to send it at {0}: order {1}")
+  @CsvSource({"true, ATTACK", "false,"})
+  @DisplayName("a mob only ever orders a creature to fight, and gives no order with no foe")
+  void mobOrder(final boolean foe, final CommandOrder order) {
+    assertEquals(Optional.ofNullable(order), CommandRules.mobOrder(foe));
+  }
 }
