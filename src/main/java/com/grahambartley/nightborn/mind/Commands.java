@@ -2,11 +2,12 @@ package com.grahambartley.nightborn.mind;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.hold.Holds;
-import com.grahambartley.nightborn.mob.brain.GroupViews;
 import com.grahambartley.nightborn.skill.PowerReach;
 import com.grahambartley.nightborn.skill.PowerSight;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.block.BlockState;
@@ -41,15 +42,18 @@ public final class Commands {
 
   public static void register() {}
 
-  public static Optional<CommandAim> aim(final LivingEntity caster, final CommandPower power) {
+  public static Optional<CommandAim> aim(
+      final LivingEntity caster,
+      final CommandPower power,
+      final Function<MobEntity, List<LivingEntity>> foesOf) {
     return subject(caster, power.range())
         .flatMap(
             subject -> {
               if (caster instanceof MobEntity mob) {
                 final Optional<LivingEntity> foe =
                     CommandRules.nearestFoe(
-                        subject, GroupViews.foes(mob), mob::distanceTo, power.range());
-                return CommandRules.mobOrder(foe.isPresent())
+                        subject, foesOf.apply(mob), mob::distanceTo, power.range());
+                return CommandRules.mobOrder(foe)
                     .map(order -> new CommandAim(subject, order, foe, Optional.empty()));
               }
               final Optional<LivingEntity> foe =

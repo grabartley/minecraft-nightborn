@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.faith.Wielders;
 import com.grahambartley.nightborn.mind.CommandAim;
 import com.grahambartley.nightborn.mind.Commands;
 import com.grahambartley.nightborn.mind.Mesmerise;
+import com.grahambartley.nightborn.mob.brain.GroupViews;
 import com.grahambartley.nightborn.occult.Circles;
 import com.grahambartley.nightborn.occult.HexPower;
 import com.grahambartley.nightborn.occult.ShadowStep;
@@ -94,7 +95,10 @@ public record PowerAim(
                         .flatMap(lunge -> Lunges.destination(caster, target, lunge)))
             .orElse(null),
         target,
-        skill.command().flatMap(command -> Commands.aim(caster, command)).orElse(null),
+        skill
+            .command()
+            .flatMap(command -> Commands.aim(caster, command, GroupViews::foes))
+            .orElse(null),
         skill
             .traps()
             .placeRange()
