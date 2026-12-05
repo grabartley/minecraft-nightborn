@@ -10,7 +10,6 @@ import java.util.UUID;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
 
 public final class MarkedBlows {
 
@@ -29,7 +28,7 @@ public final class MarkedBlows {
     hunters.addAll(Revelations.markers(target.getUuid(), now));
     final List<Marker> markers = new ArrayList<>();
     for (final UUID id : hunters) {
-      final ServerPlayerEntity hunter = server.getPlayerManager().getPlayer(id);
+      final LivingEntity hunter = SeekerCasters.find(server, id).orElse(null);
       if (hunter != null) {
         markers.add(
             new Marker(

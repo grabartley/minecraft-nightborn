@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
+import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.skill.PowerCooldownAttachment;
@@ -212,6 +213,40 @@ public class SeekerGameTest implements FabricGameTest {
           context.assertFalse(
               vampire.hasStatusEffect(StatusEffects.INVISIBILITY),
               "the hunter mob's revelation strips the veil");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = LIMIT)
+  public void aHunterMobsMarkLengthensItsStaggerOnTheQuarry(final TestContext context) {
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(1, 2, 1));
+    hunter.setAiDisabled(true);
+    final VampireEntity marked = vampire(context, new BlockPos(1, 2, 3));
+    final VampireEntity unmarked = vampire(context, new BlockPos(3, 2, 1));
+    SkillAttachment.set(
+        hunter,
+        SkillTree.HUNTER,
+        TreeProgress.EMPTY
+            .withEarned(80)
+            .buy(id("hunter/tracking"), 1, null)
+            .buy(id("seeker/keen_tracking"), 1, SEEKER)
+            .buy(id("seeker/mark_quarry"), 1, null));
+    PowerCooldownAttachment.set(hunter, PowerCooldowns.NONE);
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          hunter.setTarget(marked);
+          context.assertEquals(
+              Powers.cast(hunter, id("seeker/mark_quarry")),
+              PowerUse.Verdict.READY,
+              "the hunter mob casts mark quarry");
+          final long now = context.getWorld().getTime();
+          Holds.open(hunter, marked, 20);
+          Holds.open(hunter, unmarked, 20);
+          context.assertEquals(
+              Holds.state(marked).until(), now + 30, "the marked vampire is staggered longer");
+          context.assertEquals(
+              Holds.state(unmarked).until(), now + 20, "an unmarked vampire is not");
           context.complete();
         });
   }

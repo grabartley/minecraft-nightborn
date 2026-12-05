@@ -29,7 +29,10 @@ public final class Quarries {
   static void register() {
     Sights.standing(Quarries::show);
     ServerLivingEntityEvents.AFTER_DEATH.register(
-        (entity, source) -> MARKS.values().removeIf(marked -> marked.mark().on(entity.getUuid())));
+        (entity, source) -> {
+          MARKS.remove(entity.getUuid());
+          MARKS.values().removeIf(marked -> marked.mark().on(entity.getUuid()));
+        });
     ServerPlayConnectionEvents.DISCONNECT.register(
         (handler, server) -> {
           final Marked gone = MARKS.remove(handler.getPlayer().getUuid());
@@ -42,26 +45,29 @@ public final class Quarries {
 
   public static void mark(
       final LivingEntity caster, final LivingEntity target, final MarkPower power) {
-    if (!(caster instanceof ServerPlayerEntity hunter)) {
+    final MinecraftServer server = caster.getServer();
+    if (server == null) {
       return;
     }
-    final long now = hunter.getServerWorld().getTime();
+    final long now = caster.getWorld().getTime();
     final long until = now + power.durationTicks();
     final Marked before =
         MARKS.put(
-            hunter.getUuid(),
+            caster.getUuid(),
             new Marked(
                 new QuarryMark(target.getUuid(), until, power.damageShare(), power.colour()),
                 power));
     if (before != null) {
-      rebrand(hunter.getServer(), before.mark().target(), now);
+      rebrand(server, before.mark().target(), now);
     }
-    rebrand(hunter.getServer(), target.getUuid(), now);
-    Trails.follow(hunter, target, true);
-    hunter.sendMessage(
-        Text.translatable("nightborn.seeker.marked", target.getDisplayName())
-            .formatted(Formatting.GOLD),
-        true);
+    rebrand(server, target.getUuid(), now);
+    if (caster instanceof ServerPlayerEntity hunter) {
+      Trails.follow(hunter, target, true);
+      hunter.sendMessage(
+          Text.translatable("nightborn.seeker.marked", target.getDisplayName())
+              .formatted(Formatting.GOLD),
+          true);
+    }
     if (target instanceof ServerPlayerEntity marked) {
       marked.sendMessage(
           Text.translatable("nightborn.seeker.marked_you").formatted(Formatting.DARK_RED), true);

@@ -7,6 +7,7 @@ import com.grahambartley.nightborn.seeker.Quarries;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerReach;
 import com.grahambartley.nightborn.vampire.Modifiers;
+import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.Optional;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -141,7 +142,11 @@ public final class Holds {
     }
     final int length =
         HoldRules.length(
-            kind, ticks, Quarries.staggerBonus(caster.getUuid(), target.getUuid(), now));
+            kind,
+            ticks,
+            Vampires.isVampire(target)
+                ? Quarries.staggerBonus(caster.getUuid(), target.getUuid(), now)
+                : 0);
     target.setAttached(TYPE, HoldRules.start(kind, now, length, graceTicks(), opening));
     stillen(target);
     if (target instanceof ServerPlayerEntity player) {

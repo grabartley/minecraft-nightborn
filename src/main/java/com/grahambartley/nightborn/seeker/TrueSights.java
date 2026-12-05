@@ -42,7 +42,7 @@ public final class TrueSights {
       return;
     }
     for (final LivingEntity vampire : MarkableVampires.near(caster, power.range())) {
-      if (vampire instanceof ServerPlayerEntity player) {
+      if (vampire instanceof ServerPlayerEntity player && PowerReach.touches(caster, vampire)) {
         player.sendMessage(
             Text.translatable("nightborn.seeker.seen_you").formatted(Formatting.DARK_RED), true);
       }
