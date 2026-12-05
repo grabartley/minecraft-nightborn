@@ -41,7 +41,11 @@ class EnchantedValuesTest {
     "consecration, 3, 8.0, 14.0",
     "exsanguinate, 1, 20.0, 25.0",
     "exsanguinate, 2, 20.0, 30.0",
-    "exsanguinate, 3, 20.0, 35.0"
+    "exsanguinate, 3, 20.0, 35.0",
+    "steady_hand, 1, 0.0, 1.0",
+    "steady_hand, 3, 0.0, 3.0",
+    "clean_bore, 1, 0.0, 1.0",
+    "clean_bore, 3, 0.0, 3.0"
   })
   @DisplayName("the shipped enchantments change their number by the locked amount per level")
   void shippedValues(final String name, final int level, final float base, final float result)
@@ -67,6 +71,8 @@ class EnchantedValuesTest {
     return switch (name) {
       case "heartseeker" -> EnchantedValues.STAKE_DAMAGE;
       case "consecration" -> EnchantedValues.COATING_HITS;
+      case "steady_hand" -> EnchantedValues.STEADY_HAND;
+      case "clean_bore" -> EnchantedValues.CLEAN_BORE;
       default -> EnchantedValues.FINISHER_HEALTH;
     };
   }
@@ -80,6 +86,8 @@ class EnchantedValuesTest {
             + switch (name) {
               case "heartseeker" -> "stake_damage";
               case "consecration" -> "coating_hits";
+              case "steady_hand" -> "steady_hand";
+              case "clean_bore" -> "clean_bore";
               default -> "finisher_health";
             };
     final List<EnchantmentEffectEntry<EnchantmentValueEffect>> effects =

@@ -13,7 +13,8 @@ public final class Powder {
     return state.dry();
   }
 
-  public static boolean fill(final PlayerEntity player, final ItemStack gun, final ItemStack powder) {
+  public static boolean fill(
+      final PlayerEntity player, final ItemStack gun, final ItemStack powder) {
     final GunState state = GunComponents.state(gun);
     if (!takes(state) || powder.isEmpty()) {
       return false;

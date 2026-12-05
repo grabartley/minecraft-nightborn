@@ -108,17 +108,14 @@ public final class KitBelt {
     }
   }
 
-  public void read(
-      final NbtCompound nbt, final HunterKit kit, final DynamicOps<NbtElement> ops) {
+  public void read(final NbtCompound nbt, final HunterKit kit, final DynamicOps<NbtElement> ops) {
     if (nbt.contains(HOLY_WATER_KEY) && nbt.contains(BOLTS_KEY)) {
       holyWater = Math.min(nbt.getInt(HOLY_WATER_KEY), kit.holyWater());
       bolts = Math.min(nbt.getInt(BOLTS_KEY), kit.pouch() ? kit.bolts() : 0);
       loaded = nbt.getBoolean(LOADED_KEY) && kit.handCrossbow().isPresent();
       pistolCarried = nbt.contains(PISTOL_KEY) && kit.pistol().isPresent();
       rounds =
-          pistolCarried
-              ? Math.min(nbt.getInt(ROUNDS_KEY), kit.pistol().orElseThrow().rounds())
-              : 0;
+          pistolCarried ? Math.min(nbt.getInt(ROUNDS_KEY), kit.pistol().orElseThrow().rounds()) : 0;
       pistol =
           pistolCarried
               ? ItemStack.OPTIONAL_CODEC

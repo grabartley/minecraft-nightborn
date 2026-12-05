@@ -36,7 +36,19 @@ class HunterActionTest {
     "8, HAND_CROSSBOW_SHOT_RIGHT",
     "9, HAND_CROSSBOW_RELOAD_LEFT",
     "10, HAND_CROSSBOW_RELOAD_RIGHT",
-    "11, NONE"
+    "11, PISTOL_AIM_LEFT",
+    "12, PISTOL_AIM_RIGHT",
+    "13, PISTOL_SHOT_LEFT",
+    "14, PISTOL_SHOT_RIGHT",
+    "15, PISTOL_MISFIRE_LEFT",
+    "16, PISTOL_MISFIRE_RIGHT",
+    "17, PISTOL_PRIME_LEFT",
+    "18, PISTOL_PRIME_RIGHT",
+    "19, PISTOL_SEAT_LEFT",
+    "20, PISTOL_SEAT_RIGHT",
+    "21, PISTOL_RAM_LEFT",
+    "22, PISTOL_RAM_RIGHT",
+    "23, NONE"
   })
   void readsAnActionFromItsSyncedIndex(final int index, final HunterAction action) {
     assertEquals(action, HunterAction.byIndex(index));
@@ -74,7 +86,44 @@ class HunterActionTest {
   @ParameterizedTest(name = "{0}")
   @EnumSource(
       value = HunterAction.class,
-      names = {"NONE", "RAISE_CRUCIFIX", "LOWER_CRUCIFIX"})
+      names = {
+        "PISTOL_SHOT_LEFT",
+        "PISTOL_SHOT_RIGHT",
+        "PISTOL_MISFIRE_LEFT",
+        "PISTOL_MISFIRE_RIGHT"
+      })
+  void aPistolReportLastsAsLongAsItsClip(final HunterAction action) throws IOException {
+    final double seconds =
+        clips().getAsJsonObject(action.animation()).get("animation_length").getAsDouble();
+    assertTrue(action.timed());
+    assertEquals(seconds * TICKS_PER_SECOND, action.lengthTicks(), 0.001);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = HunterAction.class,
+      names = {"PISTOL_AIM_LEFT", "PISTOL_AIM_RIGHT"})
+  void aPistolFiresTheTickItsRaiseEnds(final HunterAction action) throws IOException {
+    final double seconds =
+        clips().getAsJsonObject(action.animation()).get("animation_length").getAsDouble();
+    assertEquals(seconds * TICKS_PER_SECOND, action.releaseTick(), 0.001);
+    assertEquals(action.releaseTick() + 1, action.lengthTicks());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = HunterAction.class,
+      names = {
+        "NONE",
+        "RAISE_CRUCIFIX",
+        "LOWER_CRUCIFIX",
+        "PISTOL_PRIME_LEFT",
+        "PISTOL_PRIME_RIGHT",
+        "PISTOL_SEAT_LEFT",
+        "PISTOL_SEAT_RIGHT",
+        "PISTOL_RAM_LEFT",
+        "PISTOL_RAM_RIGHT"
+      })
   void aHeldActionHasNoTimer(final HunterAction action) {
     assertEquals(false, action.timed());
   }

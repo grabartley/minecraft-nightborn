@@ -11,12 +11,19 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class GorePayloadTest {
 
-  @ParameterizedTest(name = "entity {0}, {1}, yaw {2}")
-  @CsvSource({"0, BITE, 0", "42, STAKED, -90", "2147483647, DRAINED, 179.5", "7, SILVER, NaN"})
-  @DisplayName("the victim, the kind of gore and the spray direction cross the network unchanged")
-  void roundTrips(final int entityId, final Gore gore, final float yaw) {
+  @ParameterizedTest(name = "entity {0}, {1}, yaw {2}, entry {3}")
+  @CsvSource({
+    "0, BITE, 0, 0.5",
+    "42, STAKED, -90, 0",
+    "2147483647, DRAINED, 179.5, 1",
+    "7, SILVER, NaN, 0.5",
+    "9, SHOT, 30, 0.85"
+  })
+  @DisplayName(
+      "the victim, the kind of gore, the spray direction and the entry height cross the network unchanged")
+  void roundTrips(final int entityId, final Gore gore, final float yaw, final float entry) {
     final ByteBuf buf = Unpooled.buffer();
-    GorePayload.CODEC.encode(buf, new GorePayload(entityId, gore, yaw));
-    assertEquals(new GorePayload(entityId, gore, yaw), GorePayload.CODEC.decode(buf));
+    GorePayload.CODEC.encode(buf, new GorePayload(entityId, gore, yaw, entry));
+    assertEquals(new GorePayload(entityId, gore, yaw, entry), GorePayload.CODEC.decode(buf));
   }
 }

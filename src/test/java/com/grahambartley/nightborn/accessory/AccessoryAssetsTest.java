@@ -27,6 +27,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class AccessoryAssetsTest {
 
+  private static final Set<String> CRAFTED_WITH_A_GIFT = Set.of("cartridge_box");
+
   private static final Path ASSETS = Path.of("src/main/resources/assets/nightborn");
   private static final Path CLIENT = Path.of("src/client/resources/assets/nightborn");
   private static final Path DATA = Path.of("src/main/resources/data");
@@ -103,11 +105,13 @@ class AccessoryAssetsTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("com.grahambartley.nightborn.accessory.AccessoriesTest#ids")
-  @DisplayName("a plain piece is crafted, and a piece with a gift is only ever found")
+  @DisplayName(
+      "a plain piece is crafted, and a piece with a gift is only ever found, but the cartridge box")
   void craftedOnlyWhenPlain(final String piece) throws IOException {
     final JsonObject data = read("nightborn/nightborn/accessory/" + piece + ".json");
-    final boolean plain = !data.has("gifts") && !data.has("holds");
-    assertEquals(plain, Files.exists(DATA.resolve("nightborn/recipe/" + piece + ".json")), piece);
+    final boolean crafted =
+        !data.has("gifts") && !data.has("holds") || CRAFTED_WITH_A_GIFT.contains(piece);
+    assertEquals(crafted, Files.exists(DATA.resolve("nightborn/recipe/" + piece + ".json")), piece);
   }
 
   @ParameterizedTest(name = "{0}")

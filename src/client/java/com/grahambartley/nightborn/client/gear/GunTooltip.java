@@ -2,12 +2,14 @@ package com.grahambartley.nightborn.client.gear;
 
 import com.grahambartley.nightborn.client.SyncedServerConfig;
 import com.grahambartley.nightborn.config.GunSettings;
+import com.grahambartley.nightborn.gun.Fouling;
 import com.grahambartley.nightborn.gun.GunComponents;
 import com.grahambartley.nightborn.gun.GunState;
 import com.grahambartley.nightborn.gun.Gunfire;
 import com.grahambartley.nightborn.gun.PistolItem;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
@@ -30,20 +32,25 @@ public final class GunTooltip {
 
   static List<Text> lines(final ItemStack gun, final GunSettings settings) {
     final GunState state = GunComponents.state(gun);
+    return lines(
+        state.powder(),
+        settings.pistolShotsPerPowder(),
+        state.loaded() ? Optional.of(state.round().getName()) : Optional.empty(),
+        Gunfire.fouling(gun, settings).stage(state.fouling()));
+  }
+
+  static List<Text> lines(
+      final int powder,
+      final int shotsPerPowder,
+      final Optional<Text> loadedWith,
+      final Fouling.Stage stage) {
     return List.of(
-        Text.translatable(KEY + "powder", state.powder(), settings.pistolShotsPerPowder())
+        Text.translatable(KEY + "powder", powder, shotsPerPowder).formatted(Formatting.GRAY),
+        loadedWith
+            .map(round -> Text.translatable(KEY + "loaded", round))
+            .orElseGet(() -> Text.translatable(KEY + "unloaded"))
             .formatted(Formatting.GRAY),
-        (state.loaded()
-                ? Text.translatable(KEY + "loaded", state.round().getName())
-                : Text.translatable(KEY + "unloaded"))
-            .formatted(Formatting.GRAY),
-        Text.translatable(
-                KEY
-                    + "fouling."
-                    + Gunfire.fouling(gun, settings)
-                        .stage(state.fouling())
-                        .name()
-                        .toLowerCase(Locale.ROOT))
+        Text.translatable(KEY + "fouling." + stage.name().toLowerCase(Locale.ROOT))
             .formatted(Formatting.DARK_GRAY));
   }
 }

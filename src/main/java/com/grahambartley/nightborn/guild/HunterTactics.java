@@ -302,13 +302,9 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     }
     return HunterSupport.actions(
         hunter.belt().holyWater() > 0,
-        kit.raisesCrucifix()
-            && hunter.crucifix().isPresent()
-            && !hunter.belt().carriesPistol(),
+        kit.raisesCrucifix() && hunter.crucifix().isPresent() && !hunter.belt().carriesPistol(),
         kit.handCrossbow().map(carried -> Sidearm.ready(hunter)),
-        hunter.belt().carriesPistol()
-            ? Optional.of(GunSidearm.ready(hunter))
-            : Optional.empty(),
+        hunter.belt().carriesPistol() ? Optional.of(GunSidearm.ready(hunter)) : Optional.empty(),
         new HunterSupport.Moment(
             hunter.foeOf(target),
             hunter.distanceTo(target),

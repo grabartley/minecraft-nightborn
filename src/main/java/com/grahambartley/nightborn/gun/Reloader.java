@@ -99,13 +99,13 @@ public final class Reloader {
                   state.filled(ServerConfigService.current().guns().pistolShotsPerPowder()))
               : Optional.empty();
       case PRIME -> Optional.of(state.primed());
-      case SEAT ->
-          supply.takeRound(stack -> stack.isIn(GunTags.PISTOL_ROUNDS)).map(state::seated);
+      case SEAT -> supply.takeRound(stack -> stack.isIn(GunTags.PISTOL_ROUNDS)).map(state::seated);
       case RAM -> Optional.of(state.rammed());
     };
   }
 
-  private static void sound(final LivingEntity holder, final Reload.Step step, final ItemStack gun) {
+  private static void sound(
+      final LivingEntity holder, final Reload.Step step, final ItemStack gun) {
     final GunSettings settings = ServerConfigService.current().guns();
     final boolean fouled =
         Gunfire.fouling(gun, settings).stage(GunComponents.state(gun).fouling())

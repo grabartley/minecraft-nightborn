@@ -27,7 +27,9 @@ public record GunState(int powder, ItemStack round, int steps, int fouling, int 
                       ItemStack.OPTIONAL_CODEC
                           .optionalFieldOf("round", ItemStack.EMPTY)
                           .forGetter(GunState::round),
-                      Codec.intRange(0, STEPS).optionalFieldOf("steps", 0).forGetter(GunState::steps),
+                      Codec.intRange(0, STEPS)
+                          .optionalFieldOf("steps", 0)
+                          .forGetter(GunState::steps),
                       Codec.intRange(0, Integer.MAX_VALUE)
                           .optionalFieldOf("fouling", 0)
                           .forGetter(GunState::fouling),

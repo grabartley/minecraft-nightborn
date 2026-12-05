@@ -30,6 +30,7 @@ class HunterSupportTest {
             true,
             false,
             Optional.empty(),
+            Optional.empty(),
             new HunterSupport.Moment(foe, 5.0, busy, canThrow, false, false),
             WARD_RANGE);
     assertEquals(
@@ -70,6 +71,7 @@ class HunterSupportTest {
             false,
             true,
             Optional.empty(),
+            Optional.empty(),
             new HunterSupport.Moment(foe, distance, busy, true, raised, resting),
             WARD_RANGE));
   }
@@ -89,6 +91,27 @@ class HunterSupportTest {
         HunterSupport.actions(
             false,
             false,
+            Optional.of(loaded),
+            Optional.empty(),
+            new HunterSupport.Moment(foe, 5.0, busy, true, false, false),
+            WARD_RANGE));
+  }
+
+  @ParameterizedTest(name = "foe {0}, busy {1}, loaded {2}: ready {3}")
+  @CsvSource({
+    "true, false, true, true",
+    "true, false, false, false",
+    "true, true, true, false",
+    "false, false, true, false"
+  })
+  @DisplayName("a loaded pistol is on offer to a free hunter facing a foe")
+  void pistol(final boolean foe, final boolean busy, final boolean loaded, final boolean ready) {
+    assertEquals(
+        List.of(new ActionReadiness(HunterSupport.PISTOL_ACTION, verdict(ready), 0, false)),
+        HunterSupport.actions(
+            false,
+            false,
+            Optional.empty(),
             Optional.of(loaded),
             new HunterSupport.Moment(foe, 5.0, busy, true, false, false),
             WARD_RANGE));
@@ -115,6 +138,7 @@ class HunterSupportTest {
                 holyWater,
                 crucifix,
                 handCrossbow ? Optional.of(true) : Optional.empty(),
+                Optional.empty(),
                 new HunterSupport.Moment(true, 5.0, false, true, false, false),
                 WARD_RANGE)
             .stream()

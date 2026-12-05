@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn;
 
 import com.grahambartley.nightborn.ammo.AmmoEntities;
-import com.grahambartley.nightborn.gun.GunEntities;
 import com.grahambartley.nightborn.boss.BossEntities;
 import com.grahambartley.nightborn.client.CoatingTooltip;
 import com.grahambartley.nightborn.client.FlameTooltip;
@@ -41,6 +40,7 @@ import com.grahambartley.nightborn.gear.GearBlocks;
 import com.grahambartley.nightborn.gramophone.GramophoneBlockEntity;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.party.TentBlocks;
+import com.grahambartley.nightborn.gun.GunEntities;
 import com.grahambartley.nightborn.house.crest.CrestBanners;
 import com.grahambartley.nightborn.inquisitor.InquisitorMobs;
 import com.grahambartley.nightborn.mob.NightbornMobs;

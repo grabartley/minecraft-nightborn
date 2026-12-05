@@ -18,6 +18,7 @@ import com.grahambartley.nightborn.guild.ContractItems;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.party.TentBlocks;
 import com.grahambartley.nightborn.guild.rite.SanctuaryEffect;
+import com.grahambartley.nightborn.gun.GunFeatures;
 import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.hunter.HunterAttributes;
 import com.grahambartley.nightborn.journal.JournalItems;
@@ -61,6 +62,7 @@ public final class MinecraftBootstrapExtension implements BeforeAllCallback {
     ClothingFeatures.register();
     AccessoryFeatures.register();
     AmmoItems.register();
+    GunFeatures.register();
     TentBlocks.register();
     Objects.requireNonNull(HolyWater.POTION);
     Objects.requireNonNull(BloodItems.BLOOD_BOTTLE);

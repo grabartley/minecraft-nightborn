@@ -58,6 +58,7 @@ class HunterDataCheckTest {
         Optional.ofNullable(stake),
         Optional.of(offHand.isPresent() ? HunterKit.Carry.OFF_HAND : HunterKit.Carry.BELT),
         Optional.empty(),
+        Optional.empty(),
         0,
         0.0,
         0.0);
@@ -137,6 +138,7 @@ class HunterDataCheckTest {
                     Optional.of(STAKE),
                     Optional.of(HunterKit.Carry.BELT),
                     Optional.empty(),
+                    Optional.empty(),
                     0,
                     0.0,
                     0.0)),
@@ -156,6 +158,7 @@ class HunterDataCheckTest {
                     Optional.of(STAKE),
                     Optional.of(HunterKit.Carry.BELT),
                     Optional.of(HunterKit.Carry.OFF_HAND),
+                    Optional.empty(),
                     0,
                     0.0,
                     0.0)),
@@ -175,6 +178,7 @@ class HunterDataCheckTest {
                     Optional.of(STAKE),
                     Optional.of(HunterKit.Carry.BELT),
                     Optional.of(HunterKit.Carry.OFF_HAND),
+                    Optional.empty(),
                     0,
                     0.0,
                     0.0)),
@@ -196,11 +200,59 @@ class HunterDataCheckTest {
                     Optional.of(STAKE),
                     Optional.of(HunterKit.Carry.OFF_HAND),
                     Optional.of(HunterKit.Carry.OFF_HAND),
+                    Optional.empty(),
                     0,
                     0.0,
                     0.0)),
             List.of(),
-            List.of("nightborn:kit holds its hand crossbow and something else in its off hand")));
+            List.of("nightborn:kit holds its hand crossbow and something else in its off hand")),
+        Arguments.of(
+            "a pistol loading rounds that are not items",
+            EVERY_RIG,
+            Map.of(
+                KIT,
+                new HunterKit(
+                    Optional.of(SLAYER),
+                    KNIFE,
+                    Optional.empty(),
+                    Optional.empty(),
+                    0,
+                    Optional.of(STAKE),
+                    Optional.of(HunterKit.Carry.BELT),
+                    Optional.empty(),
+                    Optional.of(
+                        new KitPistol(
+                            0.5F,
+                            6,
+                            Identifier.of("nightborn", "lead_ball"),
+                            Optional.of(Identifier.of("nightborn", "gold_ball")))),
+                    0,
+                    0.0,
+                    0.0)),
+            List.of(),
+            List.of(
+                "nightborn:kit uses nightborn:lead_ball, which is not an item",
+                "nightborn:kit uses nightborn:gold_ball, which is not an item")),
+        Arguments.of(
+            "a pistol and a hand crossbow in one off hand",
+            EVERY_RIG,
+            Map.of(
+                KIT,
+                new HunterKit(
+                    Optional.of(SLAYER),
+                    KNIFE,
+                    Optional.empty(),
+                    Optional.of(BOLT),
+                    8,
+                    Optional.of(STAKE),
+                    Optional.of(HunterKit.Carry.BELT),
+                    Optional.of(HunterKit.Carry.OFF_HAND),
+                    Optional.of(new KitPistol(0.5F, 6, BOLT, Optional.empty())),
+                    0,
+                    0.0,
+                    0.0)),
+            List.of(),
+            List.of("nightborn:kit carries a pistol for an off hand it already fills")));
   }
 
   @ParameterizedTest(name = "{0}")

@@ -2,13 +2,21 @@ package com.grahambartley.nightborn.guild;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.gun.GunComponents;
+import com.grahambartley.nightborn.gun.GunItems;
+import com.grahambartley.nightborn.gun.GunState;
 import java.util.Optional;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@ExtendWith(MinecraftBootstrapExtension.class)
 class KitBeltTest {
 
   private static HunterKit kit(final int holyWater, final int bolts) {
@@ -25,6 +33,7 @@ class KitBeltTest {
         Optional.empty(),
         Optional.empty(),
         handCrossbow ? Optional.of(HunterKit.Carry.OFF_HAND) : Optional.empty(),
+        Optional.empty(),
         holyWater,
         0.0,
         0.0);
@@ -36,7 +45,7 @@ class KitBeltTest {
   void holyWaterRunsOut(
       final int carried, final int throwsTried, final int thrown, final int left) {
     final KitBelt belt = new KitBelt();
-    belt.fill(kit(carried, 0));
+    belt.fill(kit(carried, 0), 1.0F);
     int done = 0;
     for (int i = 0; i < throwsTried; i++) {
       done += belt.takeHolyWater() ? 1 : 0;
@@ -50,7 +59,7 @@ class KitBeltTest {
   @DisplayName("bolts are shot from the count and run out")
   void boltsRunOut(final int carried, final int shots, final int left) {
     final KitBelt belt = new KitBelt();
-    belt.fill(kit(0, carried));
+    belt.fill(kit(0, carried), 1.0F);
     for (int i = 0; i < shots; i++) {
       belt.takeBolt();
     }
@@ -70,11 +79,11 @@ class KitBeltTest {
     final NbtCompound nbt = new NbtCompound();
     if (savedWater >= 0) {
       final KitBelt saved = new KitBelt();
-      saved.fill(kit(savedWater, savedBolts));
-      saved.write(nbt);
+      saved.fill(kit(savedWater, savedBolts), 1.0F);
+      saved.write(nbt, NbtOps.INSTANCE);
     }
     final KitBelt loaded = new KitBelt();
-    loaded.read(nbt, kit(kitWater, kitBolts));
+    loaded.read(nbt, kit(kitWater, kitBolts), NbtOps.INSTANCE);
     assertEquals(water, loaded.holyWater());
     assertEquals(bolts, loaded.bolts());
   }
@@ -93,7 +102,7 @@ class KitBeltTest {
   void handCrossbowLoadsFromThePouch(
       final int carried, final int shots, final boolean loaded, final int left) {
     final KitBelt belt = new KitBelt();
-    belt.fill(kit(0, carried, true));
+    belt.fill(kit(0, carried, true), 1.0F);
     for (int i = 0; i < shots; i++) {
       belt.unload();
       belt.load();
@@ -107,14 +116,97 @@ class KitBeltTest {
   @DisplayName("a loaded hand crossbow stays loaded across a save")
   void loadedSurvivesASave(final boolean saved, final boolean carries, final boolean loaded) {
     final KitBelt belt = new KitBelt();
-    belt.fill(kit(0, 8, true));
+    belt.fill(kit(0, 8, true), 1.0F);
     if (!saved) {
       belt.unload();
     }
     final NbtCompound nbt = new NbtCompound();
-    belt.write(nbt);
+    belt.write(nbt, NbtOps.INSTANCE);
     final KitBelt read = new KitBelt();
-    read.read(nbt, kit(0, 8, carries));
+    read.read(nbt, kit(0, 8, carries), NbtOps.INSTANCE);
     assertEquals(loaded, read.loaded());
+  }
+
+  private static HunterKit pistolKit(final float chance, final int rounds) {
+    return new HunterKit(
+        Optional.empty(),
+        Identifier.of("nightborn", "silver_sword"),
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        Optional.empty(),
+        Optional.of(HunterKit.Carry.OFF_HAND),
+        Optional.empty(),
+        Optional.of(
+            new KitPistol(
+                chance,
+                rounds,
+                Identifier.of("nightborn", "iron_ball"),
+                Optional.of(Identifier.of("nightborn", "silver_ball")))),
+        0,
+        0.0,
+        0.0);
+  }
+
+  @ParameterizedTest(name = "chance {0}, roll {1}: carried {2}, {3} rounds")
+  @CsvSource({
+    "0.3333, 0.1, true, 6",
+    "0.3333, 0.5, false, 0",
+    "1, 0.99, true, 6",
+    "0, 0, false, 0"
+  })
+  @DisplayName("a kit carries its pistol and its rounds on the roll, and nothing else carries them")
+  void pistolOnTheRoll(
+      final float chance, final float roll, final boolean carried, final int rounds) {
+    final KitBelt belt = new KitBelt();
+    belt.fill(pistolKit(chance, 6), roll);
+    assertEquals(carried, belt.carriesPistol());
+    assertEquals(rounds, belt.rounds());
+    assertEquals(true, belt.pistol().isEmpty());
+  }
+
+  @ParameterizedTest(name = "{0} rounds, {1} taken: {2} left")
+  @CsvSource({"6, 2, 4", "6, 6, 0", "6, 9, 0", "1, 1, 0"})
+  @DisplayName("each reload takes one round from the belt and the belt runs out")
+  void roundsRunOut(final int carried, final int taken, final int left) {
+    final KitBelt belt = new KitBelt();
+    belt.fill(pistolKit(1.0F, carried), 0.0F);
+    int took = 0;
+    for (int i = 0; i < taken; i++) {
+      took += belt.takeRound() ? 1 : 0;
+    }
+    assertEquals(Math.min(carried, taken), took);
+    assertEquals(left, belt.rounds());
+  }
+
+  @ParameterizedTest(name = "carried {0}, {1} left, kit {2} rounds: carried {3}, {4} left")
+  @CsvSource({"true, 3, 6, true, 3", "true, 9, 6, true, 6", "false, 0, 6, false, 0"})
+  @DisplayName("a saved belt keeps its pistol, its load and its rounds, never more than the kit")
+  void pistolSurvivesASave(
+      final boolean carried,
+      final int left,
+      final int kitRounds,
+      final boolean carriedAfter,
+      final int leftAfter) {
+    final KitBelt saved = new KitBelt();
+    saved.fill(pistolKit(1.0F, 64), carried ? 0.0F : 1.0F);
+    for (int i = 64; i > left; i--) {
+      saved.takeRound();
+    }
+    final ItemStack gun = new ItemStack(GunItems.WHEELLOCK_PISTOL);
+    GunComponents.set(
+        gun, new GunState(17, new ItemStack(GunItems.SILVER_BALL), GunState.STEPS, 3, 2));
+    if (carried) {
+      saved.holdPistol(gun);
+    }
+    final NbtCompound nbt = new NbtCompound();
+    saved.write(nbt, NbtOps.INSTANCE);
+    final KitBelt read = new KitBelt();
+    read.read(nbt, pistolKit(1.0F, kitRounds), NbtOps.INSTANCE);
+    assertEquals(carriedAfter, read.carriesPistol());
+    assertEquals(leftAfter, read.rounds());
+    assertEquals(
+        carriedAfter ? GunComponents.state(gun) : GunState.EMPTY,
+        GunComponents.state(read.pistol()));
   }
 }

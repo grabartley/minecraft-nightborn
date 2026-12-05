@@ -19,7 +19,8 @@ public final class GunBarOverlay {
 
   private GunBarOverlay() {}
 
-  public static void draw(final DrawContext context, final ItemStack stack, final int x, final int y) {
+  public static void draw(
+      final DrawContext context, final ItemStack stack, final int x, final int y) {
     if (!(stack.getItem() instanceof PistolItem)) {
       return;
     }
@@ -32,8 +33,7 @@ public final class GunBarOverlay {
       final int left = x + 2 + mark * 3;
       context.fill(RenderLayer.getGuiOverlay(), left, y + 15, left + 2, y + 16, POWDER);
     }
-    final int fouled =
-        GunBars.fouledWidth(Gunfire.fouling(stack, settings).share(state.fouling()));
+    final int fouled = GunBars.fouledWidth(Gunfire.fouling(stack, settings).share(state.fouling()));
     if (fouled > 0) {
       context.fill(RenderLayer.getGuiOverlay(), x + 2, y + 11, x + 15, y + 13, BACK);
       context.fill(RenderLayer.getGuiOverlay(), x + 2, y + 11, x + 2 + fouled, y + 12, SOOT);

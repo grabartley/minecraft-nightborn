@@ -15,6 +15,7 @@ import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.util.math.random.Random;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -49,7 +50,7 @@ class GuildMasterEntityTest {
   @DisplayName("a Guild Master's kit and stake calls go to the kit it carries and to its tactics")
   void wieldsItsKit(final boolean stake, final boolean shoots) {
     final GuildMasterEntity master = mock(GuildMasterEntity.class, CALLS_REAL_METHODS);
-    final CarriedKit carried = new CarriedKit();
+    final CarriedKit carried = new CarriedKit(Random.create(0L));
     final HunterTactics<?> tactics = mock(HunterTactics.class);
     doReturn(carried).when(master).carried();
     doReturn(tactics).when(master).tactics();

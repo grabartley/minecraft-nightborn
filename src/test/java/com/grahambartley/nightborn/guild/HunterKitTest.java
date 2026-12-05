@@ -42,6 +42,7 @@ class HunterKitTest {
         Optional.of(STAKE),
         Optional.of(HunterKit.Carry.BELT),
         Optional.empty(),
+        Optional.empty(),
         0,
         4.0,
         6.0);
@@ -56,6 +57,7 @@ class HunterKitTest {
         0,
         Optional.of(STAKE),
         Optional.of(HunterKit.Carry.OFF_HAND),
+        Optional.empty(),
         Optional.empty(),
         3,
         0.0,
@@ -156,6 +158,7 @@ class HunterKitTest {
         handCrossbow.isEmpty()
             ? Optional.empty()
             : Optional.of(HunterKit.Carry.valueOf(handCrossbow)),
+        Optional.empty(),
         0,
         0.0,
         0.0);

@@ -59,7 +59,9 @@ public final class HunterDataCheck {
             Stream.of(kit.mainHand()),
             kit.offHand().stream(),
             kit.bolt().stream(),
-            kit.stake().stream())
+            kit.stake().stream(),
+            kit.pistol().stream().map(KitPistol::round),
+            kit.pistol().flatMap(KitPistol::raidRound).stream())
         .flatMap(named -> named)
         .filter(items.isItem().negate())
         .forEach(item -> problems.add(id + " uses " + item + ", which is not an item"));
@@ -84,6 +86,9 @@ public final class HunterDataCheck {
     }
     if (kit.handCrossbowInHand() && (kit.crucifixInHand() || kit.offHand().isPresent())) {
       problems.add(id + " holds its hand crossbow and something else in its off hand");
+    }
+    if (kit.pistol().isPresent() && (kit.handCrossbowInHand() || kit.offHand().isPresent())) {
+      problems.add(id + " carries a pistol for an off hand it already fills");
     }
     if (kit.crucifixInHand() && kit.offHand().isPresent()) {
       problems.add(id + " holds both its crucifix and " + kit.offHand().get() + " in its off hand");

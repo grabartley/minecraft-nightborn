@@ -19,12 +19,15 @@ class RaidOrdersTest {
     assertEquals(over, new RaidOrders(QUARRY, until, Optional.empty()).over(now));
   }
 
-  @ParameterizedTest(name = "place {0}")
-  @CsvSource({"true", "false"})
-  void survivesASaveAndLoad(final boolean housed) {
+  @ParameterizedTest(name = "place {0}, silver {1}")
+  @CsvSource({"true, false", "false, false", "true, true", "false, true"})
+  void survivesASaveAndLoad(final boolean housed, final boolean silver) {
     final RaidOrders orders =
         new RaidOrders(
-            QUARRY, 37000L, housed ? Optional.of(new BlockPos(4, 64, -9)) : Optional.empty());
+            QUARRY,
+            37000L,
+            housed ? Optional.of(new BlockPos(4, 64, -9)) : Optional.empty(),
+            silver);
     assertEquals(
         orders,
         RaidOrders.CODEC

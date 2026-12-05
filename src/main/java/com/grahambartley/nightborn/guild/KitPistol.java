@@ -5,7 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.util.Identifier;
 
-public record KitPistol(float chance, int rounds, Identifier round, Optional<Identifier> raidRound) {
+public record KitPistol(
+    float chance, int rounds, Identifier round, Optional<Identifier> raidRound) {
 
   public static final int MOST_ROUNDS = 64;
 

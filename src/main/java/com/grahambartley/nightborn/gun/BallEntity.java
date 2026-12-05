@@ -104,8 +104,7 @@ public class BallEntity extends PersistentProjectileEntity implements FlyingItem
     if (getWorld() instanceof ServerWorld world) {
       final Vec3d at = hit.getPos();
       world.spawnParticles(
-          new BlockStateParticleEffect(
-              ParticleTypes.BLOCK, world.getBlockState(hit.getBlockPos())),
+          new BlockStateParticleEffect(ParticleTypes.BLOCK, world.getBlockState(hit.getBlockPos())),
           at.x,
           at.y,
           at.z,

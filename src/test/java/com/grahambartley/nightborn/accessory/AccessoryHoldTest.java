@@ -91,7 +91,8 @@ class AccessoryHoldTest {
   @CsvSource({
     "'{\"items\":[\"minecraft:splash_potion\"],\"potion\":\"nightborn:holy_water\",\"count\":4}', true",
     "'{\"items\":[\"nightborn:stake_bolt\"],\"count\":128}', true",
-    "'{\"items\":[\"nightborn:stake_bolt\"],\"count\":257}', false"
+    "'{\"items\":[\"nightborn:stake_bolt\",\"minecraft:gunpowder\"],\"count\":384}', true",
+    "'{\"items\":[\"nightborn:stake_bolt\"],\"count\":385}', false"
   })
   @DisplayName("data can name a potion and hold more than a stack")
   void readsPockets(final String json, final boolean reads) {

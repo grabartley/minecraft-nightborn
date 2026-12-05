@@ -146,7 +146,8 @@ public class PistolItem extends RangedWeaponItem implements GeoItem {
       final float divergence,
       final float yaw,
       final LivingEntity target) {
-    projectile.setVelocity(shooter, shooter.getPitch(), shooter.getYaw() + yaw, 0.0F, speed, divergence);
+    projectile.setVelocity(
+        shooter, shooter.getPitch(), shooter.getYaw() + yaw, 0.0F, speed, divergence);
   }
 
   @Override

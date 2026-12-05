@@ -14,9 +14,9 @@ import org.junit.jupiter.params.provider.CsvSource;
 class SeverRulesTest {
 
   private static final DismembermentSettings DEFAULTS = NightbornConfig.DEFAULTS.dismemberment();
-  private static final Blow SWORD = new Blow(false, false, false, true, false);
-  private static final Blow CLUB = new Blow(false, false, false, false, false);
-  private static final Blow STAKE = new Blow(false, true, false, false, true);
+  private static final Blow SWORD = new Blow(false, false, false, true, false, false);
+  private static final Blow CLUB = new Blow(false, false, false, false, false, false);
+  private static final Blow STAKE = new Blow(false, true, false, false, true, false);
   private static final BodyRule PLAIN =
       new BodyRule(true, false, 1.0F, Cutting.WEAPON, false, false);
   private static final BodyRule LEADER = new BodyRule(true, true, 0.5F, Cutting.ALL, false, false);

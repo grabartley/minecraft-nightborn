@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.random.Random;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -23,6 +25,7 @@ class CarriedKitTest {
           Optional.of(Identifier.of("nightborn", "wooden_stake")),
           Optional.of(HunterKit.Carry.OFF_HAND),
           Optional.empty(),
+          Optional.empty(),
           3,
           0.0,
           0.0);
@@ -32,7 +35,7 @@ class CarriedKitTest {
   @CsvSource({"nightborn:faithful, nightborn:faithful", "nightborn:raid_silver, ''", "'', ''"})
   @DisplayName("a hunter carries a kit that exists and nothing for one that does not")
   void armsOnlyAKnownKit(final String wanted, final String carried) {
-    final CarriedKit kit = new CarriedKit();
+    final CarriedKit kit = new CarriedKit(Random.create(0L));
     kit.arm(KITS, wanted);
     assertEquals(carried, kit.idString());
     assertEquals(!carried.isEmpty(), kit.kit() != null);
@@ -42,7 +45,7 @@ class CarriedKitTest {
   @CsvSource({"nightborn:faithful, 2", "'', 0"})
   @DisplayName("taking up the same kit again keeps what is left on the belt")
   void keepsTheBeltForTheSameKit(final String again, final int flasks) {
-    final CarriedKit kit = new CarriedKit();
+    final CarriedKit kit = new CarriedKit(Random.create(0L));
     kit.arm(KITS, FAITHFUL.toString());
     kit.belt().takeHolyWater();
     kit.arm(KITS, again);
@@ -53,7 +56,7 @@ class CarriedKitTest {
   @CsvSource({"false, false, true", "false, true, false", "true, false, false"})
   @DisplayName("a hunter with no kit looks for one once")
   void seeksOnce(final boolean armed, final boolean sought, final boolean seeks) {
-    final CarriedKit kit = new CarriedKit();
+    final CarriedKit kit = new CarriedKit(Random.create(0L));
     kit.arm(KITS, armed ? FAITHFUL.toString() : "");
     if (sought) {
       kit.sought();
@@ -65,15 +68,15 @@ class CarriedKitTest {
   @CsvSource({"0", "1", "3"})
   @DisplayName("the kit and what is left on its belt are saved and loaded")
   void savesAndLoads(final int thrown) {
-    final CarriedKit kit = new CarriedKit();
+    final CarriedKit kit = new CarriedKit(Random.create(0L));
     kit.arm(KITS, FAITHFUL.toString());
     for (int i = 0; i < thrown; i++) {
       kit.belt().takeHolyWater();
     }
     final NbtCompound nbt = new NbtCompound();
-    kit.write(nbt);
-    final CarriedKit loaded = new CarriedKit();
-    loaded.read(nbt, wanted -> loaded.arm(KITS, wanted));
+    kit.write(nbt, NbtOps.INSTANCE);
+    final CarriedKit loaded = new CarriedKit(Random.create(0L));
+    loaded.read(nbt, wanted -> loaded.arm(KITS, wanted), NbtOps.INSTANCE);
     assertEquals(FAITHFUL.toString(), loaded.idString());
     assertEquals(3 - thrown, loaded.belt().holyWater());
   }
@@ -86,20 +89,21 @@ class CarriedKitTest {
   })
   @DisplayName("a loader that picks its own kit is handed the saved id and keeps the saved belt")
   void loadsThroughTheOwnersArming(final String saved, final String picked, final String carried) {
-    final CarriedKit source = new CarriedKit();
+    final CarriedKit source = new CarriedKit(Random.create(0L));
     source.arm(KITS, FAITHFUL.toString());
     source.belt().takeHolyWater();
     final NbtCompound nbt = new NbtCompound();
-    source.write(nbt);
+    source.write(nbt, NbtOps.INSTANCE);
     nbt.putString(CarriedKit.KIT_KEY, saved);
-    final CarriedKit loaded = new CarriedKit();
+    final CarriedKit loaded = new CarriedKit(Random.create(0L));
     final String[] handed = new String[1];
     loaded.read(
         nbt,
         wanted -> {
           handed[0] = wanted;
           loaded.arm(KITS, picked);
-        });
+        },
+        NbtOps.INSTANCE);
     assertEquals(saved, handed[0]);
     assertEquals(carried, loaded.idString());
     assertEquals(carried.isEmpty() ? 0 : 2, loaded.belt().holyWater());

@@ -30,8 +30,7 @@ public final class Reload {
     return steps;
   }
 
-  public static boolean ready(
-      final GunState state, final boolean gunpowder, final boolean round) {
+  public static boolean ready(final GunState state, final boolean gunpowder, final boolean round) {
     if (state.loaded()) {
       return false;
     }

@@ -25,7 +25,8 @@ abstract class PersistentProjectileEntityMixin {
   @Inject(method = "onEntityHit", at = @At("HEAD"))
   private void nightborn$handShotLandsThroughImmunity(
       final EntityHitResult hit, final CallbackInfo ci) {
-    ShotInterrupts.landsThroughImmunity((PersistentProjectileEntity) (Object) this, hit.getEntity());
+    ShotInterrupts.landsThroughImmunity(
+        (PersistentProjectileEntity) (Object) this, hit.getEntity());
   }
 
   @Inject(method = "onEntityHit", at = @At("HEAD"))

@@ -67,6 +67,18 @@ class SplitRowsTest {
     assertEquals(measured, stake.measured());
   }
 
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "'hunter kit '",
+    "'hunter paths '",
+    "'vampire bloodlines '",
+    "'hunter main hand '",
+    "'hunter off hand '"
+  })
+  void splitsByEveryTagFamily(final String prefix) {
+    assertEquals(true, SplitRows.SPLITS.contains(prefix));
+  }
+
   @ParameterizedTest(name = "lines {0} pair as {1}")
   @CsvSource({
     "'nightborn:slayer,nightborn:faithful', hunter paths nightborn:faithful+nightborn:slayer",

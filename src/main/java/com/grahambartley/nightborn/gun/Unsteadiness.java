@@ -28,9 +28,7 @@ public final class Unsteadiness {
             holder.isOnGround(),
             holder.age - holder.getLastAttackedTime(),
             settings.pistolShakenTicks());
-    SEEN.put(
-        holder,
-        new Seen(at, now, shaken || before == null ? now : before.shakenAt()));
+    SEEN.put(holder, new Seen(at, now, shaken || before == null ? now : before.shakenAt()));
   }
 
   public static double share(final LivingEntity holder, final GunSettings settings) {
