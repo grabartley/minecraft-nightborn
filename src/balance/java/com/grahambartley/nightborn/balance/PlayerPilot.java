@@ -3,6 +3,9 @@ package com.grahambartley.nightborn.balance;
 import com.grahambartley.nightborn.age.AgeLadder;
 import com.grahambartley.nightborn.age.StageRanks;
 import com.grahambartley.nightborn.downed.Downed;
+import com.grahambartley.nightborn.fight.WindUps;
+import com.grahambartley.nightborn.gear.HandCrossbowItem;
+import com.grahambartley.nightborn.gear.OffHandFire;
 import com.grahambartley.nightborn.mob.combat.WardStandOff;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerBar;
@@ -20,6 +23,7 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -28,6 +32,7 @@ import net.minecraft.util.Identifier;
 final class PlayerPilot {
 
   static final String ATTACK = "attack";
+  static final String FIRE_OFF_HAND = "fire off hand";
   static final float CLOSE_ENOUGH = 0.8F;
 
   private final BalancePlayer player;
@@ -85,7 +90,32 @@ final class PlayerPilot {
     if (reflex.act(ATTACK, inReach && player.getAttackCooldownProgress(0.5F) >= 1.0F)) {
       attack();
     }
+    offHand(inReach);
     usePowers();
+  }
+
+  private void offHand(final boolean inReach) {
+    final ItemStack crossbow = player.getOffHandStack();
+    if (!(crossbow.getItem() instanceof HandCrossbowItem hand)) {
+      return;
+    }
+    if (HandCrossbowItem.reloading(player)) {
+      if (player.getItemUseTime() >= HandCrossbowItem.pullTicks(crossbow, player)) {
+        player.stopUsingItem();
+      }
+      return;
+    }
+    final boolean loaded = HandCrossbowItem.loaded(crossbow);
+    if (reflex.act(
+        FIRE_OFF_HAND,
+        loaded
+            && WindUps.windingUp(target)
+            && player.canSee(target)
+            && player.distanceTo(target) <= hand.getRange())) {
+      OffHandFire.press(player);
+    } else if (!loaded && !inReach && !player.getProjectileType(crossbow).isEmpty()) {
+      OffHandFire.press(player);
+    }
   }
 
   private boolean warded() {

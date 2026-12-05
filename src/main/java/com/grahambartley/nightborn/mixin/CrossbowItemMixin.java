@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.mixin;
 
 import com.grahambartley.nightborn.ammo.CrossbowAmmo;
+import com.grahambartley.nightborn.gear.HandCrossbowItem;
 import java.util.function.Predicate;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -21,6 +22,14 @@ abstract class CrossbowItemMixin {
       cancellable = true)
   private void nightborn$loadsHunterAmmo(final CallbackInfoReturnable<Predicate<ItemStack>> cir) {
     cir.setReturnValue(cir.getReturnValue().or(CrossbowAmmo::is));
+  }
+
+  @Inject(method = "getPullTime", at = @At("HEAD"), cancellable = true)
+  private static void nightborn$handCrossbowReloadsSlowly(
+      final ItemStack stack, final LivingEntity user, final CallbackInfoReturnable<Integer> cir) {
+    if (stack.getItem() instanceof HandCrossbowItem) {
+      cir.setReturnValue(HandCrossbowItem.pullTicks(stack, user));
+    }
   }
 
   @Inject(method = "createArrowEntity", at = @At("HEAD"), cancellable = true)

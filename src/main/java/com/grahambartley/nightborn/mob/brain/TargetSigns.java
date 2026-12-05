@@ -1,9 +1,9 @@
 package com.grahambartley.nightborn.mob.brain;
 
 import com.grahambartley.nightborn.faction.Hunters;
+import com.grahambartley.nightborn.fight.WindUps;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mind.MindTies;
-import com.grahambartley.nightborn.mob.combat.MobFighter;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.Mending;
 import com.grahambartley.nightborn.vampire.Vampires;
@@ -105,7 +105,6 @@ public final class TargetSigns {
   }
 
   private static boolean windingUp(final LivingEntity target) {
-    return Threat.draws(target)
-        || target instanceof MobFighter fighter && fighter.mobFighting().telling();
+    return Threat.draws(target) || WindUps.windingUp(target);
   }
 }

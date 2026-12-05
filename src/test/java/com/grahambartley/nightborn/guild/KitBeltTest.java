@@ -12,6 +12,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 class KitBeltTest {
 
   private static HunterKit kit(final int holyWater, final int bolts) {
+    return kit(holyWater, bolts, false);
+  }
+
+  private static HunterKit kit(final int holyWater, final int bolts, final boolean handCrossbow) {
     return new HunterKit(
         Optional.empty(),
         Identifier.of("minecraft", "crossbow"),
@@ -20,6 +24,7 @@ class KitBeltTest {
         bolts,
         Optional.empty(),
         Optional.empty(),
+        handCrossbow ? Optional.of(HunterKit.Carry.OFF_HAND) : Optional.empty(),
         holyWater,
         0.0,
         0.0);
@@ -72,5 +77,44 @@ class KitBeltTest {
     loaded.read(nbt, kit(kitWater, kitBolts));
     assertEquals(water, loaded.holyWater());
     assertEquals(bolts, loaded.bolts());
+  }
+
+  @ParameterizedTest(name = "{0} bolts, {1} shots: loaded {2}, {3} left")
+  @CsvSource({
+    "8, 0, true, 7",
+    "8, 1, true, 6",
+    "8, 7, true, 0",
+    "8, 8, false, 0",
+    "1, 0, true, 0",
+    "1, 1, false, 0",
+    "0, 0, false, 0"
+  })
+  @DisplayName("a hand crossbow starts loaded from the pouch and each reload takes a bolt")
+  void handCrossbowLoadsFromThePouch(
+      final int carried, final int shots, final boolean loaded, final int left) {
+    final KitBelt belt = new KitBelt();
+    belt.fill(kit(0, carried, true));
+    for (int i = 0; i < shots; i++) {
+      belt.unload();
+      belt.load();
+    }
+    assertEquals(loaded, belt.loaded());
+    assertEquals(left, belt.bolts());
+  }
+
+  @ParameterizedTest(name = "saved loaded {0}, kit carries one {1}: loaded {2}")
+  @CsvSource({"true, true, true", "false, true, false", "true, false, false"})
+  @DisplayName("a loaded hand crossbow stays loaded across a save")
+  void loadedSurvivesASave(final boolean saved, final boolean carries, final boolean loaded) {
+    final KitBelt belt = new KitBelt();
+    belt.fill(kit(0, 8, true));
+    if (!saved) {
+      belt.unload();
+    }
+    final NbtCompound nbt = new NbtCompound();
+    belt.write(nbt);
+    final KitBelt read = new KitBelt();
+    read.read(nbt, kit(0, 8, carries));
+    assertEquals(loaded, read.loaded());
   }
 }

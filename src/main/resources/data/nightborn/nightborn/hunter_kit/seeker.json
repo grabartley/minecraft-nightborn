@@ -4,6 +4,7 @@
   "bolt": "nightborn:stake_bolt",
   "bolts": 16,
   "off_hand": "nightborn:hunting_knife",
+  "hand_crossbow": "belt",
   "melee_within": 4.0,
   "ranged_beyond": 6.0,
   "crucifix": "belt",

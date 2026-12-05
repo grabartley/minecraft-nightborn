@@ -116,7 +116,8 @@ public class GuildMasterEntity extends MerchantEntity
 
   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
   private final WornLook worn = new WornLook();
-  private final HunterTactics<GuildMasterEntity> tactics = new HunterTactics<>(this);
+  private final HunterTactics<GuildMasterEntity> tactics =
+      new HunterTactics<>(this, () -> HunterSkills.mind(this, shownRank(), heldKit()));
   private final MobFighting fighting = new MobFighting(new PowerCasting(), tactics);
   private final HunterAnimator animator = new HunterAnimator();
   private final StallWatch stall = new StallWatch();

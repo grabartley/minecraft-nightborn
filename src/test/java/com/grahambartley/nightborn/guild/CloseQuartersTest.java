@@ -19,6 +19,7 @@ class CloseQuartersTest {
           16,
           Optional.of(Identifier.of("nightborn", "wooden_stake")),
           Optional.empty(),
+          Optional.empty(),
           0,
           4.0,
           6.0);

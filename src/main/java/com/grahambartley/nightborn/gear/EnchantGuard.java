@@ -9,22 +9,32 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 
-public final class SweepGuard {
+public final class EnchantGuard {
 
   public static final TagKey<Item> NEVER_SWEEPS =
       TagKey.of(RegistryKeys.ITEM, Identifier.of(Nightborn.MOD_ID, "never_sweeps"));
+  public static final TagKey<Item> SINGLE_SHOT =
+      TagKey.of(RegistryKeys.ITEM, Identifier.of(Nightborn.MOD_ID, "single_shot"));
 
-  private SweepGuard() {}
+  private EnchantGuard() {}
 
   static void register() {
     EnchantmentEvents.ALLOW_ENCHANTING.register(
         (enchantment, target, context) ->
-            refuses(enchantment.matchesKey(Enchantments.SWEEPING_EDGE), target.isIn(NEVER_SWEEPS))
+            refuses(
+                    enchantment.matchesKey(Enchantments.SWEEPING_EDGE),
+                    target.isIn(NEVER_SWEEPS),
+                    enchantment.matchesKey(Enchantments.MULTISHOT),
+                    target.isIn(SINGLE_SHOT))
                 ? TriState.FALSE
                 : TriState.DEFAULT);
   }
 
-  static boolean refuses(final boolean sweepingEdge, final boolean neverSweeps) {
-    return sweepingEdge && neverSweeps;
+  static boolean refuses(
+      final boolean sweepingEdge,
+      final boolean neverSweeps,
+      final boolean multishot,
+      final boolean singleShot) {
+    return sweepingEdge && neverSweeps || multishot && singleShot;
   }
 }

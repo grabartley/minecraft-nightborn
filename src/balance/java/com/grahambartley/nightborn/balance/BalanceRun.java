@@ -110,6 +110,10 @@ final class BalanceRun {
     arenas.stream().filter(Arena::isOpen).forEach(arena -> arena.cast(caster, power));
   }
 
+  void used(final LivingEntity user, final String gear) {
+    arenas.stream().filter(Arena::isOpen).forEach(arena -> arena.used(user, gear));
+  }
+
   void staked(final LivingEntity vampire) {
     arenas.stream().filter(Arena::isOpen).forEach(arena -> arena.staked(vampire));
   }

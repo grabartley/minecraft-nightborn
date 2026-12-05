@@ -129,8 +129,16 @@ class GearTagsTest {
   @CsvSource({"nightborn:hunting_knife, true", "minecraft:iron_sword, false"})
   @DisplayName("only a blade that never sweeps refuses Sweeping Edge")
   void neverSweeps(final String item, final boolean refuses) {
-    assertEquals("nightborn:never_sweeps", SweepGuard.NEVER_SWEEPS.id().toString());
+    assertEquals("nightborn:never_sweeps", EnchantGuard.NEVER_SWEEPS.id().toString());
     assertEquals(refuses, items("nightborn:never_sweeps").anyMatch(item::equals));
+  }
+
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource({"nightborn:hand_crossbow, true", "minecraft:crossbow, false"})
+  @DisplayName("only the hand crossbow refuses Multishot")
+  void singleShot(final String item, final boolean refuses) {
+    assertEquals("nightborn:single_shot", EnchantGuard.SINGLE_SHOT.id().toString());
+    assertEquals(refuses, items("nightborn:single_shot").anyMatch(item::equals));
   }
 
   @ParameterizedTest(name = "{0}")

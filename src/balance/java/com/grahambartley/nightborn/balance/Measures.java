@@ -127,6 +127,10 @@ public final class Measures {
     running.powers.merge(power, 1, Integer::sum);
   }
 
+  public void used(final Side side, final String gear) {
+    of(side).powers.merge(gear, 1, Integer::sum);
+  }
+
   public SideStats stats(final Side side) {
     final Running running = sides.get(side);
     return running == null ? SideStats.NONE : running.stats();

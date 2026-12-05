@@ -9,7 +9,11 @@ public enum HunterAction {
   RAISE_CRUCIFIX("raise_crucifix", true, 0, 0),
   LOWER_CRUCIFIX("lower_crucifix", false, 0, 0),
   SHEATHE_WEAPON("sheathe_weapon", false, 0, 6),
-  DRAW_WEAPON("draw_weapon", false, 0, 6);
+  DRAW_WEAPON("draw_weapon", false, 0, 6),
+  HAND_CROSSBOW_SHOT_LEFT("hand_crossbow_shot_left", false, 0, 10),
+  HAND_CROSSBOW_SHOT_RIGHT("hand_crossbow_shot_right", false, 0, 10),
+  HAND_CROSSBOW_RELOAD_LEFT("hand_crossbow_reload_left", true, 0, 0),
+  HAND_CROSSBOW_RELOAD_RIGHT("hand_crossbow_reload_right", true, 0, 0);
 
   public static final int LOWER_TICKS = 6;
 

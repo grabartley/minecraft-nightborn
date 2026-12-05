@@ -9,14 +9,7 @@ public final class CloseQuarters {
       final boolean boltsLeft,
       final double distance,
       final boolean finishing) {
-    close =
-        closes(
-            close,
-            kit.bolt().isPresent(),
-            boltsLeft,
-            distance,
-            kit.meleeWithin(),
-            kit.rangedBeyond());
+    close = closes(close, kit.ranged(), boltsLeft, distance, kit.meleeWithin(), kit.rangedBeyond());
     if (finishing) {
       return HunterKit.Grip.FINISH;
     }

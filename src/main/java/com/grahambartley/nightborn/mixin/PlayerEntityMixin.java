@@ -14,6 +14,7 @@ import com.grahambartley.nightborn.core.VampireCore;
 import com.grahambartley.nightborn.dismember.Crawling;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.HandRules;
+import com.grahambartley.nightborn.gear.HandCrossbowItem;
 import com.grahambartley.nightborn.hunter.HunterAttributes;
 import com.grahambartley.nightborn.levitation.Levitation;
 import com.grahambartley.nightborn.mind.MindAttributes;
@@ -40,6 +41,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.Arm;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
@@ -82,6 +84,11 @@ abstract class PlayerEntityMixin {
     if (Vampires.isVampire((PlayerEntity) (Object) this)) {
       cir.setReturnValue(true);
     }
+  }
+
+  @Inject(method = "attack", at = @At("HEAD"))
+  private void nightborn$attackBreaksAnOffHandReload(final Entity target, final CallbackInfo ci) {
+    HandCrossbowItem.attacking((PlayerEntity) (Object) this, Hand.MAIN_HAND);
   }
 
   @Inject(method = "attack", at = @At("HEAD"))

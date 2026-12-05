@@ -26,10 +26,10 @@ class GearSettingsTest {
   @DisplayName("the constructor clamps values into bounds")
   void clamps() {
     assertEquals(
-        new GearSettings(0, 0, 0, 1, 0, 1, 1, 1, 1, 2),
-        new GearSettings(-1, -1, -1, 0, -1, 0, 0, 0, 0, 1));
+        new GearSettings(0, 0, 0, 1, 0, 1, 1, 1, 1, 2, 1, 1, 10, 0),
+        new GearSettings(-1, -1, -1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 9, -1));
     assertEquals(
-        new GearSettings(20, 40, 100, 120, 100, 60, 8, 60, 40, 60),
-        new GearSettings(21, 41, 101, 121, 101, 61, 9, 61, 41, 61));
+        new GearSettings(20, 40, 100, 120, 100, 60, 8, 60, 40, 60, 40, 64, 600, 200),
+        new GearSettings(21, 41, 101, 121, 101, 61, 9, 61, 41, 61, 41, 65, 601, 201));
   }
 }
