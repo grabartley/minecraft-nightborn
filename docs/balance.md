@@ -8,26 +8,30 @@ The balance scenario fights vampires against hunters and reports who wins and ho
 ./gradlew runBalance
 ```
 
-This starts a dedicated server on a fresh flat world in `build/balance`, fights every matchup in sprint mode, writes the results and stops. A run of 300 rounds a matchup takes about 45 minutes.
+This starts a dedicated server on a fresh flat world in `build/balance`, fights every matchup in sprint mode, writes the results and stops.
 
-- `-PbalanceRounds=300` sets the rounds per matchup. The default is 20.
+No balance run may take longer than 5 minutes. The main server starts more servers, one for each processor by default, each on its own world in `build/balance/shard-N`. Every matchup's rounds are split evenly between them, so each server fights the same mix. Each server splits its share of a matchup into arenas of at most 3 rounds, and fights its night scenes and then its noon scene as before. When every server is done, the main server reads their results and writes one report. A full run of 60 rounds a matchup, 3,300 rounds, takes about 4 minutes on a 10-core machine. 80 rounds a matchup does not fit in 5 minutes there.
+
+- `-PbalanceRounds=60` sets the rounds per matchup. The default is 20.
 - `-PbalanceMatchups=adult-hunter-3,player-adult-hunter-1` runs only those matchups.
 - `-PbalanceSkill=70` sets the player-like fighter's skill, from 0 to 100. The default is 70.
-- `-PbalanceMinutes=90` sets the most minutes a run may take. The default is 90, twice the 45 minutes a run of 300 rounds a matchup takes.
+- `-PbalanceMinutes=5` sets the most minutes a run may take. The default is 5, the most any run may take.
+- `-PbalanceShards=10` sets how many servers share the run. The default is one for each processor.
 
-Every 30 seconds the run prints a progress line: the phase, rounds done out of rounds expected, rounds a second, the number of entities in the world other than players, the most common of them, an estimate of the minutes left, and how many shots outlived their rounds, naming up to five.
+Every 30 seconds each server prints a progress line to its log: the phase, rounds done out of rounds expected, rounds a second, the number of entities in the world other than players, the most common of them, an estimate of the minutes left, and how many shots outlived their rounds, naming up to five.
 
 When a round ends, every fighter in it and every projectile its fighters fired is removed, wherever they are. A hunter that walks away from the house, or a bolt that flies out of an arena, does not carry on into later rounds.
 
 Each run deletes the last run's report when it starts. The run stops on its own, writes no report and exits with an error when any of these happens:
 
-- it passes its time limit;
+- it passes its time limit, which is the run's minutes from when the main server started, less 20 seconds to write the report;
+- one of the other servers stops with an error or has not finished by that time;
 - no round finishes anywhere for twice the round time limit;
 - more than 50 projectiles are in the world whose shooter is not fighting in any open round, which means shots are no longer being cleared.
 
 The message names the limit that was hit, the rounds done, the most common entities, and up to five of the shots that outlived their rounds, with who fired each one and where they are.
 
-The time and stall checks run every server tick. Stray shots are counted with each progress line. None of these can catch a tick that never ends. For that, Gradle stops `runBalance` 5 minutes after the time limit.
+The time and stall checks run every server tick. Stray shots are counted with each progress line. None of these can catch a tick that never ends. For that, Gradle stops `runBalance` at the time limit. A server that loses its main server stops at once.
 
 It writes two files to `build/balance`:
 
@@ -36,7 +40,7 @@ It writes two files to `build/balance`:
 
 ## Rounds
 
-- Each matchup gets its own arena, 64 blocks from the next. Mob spawning, weather and the daylight cycle are off.
+- Each server gives every share of up to 3 rounds of a matchup its own arena, 64 blocks from the next. Mob spawning, weather, the daylight cycle, random ticks and world saving are off.
 - Each team spawns at its end with the entity type, stage or rank and data a natural spawn gives it. Kits, paths, bloodlines, temperaments and powers are rolled as in the world. A vampire team shares a home, as a household does.
 - Nothing scripts the NPCs' targeting. Hunters attack on sight, and vampires fight as they would.
 - The hunters win when every vampire is dead, or when no vampire has stood for 10 seconds in a row. A downed vampire that rises fights on.
@@ -124,4 +128,6 @@ A row passes inside its band. Every row is reported, pass or fail. "Same-tier du
 | Vampire health at spawn against hunter health | 2 to 3 times |
 | Vampire leaves and returns in a duel | 2 or more |
 
-A split by kit, path or bloodline with fewer than 30 rounds is shown but marked as too few to judge. Judge a balance step on 300 rounds a matchup.
+A split by kit, path or bloodline with fewer than 30 rounds is shown but marked as too few to judge. Judge a balance step on a full run of 60 rounds a matchup. At that size a split by kit or path has too few rounds, so its row shows "too few" and does not pass until the matchup is rerun on its own with more rounds.
+
+Each win share in the pass table also shows its 95% range, the Wilson score interval for the rounds it was decided over, and whether the verdict is settled. A verdict is settled when the whole range falls on one side of it: all of it inside the band, or all of it outside. At 60 rounds the range of a share near 50% is about 12 points either side, wider than most bands, so a share that lands inside its band is rarely settled by a full run. A share far outside its band is settled. Before a balance step is called done, rerun each row that passes without being settled on its own with `-PbalanceMatchups` and more rounds, still inside 5 minutes. The four same-tier duels at 600 rounds each take about 2 minutes, and 600 rounds narrows a share's range to about 4 points either side.
