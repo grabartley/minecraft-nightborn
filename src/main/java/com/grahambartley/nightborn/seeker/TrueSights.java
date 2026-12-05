@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.MinecraftServer;
@@ -27,6 +28,9 @@ public final class TrueSights {
     Sights.standing(TrueSights::show);
     ServerPlayConnectionEvents.DISCONNECT.register(
         (handler, server) -> ACTIVE.remove(handler.getPlayer().getUuid()));
+    ServerTickEvents.END_SERVER_TICK.register(
+        server ->
+            ACTIVE.values().removeIf(seeing -> !seeing.lasts(server.getOverworld().getTime())));
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> ACTIVE.clear());
   }
 
@@ -35,6 +39,13 @@ public final class TrueSights {
     if (caster instanceof ServerPlayerEntity hunter) {
       hunter.sendMessage(
           Text.translatable("nightborn.seeker.true_sight").formatted(Formatting.GOLD), true);
+      return;
+    }
+    for (final LivingEntity vampire : MarkableVampires.near(caster, power.range())) {
+      if (vampire instanceof ServerPlayerEntity player) {
+        player.sendMessage(
+            Text.translatable("nightborn.seeker.seen_you").formatted(Formatting.DARK_RED), true);
+      }
     }
   }
 
@@ -44,19 +55,15 @@ public final class TrueSights {
       return false;
     }
     final long now = vampire.getWorld().getTime();
-    ACTIVE.values().removeIf(seeing -> !seeing.lasts(now));
     for (final Map.Entry<UUID, Seeing> entry : ACTIVE.entrySet()) {
       final Seeing seeing = entry.getValue();
-      if (!seeing.power().bars().contains(power)) {
-        continue;
-      }
       final boolean seen =
           SeekerCasters.find(server, entry.getKey())
-              .filter(hunter -> hunter.getWorld() == vampire.getWorld())
               .filter(
                   hunter ->
-                      seeing.bars(power, now, hunter.squaredDistanceTo(vampire))
-                          && MarkableVampires.shown(hunter, vampire, seeing.power().range())
+                      hunter.getWorld() == vampire.getWorld()
+                          && seeing.bars(power, now, hunter.squaredDistanceTo(vampire))
+                          && MarkableVampires.markable(hunter, vampire)
                           && PowerReach.touches(hunter, vampire))
               .isPresent();
       if (seen) {

@@ -20,11 +20,15 @@ public final class MarkableVampires {
 
   public static boolean shown(
       final LivingEntity hunter, final LivingEntity candidate, final float range) {
+    return markable(hunter, candidate)
+        && candidate.squaredDistanceTo(hunter) <= (double) range * range;
+  }
+
+  public static boolean markable(final LivingEntity hunter, final LivingEntity candidate) {
     return candidate != hunter
         && candidate.isAlive()
         && !candidate.isSpectator()
         && Vampires.isVampire(candidate)
-        && PowerReach.marks(candidate)
-        && candidate.squaredDistanceTo(hunter) <= (double) range * range;
+        && PowerReach.marks(candidate);
   }
 }

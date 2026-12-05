@@ -31,7 +31,7 @@ public final class HoldRules {
   }
 
   public static int length(final HoldKind kind, final int ticks, final int markBonus) {
-    return kind == HoldKind.STAGGER ? ticks + Math.max(0, markBonus) : ticks;
+    return kind == HoldKind.STAGGER ? ticks + markBonus : ticks;
   }
 
   public static boolean stopsAttacks(final Optional<HoldKind> kind, final boolean bitten) {

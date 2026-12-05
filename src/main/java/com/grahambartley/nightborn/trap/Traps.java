@@ -52,6 +52,7 @@ public final class Traps {
             new Box(at, at).expand(arming.rushedWithin()),
             candidate ->
                 candidate.isAlive()
+                    && !candidate.isSpectator()
                     && Vampires.isVampire(candidate)
                     && TrapSpots.inRange(candidate.squaredDistanceTo(at), arming.rushedWithin()))
         .isEmpty();
