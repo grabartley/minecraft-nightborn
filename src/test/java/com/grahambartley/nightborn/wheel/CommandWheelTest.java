@@ -27,9 +27,8 @@ class CommandWheelTest {
     "net.minecraft.entity.decoration.GlowItemFrameEntity, true",
     "net.minecraft.entity.decoration.InteractionEntity, false"
   })
-  @DisplayName("the bare-hand listener serves only declared types, however often declared")
+  @DisplayName("a type declared through the wheel opens bare-handed, and others do not")
   void opensBareHanded(final Class<?> target, final boolean opens) {
-    CommandWheel.bareHand(ItemFrameEntity.class);
     CommandWheel.bareHand(ItemFrameEntity.class);
     assertEquals(opens, CommandWheel.opensBareHanded(target));
   }

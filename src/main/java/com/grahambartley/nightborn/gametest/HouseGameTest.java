@@ -198,7 +198,7 @@ public final class HouseGameTest implements FabricGameTest {
   @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
   public void theLordOpensAMembersWheelOnlyBareHandedAndStanding(final TestContext context) {
     final ServerPlayerEntity lord = TestPlayers.vampire(context, LORD_AT);
-    final VampireEntity guest = fledgling(context);
+    final VampireEntity member = fledgling(context);
     context.runAtTick(
         TestPlayers.READY,
         () -> {
@@ -210,22 +210,21 @@ public final class HouseGameTest implements FabricGameTest {
                       lord.getUuid(),
                       GlobalPos.create(world.getRegistryKey(), context.getAbsolutePos(LORD_AT))));
           lord.setStackInHand(Hand.MAIN_HAND, fullChalice());
-          invite(lord, guest);
+          invite(lord, member);
           lord.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.STICK));
-          WheelUse.use(lord, guest);
-          context.assertFalse(
-              WheelUse.offers(lord, guest, MemberOrders.ID), "an item in hand opens no wheel");
+          WheelUse.use(lord, member);
+          context.assertTrue(
+              CommandWheel.holder(member).isEmpty(), "an item in hand opens no wheel");
           lord.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
           lord.setSneaking(true);
-          WheelUse.use(lord, guest);
-          context.assertFalse(
-              WheelUse.offers(lord, guest, MemberOrders.ID), "sneaking opens no wheel");
+          WheelUse.use(lord, member);
+          context.assertTrue(CommandWheel.holder(member).isEmpty(), "sneaking opens no wheel");
           lord.setSneaking(false);
           context.assertEquals(
-              WheelUse.use(lord, guest), ActionResult.SUCCESS, "a bare hand opens the wheel");
+              WheelUse.use(lord, member), ActionResult.SUCCESS, "a bare hand opens the wheel");
           context.assertTrue(
-              WheelUse.offers(lord, guest, MemberOrders.ID), "the wheel offers member orders");
-          CommandWheel.close(lord, guest.getId());
+              WheelUse.offers(lord, member, MemberOrders.ID), "the wheel offers member orders");
+          CommandWheel.close(lord, member.getId());
           TestPlayers.finish(context, lord);
         });
   }
