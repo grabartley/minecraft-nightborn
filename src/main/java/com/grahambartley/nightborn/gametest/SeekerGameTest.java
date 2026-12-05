@@ -1,10 +1,13 @@
 package com.grahambartley.nightborn.gametest;
 
+import com.grahambartley.nightborn.faction.OathAttachment;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
+import com.grahambartley.nightborn.guild.build.HunterGrowth;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
+import com.grahambartley.nightborn.rank.RankLadder;
 import com.grahambartley.nightborn.skill.PowerCooldownAttachment;
 import com.grahambartley.nightborn.skill.PowerCooldowns;
 import com.grahambartley.nightborn.skill.PowerUse;
@@ -143,6 +146,18 @@ public class SeekerGameTest implements FabricGameTest {
         });
   }
 
+  private static void swear(
+      final TestContext context, final HunterEntity hunter, final String... skills) {
+    final RankLadder ladder = RankLadder.of(context.getWorld().getRegistryManager());
+    OathAttachment.set(hunter, HunterGrowth.sworn(ladder, ladder.size() - 1));
+    TreeProgress progress = TreeProgress.EMPTY.withEarned(80).buy(id("hunter/tracking"), 1, null);
+    for (final String skill : skills) {
+      progress = progress.buy(id("seeker/" + skill), 1, progress.lines().isEmpty() ? SEEKER : null);
+    }
+    SkillAttachment.set(hunter, SkillTree.HUNTER, progress);
+    PowerCooldownAttachment.set(hunter, PowerCooldowns.NONE);
+  }
+
   private static VampireEntity veiler(final TestContext context, final BlockPos at) {
     final VampireEntity vampire = vampire(context, at);
     SkillAttachment.set(
@@ -183,16 +198,17 @@ public class SeekerGameTest implements FabricGameTest {
     final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(1, 2, 1));
     hunter.setAiDisabled(true);
     final VampireEntity vampire = veiler(context, new BlockPos(5, 2, 5));
-    TreeProgress progress = TreeProgress.EMPTY.withEarned(80).buy(id("hunter/tracking"), 1, null);
-    for (final String skill :
-        new String[] {"keen_tracking", "mark_quarry", "sixth_sense", "true_sight", "revelation"}) {
-      progress = progress.buy(id("seeker/" + skill), 1, progress.lines().isEmpty() ? SEEKER : null);
-    }
-    SkillAttachment.set(hunter, SkillTree.HUNTER, progress);
-    PowerCooldownAttachment.set(hunter, PowerCooldowns.NONE);
     context.runAtTick(
         TestPlayers.READY,
         () -> {
+          swear(
+              context,
+              hunter,
+              "keen_tracking",
+              "mark_quarry",
+              "sixth_sense",
+              "true_sight",
+              "revelation");
           context.assertEquals(
               Powers.cast(hunter, id("seeker/true_sight")),
               PowerUse.Verdict.READY,
@@ -223,18 +239,10 @@ public class SeekerGameTest implements FabricGameTest {
     hunter.setAiDisabled(true);
     final VampireEntity marked = vampire(context, new BlockPos(1, 2, 3));
     final VampireEntity unmarked = vampire(context, new BlockPos(3, 2, 1));
-    SkillAttachment.set(
-        hunter,
-        SkillTree.HUNTER,
-        TreeProgress.EMPTY
-            .withEarned(80)
-            .buy(id("hunter/tracking"), 1, null)
-            .buy(id("seeker/keen_tracking"), 1, SEEKER)
-            .buy(id("seeker/mark_quarry"), 1, null));
-    PowerCooldownAttachment.set(hunter, PowerCooldowns.NONE);
     context.runAtTick(
         TestPlayers.READY,
         () -> {
+          swear(context, hunter, "keen_tracking", "mark_quarry");
           hunter.setTarget(marked);
           context.assertEquals(
               Powers.cast(hunter, id("seeker/mark_quarry")),
