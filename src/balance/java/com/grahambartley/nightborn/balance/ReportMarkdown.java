@@ -215,17 +215,24 @@ public final class ReportMarkdown {
 
   private static void checks(final StringBuilder out, final List<PassRule.Check> checks) {
     out.append(
-        "\n## Pass Rule\n\n| Measure | Subject | Value | Band | Pass |\n|---|---|---|---|---|\n");
+        "\n## Pass Rule\n\n| Measure | Subject | Value | 95% range | Band | Pass | Settled |\n"
+            + "|---|---|---|---|---|---|---|\n");
     for (final PassRule.Check check : checks) {
       out.append(
           String.format(
               Locale.ROOT,
-              "| %s | %s | %s | %s | %s |\n",
+              "| %s | %s | %s | %s | %s | %s | %s |\n",
               check.measure(),
               check.subject(),
               check.band().format(check.value()),
+              check.winShare()
+                  ? check.band().format(check.range().low())
+                      + " to "
+                      + check.band().format(check.range().high())
+                  : "",
               check.band().text(),
-              check.verdict()));
+              check.verdict(),
+              check.settled() ? "yes" : "no"));
     }
   }
 

@@ -43,7 +43,8 @@ sourceSets {
 	balance
 }
 
-def balanceMinutes = (project.findProperty('balanceMinutes') ?: '90') as int
+def balanceMinutes = (project.findProperty('balanceMinutes') ?: '5') as int
+def balanceShards = (project.findProperty('balanceShards') ?: Runtime.runtime.availableProcessors()) as int
 
 loom {
 	splitEnvironmentSourceSets()
@@ -89,6 +90,11 @@ loom {
 			vmArg "-Dnightborn.balance.matchups=${project.findProperty('balanceMatchups') ?: ''}"
 			vmArg "-Dnightborn.balance.skill=${project.findProperty('balanceSkill') ?: '70'}"
 			vmArg "-Dnightborn.balance.minutes=${balanceMinutes}"
+			vmArg "-Dnightborn.balance.shards=${balanceShards}"
+			vmArg "-XX:ParallelGCThreads=2"
+			vmArg "-XX:ConcGCThreads=1"
+			vmArg "-XX:CICompilerCount=2"
+			vmArg "-Xmx3G"
 		}
 		serverSmoke {
 			server()
@@ -181,10 +187,11 @@ test {
 }
 
 tasks.named("runBalance") {
-	timeout = Duration.ofMinutes(balanceMinutes + 5)
+	timeout = Duration.ofMinutes(balanceMinutes)
 	doFirst {
 		def dir = file("build/balance")
 		delete file("build/balance/world")
+		delete fileTree("build/balance") { include "shard-*/**" }
 		delete file("build/balance/balance-report.md")
 		delete file("build/balance/balance-results.jsonl")
 		dir.mkdirs()
