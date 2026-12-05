@@ -80,14 +80,18 @@ class ChangeRulesTest {
     assertEquals(open, ChangeRules.strikeOpen(landed, spent, now, 10));
   }
 
-  @ParameterizedTest(name = "reach now {0}, form {1}, strike {2}: {3}")
+  @ParameterizedTest(name = "reach now {0}, weapon's reach on it {1}, strike {2}: {3}")
   @CsvSource({
+    "3.0, 0.0, 1.5, 4.5",
+    "4.5, 1.5, 0.0, 3.0",
     "4.5, 1.5, 1.5, 4.5",
     "3.0, 0.0, 0.0, 3.0",
-    "4.5, 1.5, 0.0, 3.0",
+    "5.0, 0.0, 1.5, 6.5",
     "1.0, 2.0, 1.0, 1.0"
   })
-  @DisplayName("a strike reaches the holder's own reach plus the strike's")
+  @DisplayName(
+      "a strike reaches the holder's own reach without the reach the weapon still adds, plus the"
+          + " strike's, whichever form the weapon was in")
   void strikeReach(final double now, final double form, final double strike, final double reach) {
     assertEquals(reach, ChangeRules.strikeReach(now, form, strike), 1.0E-9);
   }

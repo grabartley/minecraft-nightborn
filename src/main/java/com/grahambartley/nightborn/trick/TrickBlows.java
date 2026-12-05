@@ -22,7 +22,15 @@ public final class TrickBlows {
   public enum Kind {
     BLOW,
     STRIKE,
-    SWEEP
+    SWEEP;
+
+    public boolean counts() {
+      return this != SWEEP;
+    }
+
+    public boolean follows() {
+      return this == BLOW;
+    }
   }
 
   private static final Map<LivingEntity, Landed> LANDED = new WeakHashMap<>();
@@ -79,7 +87,7 @@ public final class TrickBlows {
       return;
     }
     final Kind kind = FOLLOWING.getOrDefault(attacker, Kind.BLOW);
-    if (kind == Kind.SWEEP) {
+    if (!kind.counts()) {
       return;
     }
     final HunterWeapon held = HunterWeapons.of(attacker.getRegistryManager(), weapon);
@@ -103,7 +111,7 @@ public final class TrickBlows {
                                     attacker.getSoundCategory(),
                                     1.0F,
                                     0.9F + attacker.getRandom().nextFloat() * 0.2F)));
-    if (kind == Kind.BLOW) {
+    if (kind.follows()) {
       LANDED.put(attacker, new Landed(now, victim.getUuid(), false));
       held.trick()
           .map(forms -> forms.of(TrickComponents.form(weapon)))

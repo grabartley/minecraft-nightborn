@@ -32,4 +32,18 @@ class TrickSweepTest {
       final boolean swept) {
     assertEquals(swept, TrickSweep.swept(struck, attacker, ally, marker));
   }
+
+  @ParameterizedTest(name = "teammate {0}, hunter mob {1}, its foe {2}: spared {3}")
+  @CsvSource({
+    "false, false, false, false",
+    "true, false, false, true",
+    "false, true, true, false",
+    "false, true, false, true",
+    "true, true, true, true"
+  })
+  @DisplayName("a player's sweep spares teammates, and a hunter mob's spares all but its foes")
+  void spared(
+      final boolean teammate, final boolean guild, final boolean foe, final boolean spared) {
+    assertEquals(spared, TrickSweep.spared(teammate, guild, foe));
+  }
 }

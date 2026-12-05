@@ -21,7 +21,7 @@ abstract class MeleeAttackGoalMixin {
 
   @Inject(method = "tick", at = @At("HEAD"))
   private void nightborn$paceAfterAFormChange(final CallbackInfo ci) {
-    if (FormChanges.changedAt(mob, mob.getWorld().getTime())) {
+    if (FormChanges.takeChange(mob)) {
       cooldown = LimbPenalties.meleeCooldown(mob, MeleePace.cooldown(mob, cooldown));
     }
   }

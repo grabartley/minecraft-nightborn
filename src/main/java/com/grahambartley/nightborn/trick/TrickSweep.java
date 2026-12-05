@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.trick;
 
+import com.grahambartley.nightborn.guild.GuildFighter;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -28,6 +29,11 @@ public final class TrickSweep {
     return !struck && !attacker && !ally && !marker;
   }
 
+  public static boolean spared(
+      final boolean teammate, final boolean guildFighter, final boolean foe) {
+    return teammate || guildFighter && !foe;
+  }
+
   static void sweep(
       final LivingEntity attacker,
       final LivingEntity victim,
@@ -54,7 +60,10 @@ public final class TrickSweep {
             if (swept(
                     other == victim,
                     other == attacker,
-                    attacker.isTeammate(other),
+                    spared(
+                        attacker.isTeammate(other),
+                        attacker instanceof GuildFighter,
+                        attacker instanceof GuildFighter fighter && fighter.foeOf(other)),
                     other instanceof ArmorStandEntity stand && stand.isMarker())
                 && attacker.squaredDistanceTo(other) < MOST_DISTANCE * MOST_DISTANCE) {
               other.takeKnockback(

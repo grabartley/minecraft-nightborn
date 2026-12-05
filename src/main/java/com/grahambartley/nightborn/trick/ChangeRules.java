@@ -55,8 +55,8 @@ public final class ChangeRules {
   }
 
   public static double strikeReach(
-      final double reachNow, final double formReach, final double strikeReach) {
-    return Math.max(0.0, reachNow - formReach) + strikeReach;
+      final double reachNow, final double appliedReach, final double strikeReach) {
+    return Math.max(0.0, reachNow - appliedReach) + strikeReach;
   }
 
   public static boolean inReach(final double squaredDistance, final double reach) {

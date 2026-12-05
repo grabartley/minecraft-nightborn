@@ -9,8 +9,10 @@ import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.ClipShow;
 import com.grahambartley.nightborn.sound.NightbornSounds;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -18,6 +20,8 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -32,7 +36,7 @@ public final class FormChanges {
 
   private static final Map<LivingEntity, Change> CHANGING = new WeakHashMap<>();
   private static final Map<LivingEntity, Long> PRESSED = new WeakHashMap<>();
-  private static final Map<LivingEntity, Long> CHANGED_AT = new WeakHashMap<>();
+  private static final Set<LivingEntity> PACED = Collections.newSetFromMap(new WeakHashMap<>());
 
   private FormChanges() {}
 
@@ -58,9 +62,8 @@ public final class FormChanges {
     return CHANGING.containsKey(holder) || PRESSED.containsKey(holder);
   }
 
-  public static boolean changedAt(final LivingEntity holder, final long tick) {
-    final Long at = CHANGED_AT.get(holder);
-    return at != null && at == tick;
+  public static boolean takeChange(final LivingEntity holder) {
+    return PACED.remove(holder);
   }
 
   static boolean refused(final LivingEntity holder) {
@@ -153,9 +156,10 @@ public final class FormChanges {
     stack.remove(TrickComponents.CHANGING);
     stack.set(TrickComponents.FORM, change.to());
     TrickStamp.stamp(stack, world.getRegistryManager());
-    CHANGED_AT.put(holder, now);
     if (holder instanceof PlayerEntity player) {
       player.resetLastAttackedTicks();
+    } else {
+      PACED.add(holder);
     }
     change
         .strikeAt()
@@ -176,13 +180,17 @@ public final class FormChanges {
       final LivingEntity target,
       final ItemStack stack,
       final FormStats form) {
+    final EntityAttributeInstance range =
+        holder.getAttributeInstance(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
     final double reach =
-        ChangeRules.strikeReach(
-            holder.getAttributes().hasAttribute(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE)
-                ? holder.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE)
-                : ChangeRules.PLAIN_REACH + form.reach(),
-            form.reach(),
-            form.changeStrike().reach());
+        range == null
+            ? ChangeRules.strikeReach(ChangeRules.PLAIN_REACH, 0.0, form.changeStrike().reach())
+            : ChangeRules.strikeReach(
+                range.getValue(),
+                Optional.ofNullable(range.getModifier(FormModifiers.REACH_ID))
+                    .map(EntityAttributeModifier::value)
+                    .orElse(0.0),
+                form.changeStrike().reach());
     if (!ChangeRules.inReach(target.getBoundingBox().squaredMagnitude(holder.getEyePos()), reach)) {
       return;
     }

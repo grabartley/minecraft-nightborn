@@ -8,6 +8,7 @@ import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.hold.HoldKind;
 import com.grahambartley.nightborn.hold.Holds;
+import com.grahambartley.nightborn.mixin.MeleeAttackGoalAccessor;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.trick.FormChanges;
@@ -20,6 +21,8 @@ import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -155,6 +158,34 @@ public class TrickWeaponGameTest implements FabricGameTest {
               ItemStack.fromNbt(context.getWorld().getRegistryManager(), saved).orElseThrow();
           context.assertTrue(
               TrickComponents.form(loaded) == TrickForm.LONG, "the long form survives storing");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = START + CHANGE_TICKS + 5)
+  public void aHunterTakesTheNewFormsPaceOnceAfterAChange(final TestContext context) {
+    final HunterEntity hunter = hunter(context, new BlockPos(3, 2, 4));
+    arm(hunter, TrickItems.SAW_BLADE);
+    final MeleeAttackGoal melee =
+        hunter.goalSelector.getGoals().stream()
+            .map(PrioritizedGoal::getGoal)
+            .filter(MeleeAttackGoal.class::isInstance)
+            .map(MeleeAttackGoal.class::cast)
+            .findFirst()
+            .orElseThrow();
+    final MeleeAttackGoalAccessor pace = (MeleeAttackGoalAccessor) melee;
+    context.runAtTick(START, () -> FormChanges.press(hunter));
+    context.runAtTick(
+        START + CHANGE_TICKS + 2,
+        () -> {
+          context.assertEquals(
+              TrickComponents.form(hunter.getMainHandStack()), TrickForm.LONG, "the saw opened");
+          pace.nightborn$setCooldown(0);
+          melee.tick();
+          context.assertEquals(pace.nightborn$cooldown(), 20, "the long form's 20 ticks");
+          pace.nightborn$setCooldown(0);
+          melee.tick();
+          context.assertEquals(pace.nightborn$cooldown(), 0, "the pace is set only once");
           context.complete();
         });
   }
