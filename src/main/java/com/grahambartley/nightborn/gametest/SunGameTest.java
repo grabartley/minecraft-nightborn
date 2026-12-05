@@ -98,7 +98,8 @@ public class SunGameTest implements FabricGameTest {
     context.runAtTick(
         TestPlayers.READY + 45,
         () -> {
-          context.assertTrue(vampire.getHealth() < 20.0F, "the sun hurts a vampire");
+          context.assertTrue(
+              vampire.getHealth() < vampire.getMaxHealth() / 2.0F, "the sun hurts a vampire");
           context.assertTrue(vampire.isOnFire(), "a vampire in the sun catches fire");
           context.assertTrue(
               TestAdvancements.done(context, vampire, "sun_dried"),
@@ -138,7 +139,7 @@ public class SunGameTest implements FabricGameTest {
         TestPlayers.READY + 45,
         () -> {
           context.assertTrue(
-              vampire.getHealth() < 20.0F,
+              vampire.getHealth() < vampire.getMaxHealth() / 2.0F,
               "fire resistance does not stop the sun: " + Diagnostics.of(vampire));
           TestPlayers.finish(context, vampire);
         });

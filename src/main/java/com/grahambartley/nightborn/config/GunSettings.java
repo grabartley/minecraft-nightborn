@@ -32,7 +32,7 @@ public record GunSettings(
       new IntSetting(SECTION, "pistolSpentBlocks", 32, 2, 128, c -> c.guns().pistolSpentBlocks());
   public static final IntSetting PISTOL_RELOAD_TICKS =
       new IntSetting(
-          SECTION, "pistolReloadTicks", 160, 30, 1200, c -> c.guns().pistolReloadTicks());
+          SECTION, "pistolReloadTicks", 130, 30, 1200, c -> c.guns().pistolReloadTicks());
   public static final IntSetting PISTOL_STAGGER_TICKS =
       new IntSetting(SECTION, "pistolStaggerTicks", 40, 0, 200, c -> c.guns().pistolStaggerTicks());
   public static final IntSetting PISTOL_SHOTS_PER_POWDER =

@@ -323,7 +323,7 @@ class SkillTest {
   }
 
   @ParameterizedTest(name = "{0}: cooldown {1} seconds")
-  @CsvSource({"snare, 20", "bait, 60", "net_shot, 18", "flash_trap, 60", "killing_ground, 300"})
+  @CsvSource({"snare, 20", "bait, 60", "net_shot, 15", "flash_trap, 60", "killing_ground, 300"})
   @DisplayName("each Trapper power cools down for the time the table gives")
   void trapperCooldowns(final String path, final int seconds) throws IOException {
     assertEquals(

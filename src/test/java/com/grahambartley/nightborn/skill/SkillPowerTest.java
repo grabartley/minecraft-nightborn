@@ -435,7 +435,7 @@ class SkillPowerTest {
         Arguments.of(
             "seeker/mark_quarry",
             (Function<SkillPower, Object>) p -> p.seek().markQuarry().orElseThrow().damageShare(),
-            0.25),
+            0.2),
         Arguments.of(
             "seeker/mark_quarry",
             (Function<SkillPower, Object>)
@@ -473,7 +473,7 @@ class SkillPowerTest {
             (Function<SkillPower, Object>) p -> p.trap().orElseThrow().arming().ticks(false),
             40),
         Arguments.of(
-            "trapper/net_shot", (Function<SkillPower, Object>) SkillPower::cooldownTicks, 360),
+            "trapper/net_shot", (Function<SkillPower, Object>) SkillPower::cooldownTicks, 300),
         Arguments.of(
             "trapper/flash_trap",
             (Function<SkillPower, Object>) p -> p.mob().orElseThrow().uses().size(),
