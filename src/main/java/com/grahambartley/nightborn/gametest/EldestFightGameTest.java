@@ -18,6 +18,7 @@ import com.grahambartley.nightborn.eldest.EldestSpoils;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
+import com.grahambartley.nightborn.guild.HunterTargetGoal;
 import com.grahambartley.nightborn.mob.EldestEntity;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireBatEntity;
@@ -28,6 +29,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
@@ -570,6 +572,9 @@ public class EldestFightGameTest implements FabricGameTest {
             context.assertTrue(
                 eldest.bossFight().untouchable(context.getWorld().getTime()),
                 "and cannot be hurt while it holds");
+            context.assertFalse(
+                seeks(context, eldest),
+                "a hunter looking for a foe does not take the warded Eldest");
             wardAt[0] = now;
           }
           if (goal.canStart()) {
@@ -604,6 +609,19 @@ public class EldestFightGameTest implements FabricGameTest {
         context.spawnEntity(NightbornMobs.VAMPIRE_BAT, new BlockPos(4, 3, 4));
     bat.setAiDisabled(true);
     context.assertFalse(hunter.canTarget(bat), "a hunter does not take a wild vampire bat");
+    context.assertFalse(seeks(context, bat), "nor does one looking for a foe pick it");
     context.complete();
+  }
+
+  private static boolean seeks(final TestContext context, final LivingEntity foe) {
+    final HunterEntity seeker = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(1, 2, 1));
+    seeker.setAiDisabled(true);
+    final HunterTargetGoal goal = new HunterTargetGoal(seeker);
+    if (goal.canStart()) {
+      goal.start();
+    }
+    final boolean took = seeker.getTarget() == foe;
+    seeker.discard();
+    return took;
   }
 }

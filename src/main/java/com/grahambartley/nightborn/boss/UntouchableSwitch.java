@@ -9,31 +9,46 @@ public final class UntouchableSwitch {
     BOSS
   }
 
+  public record Situation(
+      boolean busy,
+      boolean onBoss,
+      boolean bossHurtable,
+      boolean onKeeper,
+      boolean targetLive,
+      boolean keeperLeft,
+      boolean otherLeft) {}
+
   private UntouchableSwitch() {}
 
-  public static Turn turn(
-      final boolean busy,
-      final boolean onBoss,
-      final boolean bossHurtable,
-      final boolean onKeeper,
-      final boolean targetLive,
-      final boolean keeperLeft,
-      final boolean otherLeft) {
-    if (busy) {
+  public static Turn turn(final Situation now) {
+    if (now.busy()) {
       return Turn.STAY;
     }
-    if (bossHurtable) {
-      return onBoss ? Turn.STAY : Turn.BOSS;
+    if (now.bossHurtable()) {
+      return now.onBoss() ? Turn.STAY : Turn.BOSS;
     }
-    if (!onBoss && targetLive) {
-      return !onKeeper && keeperLeft ? Turn.KEEPER : Turn.STAY;
+    if (!now.onBoss() && now.targetLive()) {
+      return !now.onKeeper() && now.keeperLeft() ? Turn.KEEPER : Turn.STAY;
     }
-    if (keeperLeft) {
+    if (now.keeperLeft()) {
       return Turn.KEEPER;
     }
-    if (otherLeft) {
+    if (now.otherLeft()) {
       return Turn.OTHER;
     }
-    return onBoss ? Turn.STAY : Turn.BOSS;
+    return now.onBoss() ? Turn.STAY : Turn.BOSS;
+  }
+
+  public static boolean keepsBoss(
+      final boolean bossAlive,
+      final boolean onBoss,
+      final boolean switched,
+      final boolean onChosen,
+      final boolean onKeeper,
+      final boolean noTarget) {
+    if (!bossAlive) {
+      return false;
+    }
+    return onBoss || switched && (onChosen || onKeeper || noTarget);
   }
 }

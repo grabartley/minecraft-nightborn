@@ -46,13 +46,14 @@ public final class UntouchableBossGoal extends Goal {
     final List<LivingEntity> others = others(fought);
     next =
         switch (UntouchableSwitch.turn(
-            busy(),
-            target == fought,
-            !BossTargets.untouchable(fought),
-            target != null && BossTargets.keeps(fought, target),
-            target != null && target != fought && usable(target),
-            !keepers.isEmpty(),
-            !others.isEmpty())) {
+            new UntouchableSwitch.Situation(
+                busy(),
+                target == fought,
+                !BossTargets.untouchable(fought),
+                target != null && BossTargets.wardKeeper(fought, target),
+                target != null && target != fought && usable(target),
+                !keepers.isEmpty(),
+                !others.isEmpty()))) {
           case STAY -> null;
           case KEEPER -> nearest(keepers);
           case OTHER -> nearest(others);
@@ -74,18 +75,19 @@ public final class UntouchableBossGoal extends Goal {
   }
 
   private void follow(@Nullable final LivingEntity target) {
-    if (target instanceof MobEntity found && target instanceof ArenaFighter) {
+    if (target instanceof MobEntity found && target instanceof ArenaFighter && found != boss) {
       boss = found;
-    } else if (boss != null
-        && target != null
-        && target != chosen
-        && !BossTargets.keeps(boss, target)) {
-      boss = null;
+      chosen = null;
     }
-    if (boss != null && (!boss.isAlive() || boss.isRemoved())) {
+    if (boss != null
+        && !UntouchableSwitch.keepsBoss(
+            boss.isAlive() && !boss.isRemoved(),
+            target == boss,
+            chosen != null,
+            target != null && target == chosen,
+            target != null && BossTargets.wardKeeper(boss, target),
+            target == null)) {
       boss = null;
-    }
-    if (boss == null) {
       chosen = null;
     }
   }
@@ -107,7 +109,7 @@ public final class UntouchableBossGoal extends Goal {
         .filter(
             foe ->
                 foe != fought
-                    && !BossTargets.keeps(fought, foe)
+                    && !BossTargets.wardKeeper(fought, foe)
                     && arena.map(a -> a.holds(foe.getX(), foe.getY(), foe.getZ())).orElse(true)
                     && !BossTargets.untouchable(foe)
                     && usable(foe))

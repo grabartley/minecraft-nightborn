@@ -32,11 +32,17 @@ public final class BossTargets {
         .findFirst();
   }
 
-  public static boolean keeps(final MobEntity boss, final Entity candidate) {
-    return boss instanceof ArenaFighter fighter && fighter.bossFight().keeps(candidate);
+  public static boolean keeperFoe(final LivingEntity target, final Predicate<LivingEntity> foe) {
+    final boolean keeper = BossWard.keeper(target);
+    return keeperFoe(keeper, keeper && bossOf(target).filter(foe).isPresent());
   }
 
-  public static boolean keeperFoe(final LivingEntity target, final Predicate<LivingEntity> foe) {
-    return BossWard.keeper(target) && bossOf(target).filter(foe).isPresent();
+  public static boolean keeperFoe(final boolean keeper, final boolean bossFoe) {
+    return keeper && bossFoe;
+  }
+
+  public static boolean wardKeeper(final MobEntity boss, final Entity candidate) {
+    return boss instanceof ArenaFighter fighter
+        && fighter.bossFight().wardKeepers().contains(candidate);
   }
 }

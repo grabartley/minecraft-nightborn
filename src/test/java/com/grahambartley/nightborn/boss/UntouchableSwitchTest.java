@@ -45,6 +45,39 @@ class UntouchableSwitchTest {
     assertEquals(
         turn,
         UntouchableSwitch.turn(
-            busy, onBoss, hurtable, onKeeper, targetLive, keeperLeft, otherLeft));
+            new UntouchableSwitch.Situation(
+                busy, onBoss, hurtable, onKeeper, targetLive, keeperLeft, otherLeft)));
+  }
+
+  @ParameterizedTest(
+      name =
+          "boss alive {0}, on boss {1}, switched {2}, on chosen {3}, on keeper {4}, no target {5}:"
+              + " keeps {6}")
+  @CsvSource({
+    "true, true, false, false, false, false, true",
+    "true, true, true, false, false, false, true",
+    "false, true, false, false, false, false, false",
+    "false, false, true, true, false, false, false",
+    "true, false, true, true, false, false, true",
+    "true, false, true, false, true, false, true",
+    "true, false, true, false, false, true, true",
+    "true, false, false, false, false, true, false",
+    "true, false, false, false, true, false, false",
+    "true, false, true, false, false, false, false"
+  })
+  @DisplayName(
+      "an NPC remembers the boss only while it is on it or on what it was switched to, so a lost"
+          + " target never pulls it back to a boss it was not switched off")
+  void keepsBoss(
+      final boolean bossAlive,
+      final boolean onBoss,
+      final boolean switched,
+      final boolean onChosen,
+      final boolean onKeeper,
+      final boolean noTarget,
+      final boolean keeps) {
+    assertEquals(
+        keeps,
+        UntouchableSwitch.keepsBoss(bossAlive, onBoss, switched, onChosen, onKeeper, noTarget));
   }
 }
