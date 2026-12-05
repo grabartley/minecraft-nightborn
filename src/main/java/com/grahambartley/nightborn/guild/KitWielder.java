@@ -44,8 +44,8 @@ interface KitWielder extends GuildFighter, RangedAttackMob, Gunhand {
   }
 
   @Override
-  default void showGunwork(final String action, final boolean rightArm) {
-    tactics().showGunwork(action, rightArm);
+  default void showGunwork(final String clip, final String action) {
+    tactics().showGunwork(clip, action);
   }
 
   default boolean standsOff() {

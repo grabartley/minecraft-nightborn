@@ -34,7 +34,11 @@ class BeltGunSupplyTest {
             Optional.empty(),
             Optional.of(
                 new KitPistol(
-                    1.0F, rounds, Identifier.of("nightborn", "iron_ball"), Optional.empty())),
+                    Identifier.of("nightborn", "wheellock_pistol"),
+                    1.0F,
+                    rounds,
+                    Identifier.of("nightborn", "iron_ball"),
+                    Optional.empty())),
             0,
             0.0,
             0.0),

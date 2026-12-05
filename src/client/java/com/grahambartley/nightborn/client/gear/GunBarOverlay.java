@@ -3,9 +3,9 @@ package com.grahambartley.nightborn.client.gear;
 import com.grahambartley.nightborn.client.SyncedServerConfig;
 import com.grahambartley.nightborn.config.GunSettings;
 import com.grahambartley.nightborn.gun.GunComponents;
+import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.gun.GunState;
 import com.grahambartley.nightborn.gun.Gunfire;
-import com.grahambartley.nightborn.gun.PistolItem;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.item.ItemStack;
@@ -21,14 +21,14 @@ public final class GunBarOverlay {
 
   public static void draw(
       final DrawContext context, final ItemStack stack, final int x, final int y) {
-    if (!(stack.getItem() instanceof PistolItem)) {
+    if (!(stack.getItem() instanceof GunItem gun)) {
       return;
     }
     final GunSettings settings = SyncedServerConfig.get().guns();
     final GunState state = GunComponents.state(stack);
     context.getMatrices().push();
     context.getMatrices().translate(0.0F, 0.0F, Z);
-    final int marks = GunBars.marks(state.powder(), settings.pistolShotsPerPowder());
+    final int marks = GunBars.marks(state.powder(), gun.profile(settings).shotsPerPowder());
     for (int mark = 0; mark < marks; mark++) {
       final int left = x + 2 + mark * 3;
       context.fill(RenderLayer.getGuiOverlay(), left, y + 15, left + 2, y + 16, POWDER);

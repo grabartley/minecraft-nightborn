@@ -60,6 +60,7 @@ public final class HunterDataCheck {
             kit.offHand().stream(),
             kit.bolt().stream(),
             kit.stake().stream(),
+            kit.pistol().stream().map(KitPistol::item),
             kit.pistol().stream().map(KitPistol::round),
             kit.pistol().flatMap(KitPistol::raidRound).stream())
         .flatMap(named -> named)

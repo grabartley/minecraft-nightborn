@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.gun;
 
 import com.grahambartley.nightborn.network.PlayerCues;
+import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Arm;
@@ -16,16 +17,10 @@ public final class GunCues {
   public static final String RAM = "ram";
   public static final String CLEAN = "clean";
 
-  static final String PREFIX = "pistol_";
-
   private GunCues() {}
 
-  public static String clip(final String action, final boolean rightArm) {
-    return PREFIX + action + (rightArm ? "_right" : "_left");
-  }
-
-  public static boolean owns(final String clip) {
-    return clip.startsWith(PREFIX);
+  public static String clip(final String clips, final String action, final boolean rightArm) {
+    return clips + "_" + action + (rightArm ? "_right" : "_left");
   }
 
   public static boolean rightArm(final Arm mainArm, final Hand hand) {
@@ -34,10 +29,15 @@ public final class GunCues {
 
   public static void shown(final LivingEntity holder, final Hand hand, final String action) {
     final boolean right = rightArm(holder.getMainArm(), hand);
+    final Optional<GunProfile> profile = GunItem.profile(holder.getStackInHand(hand));
+    if (profile.isEmpty()) {
+      return;
+    }
+    final String clip = clip(profile.get().clips(), action, right);
     if (holder instanceof ServerPlayerEntity player) {
-      PlayerCues.power(player, clip(action, right));
+      PlayerCues.power(player, clip);
     } else if (holder instanceof Gunhand gunhand) {
-      gunhand.showGunwork(action, right);
+      gunhand.showGunwork(clip, action);
     }
   }
 }

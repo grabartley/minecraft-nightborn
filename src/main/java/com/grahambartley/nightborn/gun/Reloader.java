@@ -26,18 +26,20 @@ public final class Reloader {
   public static boolean canStart(final LivingEntity holder, final ItemStack gun) {
     final GunState state = GunComponents.state(gun);
     final Optional<GunSupply> supply = supply(holder);
+    final Optional<GunProfile> profile = GunItem.profile(gun);
     return supply.isPresent()
+        && profile.isPresent()
         && Reload.ready(
             state,
             supply.get().hasGunpowder(),
-            supply.get().hasRound(stack -> stack.isIn(GunTags.PISTOL_ROUNDS)));
+            supply.get().hasRound(stack -> stack.isIn(profile.get().rounds())));
   }
 
   public static int stepTicks(final LivingEntity holder, final ItemStack gun) {
     final GunSettings settings = ServerConfigService.current().guns();
     return Reload.stepTicks(
         EnchantmentHelper.getCrossbowChargeTime(
-            gun, holder, Reload.seconds(settings.pistolReloadTicks())),
+            gun, holder, Reload.seconds(GunItem.profile(gun).orElseThrow().reloadTicks())),
         Gunfire.fouling(gun, settings)
             .reloadStretch(GunComponents.state(gun).fouling(), settings.gunFouledReloadPercent()));
   }
@@ -61,7 +63,8 @@ public final class Reloader {
       holder.stopUsingItem();
       return;
     }
-    final Optional<GunState> next = step(left.getFirst(), state, supply.get());
+    final Optional<GunState> next =
+        step(left.getFirst(), state, supply.get(), GunItem.profile(gun).orElseThrow());
     if (next.isEmpty()) {
       click(holder);
       holder.stopUsingItem();
@@ -91,15 +94,17 @@ public final class Reloader {
   }
 
   private static Optional<GunState> step(
-      final Reload.Step step, final GunState state, final GunSupply supply) {
+      final Reload.Step step,
+      final GunState state,
+      final GunSupply supply,
+      final GunProfile profile) {
     return switch (step) {
       case POWDER ->
           supply.takeGunpowder()
-              ? Optional.of(
-                  state.filled(ServerConfigService.current().guns().pistolShotsPerPowder()))
+              ? Optional.of(state.filled(profile.shotsPerPowder()))
               : Optional.empty();
       case PRIME -> Optional.of(state.primed());
-      case SEAT -> supply.takeRound(stack -> stack.isIn(GunTags.PISTOL_ROUNDS)).map(state::seated);
+      case SEAT -> supply.takeRound(stack -> stack.isIn(profile.rounds())).map(state::seated);
       case RAM -> Optional.of(state.rammed());
     };
   }
@@ -110,13 +115,7 @@ public final class Reloader {
     final boolean fouled =
         Gunfire.fouling(gun, settings).stage(GunComponents.state(gun).fouling())
             != Fouling.Stage.CLEAN;
-    final SoundEvent sound =
-        switch (step) {
-          case POWDER -> NightbornSounds.GUN_POWDER;
-          case PRIME -> fouled ? NightbornSounds.PISTOL_PRIME_FOULED : NightbornSounds.PISTOL_PRIME;
-          case SEAT -> fouled ? NightbornSounds.PISTOL_SEAT_FOULED : NightbornSounds.PISTOL_SEAT;
-          case RAM -> fouled ? NightbornSounds.PISTOL_RAM_FOULED : NightbornSounds.PISTOL_RAM;
-        };
+    final SoundEvent sound = GunItem.profile(gun).orElseThrow().sounds().step(step, fouled);
     holder
         .getWorld()
         .playSound(

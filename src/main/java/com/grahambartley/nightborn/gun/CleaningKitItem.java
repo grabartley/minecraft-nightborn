@@ -7,6 +7,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
@@ -32,7 +33,7 @@ public class CleaningKitItem extends Item {
   public static Optional<Hand> gunHand(final LivingEntity holder, final Hand kitHand) {
     final Hand other = kitHand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
     final ItemStack gun = holder.getStackInHand(other);
-    return gun.getItem() instanceof PistolItem && cleans(GunComponents.state(gun))
+    return gun.getItem() instanceof GunItem && cleans(GunComponents.state(gun))
         ? Optional.of(other)
         : Optional.empty();
   }
@@ -47,7 +48,15 @@ public class CleaningKitItem extends Item {
     }
     user.setCurrentHand(hand);
     if (!world.isClient()) {
-      user.playSound(NightbornSounds.GUN_CLEAN, 1.0F, 1.0F);
+      world.playSound(
+          null,
+          user.getX(),
+          user.getY(),
+          user.getZ(),
+          NightbornSounds.GUN_CLEAN,
+          SoundCategory.PLAYERS,
+          1.0F,
+          1.0F);
       GunCues.shown(user, gun.get(), GunCues.CLEAN);
     }
     return TypedActionResult.consume(kit);

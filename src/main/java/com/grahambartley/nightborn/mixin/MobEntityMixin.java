@@ -7,7 +7,7 @@ import com.grahambartley.nightborn.dismember.LimbPenalties;
 import com.grahambartley.nightborn.downed.DownedTargeting;
 import com.grahambartley.nightborn.fight.StrikeReach;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
-import com.grahambartley.nightborn.gun.PistolItem;
+import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mind.MindFeatures;
 import com.grahambartley.nightborn.wheel.WheelHold;
@@ -39,7 +39,7 @@ abstract class MobEntityMixin {
   private void nightborn$attackBreaksAnOffHandReload(
       final Entity target, final CallbackInfoReturnable<Boolean> cir) {
     HandCrossbowItem.attacking((MobEntity) (Object) this, Hand.MAIN_HAND);
-    PistolItem.attacking((MobEntity) (Object) this, Hand.MAIN_HAND);
+    GunItem.attacking((MobEntity) (Object) this, Hand.MAIN_HAND);
   }
 
   @Inject(method = "tickNewAi", at = @At("HEAD"))

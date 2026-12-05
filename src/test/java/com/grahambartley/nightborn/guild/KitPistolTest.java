@@ -27,7 +27,11 @@ class KitPistolTest {
   })
   @DisplayName("a kit carries its pistol on a roll under its chance")
   void carried(final float chance, final float roll, final boolean carried) {
-    assertEquals(carried, new KitPistol(chance, 6, IRON, Optional.empty()).carried(roll));
+    assertEquals(
+        carried,
+        new KitPistol(
+                Identifier.of("nightborn", "wheellock_pistol"), chance, 6, IRON, Optional.empty())
+            .carried(roll));
   }
 
   @ParameterizedTest(name = "raid round {0}, silver raid {1}: {2}")
@@ -40,7 +44,12 @@ class KitPistolTest {
   @DisplayName("a raid led by a veteran loads its raid round, every other fight its plain one")
   void roundFor(final boolean raidRound, final boolean silverRaid, final String round) {
     final KitPistol pistol =
-        new KitPistol(0.5F, 6, IRON, raidRound ? Optional.of(SILVER) : Optional.empty());
+        new KitPistol(
+            Identifier.of("nightborn", "wheellock_pistol"),
+            0.5F,
+            6,
+            IRON,
+            raidRound ? Optional.of(SILVER) : Optional.empty());
     assertEquals(Identifier.of(round), pistol.roundFor(silverRaid));
   }
 
@@ -48,14 +57,16 @@ class KitPistolTest {
   @CsvSource(
       delimiter = '|',
       value = {
-        "{\"chance\": 0.3333, \"rounds\": 6, \"round\": \"nightborn:iron_ball\", \"raid_round\": \"nightborn:silver_ball\"}|true",
-        "{\"chance\": 1, \"rounds\": 64, \"round\": \"nightborn:iron_ball\"}|true",
-        "{\"chance\": 1.5, \"rounds\": 6, \"round\": \"nightborn:iron_ball\"}|false",
-        "{\"chance\": 0.5, \"rounds\": 0, \"round\": \"nightborn:iron_ball\"}|false",
-        "{\"chance\": 0.5, \"rounds\": 65, \"round\": \"nightborn:iron_ball\"}|false",
-        "{\"chance\": 0.5, \"rounds\": 6}|false"
+        "{\"item\": \"nightborn:wheellock_pistol\", \"chance\": 0.3333, \"rounds\": 6, \"round\": \"nightborn:iron_ball\", \"raid_round\": \"nightborn:silver_ball\"}|true",
+        "{\"item\": \"nightborn:wheellock_pistol\", \"chance\": 1, \"rounds\": 64, \"round\": \"nightborn:iron_ball\"}|true",
+        "{\"item\": \"nightborn:wheellock_pistol\", \"chance\": 1.5, \"rounds\": 6, \"round\": \"nightborn:iron_ball\"}|false",
+        "{\"item\": \"nightborn:wheellock_pistol\", \"chance\": 0.5, \"rounds\": 0, \"round\": \"nightborn:iron_ball\"}|false",
+        "{\"item\": \"nightborn:wheellock_pistol\", \"chance\": 0.5, \"rounds\": 65, \"round\": \"nightborn:iron_ball\"}|false",
+        "{\"item\": \"nightborn:wheellock_pistol\", \"chance\": 0.5, \"rounds\": 6}|false",
+        "{\"chance\": 0.5, \"rounds\": 6, \"round\": \"nightborn:iron_ball\"}|false"
       })
-  @DisplayName("the kit's pistol reads from data only with a chance, a round and 1 to 64 rounds")
+  @DisplayName(
+      "the kit's pistol reads from data only with a gun, a chance, a round and 1 to 64 rounds")
   void reads(final String json, final boolean valid) {
     assertEquals(
         valid,
@@ -66,7 +77,13 @@ class KitPistolTest {
   @CsvSource({"1", "6", "64"})
   @DisplayName("a kit pistol saves and loads unchanged")
   void roundTrips(final int rounds) {
-    final KitPistol pistol = new KitPistol(0.25F, rounds, IRON, Optional.of(SILVER));
+    final KitPistol pistol =
+        new KitPistol(
+            Identifier.of("nightborn", "wheellock_pistol"),
+            0.25F,
+            rounds,
+            IRON,
+            Optional.of(SILVER));
     final KitPistol back =
         KitPistol.CODEC
             .parse(

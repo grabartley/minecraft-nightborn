@@ -220,12 +220,14 @@ public class FeedingGameTest implements FabricGameTest {
   public void aHeldMobRunsNoGoalsUntilFree(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(2, 2, 4));
     final CowEntity cow = context.spawnEntity(EntityType.COW, new BlockPos(3, 2, 4));
+    cow.setAiDisabled(true);
     BloodAttachment.set(vampire, 10);
     context.runAtEveryTick(
         () -> {
           if (context.getTick() >= TestPlayers.READY
               && context.getTick() <= TestPlayers.READY + 10) {
             hold(context, vampire, cow);
+            cow.setAiDisabled(false);
           }
         });
     context.runAtTick(

@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.gun;
 
-import com.grahambartley.nightborn.config.GunSettings;
-import com.grahambartley.nightborn.server.ServerConfigService;
+import java.util.Optional;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.FlyingItemEntity;
 import net.minecraft.entity.LivingEntity;
@@ -69,28 +68,34 @@ public class BallEntity extends PersistentProjectileEntity implements FlyingItem
     return SoundEvents.ENTITY_ARROW_HIT;
   }
 
-  public double travelled() {
-    return getPos().distanceTo(origin);
+  public Optional<GunProfile> profile() {
+    final ItemStack weapon = getWeaponStack();
+    return weapon == null ? Optional.empty() : GunItem.profile(weapon);
   }
 
   @Override
   public void tick() {
     super.tick();
-    if (!getWorld().isClient() && BallFlight.spent(travelled(), settings().pistolSpentBlocks())) {
+    if (!getWorld().isClient()
+        && profile()
+            .map(gun -> BallFlight.spent(getPos().distanceTo(origin), gun.spentBlocks()))
+            .orElse(true)) {
       discard();
     }
   }
 
   @Override
   protected void onEntityHit(final EntityHitResult hit) {
-    final GunSettings settings = settings();
+    final Optional<GunProfile> profile = profile();
+    final double travelled = hit.getPos().distanceTo(origin);
+    if (profile.isEmpty() || BallFlight.spent(travelled, profile.get().spentBlocks())) {
+      discard();
+      return;
+    }
+    final GunProfile gun = profile.get();
     setDamage(
         BallFlight.perSpeed(
-            BallFlight.damage(
-                travelled(),
-                settings.pistolDamage(),
-                settings.pistolTrueBlocks(),
-                settings.pistolSpentBlocks()),
+            BallFlight.damage(travelled, gun.damage(), gun.trueBlocks(), gun.spentBlocks()),
             getVelocity().length()));
     super.onEntityHit(hit);
     if (!isRemoved() && !getWorld().isClient() && getPierceLevel() <= 0) {
@@ -133,9 +138,5 @@ public class BallEntity extends PersistentProjectileEntity implements FlyingItem
     final NbtCompound at = nbt.getCompound(ORIGIN_KEY);
     origin = new Vec3d(at.getDouble("x"), at.getDouble("y"), at.getDouble("z"));
     dataTracker.set(SHOWN, getItemStack().copyWithCount(1));
-  }
-
-  private static GunSettings settings() {
-    return ServerConfigService.current().guns();
   }
 }

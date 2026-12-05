@@ -18,11 +18,17 @@ public final class HouseNoise {
 
   private HouseNoise() {}
 
+  static boolean heard(
+      final boolean spectator, final boolean creative, final boolean alive, final boolean vampire) {
+    return !spectator && !creative && alive && !vampire;
+  }
+
   public static void make(final LivingEntity maker, final NoiseAct act) {
-    if (maker.isSpectator()
-        || maker instanceof PlayerEntity player && player.isCreative()
-        || !maker.isAlive()
-        || Vampires.isVampire(maker)
+    if (!heard(
+            maker.isSpectator(),
+            maker instanceof PlayerEntity player && player.isCreative(),
+            maker.isAlive(),
+            Vampires.isVampire(maker))
         || !(maker.getWorld() instanceof ServerWorld world)) {
       return;
     }

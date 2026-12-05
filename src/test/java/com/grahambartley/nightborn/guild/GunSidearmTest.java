@@ -2,13 +2,19 @@ package com.grahambartley.nightborn.guild;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.gun.GunItems;
 import java.util.Optional;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@ExtendWith(MinecraftBootstrapExtension.class)
 class GunSidearmTest {
 
   @ParameterizedTest(name = "held {0}, loaded {1}, can reload {2}, foe in reach {3}: {4}")
@@ -38,25 +44,16 @@ class GunSidearmTest {
 
   @ParameterizedTest(name = "main arm {0}: {1}")
   @CsvSource({"RIGHT, PISTOL_AIM_LEFT", "LEFT, PISTOL_AIM_RIGHT"})
-  @DisplayName("the off-hand pistol is raised on the arm that is not the main one")
+  @DisplayName("the off-hand gun is raised on the arm that is not the main one, with its own clip")
   void aim(final Arm mainArm, final HunterAction action) {
-    assertEquals(action, GunSidearm.aim(mainArm));
+    assertEquals(action, GunSidearm.aim(new ItemStack(GunItems.WHEELLOCK_PISTOL), mainArm));
   }
 
-  @ParameterizedTest(name = "{0}, right arm {1}: {2}")
-  @CsvSource({
-    "shot, false, PISTOL_SHOT_LEFT",
-    "shot, true, PISTOL_SHOT_RIGHT",
-    "misfire, false, PISTOL_MISFIRE_LEFT",
-    "prime, true, PISTOL_PRIME_RIGHT",
-    "seat, false, PISTOL_SEAT_LEFT",
-    "ram, true, PISTOL_RAM_RIGHT",
-    "aim, false, PISTOL_AIM_LEFT",
-    "clean, true, NONE"
-  })
-  @DisplayName("each piece of gunwork has a hunter pose, and cleaning has none")
-  void pose(final String action, final boolean rightArm, final HunterAction pose) {
-    assertEquals(pose, GunSidearm.pose(action, rightArm));
+  @ParameterizedTest(name = "main arm {0}")
+  @CsvSource({"RIGHT", "LEFT"})
+  @DisplayName("nothing is raised without a gun")
+  void noGunNoAim(final Arm mainArm) {
+    assertEquals(HunterAction.NONE, GunSidearm.aim(new ItemStack(Items.STICK), mainArm));
   }
 
   @ParameterizedTest(name = "{0}: {1}")
@@ -93,6 +90,7 @@ class GunSidearmTest {
             Optional.empty(),
             Optional.of(
                 new KitPistol(
+                    Identifier.of("nightborn", "wheellock_pistol"),
                     0.3333F,
                     6,
                     Identifier.of("nightborn", "iron_ball"),

@@ -5,7 +5,7 @@ import com.grahambartley.nightborn.age.StageRanks;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.fight.WindUps;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
-import com.grahambartley.nightborn.gun.PistolItem;
+import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.gun.Reloader;
 import com.grahambartley.nightborn.mob.combat.WardStandOff;
 import com.grahambartley.nightborn.server.ServerConfigService;
@@ -97,7 +97,7 @@ final class PlayerPilot {
 
   private void offHand(final boolean inReach) {
     final ItemStack crossbow = player.getOffHandStack();
-    if (crossbow.getItem() instanceof PistolItem pistol) {
+    if (crossbow.getItem() instanceof GunItem pistol) {
       offHandPistol(crossbow, pistol, inReach);
       return;
     }
@@ -129,11 +129,11 @@ final class PlayerPilot {
     }
   }
 
-  private void offHandPistol(final ItemStack gun, final PistolItem pistol, final boolean inReach) {
-    if (PistolItem.reloading(player)) {
+  private void offHandPistol(final ItemStack gun, final GunItem pistol, final boolean inReach) {
+    if (GunItem.reloading(player)) {
       return;
     }
-    final boolean loaded = PistolItem.loaded(gun);
+    final boolean loaded = GunItem.loaded(gun);
     final OffHandAim.Act act =
         OffHandAim.decide(
             loaded,

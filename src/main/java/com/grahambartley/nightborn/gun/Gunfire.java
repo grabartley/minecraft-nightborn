@@ -43,6 +43,7 @@ public final class Gunfire {
       return Outcome.NOT_LOADED;
     }
     final GunSettings settings = ServerConfigService.current().guns();
+    final GunProfile profile = GunItem.profile(gun).orElseThrow();
     final double misfire =
         fouling(gun, settings)
             .misfireChance(
@@ -68,22 +69,22 @@ public final class Gunfire {
       return Outcome.MISFIRE;
     }
     final BallEntity ball = new BallEntity(world, shooter, state.round(), gun);
-    final float spread = Math.max(aimSpread, spread(shooter, gun, settings));
+    final float spread = Math.max(aimSpread, spread(shooter, gun, profile));
     if (target == null) {
       ball.setVelocity(
           shooter, shooter.getPitch(), shooter.getYaw(), 0.0F, BallFlight.SPEED, spread);
     } else {
       ball.setVelocity(
-          target.getX() - shooter.getX(),
+          target.getX() - ball.getX(),
           target.getBodyY(0.5) - ball.getY(),
-          target.getZ() - shooter.getZ(),
+          target.getZ() - ball.getZ(),
           BallFlight.SPEED,
           spread);
     }
     world.spawnEntity(ball);
     GunComponents.set(gun, state.fired());
     gun.damage(1, shooter, LivingEntity.getSlotForHand(hand));
-    report(world, shooter, muzzle);
+    report(world, shooter, muzzle, profile);
     HouseNoise.make(shooter, NoiseAct.SHOT);
     GunCues.shown(shooter, hand, GunCues.SHOT);
     ShotEvents.SHOT.invoker().shot(shooter, ball, gun.getItem());
@@ -98,11 +99,11 @@ public final class Gunfire {
         Math.round(EnchantedValues.apply(gun, EnchantedValues.CLEAN_BORE, 0.0F)));
   }
 
-  static float spread(final LivingEntity shooter, final ItemStack gun, final GunSettings settings) {
+  static float spread(final LivingEntity shooter, final ItemStack gun, final GunProfile profile) {
     return Steadiness.spread(
-        settings.pistolSteadySpread(),
-        settings.pistolShakenSpread(),
-        Unsteadiness.share(shooter, settings),
+        profile.steadySpread(),
+        profile.shakenSpread(),
+        Unsteadiness.share(shooter, profile),
         Math.round(EnchantedValues.apply(gun, EnchantedValues.STEADY_HAND, 0.0F)));
   }
 
@@ -111,13 +112,16 @@ public final class Gunfire {
   }
 
   private static void report(
-      final ServerWorld world, final LivingEntity shooter, final Vec3d muzzle) {
+      final ServerWorld world,
+      final LivingEntity shooter,
+      final Vec3d muzzle,
+      final GunProfile profile) {
     world.playSound(
         null,
         muzzle.x,
         muzzle.y,
         muzzle.z,
-        NightbornSounds.PISTOL_SHOT,
+        profile.sounds().shot(),
         SoundCategory.PLAYERS,
         1.0F,
         NightbornSounds.variedPitch(shooter.getRandom()));

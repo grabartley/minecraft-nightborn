@@ -6,7 +6,7 @@ import java.util.Optional;
 import net.minecraft.util.Identifier;
 
 public record KitPistol(
-    float chance, int rounds, Identifier round, Optional<Identifier> raidRound) {
+    Identifier item, float chance, int rounds, Identifier round, Optional<Identifier> raidRound) {
 
   public static final int MOST_ROUNDS = 64;
 
@@ -15,6 +15,7 @@ public record KitPistol(
           instance ->
               instance
                   .group(
+                      Identifier.CODEC.fieldOf("item").forGetter(KitPistol::item),
                       Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(KitPistol::chance),
                       Codec.intRange(1, MOST_ROUNDS).fieldOf("rounds").forGetter(KitPistol::rounds),
                       Identifier.CODEC.fieldOf("round").forGetter(KitPistol::round),

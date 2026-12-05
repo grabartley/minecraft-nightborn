@@ -139,6 +139,7 @@ class KitBeltTest {
         Optional.empty(),
         Optional.of(
             new KitPistol(
+                Identifier.of("nightborn", "wheellock_pistol"),
                 chance,
                 rounds,
                 Identifier.of("nightborn", "iron_ball"),

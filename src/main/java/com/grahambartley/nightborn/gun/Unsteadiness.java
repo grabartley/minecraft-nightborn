@@ -1,6 +1,5 @@
 package com.grahambartley.nightborn.gun;
 
-import com.grahambartley.nightborn.config.GunSettings;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.entity.LivingEntity;
@@ -14,7 +13,7 @@ public final class Unsteadiness {
 
   private Unsteadiness() {}
 
-  public static void watch(final LivingEntity holder, final GunSettings settings) {
+  public static void watch(final LivingEntity holder, final GunProfile profile) {
     final long now = holder.getWorld().getTime();
     final Seen before = SEEN.get(holder);
     if (before != null && before.tick() == now) {
@@ -27,13 +26,13 @@ public final class Unsteadiness {
             moved,
             holder.isOnGround(),
             holder.age - holder.getLastAttackedTime(),
-            settings.pistolShakenTicks());
+            profile.shakenTicks());
     SEEN.put(holder, new Seen(at, now, shaken || before == null ? now : before.shakenAt()));
   }
 
-  public static double share(final LivingEntity holder, final GunSettings settings) {
-    watch(holder, settings);
+  public static double share(final LivingEntity holder, final GunProfile profile) {
+    watch(holder, profile);
     final Seen seen = SEEN.get(holder);
-    return Steadiness.shakenShare(seen.tick() - seen.shakenAt(), settings.pistolSettleTicks());
+    return Steadiness.shakenShare(seen.tick() - seen.shakenAt(), profile.settleTicks());
   }
 }

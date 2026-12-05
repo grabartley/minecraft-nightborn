@@ -2,7 +2,6 @@ package com.grahambartley.nightborn.gear;
 
 import com.grahambartley.nightborn.fight.WindUps;
 import com.grahambartley.nightborn.gun.BallEntity;
-import com.grahambartley.nightborn.gun.GunItems;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mob.Gestures;
 import com.grahambartley.nightborn.mob.VampirePose;
@@ -19,10 +18,11 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Item;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
 
 public final class ShotInterrupts {
 
-  public record Kind(Item weapon, int staggerTicks) {}
+  public record Kind(Item weapon, int staggerTicks, SoundEvent sound) {}
 
   private ShotInterrupts() {}
 
@@ -32,17 +32,21 @@ public final class ShotInterrupts {
   }
 
   public static Optional<Kind> kind(final Entity shot) {
-    if (shot instanceof BallEntity) {
-      return Optional.of(
-          new Kind(
-              GunItems.WHEELLOCK_PISTOL,
-              ServerConfigService.current().guns().pistolStaggerTicks()));
+    if (shot instanceof BallEntity ball) {
+      return ball.profile()
+          .map(
+              gun ->
+                  new Kind(
+                      ball.getWeaponStack().getItem(),
+                      gun.staggerTicks(),
+                      gun.sounds().interrupt()));
     }
     return HandShots.marked(shot)
         ? Optional.of(
             new Kind(
                 GearItems.HAND_CROSSBOW,
-                ServerConfigService.current().gear().handCrossbowStaggerTicks()))
+                ServerConfigService.current().gear().handCrossbowStaggerTicks(),
+                NightbornSounds.HAND_CROSSBOW_INTERRUPT))
         : Optional.empty();
   }
 
@@ -71,12 +75,7 @@ public final class ShotInterrupts {
     victim
         .getWorld()
         .playSound(
-            null,
-            victim.getBlockPos(),
-            NightbornSounds.HAND_CROSSBOW_INTERRUPT,
-            SoundCategory.PLAYERS,
-            1.0F,
-            1.0F);
+            null, victim.getBlockPos(), kind.get().sound(), SoundCategory.PLAYERS, 1.0F, 1.0F);
     ShotEvents.INTERRUPTED.invoker().interrupted(shooter, victim, kind.get().weapon());
   }
 }

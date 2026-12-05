@@ -2,7 +2,7 @@ package com.grahambartley.nightborn.balance;
 
 import com.grahambartley.nightborn.guild.GuildFighter;
 import com.grahambartley.nightborn.guild.HunterKit;
-import com.grahambartley.nightborn.gun.GunItems;
+import com.grahambartley.nightborn.guild.KitPistol;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -29,8 +29,8 @@ public final class HandTags {
 
   public static Optional<Identifier> offHand(
       final HunterKit kit, final boolean pistol, final Optional<Identifier> crucifix) {
-    if (pistol) {
-      return Optional.of(Registries.ITEM.getId(GunItems.WHEELLOCK_PISTOL));
+    if (pistol && kit.pistol().isPresent()) {
+      return kit.pistol().map(KitPistol::item);
     }
     if (kit.handCrossbow().isPresent()) {
       return Optional.of(HunterKit.HAND_CROSSBOW);

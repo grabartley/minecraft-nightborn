@@ -4,5 +4,5 @@ public interface Gunhand {
 
   GunSupply gunSupply();
 
-  void showGunwork(String action, boolean rightArm);
+  void showGunwork(String clip, String action);
 }

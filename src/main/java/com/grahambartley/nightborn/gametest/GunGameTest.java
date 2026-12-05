@@ -3,10 +3,10 @@ package com.grahambartley.nightborn.gametest;
 import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.gun.BallEntity;
 import com.grahambartley.nightborn.gun.GunComponents;
+import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.gun.GunItems;
 import com.grahambartley.nightborn.gun.GunState;
 import com.grahambartley.nightborn.gun.Gunfire;
-import com.grahambartley.nightborn.gun.PistolItem;
 import com.grahambartley.nightborn.gun.Reloader;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.village.Villages;
@@ -115,7 +115,7 @@ public final class GunGameTest implements FabricGameTest {
           player.setStackInHand(Hand.MAIN_HAND, gun(GunState.EMPTY.filled(20)));
           player.getInventory().insertStack(new ItemStack(GunItems.IRON_BALL, 3));
           startReload(player);
-          context.assertTrue(PistolItem.reloading(player), "holding use starts the reload");
+          context.assertTrue(GunItem.reloading(player), "holding use starts the reload");
         });
     context.runAtTick(
         RELOADED,
@@ -125,7 +125,7 @@ public final class GunGameTest implements FabricGameTest {
           context.assertEquals(19, state.powder(), "the reload spends one shot of powder");
           context.assertEquals(
               2, player.getInventory().count(GunItems.IRON_BALL), "the reload takes one ball");
-          context.assertFalse(PistolItem.reloading(player), "a loaded gun stops reloading");
+          context.assertFalse(GunItem.reloading(player), "a loaded gun stops reloading");
           TestPlayers.finish(context, player);
         });
   }
@@ -209,7 +209,7 @@ public final class GunGameTest implements FabricGameTest {
         RELOADED,
         () -> {
           context.assertTrue(
-              PistolItem.loaded(first.getMainHandStack()), "the first hand loads from the box");
+              GunItem.loaded(first.getMainHandStack()), "the first hand loads from the box");
           final ItemStack handed = carriedBox(first).copyAndEmpty();
           context.assertFalse(handed.isEmpty(), "the first hand still carries the box");
           second.getInventory().insertStack(handed);
@@ -219,6 +219,32 @@ public final class GunGameTest implements FabricGameTest {
               "the emptied box gives the second hand nothing");
           context.assertEquals(0, inBox(received, GunItems.IRON_BALL), "the box stays empty");
           TestPlayers.finish(context, first, second);
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = START + 100)
+  public void aCleaningTakesOneUseAndClearsOnlyTheFouling(final TestContext context) {
+    final ServerPlayerEntity player = TestPlayers.hunter(context, new BlockPos(2, 2, 2));
+    final GunState fouled =
+        new GunState(7, new ItemStack(GunItems.IRON_BALL), GunState.STEPS, 15, 3);
+    context.runAtTick(
+        START,
+        () -> {
+          player.setStackInHand(Hand.MAIN_HAND, gun(fouled));
+          player.setStackInHand(Hand.OFF_HAND, new ItemStack(GunItems.CLEANING_KIT));
+          player.interactionManager.interactItem(
+              player, player.getServerWorld(), player.getOffHandStack(), Hand.OFF_HAND);
+        });
+    context.runAtTick(
+        START + 90,
+        () -> {
+          context.assertEquals(
+              fouled.cleaned(),
+              GunComponents.state(player.getMainHandStack()),
+              "cleaning clears the fouling and keeps the load");
+          context.assertEquals(
+              1, player.getOffHandStack().getDamage(), "a cleaning takes one use of the kit");
+          TestPlayers.finish(context, player);
         });
   }
 

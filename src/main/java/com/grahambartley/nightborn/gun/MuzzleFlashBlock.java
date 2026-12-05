@@ -28,7 +28,7 @@ public class MuzzleFlashBlock extends Block {
     if (world.isClient() || !(there.isAir() || there.isOf(GunBlocks.MUZZLE_FLASH))) {
       return;
     }
-    world.setBlockState(pos, GunBlocks.MUZZLE_FLASH.getDefaultState(), Block.NOTIFY_ALL);
+    world.setBlockState(pos, GunBlocks.MUZZLE_FLASH.getDefaultState(), Block.NOTIFY_LISTENERS);
     world.scheduleBlockTick(pos, GunBlocks.MUZZLE_FLASH, LIT_TICKS);
   }
 
@@ -54,6 +54,6 @@ public class MuzzleFlashBlock extends Block {
   @Override
   protected void scheduledTick(
       final BlockState state, final ServerWorld world, final BlockPos pos, final Random random) {
-    world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+    world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
   }
 }

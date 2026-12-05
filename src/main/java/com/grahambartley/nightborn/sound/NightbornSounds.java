@@ -15,7 +15,9 @@ public final class NightbornSounds {
   public static final SoundEvent SILVER_HIT = register("item.silver.hit");
   public static final SoundEvent WINDOW_BLOW = register("item.window_blow");
   public static final SoundEvent HAND_CROSSBOW_INTERRUPT = register("item.hand_crossbow.interrupt");
-  public static final SoundEvent PISTOL_SHOT = register("item.wheellock_pistol.shot");
+  public static final float PISTOL_SHOT_BLOCKS = 48.0F;
+  public static final SoundEvent PISTOL_SHOT =
+      register("item.wheellock_pistol.shot", PISTOL_SHOT_BLOCKS);
   public static final SoundEvent PISTOL_PRIME = register("item.wheellock_pistol.prime");
   public static final SoundEvent PISTOL_SEAT = register("item.wheellock_pistol.seat");
   public static final SoundEvent PISTOL_RAM = register("item.wheellock_pistol.ram");
@@ -51,5 +53,10 @@ public final class NightbornSounds {
   public static SoundEvent register(final String path) {
     final Identifier id = Identifier.of(Nightborn.MOD_ID, path);
     return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id));
+  }
+
+  public static SoundEvent register(final String path, final float blocks) {
+    final Identifier id = Identifier.of(Nightborn.MOD_ID, path);
+    return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id, blocks));
   }
 }

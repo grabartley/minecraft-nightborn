@@ -4,9 +4,9 @@ import com.grahambartley.nightborn.client.SyncedServerConfig;
 import com.grahambartley.nightborn.config.GunSettings;
 import com.grahambartley.nightborn.gun.Fouling;
 import com.grahambartley.nightborn.gun.GunComponents;
+import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.gun.GunState;
 import com.grahambartley.nightborn.gun.Gunfire;
-import com.grahambartley.nightborn.gun.PistolItem;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -24,19 +24,19 @@ public final class GunTooltip {
   public static void register() {
     ItemTooltipCallback.EVENT.register(
         (stack, context, type, lines) -> {
-          if (stack.getItem() instanceof PistolItem) {
-            lines.addAll(1, lines(stack, SyncedServerConfig.get().guns()));
+          if (stack.getItem() instanceof GunItem gun) {
+            lines.addAll(1, lines(stack, gun, SyncedServerConfig.get().guns()));
           }
         });
   }
 
-  static List<Text> lines(final ItemStack gun, final GunSettings settings) {
-    final GunState state = GunComponents.state(gun);
+  static List<Text> lines(final ItemStack stack, final GunItem gun, final GunSettings settings) {
+    final GunState state = GunComponents.state(stack);
     return lines(
         state.powder(),
-        settings.pistolShotsPerPowder(),
+        gun.profile(settings).shotsPerPowder(),
         state.loaded() ? Optional.of(state.round().getName()) : Optional.empty(),
-        Gunfire.fouling(gun, settings).stage(state.fouling()));
+        Gunfire.fouling(stack, settings).stage(state.fouling()));
   }
 
   static List<Text> lines(

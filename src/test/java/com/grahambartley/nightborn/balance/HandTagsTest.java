@@ -34,7 +34,12 @@ class HandTagsTest {
         crucifixInHand ? Optional.of(HunterKit.Carry.OFF_HAND) : Optional.of(HunterKit.Carry.BELT),
         handCrossbow ? Optional.of(HunterKit.Carry.OFF_HAND) : Optional.empty(),
         Optional.of(
-            new KitPistol(0.3333F, 6, Identifier.of("nightborn", "iron_ball"), Optional.empty())),
+            new KitPistol(
+                Identifier.of("nightborn", "wheellock_pistol"),
+                0.3333F,
+                6,
+                Identifier.of("nightborn", "iron_ball"),
+                Optional.empty())),
         0,
         0.0,
         0.0);

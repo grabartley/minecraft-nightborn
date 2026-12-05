@@ -4,15 +4,12 @@ import com.grahambartley.nightborn.gear.HandShot;
 import com.grahambartley.nightborn.gun.Drowning;
 import com.grahambartley.nightborn.gun.GunComponents;
 import com.grahambartley.nightborn.gun.GunCues;
-import com.grahambartley.nightborn.gun.GunItems;
+import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.gun.GunState;
 import com.grahambartley.nightborn.gun.GunSupply;
-import com.grahambartley.nightborn.gun.GunTags;
 import com.grahambartley.nightborn.gun.Gunfire;
-import com.grahambartley.nightborn.gun.PistolItem;
 import com.grahambartley.nightborn.gun.Reloader;
 import com.grahambartley.nightborn.gun.Unsteadiness;
-import com.grahambartley.nightborn.server.ServerConfigService;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -36,12 +33,13 @@ public final class GunSidearm {
     return !hunting || foeInReach;
   }
 
-  static HunterAction aim(final Arm mainArm) {
-    return mainArm == Arm.RIGHT ? HunterAction.PISTOL_AIM_LEFT : HunterAction.PISTOL_AIM_RIGHT;
-  }
-
-  static HunterAction pose(final String action, final boolean rightArm) {
-    return HunterAction.byAnimation(GunCues.clip(action, rightArm));
+  static HunterAction aim(final ItemStack gun, final Arm mainArm) {
+    return GunItem.profile(gun)
+        .map(
+            profile ->
+                HunterAction.byAnimation(
+                    GunCues.clip(profile.clips(), GunCues.AIM, mainArm != Arm.RIGHT)))
+        .orElse(HunterAction.NONE);
   }
 
   static boolean reloadStep(final String action) {
@@ -52,6 +50,22 @@ public final class GunSidearm {
 
   static Optional<Identifier> round(final HunterKit kit, final boolean silverRaid) {
     return kit.pistol().map(pistol -> pistol.roundFor(silverRaid));
+  }
+
+  private static ItemStack charged(
+      final ItemStack pistol, final KitBelt belt, final HunterKit kit, final boolean silverRaid) {
+    GunItem.profile(pistol)
+        .ifPresent(
+            gun -> {
+              final GunState charged = GunState.EMPTY.filled(gun.shotsPerPowder());
+              GunComponents.set(
+                  pistol,
+                  supply(belt, kit, silverRaid)
+                      .takeRound(round -> round.isIn(gun.rounds()))
+                      .map(round -> charged.primed().seated(round).rammed())
+                      .orElse(charged));
+            });
+    return pistol;
   }
 
   static GunSupply supply(final KitBelt belt, final HunterKit kit, final boolean silverRaid) {
@@ -65,27 +79,21 @@ public final class GunSidearm {
       return ItemStack.EMPTY;
     }
     if (belt.pistol().isEmpty()) {
-      final ItemStack pistol = new ItemStack(GunItems.WHEELLOCK_PISTOL);
-      final GunState charged =
-          GunState.EMPTY.filled(ServerConfigService.current().guns().pistolShotsPerPowder());
-      GunComponents.set(
-          pistol,
-          supply(belt, kit, silverRaid)
-              .takeRound(round -> round.isIn(GunTags.PISTOL_ROUNDS))
-              .map(round -> charged.primed().seated(round).rammed())
-              .orElse(charged));
-      belt.holdPistol(pistol);
+      kit.pistol()
+          .flatMap(carried -> GuildData.item(carried.item()))
+          .map(ItemStack::new)
+          .ifPresent(pistol -> belt.holdPistol(charged(pistol, belt, kit, silverRaid)));
     }
     return belt.pistol();
   }
 
   static boolean ready(final LivingEntity hunter) {
-    return PistolItem.loaded(hunter.getOffHandStack()) && !PistolItem.reloading(hunter);
+    return GunItem.loaded(hunter.getOffHandStack()) && !GunItem.reloading(hunter);
   }
 
-  void gunwork(final String action, final boolean rightArm) {
+  void gunwork(final String clip, final String action) {
     if (reloadStep(action)) {
-      reloadPose = pose(action, rightArm);
+      reloadPose = HunterAction.byAnimation(clip);
     }
   }
 
@@ -96,17 +104,17 @@ public final class GunSidearm {
   public <T extends MobEntity & GuildFighter> void tick(
       final T hunter, @Nullable final LivingEntity target) {
     final ItemStack held = hunter.getOffHandStack();
-    if (!(held.getItem() instanceof PistolItem)) {
-      if (PistolItem.reloading(hunter)) {
+    if (!(held.getItem() instanceof GunItem)) {
+      if (GunItem.reloading(hunter)) {
         hunter.clearActiveItem();
       }
       return;
     }
     Drowning.soak(held, hunter.isSubmergedInWater());
-    Unsteadiness.watch(hunter, ServerConfigService.current().guns());
+    GunItem.profile(held).ifPresent(gun -> Unsteadiness.watch(hunter, gun));
     final boolean hunting = target != null && target.isAlive();
     final boolean foeInReach = hunting && hunter.isInAttackRange(target);
-    if (PistolItem.reloading(hunter)) {
+    if (GunItem.reloading(hunter)) {
       if (drops(hunting, foeInReach)) {
         hunter.clearActiveItem();
       }

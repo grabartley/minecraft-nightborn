@@ -21,7 +21,7 @@ public final class GunFeatures {
           final ItemStack gun =
               player.getStackInHand(hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND);
           if (held.isOf(Items.GUNPOWDER)
-              && gun.getItem() instanceof PistolItem
+              && gun.getItem() instanceof GunItem
               && Powder.fill(player, gun, held)) {
             return TypedActionResult.success(held, world.isClient());
           }

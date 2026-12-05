@@ -20,17 +20,16 @@ class GunCuesTest {
     "ram, false, pistol_ram_left",
     "clean, true, pistol_clean_right"
   })
-  @DisplayName("each action has a clip for each arm, and every one is the pistol's")
+  @DisplayName("each action has a clip for each arm, named after the gun's clips")
   void clip(final String action, final boolean rightArm, final String clip) {
-    assertEquals(clip, GunCues.clip(action, rightArm));
-    assertEquals(true, GunCues.owns(clip));
+    assertEquals(clip, GunCues.clip("pistol", action, rightArm));
   }
 
   @ParameterizedTest(name = "{0}: {1}")
-  @CsvSource({"crucifix_raise, false", "hand_crossbow_shot_left, false", "pistol_shot_left, true"})
-  @DisplayName("only the pistol's clips belong to it")
-  void owns(final String clip, final boolean owns) {
-    assertEquals(owns, GunCues.owns(clip));
+  @CsvSource({"musketoon, musketoon_shot_left", "pistol, pistol_shot_left"})
+  @DisplayName("another gun's clips carry its own name")
+  void otherGun(final String clips, final String clip) {
+    assertEquals(clip, GunCues.clip(clips, GunCues.SHOT, false));
   }
 
   @ParameterizedTest(name = "main arm {0}, {1}: right arm {2}")

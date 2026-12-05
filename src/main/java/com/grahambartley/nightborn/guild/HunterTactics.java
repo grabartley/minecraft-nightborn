@@ -6,8 +6,8 @@ import com.grahambartley.nightborn.dismember.HandLimits;
 import com.grahambartley.nightborn.dismember.HandRules;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.guild.raiding.RaidOrders;
+import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.gun.GunSupply;
-import com.grahambartley.nightborn.gun.PistolItem;
 import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.mob.brain.ActionReadiness;
 import com.grahambartley.nightborn.mob.brain.Mind;
@@ -109,9 +109,9 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
         : GunSidearm.supply(hunter.belt(), kit, silverRaid());
   }
 
-  void showGunwork(final String action, final boolean rightArm) {
-    gunSidearm.gunwork(action, rightArm);
-    final HunterAction pose = GunSidearm.pose(action, rightArm);
+  void showGunwork(final String clip, final String action) {
+    gunSidearm.gunwork(clip, action);
+    final HunterAction pose = HunterAction.byAnimation(clip);
     if (pose.timed()) {
       timer.cancel();
       timer.begin(pose);
@@ -282,7 +282,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       hunter.show(Sidearm.reload(hunter.getMainArm()));
       return;
     }
-    if (PistolItem.reloading(hunter)) {
+    if (GunItem.reloading(hunter)) {
       hunter.show(gunSidearm.reloadPose());
       return;
     }
@@ -336,7 +336,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     if (HunterSupport.PISTOL_ACTION.equals(action)) {
       if (hunter.getTarget() == null
           || !GunSidearm.ready(hunter)
-          || !timer.begin(GunSidearm.aim(hunter.getMainArm()))) {
+          || !timer.begin(GunSidearm.aim(hunter.getOffHandStack(), hunter.getMainArm()))) {
         return false;
       }
       lowering.stop();
@@ -368,7 +368,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   }
 
   private void release(final HunterKit kit, final LivingEntity target) {
-    if (timer.action() == GunSidearm.aim(hunter.getMainArm())) {
+    if (timer.action() == GunSidearm.aim(hunter.getOffHandStack(), hunter.getMainArm())) {
       timer.cancel();
       GunSidearm.fire(hunter, target, mind.get().sharpness().blur());
       return;

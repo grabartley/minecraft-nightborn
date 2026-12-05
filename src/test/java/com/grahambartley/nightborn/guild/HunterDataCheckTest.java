@@ -222,6 +222,7 @@ class HunterDataCheckTest {
                     Optional.empty(),
                     Optional.of(
                         new KitPistol(
+                            Identifier.of("nightborn", "wheellock_pistol"),
                             0.5F,
                             6,
                             Identifier.of("nightborn", "lead_ball"),
@@ -247,7 +248,13 @@ class HunterDataCheckTest {
                     Optional.of(STAKE),
                     Optional.of(HunterKit.Carry.BELT),
                     Optional.of(HunterKit.Carry.OFF_HAND),
-                    Optional.of(new KitPistol(0.5F, 6, BOLT, Optional.empty())),
+                    Optional.of(
+                        new KitPistol(
+                            Identifier.of("nightborn", "wheellock_pistol"),
+                            0.5F,
+                            6,
+                            BOLT,
+                            Optional.empty())),
                     0,
                     0.0,
                     0.0)),
@@ -271,7 +278,14 @@ class HunterDataCheckTest {
             PATHS,
             crucifixes,
             new HunterDataCheck.Items(
-                Set.of(STAKE, CROSSBOW, BOLT, CRUCIFIX, KNIFE)::contains,
+                Set.of(
+                        STAKE,
+                        CROSSBOW,
+                        BOLT,
+                        CRUCIFIX,
+                        KNIFE,
+                        Identifier.of("nightborn", "wheellock_pistol"))
+                    ::contains,
                 CROSSBOW::equals,
                 CRUCIFIX::equals,
                 STAKE::equals)));
