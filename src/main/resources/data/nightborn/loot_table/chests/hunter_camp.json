@@ -3,14 +3,25 @@
   "random_sequence": "nightborn:chests/hunter_camp",
   "pools": [
     {
-      "rolls": { "type": "minecraft:uniform", "min": 3, "max": 6 },
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 6
+      },
       "entries": [
         {
           "type": "minecraft:item",
           "name": "nightborn:wooden_stake",
           "weight": 10,
           "functions": [
-            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1, "max": 3 } }
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
           ]
         },
         {
@@ -18,7 +29,14 @@
           "name": "nightborn:stake_bolt",
           "weight": 8,
           "functions": [
-            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 8 } }
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 8
+              }
+            }
           ]
         },
         {
@@ -26,7 +44,14 @@
           "name": "nightborn:garlic",
           "weight": 8,
           "functions": [
-            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 6 } }
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
           ]
         },
         {
@@ -34,7 +59,14 @@
           "name": "nightborn:silver_nugget",
           "weight": 6,
           "functions": [
-            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 6 } }
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
           ]
         },
         {
@@ -42,7 +74,14 @@
           "name": "minecraft:bread",
           "weight": 6,
           "functions": [
-            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1, "max": 4 } }
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
           ]
         },
         {
@@ -50,7 +89,14 @@
           "name": "minecraft:arrow",
           "weight": 5,
           "functions": [
-            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 4, "max": 12 } }
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 12
+              }
+            }
           ]
         },
         {
@@ -58,7 +104,14 @@
           "name": "nightborn:garlic_bomb",
           "weight": 3,
           "functions": [
-            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1, "max": 2 } }
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
           ]
         },
         {
@@ -66,7 +119,10 @@
           "name": "minecraft:splash_potion",
           "weight": 3,
           "functions": [
-            { "function": "minecraft:set_potion", "id": "nightborn:holy_water" }
+            {
+              "function": "minecraft:set_potion",
+              "id": "nightborn:holy_water"
+            }
           ]
         },
         {
@@ -78,18 +134,68 @@
     },
     {
       "rolls": 1,
-      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.2 }],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ],
       "entries": [
-        { "type": "minecraft:item", "name": "nightborn:stake_loops" },
-        { "type": "minecraft:item", "name": "nightborn:stakewrights_gloves" },
-        { "type": "minecraft:item", "name": "nightborn:silver_threaded_gloves" },
-        { "type": "minecraft:item", "name": "nightborn:bandolier" },
-        { "type": "minecraft:item", "name": "nightborn:flask_belt" },
-        { "type": "minecraft:item", "name": "nightborn:crucifix_on_a_chain" },
-        { "type": "minecraft:item", "name": "nightborn:garlic_sachet" },
-        { "type": "minecraft:item", "name": "nightborn:sunburst_brooch" },
-        { "type": "minecraft:item", "name": "nightborn:hunters_monocle" },
-        { "type": "minecraft:item", "name": "nightborn:garlic_soaked_scarf" }
+        {
+          "type": "minecraft:item",
+          "name": "nightborn:stake_loops"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nightborn:stakewrights_gloves"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nightborn:silver_threaded_gloves"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nightborn:bandolier"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nightborn:flask_belt"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nightborn:crucifix_on_a_chain"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nightborn:garlic_sachet"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nightborn:sunburst_brooch"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nightborn:hunters_monocle"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nightborn:garlic_soaked_scarf"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.05
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nightborn:saw_blade_pattern"
+        }
       ]
     }
   ]

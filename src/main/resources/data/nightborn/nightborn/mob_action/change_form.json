@@ -1,0 +1,67 @@
+{
+  "uses": [
+    {
+      "intent": "fight",
+      "considerations": [
+        {
+          "fact": "trick_long_form",
+          "high": 0
+        },
+        {
+          "fact": "target_past_short_reach",
+          "low": 1,
+          "high": 1
+        },
+        {
+          "fact": "target_in_long_reach",
+          "low": 1,
+          "high": 1
+        }
+      ],
+      "weight": 2.5,
+      "needs": [
+        "arm"
+      ]
+    },
+    {
+      "intent": "fight",
+      "considerations": [
+        {
+          "fact": "trick_long_form",
+          "high": 0
+        },
+        {
+          "fact": "foes_in_long_reach",
+          "low": 2,
+          "high": 64
+        }
+      ],
+      "weight": 2.5,
+      "needs": [
+        "arm"
+      ]
+    },
+    {
+      "intent": "fight",
+      "considerations": [
+        {
+          "fact": "trick_long_form",
+          "low": 1,
+          "high": 1
+        },
+        {
+          "fact": "target_past_short_reach",
+          "high": 0
+        },
+        {
+          "fact": "foes_in_long_reach",
+          "high": 1
+        }
+      ],
+      "weight": 2.5,
+      "needs": [
+        "arm"
+      ]
+    }
+  ]
+}

@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 
-public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt) {
+public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt, Gash gash) {
 
   public static final long NEVER = Long.MIN_VALUE / 2;
 
@@ -30,7 +30,8 @@ public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt) {
                           .forGetter(BodyState::parts),
                       Codec.LONG
                           .optionalFieldOf("last_cut_at", NEVER)
-                          .forGetter(BodyState::lastCutAt))
+                          .forGetter(BodyState::lastCutAt),
+                      Gash.CODEC.optionalFieldOf("gash", Gash.NONE).forGetter(BodyState::gash))
                   .apply(instance, BodyState::new));
 
   public static final PacketCodec<ByteBuf, BodyState> PACKET_CODEC =
@@ -40,6 +41,8 @@ public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt) {
           BodyState::parts,
           PacketCodecs.VAR_LONG,
           BodyState::lastCutAt,
+          Gash.PACKET_CODEC,
+          BodyState::gash,
           BodyState::new);
 
   public BodyState {
@@ -47,6 +50,10 @@ public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt) {
         parts.entrySet().stream()
             .filter(entry -> entry.getValue().condition() != LimbCondition.WHOLE)
             .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+  }
+
+  public BodyState(final Map<BodyPart, LostPart> parts, final long lastCutAt) {
+    this(parts, lastCutAt, Gash.NONE);
   }
 
   public LimbCondition condition(final BodyPart part) {
@@ -70,7 +77,7 @@ public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt) {
     final Map<BodyPart, LostPart> next = new EnumMap<>(BodyPart.class);
     next.putAll(parts);
     next.put(part, LostPart.missing(now, bleedTicks));
-    return new BodyState(next, now);
+    return new BodyState(next, now, gash);
   }
 
   public BodyState fit(final BodyPart part, final long now) {
@@ -89,7 +96,7 @@ public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt) {
     final Map<BodyPart, LostPart> next = new EnumMap<>(BodyPart.class);
     next.putAll(parts);
     next.put(part, lost);
-    return new BodyState(next, lastCutAt);
+    return new BodyState(next, lastCutAt, gash);
   }
 
   public List<BodyPart> openWounds(final long now) {
@@ -105,7 +112,27 @@ public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt) {
   }
 
   public boolean bleeding(final long now) {
-    return parts.values().stream().anyMatch(lost -> lost.bleeding(now));
+    return gash.bleeding(now) || parts.values().stream().anyMatch(lost -> lost.bleeding(now));
+  }
+
+  public boolean gashed(final long now) {
+    return gash.bleeding(now);
+  }
+
+  public long pulseFrom() {
+    return Math.max(lastCutAt, gash.openedAt());
+  }
+
+  public BodyState gash(final long now, final int ticks) {
+    return new BodyState(parts, lastCutAt, Gash.open(now, ticks));
+  }
+
+  public BodyState closeGash(final long now) {
+    return gashed(now) ? new BodyState(parts, lastCutAt, gash.closed(now)) : this;
+  }
+
+  public BodyState withParts(final Map<BodyPart, LostPart> next) {
+    return new BodyState(next, lastCutAt, gash);
   }
 
   public BodyState closeWounds(final long now) {
@@ -114,7 +141,7 @@ public record BodyState(Map<BodyPart, LostPart> parts, long lastCutAt) {
     }
     final Map<BodyPart, LostPart> next = new EnumMap<>(BodyPart.class);
     parts.forEach((part, lost) -> next.put(part, lost.closed(now)));
-    return new BodyState(next, lastCutAt);
+    return new BodyState(next, lastCutAt, gash.closed(now));
   }
 
   public BodyState afterDeath() {

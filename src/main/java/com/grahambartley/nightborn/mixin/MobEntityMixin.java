@@ -10,6 +10,7 @@ import com.grahambartley.nightborn.gear.HandCrossbowItem;
 import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mind.MindFeatures;
+import com.grahambartley.nightborn.trick.TrickSwings;
 import com.grahambartley.nightborn.wheel.WheelHold;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
@@ -40,6 +41,7 @@ abstract class MobEntityMixin {
       final Entity target, final CallbackInfoReturnable<Boolean> cir) {
     HandCrossbowItem.attacking((MobEntity) (Object) this, Hand.MAIN_HAND);
     GunItem.attacking((MobEntity) (Object) this, Hand.MAIN_HAND);
+    TrickSwings.swing((MobEntity) (Object) this);
   }
 
   @Inject(method = "tickNewAi", at = @At("HEAD"))

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "nightborn:item/ashen_silver_saw_blade"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "nightborn:trick_long": 1
+      },
+      "model": "nightborn:item/ashen_silver_saw_blade_long"
+    }
+  ]
+}

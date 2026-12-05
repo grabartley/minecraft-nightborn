@@ -30,7 +30,7 @@ public final class CarriedKit {
     kit = carried;
     sought = carried != null;
     if (carried != null && changed) {
-      belt.fill(carried, random.nextFloat());
+      belt.fill(carried, random.nextFloat(), random.nextFloat());
     }
   }
 

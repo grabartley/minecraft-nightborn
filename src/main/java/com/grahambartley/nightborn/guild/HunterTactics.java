@@ -12,9 +12,13 @@ import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.mob.brain.ActionReadiness;
 import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
+import com.grahambartley.nightborn.rank.RankBearer;
 import com.grahambartley.nightborn.server.ServerConfigService;
+import com.grahambartley.nightborn.trick.FormChanges;
+import com.grahambartley.nightborn.trick.TrickWeaponItem;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.ward.CrucifixRaising;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -83,13 +87,13 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   }
 
   private boolean wields(final HunterKit kit, final HunterKit.Grip wanted) {
-    return GuildData.item(kit.main(wanted))
+    return GuildData.item(kit.main(wanted, rare(kit)))
         .map(item -> HandLimits.wields(hunter, item))
         .orElse(true);
   }
 
   private ItemStack weapon(final HunterKit kit, final HunterKit.Grip wanted) {
-    final ItemStack weapon = stack(Optional.of(kit.main(wanted)));
+    final ItemStack weapon = stack(Optional.of(kit.main(wanted, rare(kit))));
     if (wanted == HunterKit.Grip.FIGHT && kit.ranged() && hunter.belt().bolts() > 0) {
       kit.bolt()
           .ifPresent(
@@ -99,6 +103,12 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
                       ChargedProjectilesComponent.of(stack(Optional.of(bolt)))));
     }
     return weapon;
+  }
+
+  private Optional<Identifier> rare(final HunterKit kit) {
+    return kit.rare(
+        hunter.belt().carriesRare(),
+        hunter instanceof RankBearer bearer ? bearer.shownRank() : Optional.empty());
   }
 
   GunSupply gunSupply() {
@@ -161,7 +171,8 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
                 held.isEmpty()
                     ? Optional.empty()
                     : Optional.of(Registries.ITEM.getId(held.getItem())),
-                wanted)) {
+                wanted,
+                rare(kit))) {
           pending = wanted;
           timer.begin(HunterAction.SHEATHE_WEAPON);
         }
@@ -276,19 +287,33 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     if (kit == null || target == null || !target.isAlive()) {
       return List.of();
     }
-    return HunterSupport.actions(
-        hunter.belt().holyWater() > 0,
-        kit.raisesCrucifix() && hunter.crucifix().isPresent() && !hunter.belt().carriesPistol(),
-        kit.handCrossbow().map(carried -> Sidearm.ready(hunter)),
-        hunter.belt().carriesPistol() ? Optional.of(GunSidearm.ready(hunter)) : Optional.empty(),
+    final HunterSupport.Moment moment =
         new HunterSupport.Moment(
             hunter.foeOf(target),
             hunter.distanceTo(target),
             timer.busy(),
             timer.canThrow(),
             CrucifixRaising.raised(hunter),
-            CrucifixRaising.resting(hunter)),
-        ServerConfigService.current().wards().crucifixRange());
+            CrucifixRaising.resting(hunter));
+    final List<ActionReadiness> actions =
+        new ArrayList<>(
+            HunterSupport.actions(
+                hunter.belt().holyWater() > 0,
+                kit.raisesCrucifix()
+                    && hunter.crucifix().isPresent()
+                    && !hunter.belt().carriesPistol(),
+                kit.handCrossbow().map(carried -> Sidearm.ready(hunter)),
+                hunter.belt().carriesPistol()
+                    ? Optional.of(GunSidearm.ready(hunter))
+                    : Optional.empty(),
+                moment,
+                ServerConfigService.current().wards().crucifixRange()));
+    HunterSupport.changeForm(
+            hunter.getMainHandStack().getItem() instanceof TrickWeaponItem,
+            FormChanges.busy(hunter),
+            moment)
+        .ifPresent(actions::add);
+    return actions;
   }
 
   @Override
@@ -318,6 +343,14 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       lowering.stop();
       hunter.show(timer.action());
       return true;
+    }
+    if (HunterSupport.CHANGE_FORM.equals(action)) {
+      if (!(hunter.getMainHandStack().getItem() instanceof TrickWeaponItem)
+          || FormChanges.busy(hunter)) {
+        return false;
+      }
+      FormChanges.press(hunter);
+      return FormChanges.busy(hunter);
     }
     if (HunterSupport.HOLY_WATER.equals(action)) {
       if (hunter.belt().holyWater() <= 0 || !timer.begin(HunterAction.THROW_HOLY_WATER)) {

@@ -22,6 +22,7 @@ public final class VampireBane {
 
   public static final TagKey<Item> STAKES = tag("stakes");
   public static final TagKey<Item> SILVER_WEAPONS = tag("silver_weapons");
+  public static final TagKey<Item> SILVER_EDGED_WEAPONS = tag("silver_edged_weapons");
   public static final TagKey<Item> STAKE_AMMO = tag("stake_ammo");
   public static final TagKey<Item> SILVER_AMMO = tag("silver_ammo");
 
@@ -73,7 +74,7 @@ public final class VampireBane {
 
   public static boolean isSilverBlow(final DamageSource source) {
     return silverBlow(
-        meleeWith(source, SILVER_WEAPONS),
+        meleeWith(source, SILVER_WEAPONS) || meleeWith(source, SILVER_EDGED_WEAPONS),
         ammo(source).isIn(SILVER_AMMO),
         meleeBlow(source),
         SilverLimbs.strikesWithSilver(source.getAttacker()));
@@ -85,6 +86,10 @@ public final class VampireBane {
       final boolean melee,
       final boolean silverArm) {
     return silverWeapon || silverAmmo || melee && silverArm;
+  }
+
+  public static boolean silverEdged(final ItemStack weapon) {
+    return weapon.isIn(SILVER_WEAPONS) || weapon.isIn(SILVER_EDGED_WEAPONS);
   }
 
   public static boolean meleeWith(final DamageSource source, final TagKey<Item> weapons) {

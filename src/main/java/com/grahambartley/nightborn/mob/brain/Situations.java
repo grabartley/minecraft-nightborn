@@ -62,7 +62,8 @@ public final class Situations {
             body(mob),
             windowToolReady,
             needed.contains(Fact.OWN_RELOADING)
-                && (HandCrossbowItem.reloading(mob) || GunItem.reloading(mob))),
+                && (HandCrossbowItem.reloading(mob) || GunItem.reloading(mob)),
+            readsTrick(needed) ? TrickReaches.read(mob, target) : TrickReach.NONE),
         target == null
             ? null
             : TargetSigns.read(
@@ -80,13 +81,17 @@ public final class Situations {
 
   public static Situation.Body body(final LivingEntity entity) {
     final BodyState state = Dismemberment.state(entity);
-    return state.whole()
+    return state.whole() && !state.gashed(entity.getWorld().getTime())
         ? Situation.Body.WHOLE
         : new Situation.Body(state, Wounds.bleeding(entity));
   }
 
   static boolean readsGroup(final Set<Fact> needed) {
     return !Collections.disjoint(needed, Fact.GROUP);
+  }
+
+  static boolean readsTrick(final Set<Fact> needed) {
+    return !Collections.disjoint(needed, Fact.TRICK);
   }
 
   static boolean readsTactics(final Set<Fact> needed) {

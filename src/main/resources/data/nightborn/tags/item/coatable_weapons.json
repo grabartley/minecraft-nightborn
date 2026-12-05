@@ -9,6 +9,7 @@
       "id": "#c:tools/melee_weapon",
       "required": false
     },
-    "nightborn:hunting_knife"
+    "nightborn:hunting_knife",
+    "#nightborn:trick_weapons"
   ]
 }

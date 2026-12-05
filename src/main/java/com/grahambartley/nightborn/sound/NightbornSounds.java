@@ -39,6 +39,10 @@ public final class NightbornSounds {
   public static final SoundEvent MUSIC_BOSS_ELDEST_FINAL = register("music.boss.eldest_final");
   public static final SoundEvent BOSS_ELDEST_ORGAN = register("boss.eldest.organ");
   public static final SoundEvent BLEEDING_DRIP = register("entity.bleeding.drip");
+  public static final SoundEvent TRICK_REFUSED = register("item.trick_weapon.refused");
+  public static final SoundEvent SAW_BLADE_OPEN = register("item.saw_blade.open");
+  public static final SoundEvent SAW_BLADE_CLOSE = register("item.saw_blade.close");
+  public static final SoundEvent SAW_BLADE_BITE = register("item.saw_blade.bite");
   public static final SoundEvent CRUCIFIX_RAISE = register("item.crucifix.raise");
   public static final SoundEvent CRUCIFIX_LOWER = register("item.crucifix.lower");
 

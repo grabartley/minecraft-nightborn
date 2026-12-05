@@ -28,6 +28,9 @@ import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.occult.OccultAttributes;
 import com.grahambartley.nightborn.occult.RestlessDead;
 import com.grahambartley.nightborn.sun.ParasolItems;
+import com.grahambartley.nightborn.trick.CountedSmithingRecipe;
+import com.grahambartley.nightborn.trick.TrickComponents;
+import com.grahambartley.nightborn.trick.TrickItems;
 import com.grahambartley.nightborn.vampire.VampireAttributes;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -76,5 +79,8 @@ public final class MinecraftBootstrapExtension implements BeforeAllCallback {
     Objects.requireNonNull(ParasolItems.PARASOL);
     Objects.requireNonNull(RestedEffect.ENTRY);
     Objects.requireNonNull(SanctuaryEffect.ENTRY);
+    Objects.requireNonNull(TrickComponents.FORM);
+    Objects.requireNonNull(TrickItems.SAW_BLADE);
+    Objects.requireNonNull(CountedSmithingRecipe.SERIALIZER);
   }
 }

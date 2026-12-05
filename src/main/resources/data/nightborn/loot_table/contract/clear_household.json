@@ -8,6 +8,7 @@
       { "type": "minecraft:item", "name": "nightborn:silver_axe", "weight": 2 },
       { "type": "minecraft:item", "name": "nightborn:silver_crucifix", "weight": 2 },
       { "type": "minecraft:item", "name": "nightborn:silver_stake", "weight": 3 }
-    ] }
+    ] },
+    { "rolls": 1, "conditions": [ { "condition": "minecraft:random_chance", "chance": 0.1 } ], "entries": [ { "type": "minecraft:tag", "name": "nightborn:rare_weapons", "expand": true } ] }
   ]
 }

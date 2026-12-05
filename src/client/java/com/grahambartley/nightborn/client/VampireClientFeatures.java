@@ -6,11 +6,13 @@ import com.grahambartley.nightborn.client.accessory.InsightReadout;
 import com.grahambartley.nightborn.client.anim.HeldKicks;
 import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.client.anim.RigClipWatch;
+import com.grahambartley.nightborn.client.gear.ChangeFormKey;
 import com.grahambartley.nightborn.client.gear.FireOffHandKey;
 import com.grahambartley.nightborn.client.gear.GunTooltip;
 import com.grahambartley.nightborn.client.gear.HandCrossbowModel;
 import com.grahambartley.nightborn.client.gear.HuntingKnifeModel;
 import com.grahambartley.nightborn.client.gear.PistolModel;
+import com.grahambartley.nightborn.client.gear.TrickWeaponModel;
 import com.grahambartley.nightborn.client.gore.BloodFx;
 import com.grahambartley.nightborn.client.limb.TakeOffLimbKey;
 import com.grahambartley.nightborn.client.mirror.MirrorScreen;
@@ -33,6 +35,11 @@ import com.grahambartley.nightborn.network.ToggleTurningBitePayload;
 import com.grahambartley.nightborn.render.HeldGeoItemRenderer;
 import com.grahambartley.nightborn.render.HeldItemModels;
 import com.grahambartley.nightborn.sun.ParasolItems;
+import com.grahambartley.nightborn.trick.PatternItem;
+import com.grahambartley.nightborn.trick.TrickComponents;
+import com.grahambartley.nightborn.trick.TrickForm;
+import com.grahambartley.nightborn.trick.TrickItems;
+import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -40,7 +47,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRe
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.item.ModelPredicateProviderRegistry;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.item.Item;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.ColorHelper;
 import org.lwjgl.glfw.GLFW;
 
 public final class VampireClientFeatures {
@@ -101,6 +111,26 @@ public final class VampireClientFeatures {
         GunItems.WHEELLOCK_PISTOL,
         Identifier.of(Nightborn.MOD_ID, "item/wheellock_pistol_in_hand"));
     GunTooltip.register();
+    ChangeFormKey.register();
+    for (final Item trick :
+        List.of(
+            TrickItems.SAW_BLADE, TrickItems.SILVER_SAW_BLADE, TrickItems.ASHEN_SILVER_SAW_BLADE)) {
+      final Identifier id = Registries.ITEM.getId(trick);
+      BuiltinItemRendererRegistry.INSTANCE.register(
+          trick, new HeldGeoItemRenderer<>(() -> new TrickWeaponModel("saw_blade")));
+      HeldItemModels.register(trick, id.withPath(path -> "item/" + path + "_in_hand"));
+      ModelPredicateProviderRegistry.register(
+          trick,
+          Identifier.of(Nightborn.MOD_ID, "trick_long"),
+          (stack, world, entity, seed) ->
+              TrickComponents.form(stack) == TrickForm.LONG ? 1.0F : 0.0F);
+    }
+    ColorProviderRegistry.ITEM.register(
+        (stack, layer) ->
+            layer == 1 && stack.getItem() instanceof PatternItem pattern
+                ? ColorHelper.Argb.fullAlpha(pattern.seal())
+                : -1,
+        TrickItems.SAW_BLADE_PATTERN);
     ModelPredicateProviderRegistry.register(
         GearItems.HAND_CROSSBOW,
         Identifier.ofVanilla("charged"),

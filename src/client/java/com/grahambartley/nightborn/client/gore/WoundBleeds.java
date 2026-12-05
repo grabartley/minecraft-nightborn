@@ -74,7 +74,7 @@ public final class WoundBleeds {
       if (body == null || !body.bleeding(now)) {
         continue;
       }
-      final long sinceCut = now - body.lastCutAt();
+      final long sinceCut = now - body.pulseFrom();
       if (WoundPulse.drips(sinceCut) && living.squaredDistanceTo(eye) <= DRIP_RANGE * DRIP_RANGE) {
         world.playSound(
             living.getX(),
@@ -90,7 +90,15 @@ public final class WoundBleeds {
           living.isInvisible(),
           living == client.player && client.options.getPerspective().isFirstPerson())) {
         spent +=
-            pulse(client, world, living, body.openWounds(now), gore, particles, sinceCut, spent);
+            pulse(
+                client,
+                world,
+                living,
+                WoundSites.of(world, living, body, now),
+                gore,
+                particles,
+                sinceCut,
+                spent);
       }
       if (!living.isInvisible()) {
         TRAIL.follow(client, living, gore, particles);
@@ -103,7 +111,7 @@ public final class WoundBleeds {
       final MinecraftClient client,
       final ClientWorld world,
       final LivingEntity living,
-      final List<BodyPart> wounds,
+      final List<WoundSites.Site> wounds,
       final GoreLevel gore,
       final ParticlesMode particles,
       final long sinceCut,
@@ -114,10 +122,10 @@ public final class WoundBleeds {
     }
     final Random random = world.random;
     int used = 0;
-    for (final BodyPart part : wounds) {
+    for (final WoundSites.Site wound : wounds) {
       final int drops = WoundPulse.allowed(spent + used, beat.drops());
-      final Vec3d at = site(world, living, part);
-      final Vec3d out = WoundSite.outward(part, living.bodyYaw).multiply(PULSE_SPEED);
+      final Vec3d at = wound.at();
+      final Vec3d out = wound.out().multiply(PULSE_SPEED);
       for (int i = 0; i < drops; i++) {
         BloodParticleFactories.spawnDrop(
             client,

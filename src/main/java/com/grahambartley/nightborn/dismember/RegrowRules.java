@@ -81,9 +81,6 @@ public final class RegrowRules {
               }
             });
     return new Outcome(
-        regrown.isEmpty() && next.equals(body.parts())
-            ? body
-            : new BodyState(next, body.lastCutAt()),
-        regrown);
+        regrown.isEmpty() && next.equals(body.parts()) ? body : body.withParts(next), regrown);
   }
 }

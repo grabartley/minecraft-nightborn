@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "nightborn:item/ashen_silver_saw_blade_long"
+  }
+}

@@ -38,7 +38,33 @@ public record Situation(
       boolean held,
       Body body,
       boolean windowToolReady,
-      boolean reloading) {
+      boolean reloading,
+      TrickReach trick) {
+
+    public Self(
+        final float health,
+        final int blood,
+        final boolean inForm,
+        final boolean sunlit,
+        final boolean downed,
+        final boolean stuck,
+        final boolean held,
+        final Body body,
+        final boolean windowToolReady,
+        final boolean reloading) {
+      this(
+          health,
+          blood,
+          inForm,
+          sunlit,
+          downed,
+          stuck,
+          held,
+          body,
+          windowToolReady,
+          reloading,
+          TrickReach.NONE);
+    }
 
     public Self(
         final float health,

@@ -1,0 +1,13 @@
+{
+  "type": "nightborn:counted_smithing",
+  "template": [],
+  "base": {
+    "item": "nightborn:saw_blade"
+  },
+  "addition": {
+    "item": "nightborn:silver_ingot"
+  },
+  "result": {
+    "id": "nightborn:silver_saw_blade"
+  }
+}

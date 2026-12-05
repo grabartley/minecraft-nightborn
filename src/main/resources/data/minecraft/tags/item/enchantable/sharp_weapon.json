@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "nightborn:hunting_knife"
+    "nightborn:hunting_knife",
+    "#nightborn:trick_weapons"
   ]
 }

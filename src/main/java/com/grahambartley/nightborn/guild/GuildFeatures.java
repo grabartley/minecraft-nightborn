@@ -16,6 +16,7 @@ public final class GuildFeatures {
 
   public static void register() {
     GuildData.register();
+    KitRareDrops.register();
     ContractItems.register();
     GuildMobs.register();
     TentBlocks.register();

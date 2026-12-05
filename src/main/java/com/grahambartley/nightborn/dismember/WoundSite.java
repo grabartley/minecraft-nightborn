@@ -6,6 +6,8 @@ public final class WoundSite {
 
   static final double LEG_SIDE = 0.5;
   static final double SHOULDER_DROP = 0.0625;
+  static final double GASH_HEIGHT = 0.6;
+  static final double GASH_LIFT = 0.25;
 
   private WoundSite() {}
 
@@ -39,6 +41,15 @@ public final class WoundSite {
       case RIGHT_ARM, LEFT_ARM -> right(bodyYaw).multiply(sign(part)).add(0.0, 0.25, 0.0);
       case RIGHT_LEG, LEFT_LEG -> right(bodyYaw).multiply(sign(part) * 0.5).add(0.0, -0.5, 0.0);
     };
+  }
+
+  public static Vec3d gash(final double height, final boolean upright) {
+    return new Vec3d(0.0, height * (upright ? GASH_HEIGHT : 0.5), 0.0);
+  }
+
+  public static Vec3d gashOutward(final float bodyYaw) {
+    final double radians = Math.toRadians(bodyYaw);
+    return new Vec3d(-Math.sin(radians), GASH_LIFT, Math.cos(radians));
   }
 
   static Vec3d right(final float bodyYaw) {
