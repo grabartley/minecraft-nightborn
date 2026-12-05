@@ -72,7 +72,7 @@ public class RecoverGoal extends Goal implements IntentGoal {
             CrucifixRaising.raised(target),
             mob.distanceTo(target),
             ServerConfigService.current().wards().crucifixRange()),
-        Recovery.freed(hold.kind().isPresent(), hold.until(), now, CheckPace.TICKS),
+        Recovery.freed(hold.until(), now, CheckPace.TICKS),
         Retreat.healthPercent(mob.getHealth(), mob.getMaxHealth()),
         Recovery.hurtLately(mob.age, mob.getLastAttackedTime()));
   }

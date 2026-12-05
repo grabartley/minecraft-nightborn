@@ -44,7 +44,7 @@ public final class OpenWindowGoal<T extends PathAwareEntity & KitWielder & RankB
     final boolean down = Downed.helpless(target);
     final double distance = hunter.distanceTo(target);
     if (!OpenWindow.near(waitTicks, held, down, distance, duelling.openWithin())) {
-      spent = OpenWindow.stillSpent(spent, true, distance, duelling.openWithin());
+      spent = OpenWindow.spentWhileNear(spent, distance, duelling.openWithin());
       return false;
     }
     final boolean toolReady = toolReady();

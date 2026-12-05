@@ -94,4 +94,11 @@ class OpenWindowTest {
       final boolean near) {
     assertEquals(near, OpenWindow.near(waitTicks, held, down, distance, 6.0F));
   }
+
+  @ParameterizedTest(name = "spent {0}, foe at {1}: still spent {2}")
+  @CsvSource({"true, 5, true", "true, 7, false", "false, 5, false"})
+  @DisplayName("a spent wait is freed once the foe draws off")
+  void spentWhileNear(final boolean spent, final double distance, final boolean still) {
+    assertEquals(still, OpenWindow.spentWhileNear(spent, distance, 6.0F));
+  }
 }

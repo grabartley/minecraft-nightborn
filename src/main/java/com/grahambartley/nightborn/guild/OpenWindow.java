@@ -37,6 +37,11 @@ public final class OpenWindow {
     return waitTicks > 0 && !targetHeld && !targetDown && distance <= within;
   }
 
+  public static boolean spentWhileNear(
+      final boolean spent, final double distance, final float within) {
+    return spent && distance <= within;
+  }
+
   public static boolean stillSpent(
       final boolean spent, final boolean toolReady, final double distance, final float within) {
     return spent && toolReady && distance <= within;

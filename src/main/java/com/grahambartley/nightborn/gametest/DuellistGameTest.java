@@ -9,6 +9,8 @@ import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.guild.OpenWindowGoal;
 import com.grahambartley.nightborn.guild.Sidearm;
+import com.grahambartley.nightborn.hold.HoldKind;
+import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.brain.Intent;
@@ -37,6 +39,7 @@ public class DuellistGameTest implements FabricGameTest {
   static final int RECOVER_TICKS = 6 * 20;
   static final int WAIT_TICKS = 10;
   static final int OPEN_WAIT = 40;
+  static final int STAGGER_TICKS = 20;
   static final Identifier ADULT = Identifier.of(Nightborn.MOD_ID, "adult");
 
   private static <T extends MobEntity> T still(final T mob) {
@@ -169,7 +172,7 @@ public class DuellistGameTest implements FabricGameTest {
           for (int tick = 0; tick < WAIT_TICKS; tick++) {
             open.tick();
           }
-          context.assertTrue(open.shouldContinue(), "it keeps its guard up");
+          context.assertTrue(open.shouldContinue(), "it stands ready");
           context.assertTrue(hunter.belt().loaded(), "it has not spent its shot");
           for (int tick = WAIT_TICKS; tick < OPEN_WAIT; tick++) {
             open.tick();
@@ -199,6 +202,31 @@ public class DuellistGameTest implements FabricGameTest {
           melee.tick();
           context.assertEquals(
               vampire.getHealth(), before, "but waits out its weapon before the next blow");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = START + STAGGER_TICKS + 10)
+  public void aVampireBreaksOffWhenAStaggerOnItEnds(final TestContext context) {
+    final VampireEntity vampire = adult(context, new BlockPos(4, 2, 2));
+    final HunterEntity hunter = hunter(context, new BlockPos(4, 2, 6));
+    context.runAtTick(
+        START,
+        () -> {
+          vampire.setTarget(hunter);
+          context.assertTrue(
+              Holds.hold(hunter, vampire, HoldKind.STAGGER, STAGGER_TICKS), "it is staggered");
+          context.assertFalse(recover(vampire).canStart(), "not while the stagger holds it");
+        });
+    context.runAtTick(
+        START + STAGGER_TICKS + 2,
+        () -> {
+          context.assertFalse(Holds.still(vampire), "the stagger has ended");
+          final PrioritizedGoal recover = recover(vampire);
+          context.assertTrue(recover.canStart(), "it breaks off once it is free");
+          recover.start();
+          context.assertEquals(Intents.read(vampire), Intent.RECOVER, "it thinks to recover");
+          recover.stop();
           context.complete();
         });
   }
