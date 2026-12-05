@@ -216,8 +216,7 @@ class HunterKitTest {
     assertEquals(
         off.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(off)), kit.offHand(), name);
     assertEquals(crucifix, kit.crucifix().orElseThrow().asString(), name);
-    assertEquals(
-        handCrossbow, kit.handCrossbow().map(HunterKit.Carry::asString).orElse(""), name);
+    assertEquals(handCrossbow, kit.handCrossbow().map(HunterKit.Carry::asString).orElse(""), name);
     assertEquals(holyWater, kit.holyWater(), name);
     assertEquals(bolts, kit.bolts(), name);
   }

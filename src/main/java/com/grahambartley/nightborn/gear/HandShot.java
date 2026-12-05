@@ -33,6 +33,10 @@ public final class HandShot {
     return KEEN_SPREAD + share * (CLUMSY_SPREAD - KEEN_SPREAD);
   }
 
+  public static String clip(final String action, final boolean rightArm) {
+    return "hand_crossbow_" + action + (rightArm ? "_right" : "_left");
+  }
+
   public static boolean interrupts(final boolean vampire, final boolean windingUp) {
     return vampire && windingUp;
   }

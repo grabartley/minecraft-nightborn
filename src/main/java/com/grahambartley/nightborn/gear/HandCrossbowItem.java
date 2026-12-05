@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.gear;
 
 import com.grahambartley.nightborn.ammo.BoltItem;
 import com.grahambartley.nightborn.config.GearSettings;
+import com.grahambartley.nightborn.network.PlayerCues;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import java.util.function.Predicate;
 import net.minecraft.component.DataComponentTypes;
@@ -15,7 +16,9 @@ import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
@@ -27,6 +30,8 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class HandCrossbowItem extends CrossbowItem implements GeoItem {
 
   public static final int DURABILITY = 300;
+  public static final String SHOT = "shot";
+  public static final String RELOAD = "reload";
 
   public static final Predicate<ItemStack> BOLTS =
       stack -> stack.isIn(ItemTags.ARROWS) || stack.getItem() instanceof BoltItem;
@@ -90,6 +95,25 @@ public class HandCrossbowItem extends CrossbowItem implements GeoItem {
       return TypedActionResult.consume(stack);
     }
     return super.use(world, user, hand);
+  }
+
+  public static boolean rightArm(final LivingEntity holder, final Hand hand) {
+    return (hand == Hand.MAIN_HAND) == (holder.getMainArm() == Arm.RIGHT);
+  }
+
+  @Override
+  public void shootAll(
+      final World world,
+      final LivingEntity shooter,
+      final Hand hand,
+      final ItemStack stack,
+      final float speed,
+      final float divergence,
+      final LivingEntity target) {
+    super.shootAll(world, shooter, hand, stack, speed, divergence, target);
+    if (shooter instanceof ServerPlayerEntity player) {
+      PlayerCues.power(player, HandShot.clip(SHOT, rightArm(player, hand)));
+    }
   }
 
   @Override

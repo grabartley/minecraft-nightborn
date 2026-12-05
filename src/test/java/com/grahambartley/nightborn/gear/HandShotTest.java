@@ -68,4 +68,16 @@ class HandShotTest {
   void breaksReload(final boolean reloading, final boolean sameHand, final boolean breaks) {
     assertEquals(breaks, HandShot.breaksReload(reloading, sameHand));
   }
+
+  @ParameterizedTest(name = "{0} with the right arm {1}: {2}")
+  @CsvSource({
+    "shot, true, hand_crossbow_shot_right",
+    "shot, false, hand_crossbow_shot_left",
+    "reload, true, hand_crossbow_reload_right",
+    "reload, false, hand_crossbow_reload_left"
+  })
+  @DisplayName("each clip is named for the arm that holds the hand crossbow")
+  void clip(final String action, final boolean rightArm, final String clip) {
+    assertEquals(clip, HandShot.clip(action, rightArm));
+  }
 }
