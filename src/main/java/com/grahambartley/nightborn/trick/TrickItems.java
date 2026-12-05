@@ -26,25 +26,25 @@ public final class TrickItems {
           "saw_blade",
           settings ->
               new TrickWeaponItem(
-                  ToolMaterials.IRON,
+                  new TrickMaterial(ToolMaterials.IRON, SAW_BLADE_DURABILITY),
                   SAW_BLADE_MODEL,
-                  settings.maxDamage(SAW_BLADE_DURABILITY).rarity(Rarity.UNCOMMON)));
+                  settings.rarity(Rarity.UNCOMMON)));
   public static final Item SILVER_SAW_BLADE =
       item(
           "silver_saw_blade",
           settings ->
               new TrickWeaponItem(
-                  SilverMaterial.SILVER,
+                  new TrickMaterial(SilverMaterial.SILVER, SILVER_SAW_BLADE_DURABILITY),
                   SAW_BLADE_MODEL,
-                  settings.maxDamage(SILVER_SAW_BLADE_DURABILITY).rarity(Rarity.UNCOMMON)));
+                  settings.rarity(Rarity.UNCOMMON)));
   public static final Item ASHEN_SILVER_SAW_BLADE =
       item(
           "ashen_silver_saw_blade",
           settings ->
               new TrickWeaponItem(
-                  SilverMaterial.SILVER,
+                  new TrickMaterial(SilverMaterial.SILVER, ASHEN_SILVER_SAW_BLADE_DURABILITY),
                   SAW_BLADE_MODEL,
-                  settings.maxDamage(ASHEN_SILVER_SAW_BLADE_DURABILITY).rarity(Rarity.RARE)));
+                  settings.rarity(Rarity.RARE)));
   public static final int SAW_BLADE_SEAL = 0x8E1729;
 
   public static final Item SAW_BLADE_PATTERN =

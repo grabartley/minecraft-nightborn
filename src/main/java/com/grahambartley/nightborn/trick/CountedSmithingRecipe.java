@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.Nightborn;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.fabricmc.fabric.api.item.v1.EnchantingContext;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.item.ItemStack;
@@ -57,7 +58,10 @@ public record CountedSmithingRecipe(
     final ItemStack made = base.copyComponentsToNewStack(result.getItem(), result.getCount());
     made.applyUnvalidatedChanges(result.getComponentChanges());
     EnchantmentHelper.apply(
-        made, enchantments -> enchantments.remove(entry -> !entry.value().isAcceptableItem(made)));
+        made,
+        enchantments ->
+            enchantments.remove(
+                entry -> !made.canBeEnchantedWith(entry, EnchantingContext.ACCEPTABLE)));
     if (base.isDamageable() && made.isDamageable()) {
       made.set(
           DataComponentTypes.DAMAGE,

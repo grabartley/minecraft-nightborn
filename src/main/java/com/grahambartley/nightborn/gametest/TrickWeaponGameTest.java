@@ -84,9 +84,15 @@ public class TrickWeaponGameTest implements FabricGameTest {
   @GameTest(templateName = ARENA, tickLimit = START + CHANGE_TICKS + 5)
   public void eachFormSetsItsOwnDamageSpeedAndReach(final TestContext context) {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-    final double plainReach =
-        player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
-    final ItemStack saw = arm(player, TrickItems.SAW_BLADE);
+    final double[] plainReach = {0.0};
+    final ItemStack[] held = {ItemStack.EMPTY};
+    context.runAtTick(
+        START - 1,
+        () -> {
+          plainReach[0] =
+              player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
+          held[0] = arm(player, TrickItems.SAW_BLADE);
+        });
     context.runAtTick(
         START,
         () -> {
@@ -100,15 +106,15 @@ public class TrickWeaponGameTest implements FabricGameTest {
               "the short form strikes every 12 ticks");
           context.assertEquals(
               player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE),
-              plainReach,
+              plainReach[0],
               "the short form adds no reach");
           FormChanges.press(player);
         });
     context.runAtTick(
         START + CHANGE_TICKS + 1,
         () -> {
-          context.assertTrue(TrickComponents.form(saw) == TrickForm.LONG, "the saw opened");
-          reapply(player, saw);
+          context.assertTrue(TrickComponents.form(held[0]) == TrickForm.LONG, "the saw opened");
+          reapply(player, held[0]);
           context.assertEquals(
               player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
               7.0,
@@ -120,7 +126,7 @@ public class TrickWeaponGameTest implements FabricGameTest {
           context.assertTrue(
               Math.abs(
                       player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE)
-                          - (plainReach + 1.5))
+                          - (plainReach[0] + 1.5))
                   < 1.0E-6,
               "the long form adds 1.5 reach");
           context.complete();
