@@ -33,7 +33,7 @@ public record CoffinStake(UUID owner) implements DuelStake {
     final CoffinChallenges challenges = CoffinChallenges.get(server);
     final long until =
         ChallengeRules.barredUntil(
-            Duels.night(server), ServerConfigService.current().houses().repeatNights());
+            Duels.night(server), ServerConfigService.current().duels().repeatNights());
     challenges.put(owner, challenges.of(owner).lost(loser, until));
     Duels.tell(server, owner, Text.translatable(HELD));
     Duels.tell(server, loser, Text.translatable(REPELLED));

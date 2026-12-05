@@ -20,6 +20,7 @@ public final class CoffinDuels {
 
   public static void register() {
     CommandWheel.subject(PlayerEntity.class, SkillTree.VAMPIRE).add(new CoffinChallengeAction());
+    CommandWheel.bareHand(PlayerEntity.class);
     Duels.onReview(CoffinDuels::review);
   }
 
@@ -43,7 +44,7 @@ public final class CoffinDuels {
                               ownsCoffin,
                               challenge,
                               night,
-                              ServerConfigService.current().houses().answerNights()))
+                              ServerConfigService.current().duels().answerNights()))
                   .isPresent()
               ? pruned.settled()
               : pruned;

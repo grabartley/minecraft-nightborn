@@ -33,6 +33,7 @@ public record NightbornConfig(
     HuntSettings hunt,
     InquisitorSettings inquisitor,
     HouseSettings houses,
+    DuelSettings duels,
     VillageSettings villages,
     ChallengeSettings challenges,
     FirstNightSettings firstNights) {
@@ -68,6 +69,7 @@ public record NightbornConfig(
               HuntSettings.SETTINGS,
               InquisitorSettings.SETTINGS,
               HouseSettings.SETTINGS,
+              DuelSettings.SETTINGS,
               VillageSettings.SETTINGS,
               ChallengeSettings.SETTINGS,
               FirstNightSettings.SETTINGS)
@@ -107,6 +109,7 @@ public record NightbornConfig(
         HuntSettings.from(values),
         InquisitorSettings.from(values),
         HouseSettings.from(values),
+        DuelSettings.from(values),
         VillageSettings.from(values),
         ChallengeSettings.from(values),
         FirstNightSettings.from(values));

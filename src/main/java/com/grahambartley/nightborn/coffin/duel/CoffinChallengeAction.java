@@ -44,7 +44,7 @@ public final class CoffinChallengeAction implements WheelAction<PlayerEntity> {
   public void perform(
       final ServerPlayerEntity player, final PlayerEntity owner, final WheelEntry chosen) {
     final CoffinChallengeRules.Verdict verdict = verdict(player, owner);
-    final int answerNights = ServerConfigService.current().houses().answerNights();
+    final int answerNights = ServerConfigService.current().duels().answerNights();
     player.sendMessage(
         Text.translatable(verdict.key(), owner.getDisplayName(), answerNights), false);
     if (verdict != CoffinChallengeRules.Verdict.DECLARED) {

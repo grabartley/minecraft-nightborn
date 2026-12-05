@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.skill.SkillTree;
 import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -18,5 +19,17 @@ class CommandWheelTest {
         shared,
         CommandWheel.subject(ArmorStandEntity.class, first)
             == CommandWheel.subject(ArmorStandEntity.class, second));
+  }
+
+  @ParameterizedTest(name = "{0} -> opens bare-handed {1}")
+  @CsvSource({
+    "net.minecraft.entity.decoration.ItemFrameEntity, true",
+    "net.minecraft.entity.decoration.GlowItemFrameEntity, true",
+    "net.minecraft.entity.decoration.InteractionEntity, false"
+  })
+  @DisplayName("a type declared through the wheel opens bare-handed, and others do not")
+  void opensBareHanded(final Class<?> target, final boolean opens) {
+    CommandWheel.bareHand(ItemFrameEntity.class);
+    assertEquals(opens, CommandWheel.opensBareHanded(target));
   }
 }

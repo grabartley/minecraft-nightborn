@@ -102,6 +102,7 @@ class NightbornConfigTest {
             "age",
             "inquisitor",
             "households",
+            "duels",
             "villages",
             "challenges",
             "firstNights"),
