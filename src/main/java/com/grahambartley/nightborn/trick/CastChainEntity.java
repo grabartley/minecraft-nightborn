@@ -78,7 +78,7 @@ public class CastChainEntity extends ThrownEntity implements GeoEntity {
 
   @Override
   protected boolean canHit(final Entity entity) {
-    return super.canHit(entity) && !MistForm.on(entity);
+    return super.canHit(entity) && !CastRules.passes(MistForm.on(entity));
   }
 
   @Override
@@ -110,16 +110,19 @@ public class CastChainEntity extends ThrownEntity implements GeoEntity {
   @Override
   protected void onEntityHit(final EntityHitResult hit) {
     super.onEntityHit(hit);
-    if (getWorld() instanceof ServerWorld world
-        && forms != null
+    if (!(getWorld() instanceof ServerWorld world)) {
+      return;
+    }
+    if (forms != null
         && forms.cast().isPresent()
         && getOwner() instanceof LivingEntity owner
         && hit.getEntity() instanceof LivingEntity target) {
       final CastRules.Hit landed = CastHits.land(world, owner, target, held, forms);
-      if (landed != CastRules.Hit.PASS) {
-        getDataTracker().set(LATCHED, target.getId());
-        resolve(owner, landed == CastRules.Hit.BIND);
-      }
+      getDataTracker().set(LATCHED, target.getId());
+      resolve(landed == CastRules.Hit.BIND);
+    } else {
+      playSound(SoundEvents.BLOCK_CHAIN_HIT, 1.0F, 0.8F);
+      discard();
     }
   }
 
@@ -134,18 +137,18 @@ public class CastChainEntity extends ThrownEntity implements GeoEntity {
 
   @Override
   public void remove(final RemovalReason reason) {
-    if (!getWorld().isClient() && getOwner() instanceof LivingEntity owner) {
-      resolve(owner, false);
+    if (!getWorld().isClient()) {
+      resolve(false);
     }
     super.remove(reason);
   }
 
-  private void resolve(final LivingEntity owner, final boolean caught) {
+  private void resolve(final boolean caught) {
     if (resolved || forms == null) {
       return;
     }
     resolved = true;
-    TrickCasts.finish(owner, held, forms, caught);
+    TrickCasts.finish(getOwner() instanceof LivingEntity owner ? owner : null, held, forms, caught);
   }
 
   @Override

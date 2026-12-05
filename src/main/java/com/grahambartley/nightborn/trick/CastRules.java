@@ -9,7 +9,6 @@ public final class CastRules {
   }
 
   public enum Hit {
-    PASS,
     PLAIN,
     BIND
   }
@@ -36,10 +35,11 @@ public final class CastRules {
     return !casts || !cooling;
   }
 
-  public static Hit hit(final boolean misted, final boolean vampire, final boolean touches) {
-    if (misted) {
-      return Hit.PASS;
-    }
+  public static boolean passes(final boolean misted) {
+    return misted;
+  }
+
+  public static Hit hit(final boolean vampire, final boolean touches) {
     return vampire && touches ? Hit.BIND : Hit.PLAIN;
   }
 }

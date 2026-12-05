@@ -18,6 +18,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
 
 public final class TrickCasts {
 
@@ -90,13 +91,13 @@ public final class TrickCasts {
   }
 
   static void finish(
-      final LivingEntity owner,
+      @Nullable final LivingEntity owner,
       final ItemStack stack,
       final TrickForms forms,
       final boolean caught) {
     stack.set(TrickComponents.FORM, TrickForm.SHORT);
     TrickStamp.stamp(stack, forms);
-    if (caught && owner.isAlive()) {
+    if (caught && owner != null && owner.isAlive()) {
       show(owner, forms, TrickClips.Cast.HAUL);
     }
   }

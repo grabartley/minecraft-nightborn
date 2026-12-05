@@ -48,21 +48,22 @@ class CastRulesTest {
     assertEquals(opens, CastRules.opensLong(casts, cooling));
   }
 
-  @ParameterizedTest(name = "misted {0}, vampire {1}, touches {2}: {3}")
+  @ParameterizedTest(name = "misted {0}: passes {1}")
+  @CsvSource({"true, true", "false, false"})
+  @DisplayName("the chain passes through a creature in mist")
+  void passes(final boolean misted, final boolean passes) {
+    assertEquals(passes, CastRules.passes(misted));
+  }
+
+  @ParameterizedTest(name = "vampire {0}, touches {1}: {2}")
   @CsvSource({
-    "true, true, true, PASS",
-    "true, false, false, PASS",
-    "false, true, true, BIND",
-    "false, true, false, PLAIN",
-    "false, false, true, PLAIN"
+    "true, true, BIND",
+    "true, false, PLAIN",
+    "false, true, PLAIN",
+    "false, false, PLAIN"
   })
-  @DisplayName(
-      "the chain passes through mist, binds a vampire it may touch, and only hurts the rest")
-  void hit(
-      final boolean misted,
-      final boolean vampire,
-      final boolean touches,
-      final CastRules.Hit expected) {
-    assertEquals(expected, CastRules.hit(misted, vampire, touches));
+  @DisplayName("the chain binds a vampire it may touch, and only hurts the rest")
+  void hit(final boolean vampire, final boolean touches, final CastRules.Hit expected) {
+    assertEquals(expected, CastRules.hit(vampire, touches));
   }
 }

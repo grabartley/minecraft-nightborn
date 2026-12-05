@@ -2,7 +2,6 @@ package com.grahambartley.nightborn.trick;
 
 import com.grahambartley.nightborn.hold.HoldKind;
 import com.grahambartley.nightborn.hold.Holds;
-import com.grahambartley.nightborn.occult.MistForm;
 import com.grahambartley.nightborn.skill.PowerReach;
 import com.grahambartley.nightborn.trap.Grounding;
 import com.grahambartley.nightborn.vampire.Vampires;
@@ -26,11 +25,7 @@ final class CastHits {
       final TrickForms forms) {
     final TrickCast cast = forms.cast().orElseThrow();
     final CastRules.Hit hit =
-        CastRules.hit(
-            MistForm.on(target), Vampires.isVampire(target), PowerReach.touches(owner, target));
-    if (hit == CastRules.Hit.PASS) {
-      return hit;
-    }
+        CastRules.hit(Vampires.isVampire(target), PowerReach.touches(owner, target));
     final DamageSource source =
         owner instanceof PlayerEntity player
             ? owner.getDamageSources().playerAttack(player)

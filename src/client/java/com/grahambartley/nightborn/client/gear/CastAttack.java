@@ -13,7 +13,8 @@ public final class CastAttack {
     if (player.isSpectator() || !TrickComponents.casts(player.getMainHandStack())) {
       return false;
     }
-    if (ClientPlayNetworking.canSend(CastPayload.ID)) {
+    if (!player.getItemCooldownManager().isCoolingDown(player.getMainHandStack().getItem())
+        && ClientPlayNetworking.canSend(CastPayload.ID)) {
       ClientPlayNetworking.send(CastPayload.INSTANCE);
     }
     return true;
