@@ -7,12 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.mob.ShippedClips;
+import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
@@ -47,17 +50,37 @@ class TrickClipsTest {
     assertEquals(clip, TrickClips.swing("saw_blade", form, right));
   }
 
+  @ParameterizedTest(name = "{0}, right {1}: {2}")
+  @CsvSource({
+    "WINDUP, true, silver_chain_windup_right",
+    "CAST, false, silver_chain_cast_left",
+    "HAUL, true, silver_chain_haul_right"
+  })
+  @DisplayName("a cast plays its wind-up, throw and haul on the weapon arm")
+  void cast(final TrickClips.Cast stage, final boolean right, final String clip) {
+    assertEquals(clip, TrickClips.cast("silver_chain", stage, right));
+  }
+
   @ParameterizedTest(name = "{0} rig, {1} weapon")
   @MethodSource("rigsAndWeapons")
   @DisplayName("every clip a trick weapon can ask for ships on every rig that can hold it")
-  void shipped(final String rig, final String clips) {
+  void shipped(final String rig, final TrickForms forms) {
     final Set<String> shipped = ShippedClips.of(rig);
     final List<String> missing = new ArrayList<>();
-    for (final TrickForm form : TrickForm.values()) {
-      for (final boolean right : new boolean[] {true, false}) {
-        missing.add(TrickClips.swing(clips, form, right));
-        missing.add(TrickClips.change(clips, form, false, right));
-        missing.add(TrickClips.change(clips, form, true, right));
+    for (final boolean right : new boolean[] {true, false}) {
+      for (final TrickForm form : TrickForm.values()) {
+        if (!forms.casts(form)) {
+          missing.add(TrickClips.swing(forms.clips(), form, right));
+        }
+        missing.add(TrickClips.change(forms.clips(), form, false, right));
+        if (forms.of(form).changeStrike().damage() > 0.0F) {
+          missing.add(TrickClips.change(forms.clips(), form, true, right));
+        }
+      }
+      if (forms.cast().isPresent()) {
+        for (final TrickClips.Cast stage : TrickClips.Cast.values()) {
+          missing.add(TrickClips.cast(forms.clips(), stage, right));
+        }
       }
     }
     missing.removeIf(shipped::contains);
@@ -65,20 +88,19 @@ class TrickClipsTest {
   }
 
   static Stream<Arguments> rigsAndWeapons() throws IOException {
-    final List<String> clips;
+    final Map<String, TrickForms> weapons = new LinkedHashMap<>();
     try (Stream<Path> files =
         Files.list(Path.of("src/main/resources/data/nightborn/nightborn/hunter_weapon"))) {
-      clips =
-          files
-              .map(TrickClipsTest::forms)
-              .filter(forms -> forms != null)
-              .map(forms -> forms.get("clips").getAsString())
-              .distinct()
-              .toList();
+      files
+          .sorted()
+          .map(TrickClipsTest::forms)
+          .filter(forms -> forms != null)
+          .map(forms -> TrickForms.CODEC.parse(JsonOps.INSTANCE, forms).getOrThrow())
+          .forEach(forms -> weapons.putIfAbsent(forms.clips(), forms));
     }
-    assertFalse(clips.isEmpty());
+    assertFalse(weapons.isEmpty());
     return Stream.of("vampire", "hunter", "grand_inquisitor")
-        .flatMap(rig -> clips.stream().map(weapon -> Arguments.of(rig, weapon)));
+        .flatMap(rig -> weapons.values().stream().map(forms -> Arguments.of(rig, forms)));
   }
 
   private static JsonObject forms(final Path file) {

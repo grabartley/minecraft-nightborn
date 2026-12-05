@@ -19,10 +19,11 @@ public final class TrickBlows {
   public enum Kind {
     BLOW,
     STRIKE,
-    SWEEP;
+    SWEEP,
+    CAST;
 
     public boolean counts() {
-      return this != SWEEP;
+      return this == BLOW || this == STRIKE;
     }
 
     public boolean follows() {

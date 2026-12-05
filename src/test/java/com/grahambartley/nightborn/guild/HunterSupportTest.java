@@ -150,18 +150,21 @@ class HunterSupportTest {
     return ready ? PowerUse.Verdict.READY : PowerUse.Verdict.COOLING;
   }
 
-  @ParameterizedTest(name = "trick {0}, changing {1}, foe {2}, busy {3}: {4}")
+  @ParameterizedTest(name = "trick {0}, changing {1}, opens {2}, foe {3}, busy {4}: {5}")
   @CsvSource({
-    "true, false, true, false, READY",
-    "true, true, true, false, COOLING",
-    "true, false, false, false, COOLING",
-    "true, false, true, true, COOLING",
-    "false, false, true, false, NONE"
+    "true, false, true, true, false, READY",
+    "true, true, true, true, false, COOLING",
+    "true, false, false, true, false, COOLING",
+    "true, false, true, false, false, COOLING",
+    "true, false, true, true, true, COOLING",
+    "false, false, true, true, false, NONE"
   })
-  @DisplayName("changing form is on offer to a hunter holding a trick weapon and facing a foe")
+  @DisplayName(
+      "changing form is on offer to a hunter holding a trick weapon that may change and facing a foe")
   void changeForm(
       final boolean trick,
       final boolean changing,
+      final boolean opens,
       final boolean foe,
       final boolean busy,
       final String verdict) {
@@ -172,6 +175,33 @@ class HunterSupportTest {
                 new ActionReadiness(
                     HunterSupport.CHANGE_FORM, verdict(verdict.equals("READY")), 0, false)),
         HunterSupport.changeForm(
-            trick, changing, new HunterSupport.Moment(foe, 3.0, busy, true, false, false)));
+            trick, changing, opens, new HunterSupport.Moment(foe, 3.0, busy, true, false, false)));
+  }
+
+  @ParameterizedTest(name = "casts {0}, casting {1}, cooling {2}, foe {3}, busy {4}: {5}")
+  @CsvSource({
+    "true, false, false, true, false, READY",
+    "true, true, false, true, false, COOLING",
+    "true, false, true, true, false, COOLING",
+    "true, false, false, false, false, COOLING",
+    "true, false, false, true, true, COOLING",
+    "false, false, false, true, false, NONE"
+  })
+  @DisplayName("a cast is on offer to a hunter whose chain is shaken loose, ready and facing a foe")
+  void cast(
+      final boolean casts,
+      final boolean casting,
+      final boolean cooling,
+      final boolean foe,
+      final boolean busy,
+      final String verdict) {
+    assertEquals(
+        verdict.equals("NONE")
+            ? Optional.empty()
+            : Optional.of(
+                new ActionReadiness(
+                    HunterSupport.TRICK_CAST, verdict(verdict.equals("READY")), 0, false)),
+        HunterSupport.cast(
+            casts, casting, cooling, new HunterSupport.Moment(foe, 3.0, busy, true, false, false)));
   }
 }

@@ -45,6 +45,14 @@ public final class ChangeRules {
     return swinging ? Remembered.WAIT : Remembered.START;
   }
 
+  public static boolean opens(final boolean drawnLong, final boolean opensLong) {
+    return drawnLong || opensLong;
+  }
+
+  public static boolean claimsStrike(final float strikeDamage) {
+    return strikeDamage > 0.0F;
+  }
+
   public static int paceLeft(final long finishedAt, final long now, final int pace) {
     return (int) Math.max(0L, pace - Math.max(0L, now - finishedAt));
   }

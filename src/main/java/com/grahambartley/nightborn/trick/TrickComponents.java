@@ -49,4 +49,8 @@ public final class TrickComponents {
   public static Optional<TrickForms> stats(final ItemStack stack) {
     return Optional.ofNullable(stack.get(STATS));
   }
+
+  public static boolean casts(final ItemStack stack) {
+    return stats(stack).filter(forms -> forms.casts(form(stack))).isPresent();
+  }
 }

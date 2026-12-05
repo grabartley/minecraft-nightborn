@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.mob.brain;
 
 import com.grahambartley.nightborn.trick.ChangeRules;
+import com.grahambartley.nightborn.trick.TrickCast;
 import com.grahambartley.nightborn.trick.TrickComponents;
 import com.grahambartley.nightborn.trick.TrickForm;
 import com.grahambartley.nightborn.trick.TrickForms;
@@ -42,7 +43,7 @@ public final class TrickReaches {
         true,
         form == TrickForm.LONG,
         base + forms.shortForm().reach(),
-        base + forms.longForm().reach(),
+        forms.cast().map(TrickCast::reach).orElse(base + forms.longForm().reach()),
         distance);
   }
 }

@@ -1,0 +1,16 @@
+{
+  "type": "nightborn:counted_smithing",
+  "template": {
+    "item": "nightborn:silver_chain_pattern"
+  },
+  "base": {
+    "item": "minecraft:chain"
+  },
+  "addition": {
+    "item": "nightborn:silver_ingot"
+  },
+  "addition_count": 4,
+  "result": {
+    "id": "nightborn:silver_chain"
+  }
+}

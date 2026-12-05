@@ -14,6 +14,7 @@ import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.trick.FormChanges;
+import com.grahambartley.nightborn.trick.TrickCasts;
 import com.grahambartley.nightborn.trick.TrickWeaponItem;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.ward.CrucifixRaising;
@@ -304,6 +305,13 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     HunterSupport.changeForm(
             hunter.getMainHandStack().getItem() instanceof TrickWeaponItem,
             FormChanges.busy(hunter),
+            TrickCasts.opensLong(hunter),
+            moment)
+        .ifPresent(actions::add);
+    HunterSupport.cast(
+            TrickCasts.castsNow(hunter),
+            TrickCasts.casting(hunter),
+            TrickCasts.cooling(hunter),
             moment)
         .ifPresent(actions::add);
     return actions;
@@ -344,6 +352,9 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       }
       FormChanges.press(hunter);
       return FormChanges.busy(hunter);
+    }
+    if (HunterSupport.TRICK_CAST.equals(action)) {
+      return TrickCasts.start(hunter);
     }
     if (HunterSupport.HOLY_WATER.equals(action)) {
       if (hunter.belt().holyWater() <= 0 || !timer.begin(HunterAction.THROW_HOLY_WATER)) {

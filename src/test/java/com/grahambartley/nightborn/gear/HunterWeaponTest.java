@@ -95,4 +95,30 @@ class HunterWeaponTest {
   void plainIgnoresForm(final com.grahambartley.nightborn.trick.TrickForm form) {
     assertEquals(new HunterWeapon(4.0, 2.0F), new HunterWeapon(4.0, 2.0F).in(form));
   }
+
+  @ParameterizedTest(name = "{0} {1}: x{2}, +{3}")
+  @CsvSource({
+    "silver_chain, SHORT, 3.0, 2.0",
+    "silver_chain, LONG, 1.0, 2.0",
+    "ashen_silver_chain, SHORT, 3.0, 3.0",
+    "ashen_silver_chain, LONG, 1.0, 3.0"
+  })
+  @DisplayName("a chain lashes coiled at three times through a window and casts loose at plain")
+  void chains(
+      final String item,
+      final com.grahambartley.nightborn.trick.TrickForm form,
+      final double multiplier,
+      final float bonus)
+      throws IOException {
+    final HunterWeapon weapon =
+        HunterWeapon.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(Files.readString(WEAPONS.resolve(item + ".json"))))
+            .getOrThrow()
+            .in(form);
+    assertEquals(multiplier, weapon.windowMultiplier());
+    assertEquals(bonus, weapon.vampireDamage());
+    assertEquals(true, weapon.bleed().isEmpty());
+  }
 }

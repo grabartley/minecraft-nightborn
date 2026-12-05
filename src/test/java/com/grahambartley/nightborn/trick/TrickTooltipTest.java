@@ -10,6 +10,7 @@ import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -58,5 +59,31 @@ class TrickTooltipTest {
   @DisplayName("numbers show as the game shows attribute values")
   void number(final double value, final String shown) {
     assertEquals(shown, TrickTooltip.number(value));
+  }
+
+  @Test
+  @DisplayName("a cast form shows its reach, hold and wait in place of pace and change strike")
+  void castLines() {
+    final TrickForms chain =
+        new TrickForms(
+            new FormStats(4.0F, 2.0F, 16, 1.5, false, 3.0, new ChangeStrike(5.0F, 1.5)),
+            new FormStats(2.0F, 2.0F, 20, 0.0, false, 1.0, new ChangeStrike(0.0F, 0.0)),
+            "silver_chain",
+            new TrickSounds(SOUND, SOUND, Optional.empty()),
+            Optional.of(new TrickCast(20, 300, 12.0, 1.5, 60, SOUND, SOUND, SOUND, SOUND)));
+    final List<Text> lines = TrickTooltip.lines(chain, TrickForm.LONG);
+    assertEquals(
+        List.of(
+            "tooltip.nightborn.trick.short",
+            "tooltip.nightborn.trick.damage",
+            "tooltip.nightborn.trick.pace",
+            "tooltip.nightborn.trick.reach",
+            "tooltip.nightborn.trick.change_strike",
+            "tooltip.nightborn.trick.long",
+            "tooltip.nightborn.trick.damage",
+            "tooltip.nightborn.trick.cast",
+            "tooltip.nightborn.trick.cast_ready",
+            "tooltip.nightborn.trick.change"),
+        lines.stream().map(TrickTooltipTest::key).toList());
   }
 }

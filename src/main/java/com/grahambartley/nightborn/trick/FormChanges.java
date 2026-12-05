@@ -51,7 +51,14 @@ public final class FormChanges {
   }
 
   public static boolean busy(final LivingEntity holder) {
-    return CHANGING.containsKey(holder) || PRESSED.containsKey(holder);
+    return CHANGING.containsKey(holder)
+        || PRESSED.containsKey(holder)
+        || TrickCasts.casting(holder);
+  }
+
+  private static boolean opens(final LivingEntity holder, final ItemStack held) {
+    return ChangeRules.opens(
+        TrickComponents.form(held) == TrickForm.LONG, TrickCasts.opensLong(holder));
   }
 
   public static OptionalLong takeChange(final LivingEntity holder) {
@@ -77,12 +84,15 @@ public final class FormChanges {
   private static void start(final LivingEntity holder, final long now) {
     final ItemStack stack = holder.getMainHandStack();
     final Optional<TrickForms> forms = TrickStamp.forms(holder.getRegistryManager(), stack);
-    if (forms.isEmpty()) {
+    if (forms.isEmpty() || !opens(holder, stack)) {
       refuse(holder);
       return;
     }
     final TrickForm to = TrickComponents.form(stack).other();
-    final Optional<Landed> claimed = TrickBlows.claim(holder, now, settings().trickStrikeTicks());
+    final Optional<Landed> claimed =
+        ChangeRules.claimsStrike(forms.get().of(to).changeStrike().damage())
+            ? TrickBlows.claim(holder, now, settings().trickStrikeTicks())
+            : Optional.empty();
     CHANGING.put(holder, new Change(stack, now, to, claimed));
     stack.set(TrickComponents.CHANGING, to);
     forms.get().sounds().change(to).ifPresent(sound -> play(holder, sound));

@@ -5,10 +5,12 @@ import com.grahambartley.nightborn.render.HeldGeoItemRenderer;
 import com.grahambartley.nightborn.render.HeldItemModels;
 import com.grahambartley.nightborn.trick.PatternItem;
 import com.grahambartley.nightborn.trick.TrickComponents;
+import com.grahambartley.nightborn.trick.TrickEntities;
 import com.grahambartley.nightborn.trick.TrickForm;
 import com.grahambartley.nightborn.trick.TrickWeaponItem;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.item.ModelPredicateProviderRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -23,6 +25,7 @@ public final class TrickClientFeatures {
 
   public static void register() {
     ChangeFormKey.register();
+    EntityRendererRegistry.register(TrickEntities.CAST_CHAIN, CastChainRenderer::new);
     FormCooldown.register();
     for (final Item item : Registries.ITEM) {
       if (item instanceof TrickWeaponItem trick) {

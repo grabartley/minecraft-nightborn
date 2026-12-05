@@ -43,6 +43,13 @@ public final class NightbornSounds {
   public static final SoundEvent SAW_BLADE_OPEN = register("item.saw_blade.open");
   public static final SoundEvent SAW_BLADE_CLOSE = register("item.saw_blade.close");
   public static final SoundEvent SAW_BLADE_BITE = register("item.saw_blade.bite");
+  public static final SoundEvent SILVER_CHAIN_UNCOIL = register("item.silver_chain.uncoil");
+  public static final SoundEvent SILVER_CHAIN_COIL = register("item.silver_chain.coil");
+  public static final SoundEvent SILVER_CHAIN_LASH = register("item.silver_chain.lash");
+  public static final SoundEvent SILVER_CHAIN_WINDUP = register("item.silver_chain.windup");
+  public static final SoundEvent SILVER_CHAIN_RUN_OUT = register("item.silver_chain.run_out");
+  public static final SoundEvent SILVER_CHAIN_BITE = register("item.silver_chain.bite");
+  public static final SoundEvent SILVER_CHAIN_DRAG = register("item.silver_chain.drag");
   public static final SoundEvent CRUCIFIX_RAISE = register("item.crucifix.raise");
   public static final SoundEvent CRUCIFIX_LOWER = register("item.crucifix.lower");
 

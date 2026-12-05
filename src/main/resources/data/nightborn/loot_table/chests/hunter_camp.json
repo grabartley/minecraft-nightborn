@@ -197,6 +197,21 @@
           "name": "nightborn:saw_blade_pattern"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.05
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nightborn:silver_chain_pattern"
+        }
+      ]
     }
   ]
 }
