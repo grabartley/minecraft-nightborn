@@ -46,7 +46,7 @@ public final class HouseChallengeAction implements WheelAction<PlayerEntity> {
         Text.translatable(
             verdict.key(),
             lord.getDisplayName(),
-            ServerConfigService.current().houses().answerNights()),
+            ServerConfigService.current().duels().answerNights()),
         false);
     if (verdict != HouseChallengeRules.Verdict.DECLARED) {
       return;
@@ -67,7 +67,7 @@ public final class HouseChallengeAction implements WheelAction<PlayerEntity> {
         Text.translatable(
             DECLARED_TO_LORD,
             player.getDisplayName(),
-            ServerConfigService.current().houses().answerNights()),
+            ServerConfigService.current().duels().answerNights()),
         false);
     lord.playSoundToPlayer(SoundEvents.BLOCK_BELL_RESONATE, SoundCategory.PLAYERS, 1.0F, 0.5F);
     player.playSoundToPlayer(SoundEvents.BLOCK_BELL_USE, SoundCategory.PLAYERS, 1.0F, 0.6F);

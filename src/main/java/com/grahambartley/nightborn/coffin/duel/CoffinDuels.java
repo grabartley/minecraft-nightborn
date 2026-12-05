@@ -43,7 +43,7 @@ public final class CoffinDuels {
                               ownsCoffin,
                               challenge,
                               night,
-                              ServerConfigService.current().houses().answerNights()))
+                              ServerConfigService.current().duels().answerNights()))
                   .isPresent()
               ? pruned.settled()
               : pruned;

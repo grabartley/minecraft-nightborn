@@ -47,7 +47,7 @@ public record HouseStake(UUID lord) implements DuelStake {
     }
     final long until =
         ChallengeRules.barredUntil(
-            Duels.night(server), ServerConfigService.current().houses().repeatNights());
+            Duels.night(server), ServerConfigService.current().duels().repeatNights());
     houses.put(house.get().withChallenges(house.get().challenges().lost(duel.challenger(), until)));
     Duels.tell(server, winner, Text.translatable(HELD));
     Duels.tell(server, loser, Text.translatable(REPELLED));
