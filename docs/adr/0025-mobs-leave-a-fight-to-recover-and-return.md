@@ -18,7 +18,7 @@ A vampire mob fought until it won, was downed, or fell back at low health. Falli
 
 ## Consequences
 
-- Fights last longer. Same-tier duels in the balance scenario grew from about 50 seconds to about 70, and the full run of 60 rounds a matchup no longer fits inside 5 minutes.
+- Fights last longer. Same-tier duels in the balance scenario grew from about 50 seconds to about 60.
 - The balance report's "leaves and returns" row counts these trips, and "damage healed back" rises as vampires mend while away.
 - A data pack can turn recovering off for a stage by setting `recover_seconds` to 0, as the lord and the Eldest do.
 - Hunters gained the matching habit of waiting for an opening in the same change, but that is a goal of their own and not a brain intent. Going to stake a downed vampire is the intent `finish`.
