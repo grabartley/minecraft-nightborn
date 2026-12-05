@@ -25,12 +25,12 @@ public final class GunSidearm {
   private HunterAction reloadPose = HunterAction.NONE;
 
   static boolean reloads(
-      final boolean held, final boolean loaded, final boolean canReload, final boolean foeInReach) {
-    return held && !loaded && canReload && !foeInReach;
+      final boolean held, final boolean loaded, final boolean canReload, final boolean pressed) {
+    return held && !loaded && canReload && !pressed;
   }
 
-  static boolean drops(final boolean hunting, final boolean foeInReach) {
-    return !hunting || foeInReach;
+  static boolean drops(final boolean hunting, final boolean pressed) {
+    return !hunting || pressed;
   }
 
   static HunterAction aim(final ItemStack gun, final Arm mainArm) {
@@ -113,9 +113,9 @@ public final class GunSidearm {
     Drowning.soak(held, hunter.isSubmergedInWater());
     GunItem.profile(held).ifPresent(gun -> Unsteadiness.watch(hunter, gun));
     final boolean hunting = target != null && target.isAlive();
-    final boolean foeInReach = hunting && hunter.isInAttackRange(target);
+    final boolean pressed = hunting && ReloadTiming.pressed(hunter, target);
     if (GunItem.reloading(hunter)) {
-      if (GunComponents.state(held).loaded() || drops(hunting, foeInReach)) {
+      if (GunComponents.state(held).loaded() || drops(hunting, pressed)) {
         hunter.clearActiveItem();
       }
       return;
@@ -123,10 +123,7 @@ public final class GunSidearm {
     reloadPose = HunterAction.NONE;
     if (hunting
         && reloads(
-            true,
-            GunComponents.state(held).loaded(),
-            Reloader.canStart(hunter, held),
-            foeInReach)) {
+            true, GunComponents.state(held).loaded(), Reloader.canStart(hunter, held), pressed)) {
       hunter.setCurrentHand(Hand.OFF_HAND);
     }
   }

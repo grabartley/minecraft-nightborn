@@ -15,7 +15,8 @@ public record MobPowerUse(
     String tellClip,
     boolean dodge,
     List<MobUse> uses,
-    int holdTicks) {
+    int holdTicks,
+    boolean opensWindow) {
 
   public static final float MAX_RANGE = 64.0F;
   public static final int MAX_TELL_TICKS = 100;
@@ -44,7 +45,10 @@ public record MobPowerUse(
                           .forGetter(MobPowerUse::uses),
                       Codec.intRange(0, MAX_HOLD_TICKS)
                           .optionalFieldOf("hold_ticks", 0)
-                          .forGetter(MobPowerUse::holdTicks))
+                          .forGetter(MobPowerUse::holdTicks),
+                      Codec.BOOL
+                          .optionalFieldOf("opens_window", false)
+                          .forGetter(MobPowerUse::opensWindow))
                   .apply(instance, MobPowerUse::new));
 
   public MobPowerUse {
@@ -70,6 +74,18 @@ public record MobPowerUse(
       final boolean dodge,
       final List<MobUse> uses) {
     this(minRange, maxRange, tellTicks, tellSound, tellClip, dodge, uses, 0);
+  }
+
+  public MobPowerUse(
+      final float minRange,
+      final float maxRange,
+      final int tellTicks,
+      final Identifier tellSound,
+      final String tellClip,
+      final boolean dodge,
+      final List<MobUse> uses,
+      final int holdTicks) {
+    this(minRange, maxRange, tellTicks, tellSound, tellClip, dodge, uses, holdTicks, false);
   }
 
   public List<MobUse> effectiveUses() {

@@ -7,6 +7,7 @@ import com.grahambartley.nightborn.mind.MindTies;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.Mending;
 import com.grahambartley.nightborn.vampire.Vampires;
+import com.grahambartley.nightborn.ward.CrucifixRaising;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
@@ -56,7 +57,16 @@ public final class TargetSigns {
                 target.hasStatusEffect(StatusEffects.REGENERATION),
                 target.isUsingItem() && mends(target.getActiveItem())),
         tactics && (ranged(target.getMainHandStack()) || ranged(target.getOffHandStack())),
-        tactics && held(slowed, MindTies.mesmerised(target)));
+        tactics && held(slowed, MindTies.mesmerised(target)),
+        tactics
+            && warding(
+                CrucifixRaising.raised(target),
+                mob.distanceTo(target),
+                ServerConfigService.current().wards().crucifixRange()));
+  }
+
+  public static boolean warding(final boolean raised, final double distance, final double range) {
+    return raised && distance <= range;
   }
 
   public static boolean slowed(final LivingEntity body) {

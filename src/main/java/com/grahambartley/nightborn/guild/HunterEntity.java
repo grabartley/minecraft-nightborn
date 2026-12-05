@@ -19,6 +19,7 @@ import com.grahambartley.nightborn.mob.combat.JoinedMoves;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.mob.combat.PowerCasting;
+import com.grahambartley.nightborn.mob.goal.DuelMeleeGoal;
 import com.grahambartley.nightborn.mob.goal.RetreatGoal;
 import com.grahambartley.nightborn.mob.goal.WalkHomeGoal;
 import com.grahambartley.nightborn.mob.look.BustNbt;
@@ -46,7 +47,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.RangedAttackMob;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.MobNavigation;
@@ -117,6 +117,7 @@ public class HunterEntity extends PathAwareEntity
 
   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
   private final HunterTactics<HunterEntity> tactics = new HunterTactics<>(this, this::mind);
+  private final Finishing finishing = new Finishing();
   private final MobFighting fighting =
       new MobFighting(new PowerCasting(), new JoinedMoves(tactics, this::extraMoves));
   private final WornLook worn = new WornLook();
@@ -153,6 +154,11 @@ public class HunterEntity extends PathAwareEntity
   }
 
   @Override
+  public Finishing finishing() {
+    return finishing;
+  }
+
+  @Override
   protected void initDataTracker(final DataTracker.Builder builder) {
     super.initDataTracker(builder);
     builder.add(FEMALE, false);
@@ -168,6 +174,7 @@ public class HunterEntity extends PathAwareEntity
   @Override
   protected void initGoals() {
     goalSelector.add(0, new SwimGoal(this));
+    goalSelector.add(0, new FinishGoal<>(this));
     goalSelector.add(
         0,
         new RetreatGoal(
@@ -176,7 +183,8 @@ public class HunterEntity extends PathAwareEntity
             () -> HunterBuilds.build(getRegistryManager()).maimedFleeChance(shownRank()),
             this::refuge));
     goalSelector.add(1, new CrossbowGoal(this, this::standsOff));
-    goalSelector.add(2, new MeleeAttackGoal(this, 1.15, true));
+    goalSelector.add(1, new OpenWindowGoal<>(this));
+    goalSelector.add(2, new DuelMeleeGoal(this, 1.15));
     goalSelector.add(3, new RaidDoorGoal(this, () -> raid != null));
     goalSelector.add(4, new WalkHomeGoal(this, 0.8));
     wander = new WanderAroundFarGoal(this, 0.6);

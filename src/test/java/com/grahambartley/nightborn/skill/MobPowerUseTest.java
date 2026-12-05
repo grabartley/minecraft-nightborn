@@ -90,6 +90,86 @@ class MobPowerUseTest {
             .dodge());
   }
 
+  @ParameterizedTest(name = "opens a window {0}")
+  @ValueSource(booleans = {true, false})
+  @DisplayName("a mob use says whether the power opens a window on a vampire")
+  void opensWindow(final boolean opens) {
+    assertEquals(
+        opens,
+        parse(
+                "{\"max_range\":8,\"tell_ticks\":1,\"tell_sound\":\"minecraft:block.bell.use\",\"tell_clip\":\"x\",\"opens_window\":"
+                    + opens
+                    + "}")
+            .opensWindow());
+  }
+
+  private static MobPowerUse shipped(final String skill) throws IOException {
+    return parse(
+        JsonParser.parseString(
+                Files.readString(
+                    Path.of(
+                        "src/main/resources/data/nightborn/nightborn/skill/" + skill + ".json")))
+            .getAsJsonObject()
+            .getAsJsonObject("power")
+            .get("mob")
+            .toString());
+  }
+
+  @ParameterizedTest(name = "{0}: opens a window {1}")
+  @CsvSource({
+    "slayer/stake_throw, true",
+    "trapper/snare, true",
+    "trapper/net_shot, true",
+    "slayer/riposte, true",
+    "slayer/heartstrike, false",
+    "core/vanish, false"
+  })
+  @DisplayName("the shipped stake throw, snare, net shot and riposte open a window")
+  void shippedWindowTools(final String skill, final boolean opens) throws IOException {
+    assertEquals(opens, shipped(skill).opensWindow());
+  }
+
+  private static double best(final MobPowerUse use, final boolean held, final float health) {
+    final Situation situation =
+        new Situation(
+            Intent.FIGHT,
+            Situation.Self.of(1.0F, 20),
+            new Situation.Target(
+                3.0, true, health, false, false, held, false, true, false, true, false, false,
+                false, held));
+    return use.effectiveUses().stream().mapToDouble(each -> each.score(situation)).max().orElse(0);
+  }
+
+  @ParameterizedTest(name = "{0}: {1} into a window")
+  @CsvSource({"slayer/heartstrike, 3.0", "slayer/onslaught, 3.0", "faithful/judgement, 2.4"})
+  @DisplayName(
+      "a hunter's big strike scores highest on a held vampire, scores nothing on a free healthy"
+          + " one, and at most half as much late in the fight")
+  void windowStrikes(final String skill, final double weight) throws IOException {
+    final MobPowerUse use = shipped(skill);
+    assertEquals(weight, best(use, true, 0.9F), 1.0E-6);
+    assertEquals(0.0, best(use, false, 0.9F), 1.0E-6);
+    final double late = best(use, false, 0.25F);
+    assertTrue(late > 0.0 && late <= weight / 2.0, skill + " late " + late);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(
+      strings = {
+        "core/vanish",
+        "occult/shadow_step",
+        "beast/long_leap",
+        "occult/mist_form",
+        "occult/shadow_veil",
+        "core/blood_rush"
+      })
+  @DisplayName("each shipped dodge and movement power can be cast while a vampire recovers")
+  void recoverUses(final String skill) throws IOException {
+    assertTrue(
+        shipped(skill).uses().stream()
+            .anyMatch(each -> each.intent().equals(Intent.RECOVER.key())));
+  }
+
   @ParameterizedTest(name = "{0}")
   @ValueSource(
       strings = {

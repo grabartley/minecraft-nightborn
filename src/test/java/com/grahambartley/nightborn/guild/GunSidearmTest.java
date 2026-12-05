@@ -17,7 +17,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class GunSidearmTest {
 
-  @ParameterizedTest(name = "held {0}, loaded {1}, can reload {2}, foe in reach {3}: {4}")
+  @ParameterizedTest(name = "held {0}, loaded {1}, can reload {2}, foe pressing {3}: {4}")
   @CsvSource({
     "true, false, true, false, true",
     "true, false, true, true, false",
@@ -25,7 +25,7 @@ class GunSidearmTest {
     "true, false, false, false, false",
     "false, false, true, false, false"
   })
-  @DisplayName("a hunter reloads an empty pistol only while its foe is out of reach")
+  @DisplayName("a hunter reloads an empty pistol only while its foe is not pressing it")
   void reloads(
       final boolean held,
       final boolean loaded,
@@ -35,9 +35,9 @@ class GunSidearmTest {
     assertEquals(reloads, GunSidearm.reloads(held, loaded, canReload, foeInReach));
   }
 
-  @ParameterizedTest(name = "hunting {0}, foe in reach {1}: {2}")
+  @ParameterizedTest(name = "hunting {0}, foe pressing {1}: {2}")
   @CsvSource({"true, false, false", "true, true, true", "false, false, true", "false, true, true"})
-  @DisplayName("a reload is dropped when the hunt ends or the foe closes in")
+  @DisplayName("a reload is dropped when the hunt ends or the foe presses in")
   void drops(final boolean hunting, final boolean foeInReach, final boolean drops) {
     assertEquals(drops, GunSidearm.drops(hunting, foeInReach));
   }

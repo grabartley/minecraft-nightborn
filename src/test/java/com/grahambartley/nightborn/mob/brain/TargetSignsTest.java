@@ -117,4 +117,11 @@ class TargetSignsTest {
     assertEquals(
         ranged, TargetSigns.ranged(new ItemStack(Registries.ITEM.get(Identifier.of(item)))));
   }
+
+  @ParameterizedTest(name = "raised {0}, at {1} of {2}: warding {3}")
+  @CsvSource({"true, 4, 6, true", "true, 6, 6, true", "true, 6.5, 6, false", "false, 2, 6, false"})
+  @DisplayName("a foe wards only with its crucifix raised and the mob inside its reach")
+  void warding(final boolean raised, final double distance, final double range, final boolean on) {
+    assertEquals(on, TargetSigns.warding(raised, distance, range));
+  }
 }

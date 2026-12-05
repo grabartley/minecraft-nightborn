@@ -189,6 +189,18 @@
             }
           ],
           "weight": 3.0
+        },
+        {
+          "intent": "recover",
+          "aim": "spot",
+          "considerations": [
+            {
+              "fact": "spot_distance",
+              "low": 2,
+              "high": 32
+            }
+          ],
+          "weight": 2.0
         }
       ]
     },

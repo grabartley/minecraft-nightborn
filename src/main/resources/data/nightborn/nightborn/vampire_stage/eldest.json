@@ -23,6 +23,15 @@
     "dodge_chance": 60,
     "power_dodge_chance": 85,
     "retreat_health": 0,
+    "nearer_by": 0,
+    "spacing": 0,
+    "recover_below": 0,
+    "recover_gain": 0,
+    "recover_seconds": 0,
+    "recover_rest_seconds": 0,
+    "recover_near": 0,
+    "recover_far": 0,
+    "recover_clear": 0,
     "stuck": { "ticks": 10 }
   },
   "look": {

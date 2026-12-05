@@ -11,6 +11,16 @@
     "nightborn:veteran": 70,
     "nightborn:master": 60
   },
+  "open_wait_ticks": {
+    "nightborn:initiate": 0,
+    "nightborn:hunter": 40,
+    "nightborn:veteran": 40,
+    "nightborn:master": 40
+  },
+  "open_within": 6,
+  "open_distance": 4,
+  "reload_beyond": 5,
+  "finish_give_up_hits": 2,
   "think_ticks": {
     "nightborn:initiate": 100,
     "nightborn:hunter": 70,

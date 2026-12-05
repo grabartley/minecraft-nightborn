@@ -26,7 +26,8 @@ class MobActionTest {
       Path.of("src/main/resources/data/nightborn/nightborn/mob_action");
 
   @ParameterizedTest(name = "{0}")
-  @ValueSource(strings = {"leap", "dash", "dodge", "holy_water", "crucifix"})
+  @ValueSource(
+      strings = {"leap", "dash", "dodge", "holy_water", "crucifix", "hand_crossbow", "pistol"})
   @DisplayName("each shipped built-in action loads with uses for a fight")
   void shipped(final String action) throws IOException {
     final MobAction loaded =
@@ -67,8 +68,58 @@ class MobActionTest {
   void copiesUses(final int count) {
     final List<MobUse> uses =
         new ArrayList<>(Collections.nCopies(count, new MobUse("fight", "target", List.of(), 1.0F)));
-    final MobAction action = new MobAction(uses);
+    final MobAction action = new MobAction(uses, false);
     uses.add(new MobUse("retreat", "self", List.of(), 1.0F));
     assertEquals(count, action.uses().size());
+  }
+
+  @ParameterizedTest(name = "{0}: opens a window {1}")
+  @CsvSource({
+    "hand_crossbow, true",
+    "pistol, true",
+    "leap, false",
+    "holy_water, false",
+    "crucifix, false"
+  })
+  @DisplayName("the hand crossbow and the pistol are the built-in actions that open a window")
+  void opensWindow(final String action, final boolean opens) throws IOException {
+    assertEquals(
+        opens,
+        MobAction.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(Files.readString(ACTIONS.resolve(action + ".json"))))
+            .getOrThrow()
+            .opensWindow());
+  }
+
+  @ParameterizedTest(name = "{0}, winding up {1}: {2}")
+  @CsvSource({
+    "hand_crossbow, true, 3.0",
+    "hand_crossbow, false, 0.0",
+    "pistol, true, 3.0",
+    "pistol, false, 0.0"
+  })
+  @DisplayName("a hunter saves its shot for a vampire winding up in sight")
+  void savesTheShot(final String action, final boolean windingUp, final double score)
+      throws IOException {
+    final Situation situation =
+        new Situation(
+            Intent.FIGHT,
+            Situation.Self.of(1.0F, 0),
+            new Situation.Target(5.0, true, 1.0F, windingUp, false, false, false, true, false));
+    assertEquals(
+        score,
+        MobAction.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(Files.readString(ACTIONS.resolve(action + ".json"))))
+            .getOrThrow()
+            .uses()
+            .stream()
+            .mapToDouble(use -> use.score(situation))
+            .max()
+            .orElse(0.0),
+        1.0E-6);
   }
 }
