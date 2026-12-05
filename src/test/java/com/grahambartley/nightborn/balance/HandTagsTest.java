@@ -65,6 +65,17 @@ class HandTagsTest {
     assertEquals("wheellock pistol", HandTags.name(new ItemStack(GunItems.WHEELLOCK_PISTOL)));
   }
 
+  @ParameterizedTest(name = "rare {0}: {1}")
+  @CsvSource({"nightborn:saw_blade, nightborn:saw_blade", "'', nightborn:silver_sword"})
+  @DisplayName("the main hand is the rare weapon the fighter carries, else the kit's own")
+  void mainHand(final String rare, final String expected) {
+    assertEquals(
+        Identifier.of(expected),
+        HandTags.mainHand(
+            kit("", false, false),
+            rare.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(rare))));
+  }
+
   @ParameterizedTest(
       name = "pistol {0}, hand crossbow {1}, crucifix in hand {2}, off hand {3}: {4}")
   @CsvSource({

@@ -49,6 +49,7 @@
 		"ServerWorldMixin",
 		"SleepManagerMixin",
 		"SlotMixin",
+		"SmithingScreenHandlerMixin",
 		"ThrowablePotionItemMixin",
 		"TippedArrowRecipeMixin",
 		"VillagerEntityMixin",

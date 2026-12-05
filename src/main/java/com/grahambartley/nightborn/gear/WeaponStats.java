@@ -1,14 +1,14 @@
 package com.grahambartley.nightborn.gear;
 
-public final class KnifeStats {
+public final class WeaponStats {
 
   static final double BARE_HAND = 1.0;
   static final double HAND_SPEED = 4.0;
   static final double TICKS_A_SECOND = 20.0;
 
-  private KnifeStats() {}
+  private WeaponStats() {}
 
-  public static double damageModifier(final int damage) {
+  public static double damageModifier(final double damage) {
     return damage - BARE_HAND;
   }
 

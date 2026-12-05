@@ -19,7 +19,8 @@ public record HunterKit(
     Optional<KitPistol> pistol,
     int holyWater,
     double meleeWithin,
-    double rangedBeyond) {
+    double rangedBeyond,
+    Optional<KitRare> rareMainHand) {
 
   public static final Identifier HAND_CROSSBOW = Identifier.of(Nightborn.MOD_ID, "hand_crossbow");
 
@@ -77,8 +78,40 @@ public record HunterKit(
                           .forGetter(HunterKit::meleeWithin),
                       Codec.doubleRange(0.0, MOST_RANGE)
                           .optionalFieldOf("ranged_beyond", 0.0)
-                          .forGetter(HunterKit::rangedBeyond))
+                          .forGetter(HunterKit::rangedBeyond),
+                      KitRare.CODEC
+                          .optionalFieldOf("rare_main_hand")
+                          .forGetter(HunterKit::rareMainHand))
                   .apply(instance, HunterKit::new));
+
+  public HunterKit(
+      final Optional<Identifier> path,
+      final Identifier mainHand,
+      final Optional<Identifier> offHand,
+      final Optional<Identifier> bolt,
+      final int bolts,
+      final Optional<Identifier> stake,
+      final Optional<Carry> crucifix,
+      final Optional<Carry> handCrossbow,
+      final Optional<KitPistol> pistol,
+      final int holyWater,
+      final double meleeWithin,
+      final double rangedBeyond) {
+    this(
+        path,
+        mainHand,
+        offHand,
+        bolt,
+        bolts,
+        stake,
+        crucifix,
+        handCrossbow,
+        pistol,
+        holyWater,
+        meleeWithin,
+        rangedBeyond,
+        Optional.empty());
+  }
 
   public static HunterKit melee(
       final Identifier weapon, final Optional<Identifier> stake, final boolean crucifix) {
@@ -115,6 +148,19 @@ public record HunterKit(
 
   public boolean crucifixInHand() {
     return crucifix.filter(place -> place == Carry.OFF_HAND).isPresent();
+  }
+
+  public Optional<Identifier> rare(final boolean carried, final Optional<Identifier> rank) {
+    return rareMainHand.filter(rare -> carried && rare.wields(rank)).map(KitRare::item);
+  }
+
+  public Identifier main(final Grip grip, final Optional<Identifier> rare) {
+    return grip == Grip.FIGHT ? rare.orElse(mainHand) : main(grip);
+  }
+
+  public boolean swaps(
+      final Optional<Identifier> held, final Grip grip, final Optional<Identifier> rare) {
+    return held.filter(item -> !item.equals(main(grip, rare))).isPresent();
   }
 
   public Identifier main(final Grip grip) {

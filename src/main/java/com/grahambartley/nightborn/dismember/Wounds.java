@@ -22,7 +22,7 @@ public final class Wounds {
     final long now = entity.getWorld().getTime();
     if (!body.bleeding(now)
         || !BleedRules.pulses(
-            body.lastCutAt(),
+            body.pulseFrom(),
             now,
             ServerConfigService.current().dismemberment().bleedPulseSeconds())) {
       return;
@@ -35,6 +35,23 @@ public final class Wounds {
     if (loss > 0.0F) {
       entity.damage(NightbornDamage.bleeding(entity.getWorld()), loss);
     }
+  }
+
+  public static void gash(final LivingEntity entity, final int ticks) {
+    if (entity.getWorld().isClient() || ticks <= 0) {
+      return;
+    }
+    entity.setAttached(
+        Dismemberment.TYPE, Dismemberment.state(entity).gash(entity.getWorld().getTime(), ticks));
+  }
+
+  public static void closeGash(final LivingEntity entity) {
+    final BodyState body = entity.getAttached(Dismemberment.TYPE);
+    final long now = entity.getWorld().getTime();
+    if (body == null || entity.getWorld().isClient() || !body.gashed(now)) {
+      return;
+    }
+    entity.setAttached(Dismemberment.TYPE, body.closeGash(now));
   }
 
   public static boolean close(final LivingEntity entity) {

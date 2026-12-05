@@ -79,4 +79,19 @@ class WoundSiteTest {
     assertEquals(y, out.y, 1.0e-6);
     assertEquals(z, out.z, 1.0e-6);
   }
+
+  @ParameterizedTest(name = "height {0}, upright {1}: {2}")
+  @CsvSource({"2.0, true, 1.2", "2.0, false, 1.0", "1.8, true, 1.08"})
+  @DisplayName("a gash bleeds from the chest of a standing body and the middle of a lying one")
+  void gashHeight(final double height, final boolean upright, final double y) {
+    assertEquals(y, WoundSite.gash(height, upright).y, 1.0E-9);
+  }
+
+  @ParameterizedTest(name = "yaw {0}")
+  @CsvSource({"0, 0.0, 1.0", "90, -1.0, 0.0", "180, 0.0, -1.0"})
+  @DisplayName("a gash spurts the way the body faces")
+  void gashOutward(final float yaw, final double x, final double z) {
+    assertEquals(x, WoundSite.gashOutward(yaw).x, 1.0E-9);
+    assertEquals(z, WoundSite.gashOutward(yaw).z, 1.0E-9);
+  }
 }

@@ -14,6 +14,7 @@ public final class HunterSupport {
   public static final Identifier HAND_CROSSBOW_ACTION =
       Identifier.of(Nightborn.MOD_ID, "hand_crossbow");
   public static final Identifier PISTOL_ACTION = Identifier.of(Nightborn.MOD_ID, "pistol");
+  public static final Identifier CHANGE_FORM = Identifier.of(Nightborn.MOD_ID, "change_form");
 
   public record Moment(
       boolean foe,
@@ -24,6 +25,14 @@ public final class HunterSupport {
       boolean resting) {}
 
   private HunterSupport() {}
+
+  public static Optional<ActionReadiness> changeForm(
+      final boolean trickInHand, final boolean changing, final Moment moment) {
+    return trickInHand
+        ? Optional.of(
+            ActionReadiness.of(CHANGE_FORM, moment.foe() && !moment.busy() && !changing, 0))
+        : Optional.empty();
+  }
 
   public static List<ActionReadiness> actions(
       final boolean holyWater,

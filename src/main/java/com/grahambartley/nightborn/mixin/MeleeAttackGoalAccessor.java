@@ -9,4 +9,7 @@ public interface MeleeAttackGoalAccessor {
 
   @Accessor("cooldown")
   void nightborn$setCooldown(int cooldown);
+
+  @Accessor("cooldown")
+  int nightborn$cooldown();
 }

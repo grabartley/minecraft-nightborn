@@ -14,6 +14,7 @@ import com.grahambartley.nightborn.core.VampireCore;
 import com.grahambartley.nightborn.dismember.Crawling;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.HandRules;
+import com.grahambartley.nightborn.fight.AttackCharge;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
 import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.hunter.HunterAttributes;
@@ -91,6 +92,11 @@ abstract class PlayerEntityMixin {
   private void nightborn$attackBreaksAnOffHandReload(final Entity target, final CallbackInfo ci) {
     HandCrossbowItem.attacking((PlayerEntity) (Object) this, Hand.MAIN_HAND);
     GunItem.attacking((PlayerEntity) (Object) this, Hand.MAIN_HAND);
+  }
+
+  @Inject(method = "attack", at = @At("HEAD"))
+  private void nightborn$chargeOfTheBlow(final Entity target, final CallbackInfo ci) {
+    AttackCharge.record((PlayerEntity) (Object) this);
   }
 
   @Inject(method = "attack", at = @At("HEAD"))

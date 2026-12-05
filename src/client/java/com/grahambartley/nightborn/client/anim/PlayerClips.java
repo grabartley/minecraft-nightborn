@@ -19,6 +19,8 @@ import com.grahambartley.nightborn.network.PlayerCuePayload;
 import com.grahambartley.nightborn.network.PowerClipPayload;
 import com.grahambartley.nightborn.render.PlayerRigRenderer;
 import com.grahambartley.nightborn.sun.SunFire;
+import com.grahambartley.nightborn.trick.TrickClips;
+import com.grahambartley.nightborn.trick.TrickComponents;
 import com.grahambartley.nightborn.vampire.VisibleState;
 import com.grahambartley.nightborn.vampire.VisibleStateAttachment;
 import com.grahambartley.nightborn.ward.CrucifixRaise;
@@ -44,6 +46,7 @@ public final class PlayerClips {
   private static final Map<PlayerEntity, ThrustState> THRUSTS = new WeakHashMap<>();
   private static final Map<PlayerEntity, StrikeHold> REACHES = new WeakHashMap<>();
   private static final Map<PlayerEntity, Long> CRUCIFIXES = new WeakHashMap<>();
+  private static final Map<PlayerEntity, SwingStart> TRICK_SWINGS = new WeakHashMap<>();
 
   private PlayerClips() {}
 
@@ -63,6 +66,8 @@ public final class PlayerClips {
                                 SpeedSmoother.horizontalSpeed(player))));
     ClientTickEvents.END_WORLD_TICK.register(
         world -> world.getPlayers().forEach(PlayerClips::followSwing));
+    ClientTickEvents.END_WORLD_TICK.register(
+        world -> world.getPlayers().forEach(PlayerClips::followTrickSwing));
     ClientTickEvents.END_WORLD_TICK.register(
         world -> world.getPlayers().forEach(player -> raiseCrucifix(player, world.getTime())));
     ClientTickEvents.END_WORLD_TICK.register(
@@ -256,6 +261,29 @@ public final class PlayerClips {
             showable(player),
             player.age,
             VampireClips::seconds);
+  }
+
+  private static void followTrickSwing(final PlayerEntity player) {
+    final boolean started =
+        TRICK_SWINGS
+            .computeIfAbsent(player, ignored -> new SwingStart())
+            .started(
+                player.handSwinging && player.preferredHand != Hand.OFF_HAND,
+                player.handSwingTicks);
+    if (!started || !showable(player)) {
+      return;
+    }
+    TrickComponents.stats(player.getMainHandStack())
+        .ifPresent(
+            forms ->
+                state(player)
+                    .power(
+                        TrickClips.swing(
+                            forms.clips(),
+                            TrickComponents.form(player.getMainHandStack()),
+                            player.getMainArm() == Arm.RIGHT),
+                        player.age,
+                        PlayerClips::powerSeconds));
   }
 
   private static boolean showable(final PlayerEntity player) {

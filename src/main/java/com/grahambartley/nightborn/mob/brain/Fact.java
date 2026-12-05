@@ -57,7 +57,15 @@ public enum Fact {
   ALLY_BLEEDING(situation -> ally(situation, ally -> flag(ally.bleeding()))),
   ALLIES_IN_RADIUS((situation, radius) -> situation.group().alliesWithin(radius)),
   IDLE_ALLIES_IN_RADIUS((situation, radius) -> situation.group().idleAlliesWithin(radius)),
-  FOES_IN_RADIUS((situation, radius) -> situation.group().foesWithin(radius));
+  FOES_IN_RADIUS((situation, radius) -> situation.group().foesWithin(radius)),
+  TRICK_LONG_FORM(situation -> situation.self().trick().longFormFlag()),
+  TARGET_PAST_SHORT_REACH(situation -> situation.self().trick().pastShortReach()),
+  TARGET_IN_LONG_REACH(situation -> situation.self().trick().inLongReach()),
+  FOES_IN_LONG_REACH(
+      situation ->
+          situation.self().trick().carried()
+              ? situation.group().foesWithin(situation.self().trick().longReach())
+              : Double.NaN);
 
   @FunctionalInterface
   private interface Reading {
@@ -78,7 +86,12 @@ public enum Fact {
       Collections.unmodifiableSet(
           EnumSet.of(ALLIES_IN_RADIUS, IDLE_ALLIES_IN_RADIUS, FOES_IN_RADIUS));
 
-  public static final Set<Fact> GROUP = union(ALLY, RADIUS);
+  public static final Set<Fact> TRICK =
+      Collections.unmodifiableSet(
+          EnumSet.of(
+              TRICK_LONG_FORM, TARGET_PAST_SHORT_REACH, TARGET_IN_LONG_REACH, FOES_IN_LONG_REACH));
+
+  public static final Set<Fact> GROUP = union(union(ALLY, RADIUS), EnumSet.of(FOES_IN_LONG_REACH));
 
   public static final Set<Fact> ROUTE =
       Collections.unmodifiableSet(EnumSet.of(GAP_AHEAD, DETOUR, TRIP_LENGTH));

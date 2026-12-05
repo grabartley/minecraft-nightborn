@@ -263,4 +263,57 @@ class BodyStateTest {
     }
     assertTrue(BodyState.WHOLE.cut(part, 1L, 0).heal(part).whole());
   }
+
+  @ParameterizedTest(name = "opened {0} for {1}, at {2}: bleeding {3}")
+  @CsvSource({
+    "100, 240, 100, true",
+    "100, 240, 339, true",
+    "100, 240, 340, false",
+    "100, 240, 99, false"
+  })
+  @DisplayName("a gash bleeds for its time without any limb lost")
+  void gashBleeds(final long opened, final int ticks, final long now, final boolean bleeding) {
+    final BodyState body = BodyState.WHOLE.gash(opened, ticks);
+    assertEquals(bleeding, body.bleeding(now));
+    assertEquals(bleeding, body.gashed(now));
+    assertTrue(body.missingParts().isEmpty());
+    assertTrue(body.whole());
+  }
+
+  @ParameterizedTest(name = "cut at {0}, gashed at {1}: pulses from {2}")
+  @CsvSource({"50, 100, 100", "200, 100, 200"})
+  @DisplayName("pulses run from the newest wound, cut or gash")
+  void pulsesFromTheNewest(final long cut, final long gashed, final long from) {
+    assertEquals(
+        from, BodyState.WHOLE.cut(BodyPart.LEFT_ARM, cut, 400).gash(gashed, 240).pulseFrom());
+  }
+
+  @ParameterizedTest(name = "gash at {0}, again at {1}: still bleeding at {2} is {3}")
+  @CsvSource({"100, 200, 400, true", "100, 200, 440, false"})
+  @DisplayName("a new gash refreshes the time and does not stack")
+  void gashRefreshes(final long first, final long second, final long now, final boolean bleeding) {
+    assertEquals(bleeding, BodyState.WHOLE.gash(first, 240).gash(second, 240).bleeding(now));
+  }
+
+  @ParameterizedTest(name = "closed at {0}")
+  @CsvSource({"150", "300"})
+  @DisplayName("closing wounds, or the gash alone, stops a gash and keeps the limbs")
+  void closingAGash(final long now) {
+    final BodyState body = BodyState.WHOLE.cut(BodyPart.RIGHT_LEG, 100L, 1000).gash(100L, 240);
+    assertFalse(body.closeWounds(now).bleeding(now));
+    assertFalse(body.closeGash(now).gashed(now));
+    assertTrue(body.closeGash(now).bleeding(now));
+    assertTrue(body.closeWounds(now).missing(BodyPart.RIGHT_LEG));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(BodyPart.class)
+  @DisplayName("cutting, regrowing and healing a limb keep an open gash")
+  void limbsKeepTheGash(final BodyPart part) {
+    final BodyState body = BodyState.WHOLE.gash(100L, 240).cut(part, 110L, 0);
+    assertTrue(body.gashed(120L));
+    assertTrue(body.heal(part).gashed(120L));
+    assertTrue(body.withParts(java.util.Map.of()).gashed(120L));
+    assertFalse(body.afterDeath().gashed(120L));
+  }
 }

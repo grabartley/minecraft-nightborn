@@ -125,6 +125,31 @@ class HunterDataCheckTest {
             List.of(),
             List.of("nightborn:kit has a bolt but nightborn:knife is not a crossbow")),
         Arguments.of(
+            "a rare weapon that is not an item",
+            EVERY_RIG,
+            Map.of(
+                KIT,
+                new HunterKit(
+                    Optional.of(SLAYER),
+                    KNIFE,
+                    Optional.empty(),
+                    Optional.empty(),
+                    0,
+                    Optional.of(STAKE),
+                    Optional.of(HunterKit.Carry.BELT),
+                    Optional.empty(),
+                    Optional.empty(),
+                    0,
+                    0.0,
+                    0.0,
+                    Optional.of(
+                        new KitRare(
+                            Identifier.of("nightborn", "no_such_blade"),
+                            0.5F,
+                            List.of(Identifier.of("nightborn", "veteran")))))),
+            List.of(),
+            List.of("nightborn:kit uses nightborn:no_such_blade, which is not an item")),
+        Arguments.of(
             "a bolt with none carried",
             EVERY_RIG,
             Map.of(

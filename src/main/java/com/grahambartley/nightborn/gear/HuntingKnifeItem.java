@@ -40,14 +40,14 @@ public class HuntingKnifeItem extends ToolItem implements GeoItem {
             EntityAttributes.GENERIC_ATTACK_DAMAGE,
             new EntityAttributeModifier(
                 BASE_ATTACK_DAMAGE_MODIFIER_ID,
-                KnifeStats.damageModifier(damage),
+                WeaponStats.damageModifier(damage),
                 EntityAttributeModifier.Operation.ADD_VALUE),
             AttributeModifierSlot.MAINHAND)
         .add(
             EntityAttributes.GENERIC_ATTACK_SPEED,
             new EntityAttributeModifier(
                 BASE_ATTACK_SPEED_MODIFIER_ID,
-                KnifeStats.speedModifier(blowTicks),
+                WeaponStats.speedModifier(blowTicks),
                 EntityAttributeModifier.Operation.ADD_VALUE),
             AttributeModifierSlot.MAINHAND)
         .build();

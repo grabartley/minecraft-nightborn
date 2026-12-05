@@ -31,4 +31,17 @@ class EnchantGuardTest {
   void refusesMultishot(final boolean multishot, final boolean singleShot, final boolean refused) {
     assertEquals(refused, EnchantGuard.refusesMultishot(multishot, singleShot));
   }
+
+  @ParameterizedTest(name = "refused {0}, trick {1}: {2}")
+  @CsvSource({
+    "true, true, true",
+    "true, false, false",
+    "false, true, false",
+    "false, false, false"
+  })
+  @DisplayName("Sweeping Edge, Smite and Bane of Arthropods never go on a trick weapon")
+  void refusesOnTrick(
+      final boolean refusedEnchantment, final boolean trick, final boolean refused) {
+    assertEquals(refused, EnchantGuard.refusesOnTrick(refusedEnchantment, trick));
+  }
 }

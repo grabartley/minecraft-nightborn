@@ -1,0 +1,16 @@
+{
+  "type": "nightborn:counted_smithing",
+  "template": {
+    "item": "nightborn:saw_blade_pattern"
+  },
+  "base": {
+    "item": "minecraft:iron_axe"
+  },
+  "addition": {
+    "item": "minecraft:iron_ingot"
+  },
+  "addition_count": 3,
+  "result": {
+    "id": "nightborn:saw_blade"
+  }
+}

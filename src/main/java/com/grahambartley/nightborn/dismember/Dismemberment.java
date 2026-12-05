@@ -156,7 +156,7 @@ public final class Dismemberment {
   }
 
   static void keep(final LivingEntity entity, final BodyState body) {
-    if (body.whole()) {
+    if (body.whole() && !body.gashed(entity.getWorld().getTime())) {
       entity.removeAttached(TYPE);
     } else {
       entity.setAttached(TYPE, body);

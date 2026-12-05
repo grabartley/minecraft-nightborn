@@ -41,11 +41,15 @@ public final class HandTags {
     return kit.offHand();
   }
 
+  public static Identifier mainHand(final HunterKit kit, final Optional<Identifier> rare) {
+    return kit.main(HunterKit.Grip.FIGHT, rare);
+  }
+
   static List<String> of(final LivingEntity fighter) {
     if (fighter instanceof GuildFighter guild && guild.carriedKit() != null) {
       final HunterKit kit = guild.carriedKit();
       return List.of(
-          MAIN_HAND + name(kit.mainHand()),
+          MAIN_HAND + name(mainHand(kit, guild.carriedRare())),
           OFF_HAND
               + offHand(kit, guild.belt().carriesPistol(), guild.crucifix())
                   .map(HandTags::name)

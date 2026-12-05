@@ -1,0 +1,46 @@
+{
+  "forms": {
+    "clips": "saw_blade",
+    "sounds": {
+      "open": "nightborn:item.saw_blade.open",
+      "close": "nightborn:item.saw_blade.close",
+      "hit": "nightborn:item.saw_blade.bite"
+    },
+    "short": {
+      "damage": 5,
+      "vampire_damage": 2,
+      "attack_ticks": 12,
+      "reach": 0,
+      "sweep": false,
+      "window_multiplier": 3,
+      "change_strike": {
+        "damage": 6,
+        "reach": 0
+      }
+    },
+    "long": {
+      "damage": 7,
+      "vampire_damage": 2,
+      "attack_ticks": 20,
+      "reach": 1.5,
+      "sweep": true,
+      "window_multiplier": 3,
+      "change_strike": {
+        "damage": 8,
+        "reach": 1.5
+      }
+    }
+  },
+  "bleed": {
+    "bleed_seconds": 12,
+    "bleed_after_blows": 3,
+    "bleed_blow_window_seconds": 6
+  },
+  "drop": {
+    "chance": 0.08,
+    "least_durability": 0.1,
+    "most_durability": 0.4,
+    "pattern": "nightborn:saw_blade_pattern",
+    "pattern_chance": 0.1
+  }
+}

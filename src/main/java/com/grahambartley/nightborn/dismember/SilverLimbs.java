@@ -172,7 +172,7 @@ public final class SilverLimbs {
     return SilverArmStrike.bonus(
         Vampires.isVampire(victim),
         strikesWithSilver(attacker),
-        weapon.isIn(VampireBane.SILVER_WEAPONS),
+        VampireBane.silverEdged(weapon),
         ServerConfigService.current().gear().silverDamage(),
         SilverLimbData.terms(attacker.getWorld().getRegistryManager()).strikeBonus());
   }

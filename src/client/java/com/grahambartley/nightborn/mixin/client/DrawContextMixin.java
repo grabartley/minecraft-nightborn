@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.mixin.client;
 
 import com.grahambartley.nightborn.client.gear.GunBarOverlay;
+import com.grahambartley.nightborn.client.gear.TrickFormOverlay;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.ItemStack;
@@ -24,5 +25,6 @@ abstract class DrawContextMixin {
       final String countOverride,
       final CallbackInfo ci) {
     GunBarOverlay.draw((DrawContext) (Object) this, stack, x, y);
+    TrickFormOverlay.draw((DrawContext) (Object) this, stack, x, y);
   }
 }

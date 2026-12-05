@@ -1,0 +1,17 @@
+{
+  "order": 76,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 24
+  },
+  "also_wants": {
+    "id": "nightborn:silver_ingot",
+    "count": 4
+  },
+  "gives": {
+    "id": "nightborn:saw_blade_pattern",
+    "count": 1
+  },
+  "max_uses": 1,
+  "rank": "nightborn:veteran"
+}

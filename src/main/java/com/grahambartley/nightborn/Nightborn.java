@@ -46,6 +46,7 @@ import com.grahambartley.nightborn.speech.Speech;
 import com.grahambartley.nightborn.structure.NightbornStructures;
 import com.grahambartley.nightborn.sun.SunShafts;
 import com.grahambartley.nightborn.trap.TrapFeatures;
+import com.grahambartley.nightborn.trick.TrickFeatures;
 import com.grahambartley.nightborn.vampire.VampireFeatures;
 import com.grahambartley.nightborn.village.VillageFeatures;
 import com.grahambartley.nightborn.wheel.CommandWheel;
@@ -84,6 +85,7 @@ public class Nightborn implements ModInitializer {
     Familiars.initialize();
     GearFeatures.register();
     GunFeatures.register();
+    TrickFeatures.register();
     MirrorItems.register();
     HunterFeatures.register();
     GuildFeatures.register();

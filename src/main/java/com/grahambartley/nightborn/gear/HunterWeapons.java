@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.gear;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.trick.TrickComponents;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
 import net.minecraft.item.ItemStack;
@@ -32,6 +33,6 @@ public final class HunterWeapons {
       return HunterWeapon.PLAIN;
     }
     final HunterWeapon found = lookup.apply(Registries.ITEM.getId(stack.getItem()));
-    return found == null ? HunterWeapon.PLAIN : found;
+    return found == null ? HunterWeapon.PLAIN : found.in(TrickComponents.form(stack));
   }
 }

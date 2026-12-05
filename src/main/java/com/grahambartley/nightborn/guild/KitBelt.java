@@ -12,15 +12,22 @@ public final class KitBelt {
   static final String LOADED_KEY = "BeltHandCrossbowLoaded";
   static final String ROUNDS_KEY = "BeltRounds";
   static final String PISTOL_KEY = "BeltPistol";
+  static final String RARE_KEY = "BeltRare";
 
   private int holyWater;
   private int bolts;
   private boolean loaded;
   private int rounds;
   private boolean pistolCarried;
+  private boolean rareCarried;
   private ItemStack pistol = ItemStack.EMPTY;
 
   public void fill(final HunterKit kit, final float pistolRoll) {
+    fill(kit, pistolRoll, 1.0F);
+  }
+
+  public void fill(final HunterKit kit, final float pistolRoll, final float rareRoll) {
+    rareCarried = kit.rareMainHand().filter(rare -> rare.carried(rareRoll)).isPresent();
     holyWater = kit.holyWater();
     bolts = kit.pouch() ? kit.bolts() : 0;
     loaded = false;
@@ -58,6 +65,10 @@ public final class KitBelt {
 
   public int rounds() {
     return rounds;
+  }
+
+  public boolean carriesRare() {
+    return rareCarried;
   }
 
   public boolean carriesPistol() {
@@ -101,6 +112,7 @@ public final class KitBelt {
     nbt.putInt(BOLTS_KEY, bolts);
     nbt.putBoolean(LOADED_KEY, loaded);
     nbt.putInt(ROUNDS_KEY, rounds);
+    nbt.putBoolean(RARE_KEY, rareCarried);
     if (pistolCarried) {
       ItemStack.OPTIONAL_CODEC
           .encodeStart(ops, pistol)
@@ -114,6 +126,7 @@ public final class KitBelt {
       bolts = Math.min(nbt.getInt(BOLTS_KEY), kit.pouch() ? kit.bolts() : 0);
       loaded = nbt.getBoolean(LOADED_KEY) && kit.handCrossbow().isPresent();
       pistolCarried = nbt.contains(PISTOL_KEY) && kit.pistol().isPresent();
+      rareCarried = nbt.getBoolean(RARE_KEY) && kit.rareMainHand().isPresent();
       rounds =
           pistolCarried ? Math.min(nbt.getInt(ROUNDS_KEY), kit.pistol().orElseThrow().rounds()) : 0;
       pistol =

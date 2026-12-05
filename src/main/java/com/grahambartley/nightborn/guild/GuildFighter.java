@@ -1,12 +1,13 @@
 package com.grahambartley.nightborn.guild;
 
+import com.grahambartley.nightborn.fight.Sides;
 import com.grahambartley.nightborn.gear.StakeDrawer;
+import com.grahambartley.nightborn.rank.RankBearer;
 import java.util.Optional;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-public interface GuildFighter extends StakeDrawer {
+public interface GuildFighter extends StakeDrawer, Sides {
 
   boolean armed();
 
@@ -15,8 +16,6 @@ public interface GuildFighter extends StakeDrawer {
   void show(HunterAction action);
 
   void speak(HunterVoice voice);
-
-  boolean foeOf(LivingEntity target);
 
   Optional<GuildMasterEntity> master();
 
@@ -28,4 +27,13 @@ public interface GuildFighter extends StakeDrawer {
   Optional<Identifier> crucifix();
 
   Finishing finishing();
+
+  default Optional<Identifier> carriedRare() {
+    final HunterKit kit = carriedKit();
+    return kit == null
+        ? Optional.empty()
+        : kit.rare(
+            belt().carriesRare(),
+            this instanceof RankBearer bearer ? bearer.shownRank() : Optional.empty());
+  }
 }

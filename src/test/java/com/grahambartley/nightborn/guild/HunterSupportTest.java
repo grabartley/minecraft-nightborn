@@ -149,4 +149,29 @@ class HunterSupportTest {
   private static PowerUse.Verdict verdict(final boolean ready) {
     return ready ? PowerUse.Verdict.READY : PowerUse.Verdict.COOLING;
   }
+
+  @ParameterizedTest(name = "trick {0}, changing {1}, foe {2}, busy {3}: {4}")
+  @CsvSource({
+    "true, false, true, false, READY",
+    "true, true, true, false, COOLING",
+    "true, false, false, false, COOLING",
+    "true, false, true, true, COOLING",
+    "false, false, true, false, NONE"
+  })
+  @DisplayName("changing form is on offer to a hunter holding a trick weapon and facing a foe")
+  void changeForm(
+      final boolean trick,
+      final boolean changing,
+      final boolean foe,
+      final boolean busy,
+      final String verdict) {
+    assertEquals(
+        verdict.equals("NONE")
+            ? Optional.empty()
+            : Optional.of(
+                new ActionReadiness(
+                    HunterSupport.CHANGE_FORM, verdict(verdict.equals("READY")), 0, false)),
+        HunterSupport.changeForm(
+            trick, changing, new HunterSupport.Moment(foe, 3.0, busy, true, false, false)));
+  }
 }

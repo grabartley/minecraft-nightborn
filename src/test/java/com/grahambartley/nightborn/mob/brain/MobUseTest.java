@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -255,5 +258,55 @@ class MobUseTest {
   @DisplayName("a whole vampire weighs no way out for a lost limb")
   void shippedWholeBodyIgnoresFlight(final String skill) throws java.io.IOException {
     assertTrue(bestRetreat(skill, "") < bestRetreat(skill, "RIGHT_ARM"));
+  }
+
+  @ParameterizedTest(name = "long {0}, target at {1}, foes at {2}: change {3}")
+  @CsvSource({
+    "false, 4.0, '4.0', true",
+    "false, 2.0, '2.0', false",
+    "false, 2.0, '2.0 4.0', true",
+    "false, 6.0, '6.0', false",
+    "true, 2.0, '2.0', true",
+    "true, 2.0, '2.0 4.0', false",
+    "true, 4.0, '4.0', false"
+  })
+  @DisplayName(
+      "the shipped change_form goes long for a target between the reaches or two foes in long"
+          + " reach, and short for a close lone target")
+  void shippedChangeForm(
+      final boolean longForm, final double target, final String foes, final boolean change)
+      throws IOException {
+    final MobAction action =
+        MobAction.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(
+                    Files.readString(
+                        Path.of(
+                            "src/main/resources/data/nightborn/nightborn/mob_action/change_form.json"))))
+            .getOrThrow();
+    final Situation.Self self =
+        new Situation.Self(
+            1.0F,
+            0,
+            false,
+            false,
+            false,
+            false,
+            false,
+            Situation.Body.WHOLE,
+            false,
+            false,
+            new TrickReach(true, longForm, 3.0, 4.5, target));
+    final Situation situation =
+        new Situation(
+            Intent.FIGHT,
+            self,
+            new Situation.Target(target, true, 1.0F),
+            Situation.Place.UNKNOWN,
+            Situation.Group.of(
+                List.of(), Arrays.stream(foes.split(" ")).map(Double::parseDouble).toList()),
+            null);
+    assertEquals(change, action.uses().stream().anyMatch(use -> use.score(situation) > 0.0));
   }
 }
