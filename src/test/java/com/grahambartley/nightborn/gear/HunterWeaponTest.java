@@ -61,4 +61,38 @@ class HunterWeaponTest {
     assertEquals(bonus, weapon.vampireDamage());
     assertEquals(1.0, HunterWeapon.PLAIN.windowMultiplier());
   }
+
+  @ParameterizedTest(name = "{0} {1}: x{2}, +{3}")
+  @CsvSource({
+    "saw_blade, SHORT, 3.0, 2.0",
+    "saw_blade, LONG, 3.0, 2.0",
+    "silver_saw_blade, LONG, 3.0, 3.0",
+    "ashen_silver_saw_blade, SHORT, 3.0, 4.0"
+  })
+  @DisplayName("a trick weapon's window multiplier and vampire damage come from its form")
+  void formsDecide(
+      final String item,
+      final com.grahambartley.nightborn.trick.TrickForm form,
+      final double multiplier,
+      final float bonus)
+      throws IOException {
+    final HunterWeapon weapon =
+        HunterWeapon.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(Files.readString(WEAPONS.resolve(item + ".json"))))
+            .getOrThrow()
+            .in(form);
+    assertEquals(multiplier, weapon.windowMultiplier());
+    assertEquals(bonus, weapon.vampireDamage());
+    assertEquals(true, weapon.trick().isPresent());
+    assertEquals(new BleedRule(12, 3, 6), weapon.bleed().orElseThrow());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"SHORT", "LONG"})
+  @DisplayName("a plain weapon is the same in either form")
+  void plainIgnoresForm(final com.grahambartley.nightborn.trick.TrickForm form) {
+    assertEquals(new HunterWeapon(4.0, 2.0F), new HunterWeapon(4.0, 2.0F).in(form));
+  }
 }

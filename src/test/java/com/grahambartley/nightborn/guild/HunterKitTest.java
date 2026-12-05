@@ -246,4 +246,47 @@ class HunterKitTest {
         .path()
         .ifPresent(path -> assertEquals(kit.getKey(), path, "kit " + kit.getKey()));
   }
+
+  private static HunterKit slayer() {
+    return new HunterKit(
+        Optional.of(Identifier.of("nightborn", "slayer")),
+        Identifier.of("nightborn", "hunting_knife"),
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        Optional.of(Identifier.of("nightborn", "wooden_stake")),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        0.0,
+        0.0,
+        Optional.of(
+            new KitRare(
+                Identifier.of("nightborn", "saw_blade"),
+                0.5F,
+                java.util.List.of(Identifier.of("nightborn", "veteran")))));
+  }
+
+  @ParameterizedTest(name = "carried {0}, rank {1}, {2}: {3}")
+  @CsvSource({
+    "true, veteran, FIGHT, nightborn:saw_blade",
+    "true, hunter, FIGHT, nightborn:hunting_knife",
+    "false, veteran, FIGHT, nightborn:hunting_knife",
+    "true, veteran, FINISH, nightborn:wooden_stake",
+    "true, veteran, CLOSE, nightborn:hunting_knife"
+  })
+  @DisplayName(
+      "a Veteran who rolled the rare weapon fights with it and still finishes with the stake")
+  void rareMainHand(
+      final boolean carried, final String rank, final HunterKit.Grip grip, final String expected) {
+    final HunterKit kit = slayer();
+    final Optional<Identifier> rare =
+        kit.rare(carried, Optional.of(Identifier.of("nightborn", rank)));
+    assertEquals(Identifier.of(expected), kit.main(grip, rare));
+    assertEquals(
+        false,
+        kit.swaps(Optional.of(Identifier.of(expected)), grip, rare),
+        "holding what the grip wants needs no swap");
+  }
 }

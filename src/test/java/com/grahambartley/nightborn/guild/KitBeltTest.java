@@ -210,4 +210,39 @@ class KitBeltTest {
         carriedAfter ? GunComponents.state(gun) : GunState.EMPTY,
         GunComponents.state(read.pistol()));
   }
+
+  private static HunterKit rareKit(final float chance) {
+    return new HunterKit(
+        Optional.of(Identifier.of("nightborn", "slayer")),
+        Identifier.of("nightborn", "hunting_knife"),
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        0.0,
+        0.0,
+        Optional.of(
+            new KitRare(
+                Identifier.of("nightborn", "saw_blade"),
+                chance,
+                java.util.List.of(Identifier.of("nightborn", "veteran")))));
+  }
+
+  @ParameterizedTest(name = "chance {0}, roll {1}: carried {2}")
+  @CsvSource({"0.5, 0.49, true", "0.5, 0.5, false", "0.0, 0.0, false", "1.0, 0.99, true"})
+  @DisplayName("the rare weapon is carried on its roll and survives a save")
+  void rareOnTheRoll(final float chance, final float roll, final boolean carried) {
+    final KitBelt belt = new KitBelt();
+    belt.fill(rareKit(chance), 1.0F, roll);
+    assertEquals(carried, belt.carriesRare());
+    final net.minecraft.nbt.NbtCompound nbt = new net.minecraft.nbt.NbtCompound();
+    belt.write(nbt, net.minecraft.nbt.NbtOps.INSTANCE);
+    final KitBelt read = new KitBelt();
+    read.read(nbt, rareKit(chance), net.minecraft.nbt.NbtOps.INSTANCE);
+    assertEquals(carried, read.carriesRare());
+  }
 }

@@ -294,4 +294,39 @@ class FactTest {
     assertEquals(window ? 1.0 : 0.0, Fact.WINDOW_TOOL_READY.read(situation));
     assertEquals(reloading ? 1.0 : 0.0, Fact.OWN_RELOADING.read(situation));
   }
+
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource({"TRICK_LONG_FORM, 1.0", "TARGET_PAST_SHORT_REACH, 1.0", "TARGET_IN_LONG_REACH, 1.0"})
+  @DisplayName("the trick weapon facts read the hunter's own reach")
+  void readsTheTrickWeapon(final Fact fact, final double value) {
+    final Situation.Self self =
+        new Situation.Self(
+            1.0F,
+            0,
+            false,
+            false,
+            false,
+            false,
+            false,
+            Situation.Body.WHOLE,
+            false,
+            false,
+            new TrickReach(true, true, 3.0, 4.5, 4.0));
+    assertEquals(value, fact.read(new Situation(Intent.FIGHT, self, null)));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = Fact.class,
+      names = {
+        "TRICK_LONG_FORM",
+        "TARGET_PAST_SHORT_REACH",
+        "TARGET_IN_LONG_REACH",
+        "FOES_IN_LONG_REACH"
+      })
+  @DisplayName("a trick weapon fact is missing when no trick weapon is held")
+  void trickFactsNeedATrickWeapon(final Fact fact) {
+    assertTrue(
+        Double.isNaN(fact.read(new Situation(Intent.FIGHT, Situation.Self.of(1.0F, 0), null))));
+  }
 }
