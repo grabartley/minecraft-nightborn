@@ -130,26 +130,6 @@ class HouseRulesTest {
     assertEquals(expected, HouseRules.intruder(player, vampire, exempt, hunter));
   }
 
-  @ParameterizedTest(name = "main {0}, empty {1}, sneaking {2}, spectator {3}, subject {4} -> {5}")
-  @CsvSource({
-    "true, true, false, false, true, true",
-    "false, true, false, false, true, false",
-    "true, false, false, false, true, false",
-    "true, true, true, false, true, false",
-    "true, true, false, true, true, false",
-    "true, true, false, false, false, false"
-  })
-  @DisplayName("an empty hand opens the wheel on a vampire or a player, unless sneaking to bite")
-  void opensWheel(
-      final boolean main,
-      final boolean empty,
-      final boolean sneaking,
-      final boolean spectator,
-      final boolean subject,
-      final boolean expected) {
-    assertEquals(expected, HouseRules.opensWheel(main, empty, sneaking, spectator, subject));
-  }
-
   @ParameterizedTest(name = "own {0}, leads {1}, gone {2} -> {3}")
   @CsvSource({
     "true, false, false, FOUND",

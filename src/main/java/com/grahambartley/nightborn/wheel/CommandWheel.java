@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Stream;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
@@ -26,6 +27,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 public final class CommandWheel {
 
@@ -36,6 +40,7 @@ public final class CommandWheel {
 
   private static final List<WheelSubject<?>> SUBJECTS = new CopyOnWriteArrayList<>();
   private static final Map<UUID, WheelMenu> MENUS = new ConcurrentHashMap<>();
+  private static final BareHandTargets BARE_HAND = new BareHandTargets();
 
   private CommandWheel() {}
 
@@ -46,6 +51,15 @@ public final class CommandWheel {
         CloseWheelPayload.ID, (payload, context) -> close(context.player(), payload.entityId()));
     ServerPlayConnectionEvents.DISCONNECT.register(
         (handler, server) -> MENUS.remove(handler.getPlayer().getUuid()));
+    UseEntityCallback.EVENT.register(CommandWheel::useBareHanded);
+  }
+
+  public static void bareHand(final Class<? extends Entity> type) {
+    BARE_HAND.declare(type);
+  }
+
+  static boolean opensBareHanded(final Class<?> type) {
+    return BARE_HAND.serves(type);
   }
 
   @SuppressWarnings("unchecked")
@@ -72,6 +86,24 @@ public final class CommandWheel {
       return ActionResult.SUCCESS;
     }
     return open(server, target) ? ActionResult.CONSUME : ActionResult.PASS;
+  }
+
+  static ActionResult useBareHanded(
+      final PlayerEntity player,
+      final World world,
+      final Hand hand,
+      final Entity target,
+      @Nullable final EntityHitResult hit) {
+    if (!opensBareHanded(target.getClass())
+        || !WheelGate.opensBareHanded(
+            hand == Hand.MAIN_HAND,
+            player.getMainHandStack().isEmpty(),
+            player.isSneaking(),
+            player.isSpectator())
+        || !(player instanceof ServerPlayerEntity server)) {
+      return ActionResult.PASS;
+    }
+    return open(server, target) ? ActionResult.SUCCESS : ActionResult.PASS;
   }
 
   public static boolean open(final ServerPlayerEntity player, final Entity target) {
