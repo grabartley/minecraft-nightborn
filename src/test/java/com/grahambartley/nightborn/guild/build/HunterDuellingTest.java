@@ -19,8 +19,9 @@ class HunterDuellingTest {
   private static final HunterDuelling SHIPPED = HunterBuildFixtures.build().duelling();
 
   @ParameterizedTest(name = "{0}: waits {1} ticks")
-  @CsvSource({"initiate, 0", "hunter, 40", "veteran, 40", "master, 40", "unknown, 0"})
-  @DisplayName("every rank but the Initiate waits two seconds for a wind-up")
+  @CsvSource({"initiate, 0", "hunter, 30", "veteran, 50", "master, 50", "unknown, 0"})
+  @DisplayName(
+      "a Hunter waits a second and a half for a wind-up, a Veteran and a Master two and a half, an Initiate never")
   void openWaitTicks(final String rank, final int ticks) {
     assertEquals(ticks, SHIPPED.openWaitTicks(Optional.of(id(rank))));
   }
@@ -43,7 +44,7 @@ class HunterDuellingTest {
   }
 
   private static final String SHIPPED_JSON =
-      "{\"open_wait_ticks\": {\"nightborn:hunter\": 40}, \"open_within\": 6,"
+      "{\"open_wait_ticks\": {\"nightborn:hunter\": 30}, \"open_within\": 6,"
           + " \"open_distance\": 4, \"reload_beyond\": 5, \"finish_give_up_hits\": 2}";
 
   private static boolean loads(final JsonObject json) {
