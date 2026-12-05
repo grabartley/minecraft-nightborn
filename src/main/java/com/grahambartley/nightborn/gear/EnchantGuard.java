@@ -21,20 +21,20 @@ public final class EnchantGuard {
   static void register() {
     EnchantmentEvents.ALLOW_ENCHANTING.register(
         (enchantment, target, context) ->
-            refuses(
-                    enchantment.matchesKey(Enchantments.SWEEPING_EDGE),
-                    target.isIn(NEVER_SWEEPS),
-                    enchantment.matchesKey(Enchantments.MULTISHOT),
-                    target.isIn(SINGLE_SHOT))
+            refusesSweep(
+                        enchantment.matchesKey(Enchantments.SWEEPING_EDGE),
+                        target.isIn(NEVER_SWEEPS))
+                    || refusesMultishot(
+                        enchantment.matchesKey(Enchantments.MULTISHOT), target.isIn(SINGLE_SHOT))
                 ? TriState.FALSE
                 : TriState.DEFAULT);
   }
 
-  static boolean refuses(
-      final boolean sweepingEdge,
-      final boolean neverSweeps,
-      final boolean multishot,
-      final boolean singleShot) {
-    return sweepingEdge && neverSweeps || multishot && singleShot;
+  static boolean refusesSweep(final boolean sweepingEdge, final boolean neverSweeps) {
+    return sweepingEdge && neverSweeps;
+  }
+
+  static boolean refusesMultishot(final boolean multishot, final boolean singleShot) {
+    return multishot && singleShot;
   }
 }

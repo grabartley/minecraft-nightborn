@@ -85,7 +85,7 @@ class HunterSupportTest {
   void handCrossbow(
       final boolean foe, final boolean busy, final boolean loaded, final boolean ready) {
     assertEquals(
-        List.of(new ActionReadiness(HunterSupport.HAND_CROSSBOW, verdict(ready), 0, false)),
+        List.of(new ActionReadiness(HunterSupport.HAND_CROSSBOW_ACTION, verdict(ready), 0, false)),
         HunterSupport.actions(
             false,
             false,

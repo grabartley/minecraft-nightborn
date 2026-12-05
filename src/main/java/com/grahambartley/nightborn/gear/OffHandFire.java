@@ -1,7 +1,5 @@
 package com.grahambartley.nightborn.gear;
 
-import com.grahambartley.nightborn.network.FireOffHandPayload;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -11,11 +9,6 @@ import net.minecraft.util.Hand;
 public final class OffHandFire {
 
   private OffHandFire() {}
-
-  static void register() {
-    ServerPlayNetworking.registerGlobalReceiver(
-        FireOffHandPayload.ID, (payload, context) -> press(context.player()));
-  }
 
   public static boolean fires(final boolean ranged, final boolean busy, final boolean spectating) {
     return ranged && !busy && !spectating;

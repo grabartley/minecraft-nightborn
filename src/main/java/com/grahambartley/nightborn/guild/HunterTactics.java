@@ -286,7 +286,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     if (kit == null) {
       return false;
     }
-    if (HunterSupport.HAND_CROSSBOW.equals(action)) {
+    if (HunterSupport.HAND_CROSSBOW_ACTION.equals(action)) {
       final LivingEntity target = hunter.getTarget();
       if (target == null
           || timer.busy()

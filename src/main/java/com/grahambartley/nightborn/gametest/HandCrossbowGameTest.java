@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.gametest;
 
+import com.grahambartley.nightborn.config.GearSettings;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
 import com.grahambartley.nightborn.gear.HandShots;
@@ -30,9 +31,10 @@ public class HandCrossbowGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
   static final int START = 5;
-  static final float BOLT = 5.0F;
-  static final int TRUE_BLOCKS = 12;
-  static final int RELOAD_TICKS = 140;
+  static final int RELOAD_LIMIT = 200;
+  static final float BOLT = GearSettings.HAND_CROSSBOW_DAMAGE.defaultValue();
+  static final int TRUE_BLOCKS = GearSettings.HAND_CROSSBOW_TRUE_BLOCKS.defaultValue();
+  static final int RELOAD_TICKS = GearSettings.HAND_CROSSBOW_RELOAD_TICKS.defaultValue() + 20;
 
   private static ItemStack loaded() {
     return HandCrossbowItem.loadedWith(
@@ -145,7 +147,7 @@ public class HandCrossbowGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = START + RELOAD_TICKS + 10)
+  @GameTest(templateName = ARENA, tickLimit = RELOAD_LIMIT)
   public void aHunterFiresReloadsAndRunsOut(final TestContext context) {
     final HunterEntity hunter = still(context.spawnEntity(GuildMobs.HUNTER, new BlockPos(1, 2, 1)));
     TestHunters.unskilled(context, hunter);
@@ -174,9 +176,11 @@ public class HandCrossbowGameTest implements FabricGameTest {
           sidearm.tick(hunter, hunter.carriedKit().bolt(), vampire);
           context.assertTrue(hunter.belt().loaded(), "the reload finishes");
           context.assertEquals(hunter.belt().bolts(), 6, "the reload takes a bolt");
-          while (hunter.belt().takeBolt()) {
-            context.assertTrue(hunter.belt().bolts() >= 0, "bolts never go below none");
+          final int left = hunter.belt().bolts();
+          for (int bolt = 0; bolt < left; bolt++) {
+            hunter.belt().takeBolt();
           }
+          context.assertEquals(hunter.belt().bolts(), 0, "the pouch is empty");
           context.assertTrue(Sidearm.fire(hunter, vampire, 0.0F), "the last loaded bolt fires");
           sidearm.tick(hunter, hunter.carriedKit().bolt(), vampire);
           context.assertFalse(

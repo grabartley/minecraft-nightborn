@@ -22,9 +22,14 @@ abstract class PersistentProjectileEntityMixin {
   @Unique private double nightborn$baseDamage;
 
   @Inject(method = "onEntityHit", at = @At("HEAD"))
+  private void nightborn$handShotLandsThroughImmunity(
+      final EntityHitResult hit, final CallbackInfo ci) {
+    HandShots.landsThroughImmunity((PersistentProjectileEntity) (Object) this, hit.getEntity());
+  }
+
+  @Inject(method = "onEntityHit", at = @At("HEAD"))
   private void nightborn$addBane(final EntityHitResult hit, final CallbackInfo ci) {
     final PersistentProjectileEntity self = (PersistentProjectileEntity) (Object) this;
-    HandShots.landsThroughImmunity(self, hit.getEntity());
     nightborn$baseDamage = damage;
     damage =
         VampireBane.projectileBase(

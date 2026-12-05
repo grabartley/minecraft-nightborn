@@ -35,7 +35,11 @@ public final class HandShots {
 
   static void register() {
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
-        (victim, source, base, taken, blocked) -> struck(victim, source));
+        (victim, source, base, taken, blocked) -> {
+          if (!blocked) {
+            struck(victim, source);
+          }
+        });
   }
 
   public static void mark(final Entity shot, final int trueBlocks) {

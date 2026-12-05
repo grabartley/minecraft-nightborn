@@ -1,14 +1,16 @@
 package com.grahambartley.nightborn.client.gear;
 
 import com.grahambartley.nightborn.client.SkillKeys;
-import com.grahambartley.nightborn.network.FireOffHandPayload;
+import com.grahambartley.nightborn.gear.OffHandFire;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.RangedWeaponItem;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import org.lwjgl.glfw.GLFW;
 
@@ -38,8 +40,18 @@ public final class FireOffHandKey {
 
   private static void tick(final MinecraftClient client) {
     while (key.wasPressed()) {
-      if (client.currentScreen == null && ClientPlayNetworking.canSend(FireOffHandPayload.ID)) {
-        ClientPlayNetworking.send(FireOffHandPayload.INSTANCE);
+      final ClientPlayerEntity player = client.player;
+      if (client.currentScreen == null
+          && player != null
+          && client.interactionManager != null
+          && OffHandFire.fires(
+              player.getOffHandStack().getItem() instanceof RangedWeaponItem,
+              player.isUsingItem(),
+              player.isSpectator())) {
+        final ActionResult result = client.interactionManager.interactItem(player, Hand.OFF_HAND);
+        if (result.shouldSwingHand()) {
+          player.swingHand(Hand.OFF_HAND);
+        }
       }
     }
   }

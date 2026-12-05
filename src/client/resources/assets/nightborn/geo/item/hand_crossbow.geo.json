@@ -6,7 +6,7 @@
 				"identifier": "geometry.hand_crossbow",
 				"texture_width": 64,
 				"texture_height": 64,
-				"visible_bounds_width": 2,
+				"visible_bounds_width": 3,
 				"visible_bounds_height": 2.5,
 				"visible_bounds_offset": [
 					0,
@@ -25,7 +25,7 @@
 					"rotation": [
 						0,
 						0,
-						-45
+						45
 					],
 					"cubes": [
 						{

@@ -105,15 +105,16 @@ final class PlayerPilot {
       }
       return;
     }
-    final boolean loaded = HandCrossbowItem.loaded(crossbow);
-    if (reflex.act(
-        FIRE_OFF_HAND,
-        loaded
-            && WindUps.windingUp(target)
-            && player.canSee(target)
-            && player.distanceTo(target) <= hand.getRange())) {
-      OffHandFire.press(player);
-    } else if (!loaded && !inReach && !player.getProjectileType(crossbow).isEmpty()) {
+    final OffHandAim.Act act =
+        OffHandAim.decide(
+            HandCrossbowItem.loaded(crossbow),
+            WindUps.windingUp(target),
+            player.canSee(target),
+            player.distanceTo(target) <= hand.getRange(),
+            !player.getProjectileType(crossbow).isEmpty(),
+            inReach);
+    final boolean fires = reflex.act(FIRE_OFF_HAND, act == OffHandAim.Act.FIRE);
+    if (fires || act == OffHandAim.Act.RELOAD) {
       OffHandFire.press(player);
     }
   }

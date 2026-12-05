@@ -8,27 +8,27 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class EnchantGuardTest {
 
-  @ParameterizedTest(
-      name = "sweeping edge {0}, never sweeps {1}, multishot {2}, single shot {3}: refused {4}")
+  @ParameterizedTest(name = "sweeping edge {0}, never sweeps {1}: refused {2}")
   @CsvSource({
-    "true, true, false, false, true",
-    "true, false, false, false, false",
-    "false, true, false, false, false",
-    "false, false, true, true, true",
-    "false, false, true, false, false",
-    "false, false, false, true, false",
-    "true, false, false, true, false",
-    "false, true, true, false, false",
-    "false, false, false, false, false"
+    "true, true, true",
+    "true, false, false",
+    "false, true, false",
+    "false, false, false"
   })
-  @DisplayName(
-      "Sweeping Edge on a blade that never sweeps and Multishot on a single-shot bow are refused")
-  void refuses(
-      final boolean sweepingEdge,
-      final boolean neverSweeps,
-      final boolean multishot,
-      final boolean singleShot,
-      final boolean refused) {
-    assertEquals(refused, EnchantGuard.refuses(sweepingEdge, neverSweeps, multishot, singleShot));
+  @DisplayName("only Sweeping Edge, and only on a blade that never sweeps, is refused")
+  void refusesSweep(final boolean sweepingEdge, final boolean neverSweeps, final boolean refused) {
+    assertEquals(refused, EnchantGuard.refusesSweep(sweepingEdge, neverSweeps));
+  }
+
+  @ParameterizedTest(name = "multishot {0}, single shot {1}: refused {2}")
+  @CsvSource({
+    "true, true, true",
+    "true, false, false",
+    "false, true, false",
+    "false, false, false"
+  })
+  @DisplayName("only Multishot, and only on a bow that holds one bolt, is refused")
+  void refusesMultishot(final boolean multishot, final boolean singleShot, final boolean refused) {
+    assertEquals(refused, EnchantGuard.refusesMultishot(multishot, singleShot));
   }
 }
