@@ -124,6 +124,24 @@ public final class GunGameTest implements FabricGameTest {
         .append(player.isUsingItem())
         .append(" alive=")
         .append(player.isAlive())
+        .append(" worn=")
+        .append(
+            com.grahambartley.nightborn.accessory.WornStores.worn(player).stream()
+                .map(worn -> worn.stack().getItem().toString())
+                .toList())
+        .append(" dropped=")
+        .append(
+            player
+                .getServerWorld()
+                .getEntitiesByClass(
+                    net.minecraft.entity.ItemEntity.class,
+                    player.getBoundingBox().expand(16.0),
+                    item -> true)
+                .stream()
+                .map(item -> item.getStack().getItem().toString())
+                .toList())
+        .append(" selected=")
+        .append(player.getInventory().selectedSlot)
         .toString();
   }
 
