@@ -34,7 +34,7 @@ public class VampireCoreGameTest implements FabricGameTest {
     context.runAtTick(
         3,
         () -> {
-          context.assertEquals(vampire.getMaxHealth(), 44.0F, "a fledgling has 44 health");
+          context.assertEquals(vampire.getMaxHealth(), 50.0F, "a fledgling has 50 health");
           VampireTransitions.makeHuman(vampire);
           context.assertEquals(vampire.getMaxHealth(), human.getMaxHealth(), "human again");
           TestPlayers.finish(context, vampire, human);

@@ -54,7 +54,7 @@ public record SkillSettings(
   public static final IntSetting RANK_HEALTH_PERCENT =
       new IntSetting(SECTION, "rankHealthPercent", 13, 0, 100, c -> c.skills().rankHealthPercent());
   public static final IntSetting RANK_DAMAGE_TENTHS =
-      new IntSetting(SECTION, "rankDamageTenths", 12, 0, 100, c -> c.skills().rankDamageTenths());
+      new IntSetting(SECTION, "rankDamageTenths", 10, 0, 100, c -> c.skills().rankDamageTenths());
 
   public static final IntSetting HOLD_GRACE_SECONDS =
       new IntSetting(SECTION, "holdGraceSeconds", 3, 0, 60, c -> c.skills().holdGraceSeconds());
