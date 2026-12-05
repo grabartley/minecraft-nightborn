@@ -31,6 +31,29 @@ class PassRuleTest {
         .findFirst();
   }
 
+  @ParameterizedTest(name = "{0} winning {1} of {2}, {3}: settled {4}")
+  @CsvSource(
+      delimiter = ';',
+      value = {
+        "adult-hunter-1;60;100;Lone duel, open ground at night, vampire share;no",
+        "adult-hunter-1;10;100;Lone duel, open ground at night, vampire share;yes",
+        "adult-hunter-1;600;1000;Lone duel, open ground at night, vampire share;yes",
+        "adult-veteran-1;20;100;One tier above;no",
+        "adult-hunter-1;60;100;Same-tier duel, average seconds;yes"
+      })
+  void settled(
+      final String key,
+      final int vampireWins,
+      final int of,
+      final String measure,
+      final String settled) {
+    final Matchup matchup = Matchup.chosen(key).get(0);
+    final MatchupRow row = MatchupRow.of(matchup, rounds(key, vampireWins, of));
+    final PassRule.Check check =
+        check(PassRule.checks(List.of(row), List.of()), measure, key).orElseThrow();
+    assertEquals("yes".equals(settled), check.settled());
+  }
+
   @ParameterizedTest(name = "{0} winning {1} of {2} gives {3}: {4}")
   @CsvSource(
       delimiter = ';',

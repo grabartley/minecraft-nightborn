@@ -6,13 +6,17 @@ import java.util.Optional;
 record Watchdog(long limitMillis, long stallTicks, int strayCap) {
 
   static final int STRAY_CAP = 50;
+  static final long WRAP_UP_MILLIS = 20_000L;
 
   record Reading(
       long elapsedMillis, long ticksSinceRound, int strayShots, int roundsDone, int roundsWanted) {}
 
-  static Watchdog of(final long minutes) {
-    return new Watchdog(
-        Math.max(1L, minutes) * 60_000L, 2L * RoundRule.TIME_LIMIT_TICKS, STRAY_CAP);
+  static Watchdog of(final long limitMillis) {
+    return new Watchdog(Math.max(0L, limitMillis), 2L * RoundRule.TIME_LIMIT_TICKS, STRAY_CAP);
+  }
+
+  static long deadline(final long jvmStart, final long minutes) {
+    return jvmStart + minutes * 60_000L - WRAP_UP_MILLIS;
   }
 
   Optional<String> stop(final Reading reading) {
@@ -20,8 +24,8 @@ record Watchdog(long limitMillis, long stallTicks, int strayCap) {
       return Optional.of(
           String.format(
               Locale.ROOT,
-              "the run passed its %d minute limit with %d of %d rounds done",
-              limitMillis / 60_000L,
+              "the run passed its %d second limit with %d of %d rounds done",
+              limitMillis / 1000L,
               reading.roundsDone(),
               reading.roundsWanted()));
     }

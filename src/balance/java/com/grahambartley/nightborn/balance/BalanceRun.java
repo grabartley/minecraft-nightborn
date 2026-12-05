@@ -1,15 +1,15 @@
 package com.grahambartley.nightborn.balance;
 
-import com.google.gson.Gson;
+import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.hold.Holds;
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,11 +25,17 @@ import net.minecraft.world.GameRules;
 
 final class BalanceRun {
 
-  private static final Gson GSON = new Gson();
+  record Plan(
+      List<Matchup> matchups,
+      List<ShardPlan.Slot> slots,
+      boolean reports,
+      Optional<ShardGroup> group,
+      long deadline) {}
 
   private final MinecraftServer server;
   private final List<Arena> arenas = new ArrayList<>();
   private final List<Integer> phases;
+  private final Plan plan;
   private final long started = System.currentTimeMillis();
   private final Map<UUID, Boolean> heldBefore = new HashMap<>();
   private int phase;
@@ -38,21 +44,20 @@ final class BalanceRun {
   private Optional<String> failure = Optional.empty();
 
   BalanceRun(
-      final MinecraftServer server,
-      final List<Matchup> matchups,
-      final int rounds,
-      final int skill,
-      final Watchdog watchdog) {
+      final MinecraftServer server, final Plan plan, final int skill, final Watchdog watchdog) {
     this.server = server;
+    this.plan = plan;
     this.monitor = new RunMonitor(watchdog, started);
     final ServerWorld world = server.getOverworld();
     quiet(server, world);
-    for (int i = 0; i < matchups.size(); i++) {
-      arenas.add(new Arena(world, matchups.get(i), i, rounds, skill));
+    for (int i = 0; i < plan.slots().size(); i++) {
+      final ShardPlan.Slot slot = plan.slots().get(i);
+      arenas.add(new Arena(world, slot.matchup(), i, slot.rounds(), skill));
     }
     phases =
         new ArrayList<>(
-            new TreeSet<>(matchups.stream().map(m -> m.scene().timeOfDay()).toList())
+            new TreeSet<>(
+                    plan.slots().stream().map(slot -> slot.matchup().scene().timeOfDay()).toList())
                 .descendingSet());
     openPhase();
     server.getTickManager().startSprint(Integer.MAX_VALUE);
@@ -71,7 +76,7 @@ final class BalanceRun {
         openPhase();
       } else {
         finished = true;
-        write();
+        failure = write();
         server.stop(false);
         return;
       }
@@ -140,46 +145,45 @@ final class BalanceRun {
     rules.get(GameRules.DO_PATROL_SPAWNING).set(false, server);
     rules.get(GameRules.DO_TRADER_SPAWNING).set(false, server);
     rules.get(GameRules.DO_MOB_LOOT).set(false, server);
+    rules.get(GameRules.RANDOM_TICK_SPEED).set(0, server);
     rules.get(GameRules.SHOW_DEATH_MESSAGES).set(false, server);
     server.setDifficulty(Difficulty.NORMAL, true);
     world.setWeather(Integer.MAX_VALUE, 0, false, false);
+    world.savingDisabled = true;
   }
 
-  private static Map<String, Object> json(final RoundResult result) {
-    final Map<String, Object> out = new LinkedHashMap<>();
-    out.put("matchup", result.matchup());
-    out.put("winner", result.winner().map(Side::name).orElse("DRAW"));
-    out.put("ticks", result.ticks());
-    out.put("blows", result.blows());
-    out.put("tags", result.tags());
-    out.put("downed", result.downs().downed());
-    out.put("staked", result.downs().staked());
-    out.put("rose", result.downs().rose());
-    result.downs().secondsToStake().ifPresent(seconds -> out.put("secondsToStake", seconds));
-    result.winnerHealth().ifPresent(health -> out.put("winnerHealth", health));
-    out.put("measures", result.stats());
-    return out;
-  }
-
-  private void write() {
+  private Optional<String> write() {
     final List<RoundResult> results = new ArrayList<>();
     arenas.forEach(arena -> results.addAll(arena.results()));
-    final BalanceReport report =
-        new BalanceReport(arenas.stream().map(Arena::matchup).toList(), results);
     final Path dir = server.getRunDirectory();
+    if (plan.group().isPresent()) {
+      final Optional<String> shardFailure = plan.group().get().await(plan.deadline());
+      if (shardFailure.isPresent()) {
+        Nightborn.LOGGER.error("[balance] stopped: {}", shardFailure.get());
+        return shardFailure;
+      }
+      results.addAll(plan.group().get().results());
+    }
     final StringBuilder lines = new StringBuilder();
-    results.forEach(result -> lines.append(GSON.toJson(json(result))).append('\n'));
+    results.forEach(result -> lines.append(RoundJson.write(result)).append('\n'));
     try {
-      Files.writeString(dir.resolve("balance-results.jsonl"), lines, StandardCharsets.UTF_8);
-      Files.writeString(
-          dir.resolve("balance-report.md"),
-          report.markdown()
-              + String.format(
-                  "%nAll pass: %s. Took %d seconds.%n",
-                  report.passes() ? "yes" : "no", (System.currentTimeMillis() - started) / 1000),
-          StandardCharsets.UTF_8);
+      Files.writeString(dir.resolve(ShardGroup.RESULTS), lines, StandardCharsets.UTF_8);
+      if (plan.reports()) {
+        final BalanceReport report = new BalanceReport(plan.matchups(), results);
+        Files.writeString(
+            dir.resolve("balance-report.md"),
+            report.markdown()
+                + String.format(
+                    "%nAll pass: %s. Took %d seconds.%n",
+                    report.passes() ? "yes" : "no",
+                    (System.currentTimeMillis()
+                            - ManagementFactory.getRuntimeMXBean().getStartTime())
+                        / 1000),
+            StandardCharsets.UTF_8);
+      }
     } catch (final IOException e) {
       throw new IllegalStateException("Could not write the balance report", e);
     }
+    return Optional.empty();
   }
 }
