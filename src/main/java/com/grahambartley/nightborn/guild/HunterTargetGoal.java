@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.clothing.Noticing;
 import com.grahambartley.nightborn.clothing.WornAttributes;
+import com.grahambartley.nightborn.downed.Downed;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.mob.MobEntity;
@@ -14,7 +15,7 @@ public class HunterTargetGoal extends ActiveTargetGoal<LivingEntity> {
   private boolean nearOnly;
 
   public <T extends MobEntity & GuildFighter> HunterTargetGoal(final T hunter) {
-    super(hunter, LivingEntity.class, true, GuildFoes::hunts);
+    super(hunter, LivingEntity.class, true, HunterTargetGoal::sought);
   }
 
   @Override
@@ -25,6 +26,14 @@ public class HunterTargetGoal extends ActiveTargetGoal<LivingEntity> {
     nearOnly = false;
     return targetEntity != null
         && HunterTargets.noticesNow(mob.squaredDistanceTo(targetEntity), NEAR, chanceComesUp);
+  }
+
+  static boolean sought(final LivingEntity target) {
+    return sought(GuildFoes.hunts(target), Downed.helpless(target));
+  }
+
+  public static boolean sought(final boolean hunted, final boolean helpless) {
+    return hunted && !helpless;
   }
 
   public static double reach(final double followRange, final double seen) {

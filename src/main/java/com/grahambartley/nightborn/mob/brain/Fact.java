@@ -26,6 +26,7 @@ public enum Fact {
   TARGET_HEALING(situation -> target(situation, target -> flag(target.healing()))),
   TARGET_RANGED(situation -> target(situation, target -> flag(target.ranged()))),
   TARGET_HELD(situation -> target(situation, target -> flag(target.held()))),
+  TARGET_WARDING(situation -> target(situation, target -> flag(target.warding()))),
   OWN_HEALTH(situation -> situation.self().health()),
   OWN_BLOOD(situation -> situation.self().blood()),
   IN_FORM(situation -> flag(situation.self().inForm())),
@@ -33,6 +34,8 @@ public enum Fact {
   DOWNED(situation -> flag(situation.self().downed())),
   STUCK(situation -> flag(situation.self().stuck())),
   OWN_HELD(situation -> flag(situation.self().held())),
+  WINDOW_TOOL_READY(situation -> flag(situation.self().windowToolReady())),
+  OWN_RELOADING(situation -> flag(situation.self().reloading())),
   LIMBS_MISSING(situation -> situation.self().body().limbsMissing()),
   ARM_MISSING(situation -> flag(situation.self().body().armMissing())),
   LEG_MISSING(situation -> flag(situation.self().body().legMissing())),
@@ -84,7 +87,15 @@ public enum Fact {
       union(ROUTE, EnumSet.of(SPOT_DISTANCE, HOME_DISTANCE, UNTIL_DAWN, LIGHT, ROOM_TO_FLY));
 
   public static final Set<Fact> TACTICS =
-      Collections.unmodifiableSet(EnumSet.of(TARGET_HEALING, TARGET_RANGED, TARGET_HELD, OWN_HELD));
+      Collections.unmodifiableSet(
+          EnumSet.of(
+              TARGET_HEALING,
+              TARGET_RANGED,
+              TARGET_HELD,
+              TARGET_WARDING,
+              OWN_HELD,
+              WINDOW_TOOL_READY,
+              OWN_RELOADING));
 
   private static final Map<String, Fact> BY_KEY =
       Arrays.stream(values()).collect(Collectors.toMap(Fact::key, Function.identity()));

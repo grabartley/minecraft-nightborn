@@ -7,6 +7,8 @@ import net.minecraft.entity.mob.MobEntity;
 
 public final class Intents {
 
+  static final List<Intent> FIRST = List.of(Intent.RETREAT, Intent.RECOVER, Intent.FINISH);
+
   private Intents() {}
 
   public static Intent read(final MobEntity mob) {
@@ -20,15 +22,14 @@ public final class Intents {
   }
 
   public static Intent pick(final List<Intent> reported, final boolean hasTarget) {
-    if (reported.contains(Intent.RETREAT)) {
-      return Intent.RETREAT;
+    for (final Intent first : FIRST) {
+      if (reported.contains(first)) {
+        return first;
+      }
     }
     if (hasTarget) {
       return reported.contains(Intent.CLOSE_IN) ? Intent.CLOSE_IN : Intent.FIGHT;
     }
-    return reported.stream()
-        .filter(intent -> intent != Intent.FIGHT && intent != Intent.CLOSE_IN)
-        .findFirst()
-        .orElse(Intent.REST);
+    return reported.stream().filter(intent -> !intent.fights()).findFirst().orElse(Intent.REST);
   }
 }

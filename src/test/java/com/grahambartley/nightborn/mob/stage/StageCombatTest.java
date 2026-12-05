@@ -54,7 +54,12 @@ class StageCombatTest {
         "{\"retreat_health\": 101} | false",
         "{\"stuck\": {\"ticks\": 0}} | false",
         "{\"stuck\": {\"ticks\": 25}} | true",
-        "{\"stuck\": {\"ticks\": 201}} | false"
+        "{\"stuck\": {\"ticks\": 201}} | false",
+        "{\"nearer_by\": 16} | true",
+        "{\"nearer_by\": 17} | false",
+        "{\"spacing\": -1} | false",
+        "{\"recover_below\": 101} | false",
+        "{\"recover_seconds\": 6} | true"
       })
   @DisplayName(
       "blood floors stay within a blood bar, chances within 0 to 100 and waits within ten"
@@ -272,5 +277,31 @@ class StageCombatTest {
   void wardStandOffBounds(final String json, final int blocks) {
     final var parsed = StageCombat.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json));
     assertEquals(blocks, parsed.result().map(StageCombat::wardStandOff).orElse(-1));
+  }
+
+  @ParameterizedTest(name = "{0}: nearer by {1}, spacing {2}, recover below {3}")
+  @CsvSource({
+    "fledgling, 2, 1, 0",
+    "adult, 2, 1, 50",
+    "elder, 2, 1, 50",
+    "ancient, 2, 1, 50",
+    "lord, 2, 1, 50"
+  })
+  @DisplayName(
+      "every player stage and the lord turns to a foe two blocks nearer, keeps a block from its"
+          + " housemates and breaks off to recover, and a fledgling never for its health")
+  void duelling(final String stage, final int nearerBy, final int spacing, final int below)
+      throws IOException {
+    final StageCombat combat =
+        StageCombat.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(Files.readString(STAGES.resolve(stage + ".json")))
+                    .getAsJsonObject()
+                    .get("combat"))
+            .getOrThrow();
+    assertEquals(nearerBy, combat.nearerBy());
+    assertEquals(spacing, combat.spacing());
+    assertEquals(new StageRecovery(below, 15, 6, 8, 8, 12, 16), combat.recovery());
   }
 }

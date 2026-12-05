@@ -1,0 +1,35 @@
+package com.grahambartley.nightborn.guild;
+
+public final class OpenWindow {
+
+  private OpenWindow() {}
+
+  public static boolean opens(
+      final int waitTicks,
+      final boolean toolReady,
+      final boolean targetHeld,
+      final double distance,
+      final float within,
+      final boolean spent) {
+    return near(waitTicks, targetHeld, distance, within) && toolReady && !spent;
+  }
+
+  public static boolean holds(
+      final int ticks, final int waitTicks, final boolean toolReady, final boolean targetHeld) {
+    return ticks < waitTicks && toolReady && !targetHeld;
+  }
+
+  public static boolean spentAfter(final int ticks, final int waitTicks) {
+    return ticks >= waitTicks;
+  }
+
+  public static boolean near(
+      final int waitTicks, final boolean targetHeld, final double distance, final float within) {
+    return waitTicks > 0 && !targetHeld && distance <= within;
+  }
+
+  public static boolean stillSpent(
+      final boolean spent, final boolean toolReady, final double distance, final float within) {
+    return spent && toolReady && distance <= within;
+  }
+}

@@ -9,6 +9,8 @@ import com.grahambartley.nightborn.mob.goal.FleeWhileEscapingGoal;
 import com.grahambartley.nightborn.mob.goal.FollowBaitGoal;
 import com.grahambartley.nightborn.mob.goal.HouseholdLifeGoal;
 import com.grahambartley.nightborn.mob.goal.LieDownedGoal;
+import com.grahambartley.nightborn.mob.goal.NearerFoeGoal;
+import com.grahambartley.nightborn.mob.goal.RecoverGoal;
 import com.grahambartley.nightborn.mob.goal.RetreatGoal;
 import com.grahambartley.nightborn.mob.goal.SeekShadeGoal;
 import com.grahambartley.nightborn.mob.goal.SleepInCoffinGoal;
@@ -29,7 +31,6 @@ import net.minecraft.entity.ai.goal.AvoidSunlightGoal;
 import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
@@ -39,10 +40,10 @@ final class VampireGoals {
 
   private VampireGoals() {}
 
-  record Escapes(RetreatGoal retreat, SeekShadeGoal shade) {
+  record Escapes(RetreatGoal retreat, SeekShadeGoal shade, RecoverGoal recover) {
 
     boolean active() {
-      return retreat.active() || shade.seeking();
+      return retreat.active() || shade.seeking() || recover.active();
     }
   }
 
@@ -65,9 +66,12 @@ final class VampireGoals {
             () -> vampire.stage().combat().maimedFleeChance(),
             () -> vampire.homeLife().coffin().or(() -> vampire.homeLife().home()));
     goals.add(3, retreat);
+    final RecoverGoal recover =
+        new RecoverGoal(vampire, () -> vampire.stage().combat().recovery(), retreat::wants);
+    goals.add(3, recover);
     goals.add(
         3, new WardStandOffGoal(vampire, 1.15, () -> vampire.stage().combat().wardStandOff()));
-    goals.add(4, new MeleeAttackGoal(vampire, 1.15, false));
+    goals.add(4, new VampireMeleeGoal(vampire, 1.15));
     final MemberStance memberStance = new MemberStance(vampire);
     goals.add(4, new StancePostGoal(vampire, memberStance));
     goals.add(4, new StanceFollowGoal(vampire, memberStance));
@@ -82,6 +86,7 @@ final class VampireGoals {
     goals.add(8, new WanderAroundFarGoal(vampire, 0.8));
     goals.add(9, new LookAtEntityGoal(vampire, PlayerEntity.class, 8.0F));
     goals.add(9, new LookAroundGoal(vampire));
+    targets.add(0, new NearerFoeGoal(vampire, () -> vampire.stage().combat().nearerBy()));
     targets.add(1, new RevengeGoal(vampire));
     targets.add(2, new StanceTargetGoal(vampire, memberStance));
     targets.add(
@@ -93,7 +98,7 @@ final class VampireGoals {
             vampire::hiss));
     targets.add(
         2, new ActiveTargetGoal<>(vampire, LivingEntity.class, 10, true, false, vampire::hunts));
-    final Escapes escapes = new Escapes(retreat, shade);
+    final Escapes escapes = new Escapes(retreat, shade, recover);
     goals.add(3, new StepBackGoal(vampire, 1.15, () -> escapes.active() || retreat.wants()));
     return escapes;
   }

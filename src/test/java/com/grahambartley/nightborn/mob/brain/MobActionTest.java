@@ -26,7 +26,8 @@ class MobActionTest {
       Path.of("src/main/resources/data/nightborn/nightborn/mob_action");
 
   @ParameterizedTest(name = "{0}")
-  @ValueSource(strings = {"leap", "dash", "dodge", "holy_water", "crucifix"})
+  @ValueSource(
+      strings = {"leap", "dash", "dodge", "holy_water", "crucifix", "hand_crossbow", "pistol"})
   @DisplayName("each shipped built-in action loads with uses for a fight")
   void shipped(final String action) throws IOException {
     final MobAction loaded =
@@ -70,5 +71,25 @@ class MobActionTest {
     final MobAction action = new MobAction(uses);
     uses.add(new MobUse("retreat", "self", List.of(), 1.0F));
     assertEquals(count, action.uses().size());
+  }
+
+  @ParameterizedTest(name = "{0}: opens a window {1}")
+  @CsvSource({
+    "hand_crossbow, true",
+    "pistol, true",
+    "leap, false",
+    "holy_water, false",
+    "crucifix, false"
+  })
+  @DisplayName("the hand crossbow and the pistol are the built-in actions that open a window")
+  void opensWindow(final String action, final boolean opens) throws IOException {
+    assertEquals(
+        opens,
+        MobAction.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(Files.readString(ACTIONS.resolve(action + ".json"))))
+            .getOrThrow()
+            .opensWindow());
   }
 }

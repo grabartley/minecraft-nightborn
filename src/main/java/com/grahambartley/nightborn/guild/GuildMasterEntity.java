@@ -10,6 +10,7 @@ import com.grahambartley.nightborn.mob.MobSounds;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.mob.combat.PowerCasting;
+import com.grahambartley.nightborn.mob.goal.DuelMeleeGoal;
 import com.grahambartley.nightborn.moment.MomentOfficiant;
 import com.grahambartley.nightborn.moment.MomentStance;
 import com.grahambartley.nightborn.name.MobNaming;
@@ -38,7 +39,6 @@ import net.minecraft.entity.ai.goal.GoToWalkTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtCustomerGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.StopFollowingCustomerGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
@@ -116,6 +116,7 @@ public class GuildMasterEntity extends MerchantEntity
 
   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
   private final WornLook worn = new WornLook();
+  private final Finishing finishing = new Finishing();
   private final HunterTactics<GuildMasterEntity> tactics =
       new HunterTactics<>(this, () -> HunterSkills.mind(this, shownRank(), heldKit()));
   private final MobFighting fighting = new MobFighting(new PowerCasting(), tactics);
@@ -154,6 +155,11 @@ public class GuildMasterEntity extends MerchantEntity
   }
 
   @Override
+  public Finishing finishing() {
+    return finishing;
+  }
+
+  @Override
   protected void initDataTracker(final DataTracker.Builder builder) {
     super.initDataTracker(builder);
     builder.add(TRADING, false);
@@ -169,10 +175,12 @@ public class GuildMasterEntity extends MerchantEntity
   @Override
   protected void initGoals() {
     goalSelector.add(0, new SwimGoal(this));
+    goalSelector.add(0, new FinishGoal<>(this));
     goalSelector.add(1, new StopFollowingCustomerGoal(this));
     goalSelector.add(1, new LookAtCustomerGoal(this));
     goalSelector.add(2, new CrossbowGoal(this, this::standsOff));
-    goalSelector.add(3, new MeleeAttackGoal(this, CHARGE_SPEED, true));
+    goalSelector.add(2, new OpenWindowGoal<>(this));
+    goalSelector.add(3, new DuelMeleeGoal(this, CHARGE_SPEED));
     goalSelector.add(7, new GoToWalkTargetGoal(this, 0.4));
     wander = new WanderAroundFarGoal(this, 0.35);
     goalSelector.add(8, wander);

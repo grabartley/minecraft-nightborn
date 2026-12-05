@@ -10,6 +10,8 @@ import java.util.stream.Collectors;
 public enum Intent {
   FIGHT,
   RETREAT,
+  RECOVER,
+  FINISH,
   CLOSE_IN,
   HUNT,
   TRAVEL,

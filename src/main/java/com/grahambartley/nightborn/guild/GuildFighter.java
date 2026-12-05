@@ -26,4 +26,6 @@ public interface GuildFighter extends StakeDrawer {
   KitBelt belt();
 
   Optional<Identifier> crucifix();
+
+  Finishing finishing();
 }

@@ -23,10 +23,14 @@ public record StageCombat(
     StageStuck stuck,
     Optional<Presence> presence,
     int maimedFleeChance,
-    int wardStandOff) {
+    int wardStandOff,
+    int nearerBy,
+    StageRecovery recovery,
+    int spacing) {
 
   static final int PLAIN_FLOOR = 20;
   static final int PLAIN_THINK = 40;
+  static final int MOST_NEARER_BY = 16;
 
   public static final StageCombat PLAIN =
       new StageCombat(
@@ -42,6 +46,9 @@ public record StageCombat(
           StageStuck.PLAIN,
           Optional.empty(),
           MaimedFlight.PLAIN_FLEE_CHANCE,
+          0,
+          0,
+          StageRecovery.NEVER,
           0);
 
   public static final Codec<StageCombat> CODEC =
@@ -83,8 +90,48 @@ public record StageCombat(
                           .forGetter(StageCombat::maimedFleeChance),
                       Codec.intRange(0, 16)
                           .optionalFieldOf("ward_stand_off", 0)
-                          .forGetter(StageCombat::wardStandOff))
+                          .forGetter(StageCombat::wardStandOff),
+                      Codec.intRange(0, MOST_NEARER_BY)
+                          .optionalFieldOf("nearer_by", 0)
+                          .forGetter(StageCombat::nearerBy),
+                      StageRecovery.MAP_CODEC.forGetter(StageCombat::recovery),
+                      Codec.intRange(0, MOST_NEARER_BY)
+                          .optionalFieldOf("spacing", 0)
+                          .forGetter(StageCombat::spacing))
                   .apply(instance, StageCombat::new));
+
+  public StageCombat(
+      final int bloodFloor,
+      final int thinkTicks,
+      final Sharpness sharpness,
+      final boolean tempered,
+      final int leapChance,
+      final int dashChance,
+      final int dodgeChance,
+      final int powerDodgeChance,
+      final int retreatHealth,
+      final StageStuck stuck,
+      final Optional<Presence> presence,
+      final int maimedFleeChance,
+      final int wardStandOff) {
+    this(
+        bloodFloor,
+        thinkTicks,
+        sharpness,
+        tempered,
+        leapChance,
+        dashChance,
+        dodgeChance,
+        powerDodgeChance,
+        retreatHealth,
+        stuck,
+        presence,
+        maimedFleeChance,
+        wardStandOff,
+        0,
+        StageRecovery.NEVER,
+        0);
+  }
 
   public Mind mind(final Supplier<Disposition> disposition) {
     return new Mind(thinkTicks, sharpness, tempered ? disposition.get() : Disposition.EVEN);

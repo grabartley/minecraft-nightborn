@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class SidearmTest {
 
-  @ParameterizedTest(name = "held {0}, loaded {1}, bolts left {2}, foe in reach {3}: reloads {4}")
+  @ParameterizedTest(name = "held {0}, loaded {1}, bolts left {2}, foe pressing {3}: reloads {4}")
   @CsvSource({
     "true, false, true, false, true",
     "true, true, true, false, false",
@@ -17,7 +17,7 @@ class SidearmTest {
     "true, false, true, true, false",
     "false, false, true, false, false"
   })
-  @DisplayName("a hunter reloads an empty hand crossbow while its foe is out of reach")
+  @DisplayName("a hunter reloads an empty hand crossbow only while its foe is not pressing it")
   void reloads(
       final boolean held,
       final boolean loaded,
@@ -27,9 +27,9 @@ class SidearmTest {
     assertEquals(reloads, Sidearm.reloads(held, loaded, boltsLeft, inReach));
   }
 
-  @ParameterizedTest(name = "hunting {0}, foe in reach {1}: drops the reload {2}")
+  @ParameterizedTest(name = "hunting {0}, foe pressing {1}: drops the reload {2}")
   @CsvSource({"true, false, false", "true, true, true", "false, false, true", "false, true, true"})
-  @DisplayName("a reload is dropped once the hunt ends or the foe closes in")
+  @DisplayName("a reload is dropped once the hunt ends or the foe presses in")
   void drops(final boolean hunting, final boolean inReach, final boolean drops) {
     assertEquals(drops, Sidearm.drops(hunting, inReach));
   }

@@ -30,7 +30,8 @@ public record HunterBuild(
     int stakeExperience,
     Map<Identifier, Integer> masterKits,
     Map<Identifier, Integer> maimedFleeChance,
-    List<Identifier> masterPaths) {
+    List<Identifier> masterPaths,
+    HunterDuelling duelling) {
 
   public static final int MOST_THINK_TICKS = 400;
   public static final int MOST_SPREAD = 100;
@@ -55,7 +56,8 @@ public record HunterBuild(
           0,
           Map.of(),
           Map.of(),
-          List.of());
+          List.of(),
+          HunterDuelling.PLAIN);
 
   private static final Codec<Integer> WEIGHT = Codec.intRange(0, Weighted.MAX_WEIGHT);
 
@@ -106,7 +108,8 @@ public record HunterBuild(
                       Identifier.CODEC
                           .listOf(0, SkillPurchase.LINE_LIMIT)
                           .optionalFieldOf("master_paths", List.of())
-                          .forGetter(HunterBuild::masterPaths))
+                          .forGetter(HunterBuild::masterPaths),
+                      HunterDuelling.MAP_CODEC.forGetter(HunterBuild::duelling))
                   .apply(instance, HunterBuild::new));
 
   public HunterBuild {
@@ -119,6 +122,41 @@ public record HunterBuild(
     masterKits = Map.copyOf(masterKits);
     maimedFleeChance = Map.copyOf(maimedFleeChance);
     masterPaths = List.copyOf(masterPaths);
+  }
+
+  public HunterBuild(
+      final Map<Identifier, Integer> rankWeights,
+      final Map<Identifier, Integer> thinkTicks,
+      final Map<Identifier, Sharpness> sharpness,
+      final int topRankSpread,
+      final int coreWeight,
+      final int pathWeight,
+      final Map<Identifier, Map<Identifier, Integer>> kitLeanings,
+      final Map<Identifier, Identifier> crucifixes,
+      final Map<Identifier, Disposition> kitDispositions,
+      final int trickleExperience,
+      final int trickleTicks,
+      final int stakeExperience,
+      final Map<Identifier, Integer> masterKits,
+      final Map<Identifier, Integer> maimedFleeChance,
+      final List<Identifier> masterPaths) {
+    this(
+        rankWeights,
+        thinkTicks,
+        sharpness,
+        topRankSpread,
+        coreWeight,
+        pathWeight,
+        kitLeanings,
+        crucifixes,
+        kitDispositions,
+        trickleExperience,
+        trickleTicks,
+        stakeExperience,
+        masterKits,
+        maimedFleeChance,
+        masterPaths,
+        HunterDuelling.PLAIN);
   }
 
   public List<Map<Identifier, Integer>> masterLeanings() {
