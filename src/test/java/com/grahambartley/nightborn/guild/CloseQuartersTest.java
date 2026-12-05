@@ -25,25 +25,49 @@ class CloseQuartersTest {
           4.0,
           6.0);
 
-  @ParameterizedTest(name = "was close {0}, shoots {1}, bolts {2}, at {3}: close {4}")
+  @ParameterizedTest(
+      name = "was close {0}, shoots {1}, bolts {2}, reachable {3}, at {4}: close {5}")
   @CsvSource({
-    "false, true, true, 8.0, false",
-    "false, true, true, 5.0, false",
-    "false, true, true, 4.0, true",
-    "true, true, true, 5.0, true",
-    "true, true, true, 6.0, true",
-    "true, true, true, 6.5, false",
-    "false, true, false, 12.0, true",
-    "true, false, true, 1.0, false"
+    "false, true, true, true, 8.0, false",
+    "false, true, true, true, 5.0, false",
+    "false, true, true, true, 4.0, true",
+    "true, true, true, true, 5.0, true",
+    "true, true, true, true, 6.0, true",
+    "true, true, true, true, 6.5, false",
+    "false, true, false, true, 12.0, true",
+    "true, false, true, true, 1.0, false",
+    "false, true, true, false, 2.0, false",
+    "true, true, true, false, 3.0, false",
+    "false, true, false, false, 2.0, true",
+    "false, false, true, false, 2.0, false"
   })
-  @DisplayName("a shooter closes inside 4 blocks, stays close until beyond 6, and closes when out")
+  @DisplayName(
+      "a shooter closes inside 4 blocks, stays close until beyond 6, closes when out, and keeps"
+          + " shooting a foe it cannot reach")
   void closesAndStandsOff(
       final boolean wasClose,
       final boolean shoots,
       final boolean boltsLeft,
+      final boolean reachable,
       final double distance,
       final boolean close) {
-    assertEquals(close, CloseQuarters.closes(wasClose, shoots, boltsLeft, distance, 4.0, 6.0));
+    assertEquals(
+        close, CloseQuarters.closes(wasClose, shoots, boltsLeft, reachable, distance, 4.0, 6.0));
+  }
+
+  @ParameterizedTest(name = "risen {0} above, on the ground {1}: reachable {2}")
+  @CsvSource({
+    "0.0, true, true",
+    "5.0, true, true",
+    "1.5, false, true",
+    "2.0, false, true",
+    "2.1, false, false",
+    "4.0, false, false",
+    "-3.0, false, true"
+  })
+  @DisplayName("a foe on the ground or no more than 2 blocks up can be reached with a blade")
+  void reachable(final double rise, final boolean grounded, final boolean reachable) {
+    assertEquals(reachable, CloseQuarters.reachable(rise, grounded));
   }
 
   @ParameterizedTest(name = "steps {0}")
@@ -57,7 +81,7 @@ class CloseQuartersTest {
       final boolean finishing = wanted[i].equals("FINISH");
       assertEquals(
           HunterKit.Grip.valueOf(wanted[i]),
-          quarters.grip(SEEKER, true, Double.parseDouble(steps[i]), finishing),
+          quarters.grip(SEEKER, true, Double.parseDouble(steps[i]), true, finishing),
           "step " + i);
     }
   }

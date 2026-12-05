@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.familiar;
 
+import com.grahambartley.nightborn.boss.UntouchableBossGoal;
 import com.grahambartley.nightborn.familiar.goal.BetrayOwnerGoal;
 import com.grahambartley.nightborn.familiar.goal.GuardCoffinGoal;
 import com.grahambartley.nightborn.familiar.goal.RetaliateGoal;
@@ -108,6 +109,7 @@ public class HumanFamiliarEntity extends PathAwareEntity
     goalSelector.add(6, new WanderAroundFarGoal(this, 0.6));
     goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
     goalSelector.add(8, new LookAroundGoal(this));
+    targetSelector.add(0, new UntouchableBossGoal(this));
     targetSelector.add(1, new RetaliateGoal(this));
     targetSelector.add(2, new BetrayOwnerGoal(this));
     targetSelector.add(3, new GuardCoffinGoal(this));

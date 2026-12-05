@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.thrall;
 
+import com.grahambartley.nightborn.boss.UntouchableBossGoal;
 import com.grahambartley.nightborn.challenge.Deed;
 import com.grahambartley.nightborn.challenge.DeedKinds;
 import com.grahambartley.nightborn.challenge.Deeds;
@@ -117,6 +118,7 @@ public class ThrallEntity extends PathAwareEntity
     goalSelector.add(4, new StanceFollowGoal(this, this));
     goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
     goalSelector.add(8, new LookAroundGoal(this));
+    targetSelector.add(0, new UntouchableBossGoal(this));
     targetSelector.add(1, new StanceTargetGoal(this, this));
     targetSelector.add(
         1,

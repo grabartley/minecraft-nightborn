@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.mob;
 
+import com.grahambartley.nightborn.boss.UntouchableBossGoal;
 import com.grahambartley.nightborn.house.BringBloodHomeGoal;
 import com.grahambartley.nightborn.house.MemberStance;
 import com.grahambartley.nightborn.mob.court.BringBloodToHeadGoal;
@@ -87,6 +88,7 @@ final class VampireGoals {
     goals.add(8, new WanderAroundFarGoal(vampire, 0.8));
     goals.add(9, new LookAtEntityGoal(vampire, PlayerEntity.class, 8.0F));
     goals.add(9, new LookAroundGoal(vampire));
+    targets.add(0, new UntouchableBossGoal(vampire));
     targets.add(0, new NearerFoeGoal(vampire, () -> vampire.stage().combat().nearerBy()));
     targets.add(1, new RevengeGoal(vampire));
     targets.add(2, new StanceTargetGoal(vampire, memberStance));

@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.particle.ParticleTypes;
@@ -55,6 +56,14 @@ public final class BossAttacks {
 
   public boolean warded(final long now) {
     return ward.holds(now);
+  }
+
+  public List<LivingEntity> wardKeepers() {
+    return ward.living();
+  }
+
+  public boolean keeps(final Entity entity) {
+    return ward.keeps(entity) || court.keeps(entity);
   }
 
   public boolean draining(final long now) {

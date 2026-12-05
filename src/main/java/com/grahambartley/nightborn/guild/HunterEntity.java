@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.boss.BossWard;
 import com.grahambartley.nightborn.boss.SwornAlly;
+import com.grahambartley.nightborn.boss.UntouchableBossGoal;
 import com.grahambartley.nightborn.dismember.SilverLimbs;
 import com.grahambartley.nightborn.faction.OathAttachment;
 import com.grahambartley.nightborn.fight.StrikeReach;
@@ -191,6 +192,7 @@ public class HunterEntity extends PathAwareEntity
     goalSelector.add(5, wander);
     goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
     goalSelector.add(7, new LookAroundGoal(this));
+    targetSelector.add(0, new UntouchableBossGoal(this));
     targetSelector.add(0, new KnownFaceTargetGoal(this));
     targetSelector.add(1, new HunterTargetGoal(this));
     targetSelector.add(2, new GuildRevengeGoal(this));

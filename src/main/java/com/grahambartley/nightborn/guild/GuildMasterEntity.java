@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.guild;
 
+import com.grahambartley.nightborn.boss.UntouchableBossGoal;
 import com.grahambartley.nightborn.fight.StrikeReach;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.guild.build.HunterBuilds;
@@ -185,6 +186,7 @@ public class GuildMasterEntity extends MerchantEntity
     goalSelector.add(8, wander);
     goalSelector.add(9, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
     goalSelector.add(10, new LookAroundGoal(this));
+    targetSelector.add(0, new UntouchableBossGoal(this));
     targetSelector.add(0, new KnownFaceTargetGoal(this));
     targetSelector.add(1, new HunterTargetGoal(this));
     targetSelector.add(2, new GuildRevengeGoal(this));

@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.mob;
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.batform.BatShape;
 import com.grahambartley.nightborn.batform.BatShifter;
+import com.grahambartley.nightborn.boss.BossTargets;
 import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.core.VampireCore;
@@ -434,13 +435,14 @@ public class VampireEntity extends HostileEntity
 
   protected boolean fights(final LivingEntity target) {
     final DownedState downed = Downed.state(this);
-    return VampireFeud.fights(
-        Nemeses.isQuarry(this, target),
-        Vampires.isVampire(target),
-        FightBack.vampireAnswers(
-            target == getAttacker(),
-            DownedRules.helpless(downed),
-            DownedRules.flees(downed) || ShadeRules.endangered(this)));
+    return BossTargets.keeperFoe(target, this::fights)
+        || VampireFeud.fights(
+            Nemeses.isQuarry(this, target),
+            Vampires.isVampire(target),
+            FightBack.vampireAnswers(
+                target == getAttacker(),
+                DownedRules.helpless(downed),
+                DownedRules.flees(downed) || ShadeRules.endangered(this)));
   }
 
   @Override

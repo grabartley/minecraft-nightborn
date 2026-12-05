@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.boss.Arena;
 import com.grahambartley.nightborn.boss.BossFightPlan;
 import com.grahambartley.nightborn.boss.BossFights;
 import com.grahambartley.nightborn.boss.BossWard;
+import com.grahambartley.nightborn.boss.UntouchableBossGoal;
 import com.grahambartley.nightborn.boss.WardAttack;
 import com.grahambartley.nightborn.boss.ZoneHit;
 import com.grahambartley.nightborn.boss.ZoneMarkEntity;
@@ -15,6 +16,8 @@ import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.eldest.EldestSpoils;
 import com.grahambartley.nightborn.gear.GearItems;
+import com.grahambartley.nightborn.guild.GuildMobs;
+import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.mob.EldestEntity;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireBatEntity;
@@ -53,6 +56,8 @@ public class EldestFightGameTest implements FabricGameTest {
   static final int CHANGE_TICKS = 80;
   static final int CALL_TICKS = 30;
   static final int END_TICKS = 120;
+  static final int WARD_CALL_TICKS = 30;
+  static final int SWITCH_TICKS = 20;
 
   private static EldestEntity inArena(final TestContext context) {
     final EldestEntity eldest = EldestGameTest.eldest(context);
@@ -526,5 +531,79 @@ public class EldestFightGameTest implements FabricGameTest {
           context.assertTrue(mark.isRemoved(), "and is gone when its time is up");
           context.complete();
         });
+  }
+
+  @GameTest(
+      templateName = ARENA,
+      tickLimit = TestPlayers.READY + WARD_CALL_TICKS + SWITCH_TICKS * 2 + 10)
+  public void aHunterTurnsFromTheWardedEldestToAKeeperAndBackWhenTheWardFalls(
+      final TestContext context) {
+    final EldestEntity eldest = inArena(context);
+    final ServerPlayerEntity player = TestPlayers.hunter(context, new BlockPos(4, 2, 1));
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(2, 2, 2));
+    hunter.setAiDisabled(true);
+    final UntouchableBossGoal goal = new UntouchableBossGoal(hunter);
+    final long[] wardAt = {-1L};
+    final long[] fellAt = {-1L};
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          eldest.setTarget(player);
+          hunter.setTarget(eldest);
+          eldest
+              .bossFight()
+              .counter(eldest, List.of(Identifier.of(Nightborn.MOD_ID, "beast_ward")));
+        });
+    for (int tick = 1; tick <= WARD_CALL_TICKS; tick++) {
+      context.runAtTick(TestPlayers.READY + tick, eldest::tickFight);
+    }
+    context.runAtEveryTick(
+        () -> {
+          final long now = context.getTick();
+          if (now <= TestPlayers.READY + WARD_CALL_TICKS) {
+            return;
+          }
+          if (wardAt[0] < 0) {
+            final List<MobEntity> keepers = keepers(context);
+            keepers.forEach(keeper -> keeper.setAiDisabled(true));
+            context.assertTrue(!keepers.isEmpty(), "the Eldest raises its ward of bats");
+            context.assertTrue(
+                eldest.bossFight().untouchable(context.getWorld().getTime()),
+                "and cannot be hurt while it holds");
+            wardAt[0] = now;
+          }
+          if (goal.canStart()) {
+            goal.start();
+          }
+          if (fellAt[0] < 0) {
+            if (hunter.getTarget() != null && BossWard.keeper(hunter.getTarget())) {
+              keepers(context).forEach(MobEntity::discard);
+              fellAt[0] = now;
+            } else {
+              context.assertTrue(
+                  now - wardAt[0] <= SWITCH_TICKS,
+                  "the hunter turns to a keeper within a second, not " + hunter.getTarget());
+            }
+            return;
+          }
+          if (hunter.getTarget() == eldest) {
+            TestPlayers.finish(context, player);
+          } else {
+            context.assertTrue(
+                now - fellAt[0] <= SWITCH_TICKS,
+                "the hunter goes back to the Eldest within a second, not " + hunter.getTarget());
+          }
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = 20)
+  public void aHunterOutsideAnyBossFightLeavesAWildVampireBatAlone(final TestContext context) {
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(2, 2, 2));
+    hunter.setAiDisabled(true);
+    final VampireBatEntity bat =
+        context.spawnEntity(NightbornMobs.VAMPIRE_BAT, new BlockPos(4, 3, 4));
+    bat.setAiDisabled(true);
+    context.assertFalse(hunter.canTarget(bat), "a hunter does not take a wild vampire bat");
+    context.complete();
   }
 }

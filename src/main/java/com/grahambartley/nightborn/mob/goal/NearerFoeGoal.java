@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.mob.goal;
 
+import com.grahambartley.nightborn.boss.BossTargets;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mob.brain.GroupViews;
@@ -42,7 +43,11 @@ public final class NearerFoeGoal extends Goal {
         GroupViews.foes(mob).stream()
             .filter(
                 foe ->
-                    foe != target && !Downed.helpless(foe) && mob.canTarget(foe) && mob.canSee(foe))
+                    foe != target
+                        && !BossTargets.untouchable(foe)
+                        && !Downed.helpless(foe)
+                        && mob.canTarget(foe)
+                        && mob.canSee(foe))
             .toList();
     final OptionalInt pick =
         NearerFoe.nearer(

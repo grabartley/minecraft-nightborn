@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.occult;
 
+import com.grahambartley.nightborn.boss.UntouchableBossGoal;
 import com.grahambartley.nightborn.servant.Bindable;
 import com.grahambartley.nightborn.servant.goal.KeepCloseGoal;
 import com.grahambartley.nightborn.servant.goal.MastersFoeGoal;
@@ -94,6 +95,7 @@ public class RestlessDeadEntity extends HostileEntity implements Bindable, GeoEn
     goalSelector.add(2, new KeepCloseGoal(this, KEEP_CLOSE, CLOSE_ENOUGH));
     goalSelector.add(3, new WanderAroundFarGoal(this, 0.8));
     goalSelector.add(4, new LookAroundGoal(this));
+    targetSelector.add(0, new UntouchableBossGoal(this));
     targetSelector.add(1, new MastersFoeGoal(this));
   }
 

@@ -80,6 +80,17 @@ public final class BossWard {
     }
   }
 
+  public List<LivingEntity> living() {
+    return keepers.stream()
+        .filter(keeper -> keeper instanceof LivingEntity living && living.isAlive())
+        .map(LivingEntity.class::cast)
+        .toList();
+  }
+
+  public boolean keeps(final Entity entity) {
+    return keepers.contains(entity);
+  }
+
   public boolean holds(final long now) {
     keepers.removeIf(keeper -> !(keeper instanceof LivingEntity living) || !living.isAlive());
     return WardAttack.holds(keepers.size(), now - raisedAt, ticks);
