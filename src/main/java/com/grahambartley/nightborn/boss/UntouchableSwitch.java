@@ -13,7 +13,6 @@ public final class UntouchableSwitch {
       boolean busy,
       boolean onBoss,
       boolean bossHurtable,
-      boolean onKeeper,
       boolean onOtherFoe,
       boolean keeperLeft,
       boolean otherLeft) {}
@@ -28,7 +27,7 @@ public final class UntouchableSwitch {
       return now.onBoss() ? Turn.STAY : Turn.BOSS;
     }
     if (!now.onBoss() && now.onOtherFoe()) {
-      return !now.onKeeper() && now.keeperLeft() ? Turn.KEEPER : Turn.STAY;
+      return Turn.STAY;
     }
     if (now.keeperLeft()) {
       return Turn.KEEPER;
@@ -37,6 +36,10 @@ public final class UntouchableSwitch {
       return Turn.OTHER;
     }
     return now.onBoss() ? Turn.STAY : Turn.BOSS;
+  }
+
+  public static int recheckTicks(final boolean busy, final int pace) {
+    return busy ? 1 : pace;
   }
 
   public static boolean keepsBoss(

@@ -43,15 +43,16 @@ public final class UntouchableBossGoal extends Goal {
     if (target == fought && !held.untouchable(now)) {
       return false;
     }
+    final boolean busy = NearerFoe.busy(mob);
+    nextCheck = now + UntouchableSwitch.recheckTicks(busy, CheckPace.TICKS);
     final List<LivingEntity> keepers = held.wardKeepers().stream().filter(this::usable).toList();
     final List<LivingEntity> others = others(fought, held);
     next =
         switch (UntouchableSwitch.turn(
             new UntouchableSwitch.Situation(
-                NearerFoe.busy(mob),
+                busy,
                 target == fought,
                 !held.untouchable(now),
-                target != null && BossTargets.wardKeeper(held, target),
                 target != null && target != fought && usable(target),
                 !keepers.isEmpty(),
                 !others.isEmpty()))) {
