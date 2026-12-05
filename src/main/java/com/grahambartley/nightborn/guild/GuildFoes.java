@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.guild;
 
+import com.grahambartley.nightborn.boss.BossTargets;
 import com.grahambartley.nightborn.faction.Hunters;
 import com.grahambartley.nightborn.mob.VampireBatEntity;
 import com.grahambartley.nightborn.mob.combat.FightBack;
@@ -14,15 +15,17 @@ public final class GuildFoes {
   private GuildFoes() {}
 
   public static boolean hunts(final LivingEntity target) {
-    return HunterTargets.hunts(
-        Vampires.isVampire(target),
-        target instanceof VampireBatEntity bat && bat.raidsCamp(),
-        target instanceof PlayerEntity player && player.isCreative());
+    return BossTargets.keeperFoe(target, GuildFoes::hunts)
+        || HunterTargets.hunts(
+            Vampires.isVampire(target),
+            target instanceof VampireBatEntity bat && bat.raidsCamp(),
+            target instanceof PlayerEntity player && player.isCreative());
   }
 
   public static <T extends MobEntity & GuildFighter> boolean fights(
       final T fighter, final LivingEntity target) {
     return fighter.foeOf(target)
+        || BossTargets.keeperFoe(target, boss -> fights(fighter, boss))
         || threatens(target)
         || FightBack.guildAnswers(
             target == fighter.getAttacker() || target == fighter.getTarget(), member(target));

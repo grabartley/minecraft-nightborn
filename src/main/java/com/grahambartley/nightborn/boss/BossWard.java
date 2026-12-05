@@ -2,6 +2,10 @@ package com.grahambartley.nightborn.boss;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -12,6 +16,8 @@ import net.minecraft.server.world.ServerWorld;
 public final class BossWard {
 
   static final String KEEPER = "nightborn.ward_keeper";
+
+  private static final Map<Entity, UUID> BOSSES = new WeakHashMap<>();
 
   private final List<Entity> keepers = new ArrayList<>();
   private long raisedAt;
@@ -38,6 +44,15 @@ public final class BossWard {
 
   public static boolean keeper(final Entity entity) {
     return entity.getCommandTags().contains(KEEPER);
+  }
+
+  public static Optional<MobEntity> bossOf(final Entity keeper) {
+    return Optional.ofNullable(BOSSES.get(keeper))
+        .filter(id -> keeper.getWorld() instanceof ServerWorld)
+        .map(id -> ((ServerWorld) keeper.getWorld()).getEntity(id))
+        .filter(MobEntity.class::isInstance)
+        .map(MobEntity.class::cast)
+        .filter(boss -> !boss.isRemoved());
   }
 
   public void raise(
@@ -76,8 +91,16 @@ public final class BossWard {
       keeper.setGlowing(ward.shields());
       world.spawnEntityAndPassengers(keeper);
       keeper.addCommandTag(KEEPER);
+      BOSSES.put(keeper, boss.getUuid());
       keepers.add(keeper);
     }
+  }
+
+  public List<LivingEntity> living() {
+    return keepers.stream()
+        .filter(keeper -> keeper instanceof LivingEntity living && living.isAlive())
+        .map(LivingEntity.class::cast)
+        .toList();
   }
 
   public boolean holds(final long now) {

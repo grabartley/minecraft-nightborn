@@ -9,12 +9,9 @@ import com.grahambartley.nightborn.core.VampireCore;
 import com.grahambartley.nightborn.decor.SeatEntity;
 import com.grahambartley.nightborn.dismember.Headless;
 import com.grahambartley.nightborn.downed.Downed;
-import com.grahambartley.nightborn.downed.DownedRules;
-import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.house.MemberLife;
 import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.combat.CombatMoves;
-import com.grahambartley.nightborn.mob.combat.FightBack;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.mob.combat.PowerCasting;
@@ -40,7 +37,6 @@ import com.grahambartley.nightborn.mob.stage.VampireStages;
 import com.grahambartley.nightborn.mob.stage.VampireStaging;
 import com.grahambartley.nightborn.name.MobNaming;
 import com.grahambartley.nightborn.name.NameBearer;
-import com.grahambartley.nightborn.nemesis.Nemeses;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerShow;
 import com.grahambartley.nightborn.skill.SkillHolder;
@@ -191,7 +187,7 @@ public class VampireEntity extends HostileEntity
   }
 
   public boolean attacksOnSight(final LivingEntity target) {
-    return MemberLife.guards(this, target) || Nemeses.isQuarry(this, target);
+    return VampireFoes.attacksOnSight(this, target);
   }
 
   public boolean hungry() {
@@ -433,14 +429,7 @@ public class VampireEntity extends HostileEntity
   }
 
   protected boolean fights(final LivingEntity target) {
-    final DownedState downed = Downed.state(this);
-    return VampireFeud.fights(
-        Nemeses.isQuarry(this, target),
-        Vampires.isVampire(target),
-        FightBack.vampireAnswers(
-            target == getAttacker(),
-            DownedRules.helpless(downed),
-            DownedRules.flees(downed) || ShadeRules.endangered(this)));
+    return VampireFoes.fights(this, target);
   }
 
   @Override

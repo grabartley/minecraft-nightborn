@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.servant.goal;
 
+import com.grahambartley.nightborn.boss.BossTargets;
 import com.grahambartley.nightborn.servant.ServantTargets;
 import java.util.EnumSet;
 import net.minecraft.entity.LivingEntity;
@@ -33,7 +34,7 @@ public class MastersFoeGoal extends TrackTargetGoal {
   @Override
   public boolean shouldContinue() {
     final LivingEntity next = ServantTargets.mastersFoe(mob, this::allowed);
-    if (next != null && next != mob.getTarget()) {
+    if (next != null && next != mob.getTarget() && !BossTargets.untouchable(next)) {
       mob.setTarget(next);
     }
     return allowed(mob.getTarget()) && super.shouldContinue();

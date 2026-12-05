@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.boss.Arena;
 import com.grahambartley.nightborn.boss.BossFightPlan;
 import com.grahambartley.nightborn.boss.BossFights;
 import com.grahambartley.nightborn.boss.BossWard;
+import com.grahambartley.nightborn.boss.UntouchableBossGoal;
 import com.grahambartley.nightborn.boss.WardAttack;
 import com.grahambartley.nightborn.boss.ZoneHit;
 import com.grahambartley.nightborn.boss.ZoneMarkEntity;
@@ -15,9 +16,13 @@ import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.eldest.EldestSpoils;
 import com.grahambartley.nightborn.gear.GearItems;
+import com.grahambartley.nightborn.guild.GuildMobs;
+import com.grahambartley.nightborn.guild.HunterEntity;
+import com.grahambartley.nightborn.guild.HunterTargetGoal;
 import com.grahambartley.nightborn.mob.EldestEntity;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireBatEntity;
+import com.grahambartley.nightborn.mob.combat.CheckPace;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
 import java.util.List;
@@ -25,6 +30,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
@@ -40,6 +46,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
+import org.jetbrains.annotations.Nullable;
 
 public class EldestFightGameTest implements FabricGameTest {
 
@@ -53,6 +60,7 @@ public class EldestFightGameTest implements FabricGameTest {
   static final int CHANGE_TICKS = 80;
   static final int CALL_TICKS = 30;
   static final int END_TICKS = 120;
+  static final int SWITCH_TICKS = CheckPace.TICKS + 1;
 
   private static EldestEntity inArena(final TestContext context) {
     final EldestEntity eldest = EldestGameTest.eldest(context);
@@ -526,5 +534,85 @@ public class EldestFightGameTest implements FabricGameTest {
           context.assertTrue(mark.isRemoved(), "and is gone when its time is up");
           context.complete();
         });
+  }
+
+  @GameTest(
+      templateName = ARENA,
+      tickLimit = TestPlayers.READY + CALL_TICKS + SWITCH_TICKS * 2 + 10)
+  public void aHunterTurnsFromTheWardedEldestToAKeeperAndBackWhenTheWardFalls(
+      final TestContext context) {
+    final EldestEntity eldest = inArena(context);
+    final ServerPlayerEntity player = TestPlayers.hunter(context, new BlockPos(4, 2, 1));
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(2, 2, 2));
+    hunter.setAiDisabled(true);
+    final UntouchableBossGoal goal = new UntouchableBossGoal(hunter);
+    final long[] wardAt = {-1L};
+    final long[] fellAt = {-1L};
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          eldest.setTarget(player);
+          hunter.setTarget(eldest);
+          eldest
+              .bossFight()
+              .counter(eldest, List.of(Identifier.of(Nightborn.MOD_ID, "beast_ward")));
+        });
+    for (int tick = 1; tick <= CALL_TICKS; tick++) {
+      context.runAtTick(TestPlayers.READY + tick, eldest::tickFight);
+    }
+    context.runAtEveryTick(
+        () -> {
+          final long now = context.getTick();
+          if (now <= TestPlayers.READY + CALL_TICKS) {
+            return;
+          }
+          if (wardAt[0] < 0) {
+            final List<MobEntity> keepers = keepers(context);
+            keepers.forEach(keeper -> keeper.setAiDisabled(true));
+            context.assertTrue(!keepers.isEmpty(), "the Eldest raises its ward of bats");
+            context.assertTrue(
+                eldest.bossFight().untouchable(context.getWorld().getTime()),
+                "and cannot be hurt while it holds");
+            final LivingEntity sought = seeks(context);
+            context.assertTrue(
+                sought != null && BossWard.keeper(sought),
+                "a hunter looking for a foe takes a keeper, not the warded Eldest: " + sought);
+            wardAt[0] = now;
+          }
+          if (goal.canStart()) {
+            goal.start();
+          }
+          if (fellAt[0] < 0) {
+            if (hunter.getTarget() != null && BossWard.keeper(hunter.getTarget())) {
+              keepers(context).forEach(MobEntity::discard);
+              fellAt[0] = now;
+            } else {
+              context.assertTrue(
+                  now - wardAt[0] <= SWITCH_TICKS,
+                  "the hunter turns to a keeper within a second, not " + hunter.getTarget());
+            }
+            return;
+          }
+          if (hunter.getTarget() == eldest) {
+            TestPlayers.finish(context, player);
+          } else {
+            context.assertTrue(
+                now - fellAt[0] <= SWITCH_TICKS,
+                "the hunter goes back to the Eldest within a second, not " + hunter.getTarget());
+          }
+        });
+  }
+
+  @Nullable
+  static LivingEntity seeks(final TestContext context) {
+    final HunterEntity seeker = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(1, 2, 1));
+    seeker.setAiDisabled(true);
+    final HunterTargetGoal goal = new HunterTargetGoal(seeker);
+    if (goal.canStart()) {
+      goal.start();
+    }
+    final LivingEntity took = seeker.getTarget();
+    seeker.discard();
+    return took;
   }
 }

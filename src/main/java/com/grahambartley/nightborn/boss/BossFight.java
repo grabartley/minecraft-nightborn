@@ -73,6 +73,10 @@ public final class BossFight {
     return attacks.warded(now);
   }
 
+  public List<LivingEntity> wardKeepers() {
+    return attacks.wardKeepers();
+  }
+
   public boolean draining(final long now) {
     return attacks.draining(now);
   }

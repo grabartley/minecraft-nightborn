@@ -57,6 +57,10 @@ public final class BossAttacks {
     return ward.holds(now);
   }
 
+  public List<LivingEntity> wardKeepers() {
+    return ward.living();
+  }
+
   public boolean draining(final long now) {
     return run != null && run.drains(now);
   }

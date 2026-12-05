@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.occult;
 
+import com.grahambartley.nightborn.boss.UntouchableBossGoal;
 import com.grahambartley.nightborn.name.MobNaming;
 import com.grahambartley.nightborn.name.NameBearer;
 import com.grahambartley.nightborn.occult.goal.FamiliarAttackGoal;
@@ -121,6 +122,7 @@ public class GhostlyFamiliarEntity extends PathAwareEntity
     goalSelector.add(3, new FamiliarFollowGoal(this));
     goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
     goalSelector.add(8, new LookAroundGoal(this));
+    targetSelector.add(0, new UntouchableBossGoal(this));
     targetSelector.add(1, new FamiliarTargetGoal(this));
   }
 

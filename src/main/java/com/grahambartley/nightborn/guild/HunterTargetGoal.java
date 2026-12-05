@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.guild;
 
+import com.grahambartley.nightborn.boss.BossTargets;
 import com.grahambartley.nightborn.clothing.Noticing;
 import com.grahambartley.nightborn.clothing.WornAttributes;
 import com.grahambartley.nightborn.downed.Downed;
@@ -29,11 +30,13 @@ public class HunterTargetGoal extends ActiveTargetGoal<LivingEntity> {
   }
 
   static boolean sought(final LivingEntity target) {
-    return sought(GuildFoes.hunts(target), Downed.helpless(target));
+    return sought(
+        GuildFoes.hunts(target), Downed.helpless(target), BossTargets.untouchable(target));
   }
 
-  public static boolean sought(final boolean hunted, final boolean helpless) {
-    return hunted && !helpless;
+  public static boolean sought(
+      final boolean hunted, final boolean helpless, final boolean untouchable) {
+    return hunted && !helpless && !untouchable;
   }
 
   public static double reach(final double followRange, final double seen) {

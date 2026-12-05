@@ -243,7 +243,11 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
         kit,
         hunting
             ? quarters.grip(
-                kit, hunter.belt().bolts() > 0, hunter.distanceTo(target), finishes(kit, target))
+                kit,
+                hunter.belt().bolts() > 0,
+                hunter.distanceTo(target),
+                CloseQuarters.reachable(target.getY() - hunter.getY(), target.isOnGround()),
+                finishes(kit, target))
             : HunterKit.Grip.FIGHT);
     final HunterAction before = timer.action();
     final HunterActionTimer.Step step = timer.tick();
