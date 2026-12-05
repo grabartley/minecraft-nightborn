@@ -11,6 +11,7 @@ import java.util.EnumSet;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 public final class OpenWindowGoal<T extends PathAwareEntity & KitWielder & RankBearer>
@@ -18,6 +19,7 @@ public final class OpenWindowGoal<T extends PathAwareEntity & KitWielder & RankB
 
   static final double SPEED = 1.0;
   static final double SETTLED = 0.75;
+  static final int ON_THE_SPOT = 0;
   static final float LOOK_TURN = 30.0F;
 
   private final T hunter;
@@ -93,7 +95,10 @@ public final class OpenWindowGoal<T extends PathAwareEntity & KitWielder & RankB
                 away.lengthSquared() < 1.0E-6
                     ? new Vec3d(distance, 0.0, 0.0)
                     : away.normalize().multiply(distance));
-    hunter.getNavigation().startMovingTo(spot.x, spot.y, spot.z, SPEED);
+    hunter
+        .getNavigation()
+        .startMovingAlong(
+            hunter.getNavigation().findPathTo(BlockPos.ofFloored(spot), ON_THE_SPOT), SPEED);
   }
 
   @Override
