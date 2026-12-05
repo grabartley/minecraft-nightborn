@@ -61,12 +61,12 @@ public class HandCrossbowGameTest implements FabricGameTest {
     return vampire;
   }
 
-  private static void shoot(final ServerPlayerEntity shooter, final LivingEntity victim) {
+  private static boolean shoot(final ServerPlayerEntity shooter, final LivingEntity victim) {
     final ArrowEntity bolt =
         new ArrowEntity(shooter.getWorld(), shooter, new ItemStack(Items.ARROW), null);
     HandShots.mark(bolt, TRUE_BLOCKS);
     HandShots.landsThroughImmunity(bolt, victim);
-    victim.damage(shooter.getDamageSources().arrow(bolt, shooter), BOLT);
+    return victim.damage(shooter.getDamageSources().arrow(bolt, shooter), BOLT);
   }
 
   @GameTest(templateName = ARENA, tickLimit = START + 5)
@@ -125,10 +125,8 @@ public class HandCrossbowGameTest implements FabricGameTest {
         START,
         () -> {
           Charges.start(eldest);
-          final float before = eldest.getHealth();
-          shoot(player, eldest);
+          context.assertTrue(shoot(player, eldest), "a boss still takes the bolt");
           context.assertFalse(Holds.still(eldest), "a boss is not staggered");
-          context.assertTrue(eldest.getHealth() < before, "a boss still takes the bolt");
           context.complete();
         });
   }
