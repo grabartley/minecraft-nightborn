@@ -3,23 +3,13 @@
     {
       "items": [
         "nightborn:iron_ball",
-        "nightborn:silver_ball"
-      ],
-      "count": 128
-    },
-    {
-      "items": [
+        "nightborn:silver_ball",
         "nightborn:stake_bolt",
         "nightborn:silver_bolt",
-        "nightborn:holy_water_bolt"
-      ],
-      "count": 128
-    },
-    {
-      "items": [
+        "nightborn:holy_water_bolt",
         "minecraft:gunpowder"
       ],
-      "count": 128
+      "count": 384
     }
   ]
 }

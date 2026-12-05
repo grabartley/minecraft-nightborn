@@ -14,7 +14,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 
 public record AccessoryHold(List<Item> items, Optional<RegistryEntry<Potion>> potion, int count) {
 
-  public static final int MOST = 256;
+  public static final int MOST = 384;
 
   public static final Codec<AccessoryHold> CODEC =
       RecordCodecBuilder.create(
