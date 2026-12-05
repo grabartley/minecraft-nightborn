@@ -8,7 +8,7 @@ public final class ChainLinks {
 
   public record Link(Vec3d center, boolean turned) {}
 
-  public static final double LINK_LENGTH = 0.2;
+  public static final double LINK_LENGTH = 0.25;
   public static final int MOST_LINKS = 160;
 
   private ChainLinks() {}

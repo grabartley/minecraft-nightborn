@@ -11,8 +11,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 class ChainLinksTest {
 
   @ParameterizedTest(name = "{0} blocks: {1} links")
-  @CsvSource({"0.0, 0", "0.2, 1", "1.0, 5", "12.0, 60", "100.0, 160"})
-  @DisplayName("a cast chain draws one link every fifth of a block, up to a cap")
+  @CsvSource({"0.0, 0", "0.25, 1", "1.0, 4", "12.0, 48", "100.0, 160"})
+  @DisplayName("a cast chain draws one link every quarter of a block, up to a cap")
   void count(final double length, final int links) {
     assertEquals(links, ChainLinks.count(length));
   }

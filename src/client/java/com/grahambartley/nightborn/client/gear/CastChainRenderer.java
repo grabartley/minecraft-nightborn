@@ -22,7 +22,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public final class CastChainRenderer extends GeoEntityRenderer<CastChainEntity> {
 
   static final Identifier RIG = Identifier.of(Nightborn.MOD_ID, "cast_chain");
-  static final float LINK_WIDTH = 0.14F;
+  static final float LINK_WIDTH = 0.2F;
   static final double SHOULDER = 0.35;
   static final double REACH_OUT = 0.8;
   static final double HAND_DROP = 0.45;
