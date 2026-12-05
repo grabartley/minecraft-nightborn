@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.seeker;
 import com.grahambartley.nightborn.raid.Trails;
 import com.grahambartley.nightborn.sight.Sights;
 import com.grahambartley.nightborn.skill.PowerReach;
+import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -30,7 +31,12 @@ public final class Quarries {
     Sights.standing(Quarries::show);
     ServerLivingEntityEvents.AFTER_DEATH.register(
         (entity, source) -> {
-          MARKS.remove(entity.getUuid());
+          if (!(entity instanceof ServerPlayerEntity)) {
+            final Marked gone = MARKS.remove(entity.getUuid());
+            if (gone != null && entity.getServer() != null) {
+              rebrand(entity.getServer(), gone.mark().target(), entity.getWorld().getTime());
+            }
+          }
           MARKS.values().removeIf(marked -> marked.mark().on(entity.getUuid()));
         });
     ServerPlayConnectionEvents.DISCONNECT.register(
@@ -50,6 +56,7 @@ public final class Quarries {
       return;
     }
     final long now = caster.getWorld().getTime();
+    MARKS.values().removeIf(marked -> !marked.mark().lasts(now));
     final long until = now + power.durationTicks();
     final Marked before =
         MARKS.put(
@@ -100,16 +107,25 @@ public final class Quarries {
         : 0.0;
   }
 
-  public static int staggerBonus(final UUID hunter, final UUID target, final long now) {
+  public static int staggerBonus(final UUID hunter, final LivingEntity target, final long now) {
     final Marked marked = MARKS.get(hunter);
     return marked == null
         ? 0
-        : staggerBonus(marked.mark(), marked.power().staggerBonusTicks(), target, now);
+        : staggerBonus(
+            marked.mark(),
+            marked.power().staggerBonusTicks(),
+            target.getUuid(),
+            Vampires.isVampire(target),
+            now);
   }
 
   static int staggerBonus(
-      final QuarryMark mark, final int bonusTicks, final UUID target, final long now) {
-    return mark.lasts(now) && mark.on(target) ? bonusTicks : 0;
+      final QuarryMark mark,
+      final int bonusTicks,
+      final UUID target,
+      final boolean vampire,
+      final long now) {
+    return vampire && mark.lasts(now) && mark.on(target) ? bonusTicks : 0;
   }
 
   private static void rebrand(final MinecraftServer server, final UUID target, final long now) {

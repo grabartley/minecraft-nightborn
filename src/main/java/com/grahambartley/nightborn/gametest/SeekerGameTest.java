@@ -247,6 +247,13 @@ public class SeekerGameTest implements FabricGameTest {
               Holds.state(marked).until(), now + 30, "the marked vampire is staggered longer");
           context.assertEquals(
               Holds.state(unmarked).until(), now + 20, "an unmarked vampire is not");
+          final float markedBefore = marked.getHealth();
+          final float unmarkedBefore = unmarked.getHealth();
+          marked.damage(hunter.getDamageSources().mobAttack(hunter), 4.0F);
+          unmarked.damage(hunter.getDamageSources().mobAttack(hunter), 4.0F);
+          context.assertTrue(
+              markedBefore - marked.getHealth() > unmarkedBefore - unmarked.getHealth(),
+              "the hunter mob's blow hurts its quarry more");
           context.complete();
         });
   }
