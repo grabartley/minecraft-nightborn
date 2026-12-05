@@ -133,7 +133,11 @@ public final class Commands {
       final LivingEntity leader,
       final long now) {
     final Entity foe =
-        order.foe().flatMap(id -> CommandRules.foe(mob.getUuid(), id)).map(world::getEntity).orElse(null);
+        order
+            .foe()
+            .flatMap(id -> CommandRules.foe(mob.getUuid(), id))
+            .map(world::getEntity)
+            .orElse(null);
     if (!(foe instanceof LivingEntity target) || !target.isAlive()) {
       mob.setAttached(TYPE, order.following());
       return;
