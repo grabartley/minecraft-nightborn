@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class CoatingSettingsTest {
@@ -20,6 +21,19 @@ class CoatingSettingsTest {
   void ownsItsSettings(final Setting<?> setting) {
     assertEquals(CoatingSettings.SECTION, setting.section());
     assertEquals(setting.defaultValue(), setting.get(NightbornConfig.DEFAULTS));
+  }
+
+  static Stream<Arguments> holyWater() {
+    return Stream.of(
+        Arguments.of(CoatingSettings.HOLY_WATER_DAMAGE, 1),
+        Arguments.of(CoatingSettings.HOLY_WATER_STRENGTH, 10));
+  }
+
+  @ParameterizedTest(name = "{0} defaults to {1}")
+  @MethodSource("holyWater")
+  @DisplayName("a holy water coating or blessing adds 1 damage and weakens by 10")
+  void holyWaterDefaults(final IntSetting setting, final int value) {
+    assertEquals(value, setting.defaultValue());
   }
 
   @Test

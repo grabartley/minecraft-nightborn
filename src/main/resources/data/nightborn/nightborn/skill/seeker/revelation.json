@@ -38,6 +38,27 @@
       "volume": 0.4,
       "pitch": 1.1
     },
-    "mobs_never_use": true
+    "mob": {
+      "max_range": 24.0,
+      "tell_ticks": 16,
+      "tell_sound": "minecraft:block.bell.use",
+      "tell_clip": "revelation_tell",
+      "uses": [
+        {
+          "intent": "fight",
+          "aim": "self",
+          "considerations": [
+            {
+              "fact": "foes_in_radius",
+              "curve": "rising",
+              "low": 2,
+              "high": 4,
+              "radius": 24
+            }
+          ],
+          "weight": 2.0
+        }
+      ]
+    }
   }
 }

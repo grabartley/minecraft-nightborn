@@ -25,6 +25,11 @@
         "mist",
         "glamour",
         "vanish"
+      ],
+      "bars": [
+        "nightborn:core/vanish",
+        "nightborn:occult/shadow_veil",
+        "nightborn:occult/mist_form"
       ]
     },
     "sound": {
@@ -32,6 +37,29 @@
       "volume": 0.45,
       "pitch": 1.0
     },
-    "mobs_never_use": true
+    "mob": {
+      "max_range": 24.0,
+      "tell_ticks": 10,
+      "tell_sound": "minecraft:block.amethyst_block.chime",
+      "tell_clip": "true_sight_tell",
+      "uses": [
+        {
+          "intent": "fight",
+          "aim": "self",
+          "considerations": [
+            {
+              "fact": "target_distance",
+              "high": 24
+            },
+            {
+              "fact": "target_vampire",
+              "low": 1,
+              "high": 1
+            }
+          ],
+          "weight": 1.6
+        }
+      ]
+    }
   }
 }

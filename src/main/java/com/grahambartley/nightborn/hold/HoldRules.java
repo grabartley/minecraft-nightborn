@@ -30,6 +30,10 @@ public final class HoldRules {
         opening && kind == HoldKind.STAGGER);
   }
 
+  public static int length(final HoldKind kind, final int ticks, final int markBonus) {
+    return kind == HoldKind.STAGGER ? ticks + Math.max(0, markBonus) : ticks;
+  }
+
   public static boolean stopsAttacks(final Optional<HoldKind> kind, final boolean bitten) {
     return bitten || kind.map(HoldKind::stopsAttacks).orElse(false);
   }

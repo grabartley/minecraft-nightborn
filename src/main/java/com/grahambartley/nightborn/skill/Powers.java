@@ -14,6 +14,7 @@ import com.grahambartley.nightborn.moment.Moments;
 import com.grahambartley.nightborn.network.UsePowerPayload;
 import com.grahambartley.nightborn.seeker.Revelations;
 import com.grahambartley.nightborn.seeker.SeekCasts;
+import com.grahambartley.nightborn.seeker.TrueSights;
 import com.grahambartley.nightborn.slayer.Lunges;
 import com.grahambartley.nightborn.slayer.QuickShots;
 import com.grahambartley.nightborn.slayer.StakeThrows;
@@ -188,7 +189,9 @@ public final class Powers {
                         owned.fight().quickShot().isPresent()
                             && QuickShots.loaded(caster).isEmpty())
                 .orElse(false),
-            id != null && power.isPresent() && Revelations.bars(caster, id),
+            id != null
+                && power.isPresent()
+                && (Revelations.bars(caster, id) || TrueSights.bars(caster, id)),
             power.map(owned -> SeekCasts.sceneless(caster, owned.seek())).orElse(false),
             power.map(owned -> owned.body().needsAHead() && Headless.on(caster)).orElse(false)));
   }

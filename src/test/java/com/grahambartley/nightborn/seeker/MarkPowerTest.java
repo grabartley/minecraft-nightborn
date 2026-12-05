@@ -27,6 +27,23 @@ class MarkPowerTest {
             .damageShare());
   }
 
+  @ParameterizedTest(name = "{0} -> stagger bonus {1}")
+  @CsvSource(
+      delimiter = ';',
+      value = {
+        "{\"range\":24,\"duration_ticks\":1200,\"stagger_bonus_ticks\":10,\"colour\":1}; 10",
+        "{\"range\":24,\"duration_ticks\":1200,\"colour\":1}; 0"
+      })
+  @DisplayName("a mark reads how much longer its hunter's staggers last, none by default")
+  void staggerBonus(final String json, final int ticks) {
+    assertEquals(
+        ticks,
+        MarkPower.CODEC
+            .parse(JsonOps.INSTANCE, JsonParser.parseString(json))
+            .getOrThrow()
+            .staggerBonusTicks());
+  }
+
   @ParameterizedTest(name = "{0}")
   @CsvSource(
       delimiter = ';',
@@ -34,6 +51,7 @@ class MarkPowerTest {
         "{\"range\":24,\"duration_ticks\":1200}",
         "{\"range\":24,\"duration_ticks\":1200,\"damage_share\":2,\"colour\":1}",
         "{\"range\":24,\"duration_ticks\":1200,\"colour\":16777216}",
+        "{\"range\":24,\"duration_ticks\":1200,\"stagger_bonus_ticks\":-1,\"colour\":1}",
         "{\"range\":24,\"duration_ticks\":1200,\"colour\":1,\"hidden_by\":[\"smoke\"]}"
       })
   @DisplayName("a mark with no colour or a value out of bounds is refused")

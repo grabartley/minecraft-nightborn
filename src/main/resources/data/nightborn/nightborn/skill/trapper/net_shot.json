@@ -13,7 +13,7 @@
   ],
   "power": {
     "blood": 0,
-    "cooldown_ticks": 500,
+    "cooldown_ticks": 360,
     "clip": "power_shot",
     "net": {
       "range": 24.0,

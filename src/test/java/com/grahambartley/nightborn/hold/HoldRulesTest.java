@@ -57,6 +57,18 @@ class HoldRulesTest {
     assertEquals(takes, HoldRules.takes(HoldState.NONE, 0L, false, !dead));
   }
 
+  @ParameterizedTest(name = "{0} for {1} ticks, mark bonus {2}: lasts {3}")
+  @CsvSource({
+    "STAGGER, 20, 10, 30",
+    "STAGGER, 20, 0, 20",
+    "PIN, 60, 10, 60",
+    "STAGGER, 20, -5, 20"
+  })
+  @DisplayName("only a stagger lasts longer for the hunter who marked its target")
+  void length(final HoldKind kind, final int ticks, final int bonus, final int length) {
+    assertEquals(length, HoldRules.length(kind, ticks, bonus));
+  }
+
   @ParameterizedTest(name = "{0}, opening {1}: opens {2}")
   @CsvSource({"STAGGER, true, true", "STAGGER, false, false", "PIN, true, false"})
   @DisplayName("only a stagger can leave its target open")

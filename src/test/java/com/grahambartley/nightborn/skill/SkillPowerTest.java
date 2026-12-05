@@ -15,12 +15,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.entity.effect.StatusEffects;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -409,5 +411,85 @@ class SkillPowerTest {
     final SkillPower power =
         SkillPower.CODEC.parse(JsonOps.INSTANCE, json.get("power")).getOrThrow();
     assertEquals(List.of(sense), power.body().needs());
+  }
+
+  static Stream<Arguments> hunterPaths() {
+    return Stream.of(
+        Arguments.of(
+            "faithful/blood_fire",
+            (Function<SkillPower, Object>) p -> p.faith().kindle().orElseThrow().damage(),
+            1.5F),
+        Arguments.of(
+            "faithful/mend",
+            (Function<SkillPower, Object>) p -> p.faith().prayer().orElseThrow().selfShare(),
+            0.5F),
+        Arguments.of(
+            "faithful/consecrate",
+            (Function<SkillPower, Object>)
+                p -> p.field().orElseThrow().weakens().orElseThrow().strength(),
+            Optional.of(25)),
+        Arguments.of(
+            "faithful/sanctuary",
+            (Function<SkillPower, Object>) p -> p.faith().prayer().orElseThrow().radius(),
+            6.0F),
+        Arguments.of(
+            "seeker/mark_quarry",
+            (Function<SkillPower, Object>) p -> p.seek().markQuarry().orElseThrow().damageShare(),
+            0.25),
+        Arguments.of(
+            "seeker/mark_quarry",
+            (Function<SkillPower, Object>)
+                p -> p.seek().markQuarry().orElseThrow().staggerBonusTicks(),
+            10),
+        Arguments.of(
+            "seeker/true_sight",
+            (Function<SkillPower, Object>)
+                p ->
+                    p.seek().trueSight().orElseThrow().bars().stream()
+                        .map(Object::toString)
+                        .toList(),
+            List.of(
+                "nightborn:core/vanish",
+                "nightborn:occult/shadow_veil",
+                "nightborn:occult/mist_form")),
+        Arguments.of(
+            "seeker/true_sight",
+            (Function<SkillPower, Object>) p -> p.mob().orElseThrow().tellTicks(),
+            10),
+        Arguments.of(
+            "seeker/revelation",
+            (Function<SkillPower, Object>) p -> p.mob().orElseThrow().tellTicks(),
+            16),
+        Arguments.of(
+            "trapper/snare",
+            (Function<SkillPower, Object>) p -> p.trap().orElseThrow().arming().ticks(true),
+            10),
+        Arguments.of(
+            "trapper/snare",
+            (Function<SkillPower, Object>) p -> p.trap().orElseThrow().arming().rushedWithin(),
+            4.0F),
+        Arguments.of(
+            "trapper/snare",
+            (Function<SkillPower, Object>) p -> p.trap().orElseThrow().arming().ticks(false),
+            40),
+        Arguments.of(
+            "trapper/net_shot", (Function<SkillPower, Object>) SkillPower::cooldownTicks, 360),
+        Arguments.of(
+            "trapper/flash_trap",
+            (Function<SkillPower, Object>) p -> p.mob().orElseThrow().uses().size(),
+            3));
+  }
+
+  @ParameterizedTest(name = "{0} -> {2}")
+  @MethodSource("hunterPaths")
+  @DisplayName("each hunter path ships the numbers its rebalance sets")
+  void shippedHunterPaths(
+      final String skill, final Function<SkillPower, Object> read, final Object expected)
+      throws IOException {
+    final JsonObject json =
+        JsonParser.parseString(Files.readString(SKILLS.resolve(skill + ".json"))).getAsJsonObject();
+    final SkillPower power =
+        SkillPower.CODEC.parse(JsonOps.INSTANCE, json.get("power")).getOrThrow();
+    assertEquals(expected, read.apply(power));
   }
 }

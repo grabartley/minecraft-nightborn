@@ -36,19 +36,18 @@ public final class Revelations {
   }
 
   public static void reveal(final LivingEntity caster, final RevealPower power) {
-    if (!(caster instanceof ServerPlayerEntity hunter)) {
-      return;
-    }
-    final List<LivingEntity> found = MarkableVampires.near(hunter, power.range());
+    final List<LivingEntity> found = MarkableVampires.near(caster, power.range());
     ACTIVE.put(
-        hunter.getUuid(),
+        caster.getUuid(),
         new Revealing(
             found.stream().map(Entity::getUuid).collect(Collectors.toSet()),
-            hunter.getServerWorld().getTime() + power.durationTicks(),
+            caster.getWorld().getTime() + power.durationTicks(),
             power));
-    hunter.sendMessage(
-        Text.translatable("nightborn.seeker.revelation", found.size()).formatted(Formatting.GOLD),
-        true);
+    if (caster instanceof ServerPlayerEntity hunter) {
+      hunter.sendMessage(
+          Text.translatable("nightborn.seeker.revelation", found.size()).formatted(Formatting.GOLD),
+          true);
+    }
     for (final LivingEntity vampire : found) {
       if (vampire instanceof ServerPlayerEntity player) {
         player.sendMessage(
@@ -63,12 +62,11 @@ public final class Revelations {
       return false;
     }
     for (final Map.Entry<UUID, Revealing> entry : ACTIVE.entrySet()) {
-      final ServerPlayerEntity hunter =
-          caster.getServer().getPlayerManager().getPlayer(entry.getKey());
-      if (hunter != null
-          && entry.getValue().lasts(caster.getWorld().getTime())
+      if (entry.getValue().lasts(caster.getWorld().getTime())
           && entry.getValue().bars(caster.getUuid(), power)
-          && PowerReach.touches(hunter, caster)) {
+          && SeekerCasters.find(caster.getServer(), entry.getKey())
+              .filter(hunter -> PowerReach.touches(hunter, caster))
+              .isPresent()) {
         return true;
       }
     }
@@ -90,8 +88,8 @@ public final class Revelations {
         .entrySet()
         .removeIf(
             entry -> {
-              final ServerPlayerEntity hunter = server.getPlayerManager().getPlayer(entry.getKey());
-              if (hunter == null || !entry.getValue().lasts(hunter.getServerWorld().getTime())) {
+              final LivingEntity hunter = SeekerCasters.find(server, entry.getKey()).orElse(null);
+              if (hunter == null || !entry.getValue().lasts(hunter.getWorld().getTime())) {
                 return true;
               }
               lift(hunter, entry.getValue());
@@ -99,8 +97,10 @@ public final class Revelations {
             });
   }
 
-  private static void lift(final ServerPlayerEntity hunter, final Revealing revealing) {
-    final ServerWorld world = hunter.getServerWorld();
+  private static void lift(final LivingEntity hunter, final Revealing revealing) {
+    if (!(hunter.getWorld() instanceof ServerWorld world)) {
+      return;
+    }
     for (final UUID id : revealing.vampires()) {
       if (world.getEntity(id) instanceof LivingEntity vampire
           && vampire.isAlive()
@@ -114,10 +114,10 @@ public final class Revelations {
     final boolean human = !Vampires.isVampire(viewer);
     for (final Map.Entry<UUID, Revealing> entry : ACTIVE.entrySet()) {
       final Revealing revealing = entry.getValue();
-      final ServerPlayerEntity hunter =
-          viewer.getServer().getPlayerManager().getPlayer(entry.getKey());
+      final LivingEntity hunter =
+          SeekerCasters.find(viewer.getServer(), entry.getKey()).orElse(null);
       if (hunter == null
-          || hunter.getServerWorld() != viewer.getServerWorld()
+          || hunter.getWorld() != viewer.getServerWorld()
           || !revealing.lasts(viewer.getServerWorld().getTime())
           || !revealing.sharedWith(hunter == viewer, human, hunter.squaredDistanceTo(viewer))) {
         continue;

@@ -106,6 +106,17 @@
           "needs": [
             "arm"
           ]
+        },
+        {
+          "intent": "fight",
+          "aim": "self",
+          "considerations": [
+            {
+              "fact": "target_distance",
+              "high": 5
+            }
+          ],
+          "weight": 1.4
         }
       ]
     }

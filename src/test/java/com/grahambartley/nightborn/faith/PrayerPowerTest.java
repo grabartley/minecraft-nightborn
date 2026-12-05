@@ -52,4 +52,20 @@ class PrayerPowerTest {
             .getOrThrow()
             .rise());
   }
+
+  @ParameterizedTest(name = "{0}: {1} on the caster -> {2}")
+  @CsvSource(
+      delimiter = ';',
+      value = {
+        "{\"radius\":6,\"health\":2.5,\"self_share\":0.5}; true; 1.25",
+        "{\"radius\":6,\"health\":2.5,\"self_share\":0.5}; false; 2.5",
+        "{\"radius\":6,\"health\":2.5}; true; 2.5",
+        "{\"radius\":6,\"health\":2.5,\"self_share\":0}; true; 0"
+      })
+  @DisplayName("a prayer heals its caster by its own share of what others get")
+  void selfShare(final String json, final boolean onCaster, final float healed) {
+    final PrayerPower power =
+        PrayerPower.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow();
+    assertEquals(healed, power.healing(power.health(), onCaster));
+  }
 }

@@ -3,8 +3,10 @@ package com.grahambartley.nightborn.seeker;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import net.minecraft.util.Identifier;
 
-public record SightPower(float range, int durationTicks, int colour, List<Veil> seesThrough) {
+public record SightPower(
+    float range, int durationTicks, int colour, List<Veil> seesThrough, List<Identifier> bars) {
 
   public static final Codec<SightPower> CODEC =
       RecordCodecBuilder.create(
@@ -19,10 +21,15 @@ public record SightPower(float range, int durationTicks, int colour, List<Veil> 
                       Veil.CODEC
                           .listOf()
                           .optionalFieldOf("sees_through", List.of())
-                          .forGetter(SightPower::seesThrough))
+                          .forGetter(SightPower::seesThrough),
+                      Identifier.CODEC
+                          .listOf()
+                          .optionalFieldOf("bars", List.of())
+                          .forGetter(SightPower::bars))
                   .apply(instance, SightPower::new));
 
   public SightPower {
     seesThrough = List.copyOf(seesThrough);
+    bars = List.copyOf(bars);
   }
 }

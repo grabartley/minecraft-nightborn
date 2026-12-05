@@ -13,7 +13,7 @@ public record TrapPower(
     float range,
     int durationTicks,
     int limit,
-    int armTicks,
+    TrapArming arming,
     float seenWithin,
     boolean stepped,
     float triggerRadius,
@@ -37,9 +37,7 @@ public record TrapPower(
                           .fieldOf("duration_ticks")
                           .forGetter(TrapPower::durationTicks),
                       Codec.intRange(1, 16).fieldOf("limit").forGetter(TrapPower::limit),
-                      Codec.intRange(0, 400)
-                          .optionalFieldOf("arm_ticks", 0)
-                          .forGetter(TrapPower::armTicks),
+                      TrapArming.MAP_CODEC.forGetter(TrapPower::arming),
                       Codec.floatRange(0.0F, 64.0F)
                           .fieldOf("seen_within")
                           .forGetter(TrapPower::seenWithin),

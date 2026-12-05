@@ -94,6 +94,13 @@ public final class Quarries {
         : 0.0;
   }
 
+  public static int staggerBonus(final UUID hunter, final UUID target, final long now) {
+    final Marked marked = MARKS.get(hunter);
+    return marked != null && marked.mark().lasts(now) && marked.mark().on(target)
+        ? marked.power().staggerBonusTicks()
+        : 0;
+  }
+
   private static void rebrand(final MinecraftServer server, final UUID target, final long now) {
     QuarryBrand.refresh(
         server,

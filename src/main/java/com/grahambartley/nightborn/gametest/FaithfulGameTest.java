@@ -82,7 +82,7 @@ public class FaithfulGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = LIMIT)
-  public void mendHealsAHurtVillagerNearby(final TestContext context) {
+  public void mendHealsAHurtVillagerFullyAndTheHunterByHalf(final TestContext context) {
     final ServerPlayerEntity hunter = TestPlayers.hunter(context, new BlockPos(1, 2, 1));
     final VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 2, 3));
     villager.setAiDisabled(true);
@@ -91,8 +91,10 @@ public class FaithfulGameTest implements FabricGameTest {
     context.runAtTick(
         TestPlayers.READY,
         () -> {
+          hunter.setHealth(10.0F);
           cast(context, hunter, "mend");
-          context.assertTrue(villager.getHealth() >= 7.5F, "mend heals the villager 2.5 health");
+          context.assertEquals(villager.getHealth(), 7.5F, "mend heals the villager 2.5 health");
+          context.assertEquals(hunter.getHealth(), 11.25F, "mend heals the hunter 1.25 health");
           TestPlayers.finish(context, hunter);
         });
   }

@@ -4,15 +4,18 @@ import com.grahambartley.nightborn.challenge.Deed;
 import com.grahambartley.nightborn.challenge.DeedKinds;
 import com.grahambartley.nightborn.challenge.Deeds;
 import com.grahambartley.nightborn.sight.Sights;
+import com.grahambartley.nightborn.skill.PowerReach;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 
 public final class TrueSights {
 
@@ -28,12 +31,39 @@ public final class TrueSights {
   }
 
   public static void see(final LivingEntity caster, final SightPower power) {
-    if (!(caster instanceof ServerPlayerEntity hunter)) {
-      return;
+    ACTIVE.put(caster.getUuid(), Seeing.of(caster.getWorld().getTime(), power));
+    if (caster instanceof ServerPlayerEntity hunter) {
+      hunter.sendMessage(
+          Text.translatable("nightborn.seeker.true_sight").formatted(Formatting.GOLD), true);
     }
-    ACTIVE.put(hunter.getUuid(), Seeing.of(hunter.getServerWorld().getTime(), power));
-    hunter.sendMessage(
-        Text.translatable("nightborn.seeker.true_sight").formatted(Formatting.GOLD), true);
+  }
+
+  public static boolean bars(final LivingEntity vampire, final Identifier power) {
+    final MinecraftServer server = vampire.getServer();
+    if (server == null || ACTIVE.isEmpty()) {
+      return false;
+    }
+    final long now = vampire.getWorld().getTime();
+    ACTIVE.values().removeIf(seeing -> !seeing.lasts(now));
+    for (final Map.Entry<UUID, Seeing> entry : ACTIVE.entrySet()) {
+      final Seeing seeing = entry.getValue();
+      if (!seeing.power().bars().contains(power)) {
+        continue;
+      }
+      final boolean seen =
+          SeekerCasters.find(server, entry.getKey())
+              .filter(hunter -> hunter.getWorld() == vampire.getWorld())
+              .filter(
+                  hunter ->
+                      seeing.bars(power, now, hunter.squaredDistanceTo(vampire))
+                          && MarkableVampires.shown(hunter, vampire, seeing.power().range())
+                          && PowerReach.touches(hunter, vampire))
+              .isPresent();
+      if (seen) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public static boolean seeing(final ServerPlayerEntity hunter) {

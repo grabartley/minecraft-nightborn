@@ -151,10 +151,11 @@ public final class MarkedGrounds {
     final int strength =
         Wards.dulled(
             vampire,
-            WardStrength.crucifix(
-                settings.crucifixStrength(),
-                owner == null ? 0.0 : HunterAttributes.faith(owner),
-                settings.faithBonus()));
+            weakening.strength(
+                WardStrength.crucifix(
+                    settings.crucifixStrength(),
+                    owner == null ? 0.0 : HunterAttributes.faith(owner),
+                    settings.faithBonus())));
     final boolean fresh = Weakened.sources(vampire).strength(weakening.source()) == 0;
     Weakened.add(vampire, weakening.source(), strength, LINGER_TICKS);
     if (fresh && vampire instanceof ServerPlayerEntity player) {
