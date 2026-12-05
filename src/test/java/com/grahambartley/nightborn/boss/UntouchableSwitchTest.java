@@ -10,7 +10,7 @@ class UntouchableSwitchTest {
 
   @ParameterizedTest(
       name =
-          "busy {0}, on boss {1}, hurtable {2}, on keeper {3}, target live {4}, keeper {5},"
+          "busy {0}, on boss {1}, hurtable {2}, on keeper {3}, on another foe {4}, keeper {5},"
               + " other {6}: {7}")
   @CsvSource({
     "false, true, true, false, false, true, true, STAY",
@@ -38,7 +38,7 @@ class UntouchableSwitchTest {
       final boolean onBoss,
       final boolean hurtable,
       final boolean onKeeper,
-      final boolean targetLive,
+      final boolean onOtherFoe,
       final boolean keeperLeft,
       final boolean otherLeft,
       final UntouchableSwitch.Turn turn) {
@@ -46,7 +46,7 @@ class UntouchableSwitchTest {
         turn,
         UntouchableSwitch.turn(
             new UntouchableSwitch.Situation(
-                busy, onBoss, hurtable, onKeeper, targetLive, keeperLeft, otherLeft)));
+                busy, onBoss, hurtable, onKeeper, onOtherFoe, keeperLeft, otherLeft)));
   }
 
   @ParameterizedTest(

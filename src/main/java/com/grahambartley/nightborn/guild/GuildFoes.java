@@ -15,10 +15,11 @@ public final class GuildFoes {
   private GuildFoes() {}
 
   public static boolean hunts(final LivingEntity target) {
-    return HunterTargets.hunts(
-        Vampires.isVampire(target),
-        target instanceof VampireBatEntity bat && bat.raidsCamp(),
-        target instanceof PlayerEntity player && player.isCreative());
+    return BossTargets.keeperFoe(target, GuildFoes::hunts)
+        || HunterTargets.hunts(
+            Vampires.isVampire(target),
+            target instanceof VampireBatEntity bat && bat.raidsCamp(),
+            target instanceof PlayerEntity player && player.isCreative());
   }
 
   public static <T extends MobEntity & GuildFighter> boolean fights(

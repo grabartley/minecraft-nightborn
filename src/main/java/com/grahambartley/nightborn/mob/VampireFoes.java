@@ -16,19 +16,14 @@ final class VampireFoes {
 
   static boolean fights(final VampireEntity vampire, final LivingEntity target) {
     final DownedState downed = Downed.state(vampire);
-    return fights(
-        BossTargets.keeperFoe(target, vampire::fights),
-        VampireFeud.fights(
+    return BossTargets.keeperFoe(target, vampire::fights)
+        || VampireFeud.fights(
             Nemeses.isQuarry(vampire, target),
             Vampires.isVampire(target),
             FightBack.vampireAnswers(
                 target == vampire.getAttacker(),
                 DownedRules.helpless(downed),
-                DownedRules.flees(downed) || ShadeRules.endangered(vampire))));
-  }
-
-  static boolean fights(final boolean keeperOfFoe, final boolean feud) {
-    return keeperOfFoe || feud;
+                DownedRules.flees(downed) || ShadeRules.endangered(vampire)));
   }
 
   static boolean attacksOnSight(final VampireEntity vampire, final LivingEntity target) {

@@ -14,7 +14,7 @@ public final class UntouchableSwitch {
       boolean onBoss,
       boolean bossHurtable,
       boolean onKeeper,
-      boolean targetLive,
+      boolean onOtherFoe,
       boolean keeperLeft,
       boolean otherLeft) {}
 
@@ -27,7 +27,7 @@ public final class UntouchableSwitch {
     if (now.bossHurtable()) {
       return now.onBoss() ? Turn.STAY : Turn.BOSS;
     }
-    if (!now.onBoss() && now.targetLive()) {
+    if (!now.onBoss() && now.onOtherFoe()) {
       return !now.onKeeper() && now.keeperLeft() ? Turn.KEEPER : Turn.STAY;
     }
     if (now.keeperLeft()) {

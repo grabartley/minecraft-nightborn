@@ -77,10 +77,6 @@ public final class BossFight {
     return attacks.wardKeepers();
   }
 
-  public boolean keeps(final Entity entity) {
-    return attacks.keeps(entity);
-  }
-
   public boolean draining(final long now) {
     return attacks.draining(now);
   }

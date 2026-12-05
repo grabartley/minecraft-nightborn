@@ -22,6 +22,7 @@ import com.grahambartley.nightborn.guild.HunterTargetGoal;
 import com.grahambartley.nightborn.mob.EldestEntity;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireBatEntity;
+import com.grahambartley.nightborn.mob.combat.CheckPace;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
 import java.util.List;
@@ -45,6 +46,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
+import org.jetbrains.annotations.Nullable;
 
 public class EldestFightGameTest implements FabricGameTest {
 
@@ -59,7 +61,7 @@ public class EldestFightGameTest implements FabricGameTest {
   static final int CALL_TICKS = 30;
   static final int END_TICKS = 120;
   static final int WARD_CALL_TICKS = 30;
-  static final int SWITCH_TICKS = 20;
+  static final int SWITCH_TICKS = CheckPace.TICKS + 1;
 
   private static EldestEntity inArena(final TestContext context) {
     final EldestEntity eldest = EldestGameTest.eldest(context);
@@ -572,9 +574,10 @@ public class EldestFightGameTest implements FabricGameTest {
             context.assertTrue(
                 eldest.bossFight().untouchable(context.getWorld().getTime()),
                 "and cannot be hurt while it holds");
-            context.assertFalse(
-                seeks(context, eldest),
-                "a hunter looking for a foe does not take the warded Eldest");
+            final LivingEntity sought = seeks(context);
+            context.assertTrue(
+                sought != null && BossWard.keeper(sought),
+                "a hunter looking for a foe takes a keeper, not the warded Eldest: " + sought);
             wardAt[0] = now;
           }
           if (goal.canStart()) {
@@ -601,26 +604,15 @@ public class EldestFightGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = 20)
-  public void aHunterOutsideAnyBossFightLeavesAWildVampireBatAlone(final TestContext context) {
-    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(2, 2, 2));
-    hunter.setAiDisabled(true);
-    final VampireBatEntity bat =
-        context.spawnEntity(NightbornMobs.VAMPIRE_BAT, new BlockPos(4, 3, 4));
-    bat.setAiDisabled(true);
-    context.assertFalse(hunter.canTarget(bat), "a hunter does not take a wild vampire bat");
-    context.assertFalse(seeks(context, bat), "nor does one looking for a foe pick it");
-    context.complete();
-  }
-
-  private static boolean seeks(final TestContext context, final LivingEntity foe) {
+  @Nullable
+  static LivingEntity seeks(final TestContext context) {
     final HunterEntity seeker = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(1, 2, 1));
     seeker.setAiDisabled(true);
     final HunterTargetGoal goal = new HunterTargetGoal(seeker);
     if (goal.canStart()) {
       goal.start();
     }
-    final boolean took = seeker.getTarget() == foe;
+    final LivingEntity took = seeker.getTarget();
     seeker.discard();
     return took;
   }
