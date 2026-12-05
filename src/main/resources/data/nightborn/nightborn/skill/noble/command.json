@@ -40,6 +40,13 @@
             {
               "fact": "target_distance",
               "high": 12
+            },
+            {
+              "fact": "foes_in_radius",
+              "curve": "rising",
+              "low": 1,
+              "high": 2,
+              "radius": 12
             }
           ]
         },
@@ -49,6 +56,13 @@
             {
               "fact": "target_distance",
               "high": 12
+            },
+            {
+              "fact": "foes_in_radius",
+              "curve": "rising",
+              "low": 1,
+              "high": 2,
+              "radius": 12
             }
           ]
         }

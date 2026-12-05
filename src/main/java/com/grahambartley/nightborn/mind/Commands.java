@@ -5,7 +5,9 @@ import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.skill.PowerReach;
 import com.grahambartley.nightborn.skill.PowerSight;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.block.BlockState;
@@ -40,21 +42,27 @@ public final class Commands {
 
   public static void register() {}
 
-  public static Optional<CommandAim> aim(final LivingEntity caster, final CommandPower power) {
+  public static Optional<CommandAim> aim(
+      final LivingEntity caster,
+      final CommandPower power,
+      final Function<MobEntity, List<LivingEntity>> foesOf) {
     return subject(caster, power.range())
-        .map(
+        .flatMap(
             subject -> {
               if (caster instanceof MobEntity mob) {
-                final Optional<LivingEntity> foe = CommandRules.foe(subject, mob.getTarget());
-                return new CommandAim(
-                    subject, CommandOrder.pick(false, foe.isPresent()), foe, Optional.empty());
+                final Optional<LivingEntity> foe =
+                    CommandRules.nearestFoe(
+                        subject, foesOf.apply(mob), mob::distanceTo, power.range());
+                return CommandRules.mobOrder(foe)
+                    .map(order -> new CommandAim(subject, order, foe, Optional.empty()));
               }
               final Optional<LivingEntity> foe =
                   CommandRules.foe(subject, PowerSight.looked(caster, power.range()))
                       .filter(looked -> PowerReach.touches(caster, looked));
               final Optional<BlockPos> door = door(caster, power.range());
-              return new CommandAim(
-                  subject, CommandOrder.pick(door.isPresent(), foe.isPresent()), foe, door);
+              return Optional.of(
+                  new CommandAim(
+                      subject, CommandOrder.pick(door.isPresent(), foe.isPresent()), foe, door));
             });
   }
 

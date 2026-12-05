@@ -31,14 +31,49 @@ public final class GroupViews {
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> SCANS.clear());
   }
 
+  public static List<LivingEntity> foes(final MobEntity mob) {
+    return split(mob).foes();
+  }
+
   public static Situation.Group read(final MobEntity mob) {
+    final Split split = split(mob);
+    final List<LivingEntity> allies = split.allies();
+    final List<LivingEntity> foes = split.foes();
     final World world = mob.getWorld();
     final long now = world.getTime();
+    final Claims claims = HelpClaims.in(world);
+    final List<Situation.Member> members = new ArrayList<>(allies.size());
+    for (final LivingEntity ally : allies) {
+      final boolean underAttack =
+          underAttack(
+              ally.getAttacker() != null,
+              ally.age,
+              ally.getLastAttackedTime(),
+              foes.stream().anyMatch(foe -> Powers.foe(foe) == ally));
+      members.add(
+          new Situation.Member(
+              ally.getUuid(),
+              mob.distanceTo(ally),
+              health(ally),
+              underAttack,
+              ally.getAttached(Mending.TYPE) != null,
+              fighting(
+                  ally instanceof MobEntity fighter && fighter.getTarget() != null, underAttack),
+              claims.claimedByOther(ally.getUuid(), mob.getUuid(), now),
+              TargetSigns.held(ally),
+              Situations.body(ally).bleeding()));
+    }
+    return Situation.Group.of(
+        members, foes.stream().map(foe -> (double) mob.distanceTo(foe)).toList());
+  }
+
+  private static Split split(final MobEntity mob) {
+    final World world = mob.getWorld();
     final List<LivingEntity> near =
         SCANS
             .computeIfAbsent(world.getRegistryKey(), key -> new SharedScans<>(REUSE, SCAN_TICKS))
             .near(
-                now,
+                world.getTime(),
                 mob.getPos(),
                 at ->
                     world.getEntitiesByClass(
@@ -66,30 +101,7 @@ public final class GroupViews {
         foes.add(other);
       }
     }
-    final Claims claims = HelpClaims.in(world);
-    final List<Situation.Member> members = new ArrayList<>(allies.size());
-    for (final LivingEntity ally : allies) {
-      final boolean underAttack =
-          underAttack(
-              ally.getAttacker() != null,
-              ally.age,
-              ally.getLastAttackedTime(),
-              foes.stream().anyMatch(foe -> Powers.foe(foe) == ally));
-      members.add(
-          new Situation.Member(
-              ally.getUuid(),
-              mob.distanceTo(ally),
-              health(ally),
-              underAttack,
-              ally.getAttached(Mending.TYPE) != null,
-              fighting(
-                  ally instanceof MobEntity fighter && fighter.getTarget() != null, underAttack),
-              claims.claimedByOther(ally.getUuid(), mob.getUuid(), now),
-              TargetSigns.held(ally),
-              Situations.body(ally).bleeding()));
-    }
-    return Situation.Group.of(
-        members, foes.stream().map(foe -> (double) mob.distanceTo(foe)).toList());
+    return new Split(allies, foes);
   }
 
   public static boolean underAttack(
@@ -111,6 +123,8 @@ public final class GroupViews {
       final LivingEntity other, final MobEntity mob, final List<LivingEntity> allies) {
     return mob.getTarget() == other || allies.stream().anyMatch(ally -> Powers.foe(ally) == other);
   }
+
+  private record Split(List<LivingEntity> allies, List<LivingEntity> foes) {}
 
   private static float health(final LivingEntity entity) {
     return entity.getMaxHealth() <= 0.0F ? 0.0F : entity.getHealth() / entity.getMaxHealth();

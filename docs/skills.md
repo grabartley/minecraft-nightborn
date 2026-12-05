@@ -80,7 +80,7 @@ The ruler. Wins with other people's hands.
 | Mesmerise | Power | 2 | Noble Blood | None | 2 | 15 | Holds a target that meets the vampire's stare (MIND-1 to MIND-8) |
 | Silver Tongue | Passive | 3 ranks: 1, 1, 2 | Mesmerise | None | | | 1 more charm each rank |
 | Blood Bond | Passive | 2 | Mesmerise | None | | | 1 more thrall |
-| Command | Power | 2 | Mesmerise | None | 2 | 30 | Orders a mesmerised mob or villager for 30 seconds: attack what the vampire looks at, follow the vampire, or open the door the vampire looks at. Players cannot be commanded |
+| Command | Power | 2 | Mesmerise | None | 2 | 30 | Orders a mesmerised mob or villager for 30 seconds: attack what the vampire looks at, follow the vampire, or open the door the vampire looks at. Players cannot be commanded. A vampire mob casts it only while another foe stands within 12 blocks, and sends the creature at the nearest such foe, never at the creature itself |
 | Dark Court | Passive | 3 | Blood Bond | Adult | | | 2 more thralls |
 | Dread Presence | Power | 3 | Noble Blood | Adult | 3 | 60 | For 12 seconds, within a radius of 8 blocks: weak mobs flee, villagers cower and cannot ring the bell, and hunter mobs deal 20% less damage. A human player in reach has Slowness I unless their mesmerise resistance stops it, checked as Mesmerise checks it |
 | Blood Tithe | Passive | 3 ranks: 2, 2, 3 | Blood Bond | Adult | | | While a thrall or a member of the vampire's house is within 12 blocks, the nearest takes 10%, 20%, then 30% of the damage dealt to the vampire, and gives 1 blood point every 30, 20, then 10 seconds |

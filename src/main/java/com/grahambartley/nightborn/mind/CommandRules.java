@@ -1,6 +1,9 @@
 package com.grahambartley.nightborn.mind;
 
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.Optional;
+import java.util.function.ToDoubleFunction;
 
 public final class CommandRules {
 
@@ -19,6 +22,20 @@ public final class CommandRules {
 
   public static <T> Optional<T> foe(final T subject, final T candidate) {
     return Optional.ofNullable(candidate).filter(found -> !found.equals(subject));
+  }
+
+  public static <T> Optional<T> nearestFoe(
+      final T subject,
+      final Collection<T> foes,
+      final ToDoubleFunction<T> distance,
+      final double range) {
+    return foes.stream()
+        .filter(foe -> !foe.equals(subject) && distance.applyAsDouble(foe) <= range)
+        .min(Comparator.comparingDouble(distance));
+  }
+
+  public static <T> Optional<CommandOrder> mobOrder(final Optional<T> foe) {
+    return foe.map(found -> CommandOrder.ATTACK);
   }
 
   public static boolean closesIn(final double distance, final double gap) {
