@@ -236,6 +236,16 @@ public final class GunGameTest implements FabricGameTest {
               player, player.getServerWorld(), player.getOffHandStack(), Hand.OFF_HAND);
         });
     context.runAtTick(
+        START + 30,
+        () -> {
+          context.assertEquals(
+              15,
+              GunComponents.state(player.getMainHandStack()).fouling(),
+              "the bore is still fouled halfway through the cleaning");
+          context.assertEquals(
+              0, player.getOffHandStack().getDamage(), "the kit is not spent before the end");
+        });
+    context.runAtTick(
         START + 90,
         () -> {
           context.assertEquals(

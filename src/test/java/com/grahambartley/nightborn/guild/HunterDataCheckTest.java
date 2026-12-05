@@ -259,7 +259,27 @@ class HunterDataCheckTest {
                     0.0,
                     0.0)),
             List.of(),
-            List.of("nightborn:kit carries a pistol for an off hand it already fills")));
+            List.of("nightborn:kit carries a pistol for an off hand it already fills")),
+        Arguments.of(
+            "a pistol that is not a gun",
+            EVERY_RIG,
+            Map.of(
+                KIT,
+                new HunterKit(
+                    Optional.of(SLAYER),
+                    KNIFE,
+                    Optional.empty(),
+                    Optional.empty(),
+                    0,
+                    Optional.of(STAKE),
+                    Optional.of(HunterKit.Carry.BELT),
+                    Optional.empty(),
+                    Optional.of(new KitPistol(KNIFE, 0.5F, 6, BOLT, Optional.empty())),
+                    0,
+                    0.0,
+                    0.0)),
+            List.of(),
+            List.of("nightborn:kit carries " + KNIFE + " as its pistol, which is not a gun")));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -288,6 +308,7 @@ class HunterDataCheckTest {
                     ::contains,
                 CROSSBOW::equals,
                 CRUCIFIX::equals,
-                STAKE::equals)));
+                STAKE::equals,
+                Identifier.of("nightborn", "wheellock_pistol")::equals)));
   }
 }
