@@ -17,6 +17,9 @@ public final class GoreRules {
     if (blow.silver() && vampire) {
       return Optional.of(Gore.SILVER);
     }
+    if (blow.shot()) {
+      return Optional.of(Gore.SHOT);
+    }
     return blow.bite() ? Optional.of(Gore.BITE) : Optional.empty();
   }
 
@@ -32,6 +35,10 @@ public final class GoreRules {
       return Optional.of(Gore.DRAINED);
     }
     return onHit(true, vampire, blow);
+  }
+
+  public static float entryShare(final double hitY, final double feetY, final double height) {
+    return height <= 0.0 ? Float.NaN : (float) Math.clamp((hitY - feetY) / height, 0.0, 1.0);
   }
 
   public static float sprayYaw(final double dx, final double dz) {

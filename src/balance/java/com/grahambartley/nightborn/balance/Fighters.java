@@ -65,6 +65,7 @@ final class Fighters {
       tags.add(SplitRows.pair(SplitRows.VAMPIRE_BLOODLINES, lines(fighter, SkillTree.VAMPIRE)));
     } else {
       tags.add(SplitRows.HUNTER_KIT + kit(fighter));
+      tags.addAll(HandTags.of(fighter));
       skills(fighter, SkillTree.HUNTER, "hunter path ", "hunter skill ", tags);
       tags.add(SplitRows.pair(SplitRows.HUNTER_PATHS, lines(fighter, SkillTree.HUNTER)));
     }

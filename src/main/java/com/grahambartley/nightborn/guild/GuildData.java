@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.gear.VampireBane;
 import com.grahambartley.nightborn.guild.build.HunterBuilds;
 import com.grahambartley.nightborn.guild.build.PathPick;
+import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.rank.RankData;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.Skills;
@@ -65,7 +66,8 @@ public final class GuildData {
                 id ->
                     item(id).filter(i -> i.getDefaultStack().isIn(WardTags.CRUCIFIXES)).isPresent(),
                 id ->
-                    item(id).filter(i -> i.getDefaultStack().isIn(VampireBane.STAKES)).isPresent()))
+                    item(id).filter(i -> i.getDefaultStack().isIn(VampireBane.STAKES)).isPresent(),
+                id -> item(id).filter(GunItem.class::isInstance).isPresent()))
         .forEach(problem -> Nightborn.LOGGER.error("Bad hunter data: {}", problem));
     HunterOfferCheck.problems(
             hunterOffers(registries),

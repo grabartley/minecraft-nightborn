@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.ward;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.coating.Coatings;
+import com.grahambartley.nightborn.gun.GunComponents;
 import com.grahambartley.nightborn.holy.HolyWater;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
@@ -23,10 +24,11 @@ public final class BurningHands {
 
   public static boolean burns(final ItemStack stack) {
     return !stack.isEmpty()
-        && burns(
-            stack.isIn(BURNS_VAMPIRE_HANDS),
-            stack.contains(Coatings.COAT),
-            HolyWater.isHolyWater(stack));
+        && (burns(
+                stack.isIn(BURNS_VAMPIRE_HANDS),
+                stack.contains(Coatings.COAT),
+                HolyWater.isHolyWater(stack))
+            || burns(GunComponents.state(stack).round()));
   }
 
   public static boolean burnsHands(final LivingEntity entity) {

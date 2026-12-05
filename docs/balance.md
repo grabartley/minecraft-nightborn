@@ -35,7 +35,7 @@ The time and stall checks run every server tick. Stray shots are counted with ea
 
 It writes two files to `build/balance`:
 
-- `balance-report.md`: the Fight Balance Report, with a section for each scene, how each side fights, the tier grid, results by kit, path and bloodline, powers used, damage by source, the win share of every kit, path, bloodline, temperament and power, and the pass table.
+- `balance-report.md`: the Fight Balance Report, with a section for each scene, how each side fights, the tier grid, results by kit, path and bloodline, powers used, damage by source, the win share of every kit, path, bloodline, temperament and power and of each hunter's main-hand weapon and off-hand tool, shots and interrupts for each ranged weapon, and the pass table.
 - `balance-results.jsonl`: one line per round with the winner, the length, the hits on each side, downs and stakes, the winner's health and every measure below, and the tags of everyone who fought.
 
 ## Rounds
@@ -88,6 +88,8 @@ Every fighter is sampled every tick.
 | Powers used | Successful casts of each power, a fighter a minute. The mod calls `PowerCastEvents.CAST` from `skill/Powers.cast` and the scenario listens to it |
 | Winner's health left | Average health share of the winning side's standing fighters when the round ends |
 | Damage by source | Damage each side took, summed by damage type id |
+| Hands | Each hunter is tagged `hunter main hand <item>` and `hunter off hand <item>`, from the kit it carries: the off hand is the pistol when it carries one, else the hand crossbow, else the crucifix it holds up, else the kit's off-hand item. The win share table lists each tag as it does a kit |
+| Ranged weapons | For each ranged weapon, in the four same-tier duels, the shots fired and the shots that interrupted a wind-up, as a count and a share of the shots. The mod calls `ShotEvents.SHOT` when a hand crossbow or a gun fires and `ShotEvents.INTERRUPTED` when its shot staggers a vampire, and the scenario listens to both |
 
 ## The Player-Like Fighter
 
@@ -98,7 +100,7 @@ A player-like fighter is a real player body, so a player's own rules apply to it
 - It starts each round at full health once its body is built, as an NPC does.
 - A hunter gets the server's `hunterRankPoints`, `veteranRankPoints` or `masterRankPoints` for its rank, and spends them on the core first, then on two paths picked at random, cheapest first.
 - A vampire gets the `skills.points` its stage sets in `vampire_stage` data and buys, through the player's own skill shop, the same build a vampire mob of that stage spends them on (HOME-15).
-- A hunter holds the melee weapon of a hunter kit, picked by kit weight, and carries the kit's stake. The kits have no weapon per rank, and the script only fights in melee, so ranged kits are left out. It carries 4 spare weapons and draws one when its weapon breaks, and takes up the stake while its foe is downed, as a hunter mob does.
+- A hunter holds the melee weapon of a hunter kit, picked by kit weight, and carries the kit's stake. The kits have no weapon per rank, and the script only fights in melee, so ranged kits are left out. A Master that rolls the kit's pistol holds it loaded in the off hand, fires it at a foe winding up in range and reloads it while the foe is out of reach. It carries 4 spare weapons and draws one when its weapon breaks, and takes up the stake while its foe is downed, as a hunter mob does.
 - It draws a spare only of its kit's own weapon, so a vampire, which carries no kit, always fights with an empty hand.
 - One script drives both sides: walk at the nearest foe, attack whenever the attack cooldown is full and the foe is in reach, and use each power on the bar when it is ready and its own check allows. A vampire steps back from a raised crucifix by the same rule and distance a vampire mob of its stage uses (WEAK-3), and comes in again when it lowers.
 - `skill` is the share of its ready attacks and powers it uses on time. The rest it uses half a second late.

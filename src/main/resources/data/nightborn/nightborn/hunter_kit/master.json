@@ -2,5 +2,12 @@
   "main_hand": "nightborn:silver_sword",
   "crucifix": "off_hand",
   "holy_water": 3,
-  "stake": "nightborn:silver_stake"
+  "stake": "nightborn:silver_stake",
+  "pistol": {
+    "item": "nightborn:wheellock_pistol",
+    "chance": 0.3333,
+    "rounds": 6,
+    "round": "nightborn:iron_ball",
+    "raid_round": "nightborn:silver_ball"
+  }
 }

@@ -5,6 +5,9 @@ import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.HandLimits;
 import com.grahambartley.nightborn.dismember.HandRules;
 import com.grahambartley.nightborn.downed.Downed;
+import com.grahambartley.nightborn.guild.raiding.RaidOrders;
+import com.grahambartley.nightborn.gun.GunItem;
+import com.grahambartley.nightborn.gun.GunSupply;
 import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.mob.brain.ActionReadiness;
 import com.grahambartley.nightborn.mob.brain.Mind;
@@ -44,6 +47,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   private final CrucifixLowering lowering = new CrucifixLowering();
   private final CloseQuarters quarters = new CloseQuarters();
   private final Sidearm sidearm = new Sidearm();
+  private final GunSidearm gunSidearm = new GunSidearm();
   private final Supplier<Mind> mind;
   private HunterKit.Grip grip = HunterKit.Grip.FIGHT;
   private HunterKit.Grip pending = HunterKit.Grip.FIGHT;
@@ -98,7 +102,32 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     return weapon;
   }
 
+  GunSupply gunSupply() {
+    final HunterKit kit = hunter.carriedKit();
+    return kit == null
+        ? new BeltGunSupply(hunter.belt(), Optional.empty())
+        : GunSidearm.supply(hunter.belt(), kit, silverRaid());
+  }
+
+  void showGunwork(final String clip, final String action) {
+    gunSidearm.gunwork(clip, action);
+    final HunterAction pose = HunterAction.byAnimation(clip);
+    if (pose.timed()) {
+      timer.cancel();
+      timer.begin(pose);
+      hunter.show(pose);
+    }
+  }
+
+  private boolean silverRaid() {
+    return hunter instanceof HunterEntity enlisted
+        && enlisted.raid().map(RaidOrders::silver).orElse(false);
+  }
+
   private ItemStack resting(final HunterKit kit) {
+    if (hunter.belt().carriesPistol()) {
+      return gunSidearm.stack(hunter, kit, silverRaid());
+    }
     final Optional<Identifier> off = kit.off(grip, hunter.crucifix());
     return off.filter(HunterKit.HAND_CROSSBOW::equals).isPresent()
         ? sidearm.stack(hunter, kit.bolt())
@@ -244,12 +273,17 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       finishSwap(kit);
     }
     sidearm.tick(hunter, kit.bolt(), hunting ? target : null);
+    gunSidearm.tick(hunter, hunting ? target : null);
     if (timer.busy()) {
       hunter.show(timer.action());
       return;
     }
     if (Sidearm.reloading(hunter)) {
       hunter.show(Sidearm.reload(hunter.getMainArm()));
+      return;
+    }
+    if (GunItem.reloading(hunter)) {
+      hunter.show(gunSidearm.reloadPose());
       return;
     }
     final HunterAction pose = lowering.tick(CrucifixRaising.raised(hunter), lowered);
@@ -268,8 +302,9 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     }
     return HunterSupport.actions(
         hunter.belt().holyWater() > 0,
-        kit.raisesCrucifix() && hunter.crucifix().isPresent(),
+        kit.raisesCrucifix() && hunter.crucifix().isPresent() && !hunter.belt().carriesPistol(),
         kit.handCrossbow().map(carried -> Sidearm.ready(hunter)),
+        hunter.belt().carriesPistol() ? Optional.of(GunSidearm.ready(hunter)) : Optional.empty(),
         new HunterSupport.Moment(
             hunter.foeOf(target),
             hunter.distanceTo(target),
@@ -298,6 +333,16 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       hunter.show(timer.action());
       return true;
     }
+    if (HunterSupport.PISTOL_ACTION.equals(action)) {
+      if (hunter.getTarget() == null
+          || !GunSidearm.ready(hunter)
+          || !timer.begin(GunSidearm.aim(hunter.getOffHandStack(), hunter.getMainArm()))) {
+        return false;
+      }
+      lowering.stop();
+      hunter.show(timer.action());
+      return true;
+    }
     if (HunterSupport.HOLY_WATER.equals(action)) {
       if (hunter.belt().holyWater() <= 0 || !timer.begin(HunterAction.THROW_HOLY_WATER)) {
         return false;
@@ -323,6 +368,11 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   }
 
   private void release(final HunterKit kit, final LivingEntity target) {
+    if (timer.action() == GunSidearm.aim(hunter.getOffHandStack(), hunter.getMainArm())) {
+      timer.cancel();
+      GunSidearm.fire(hunter, target, mind.get().sharpness().blur());
+      return;
+    }
     if (timer.action() == HunterAction.CROSSBOW_SHOT) {
       final ItemStack bolt = stack(kit.bolt());
       if (bolt.getItem() instanceof CrossbowAmmo ammo && hunter.belt().takeBolt()) {

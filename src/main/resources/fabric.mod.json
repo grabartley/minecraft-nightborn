@@ -30,6 +30,7 @@
       "com.grahambartley.nightborn.gametest.NightbornBootGameTest",
       "com.grahambartley.nightborn.gametest.FeudGameTest",
       "com.grahambartley.nightborn.gametest.HandCrossbowGameTest",
+      "com.grahambartley.nightborn.gametest.GunGameTest",
       "com.grahambartley.nightborn.gametest.RaidGameTest",
       "com.grahambartley.nightborn.gametest.AdvancementGameTest",
       "com.grahambartley.nightborn.gametest.NemesisGameTest",

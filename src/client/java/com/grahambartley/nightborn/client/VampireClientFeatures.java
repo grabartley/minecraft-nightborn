@@ -7,8 +7,10 @@ import com.grahambartley.nightborn.client.anim.HeldKicks;
 import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.client.anim.RigClipWatch;
 import com.grahambartley.nightborn.client.gear.FireOffHandKey;
+import com.grahambartley.nightborn.client.gear.GunTooltip;
 import com.grahambartley.nightborn.client.gear.HandCrossbowModel;
 import com.grahambartley.nightborn.client.gear.HuntingKnifeModel;
+import com.grahambartley.nightborn.client.gear.PistolModel;
 import com.grahambartley.nightborn.client.gore.BloodFx;
 import com.grahambartley.nightborn.client.limb.TakeOffLimbKey;
 import com.grahambartley.nightborn.client.mirror.MirrorScreen;
@@ -25,6 +27,7 @@ import com.grahambartley.nightborn.client.wound.PlayerLimbFeature;
 import com.grahambartley.nightborn.client.wound.PlayerWoundFeature;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
+import com.grahambartley.nightborn.gun.GunItems;
 import com.grahambartley.nightborn.network.ToggleLevitationPayload;
 import com.grahambartley.nightborn.network.ToggleTurningBitePayload;
 import com.grahambartley.nightborn.render.HeldGeoItemRenderer;
@@ -92,6 +95,12 @@ public final class VampireClientFeatures {
         GearItems.HAND_CROSSBOW, new HeldGeoItemRenderer<>(HandCrossbowModel::new));
     HeldItemModels.register(
         GearItems.HAND_CROSSBOW, Identifier.of(Nightborn.MOD_ID, "item/hand_crossbow_in_hand"));
+    BuiltinItemRendererRegistry.INSTANCE.register(
+        GunItems.WHEELLOCK_PISTOL, new HeldGeoItemRenderer<>(PistolModel::new));
+    HeldItemModels.register(
+        GunItems.WHEELLOCK_PISTOL,
+        Identifier.of(Nightborn.MOD_ID, "item/wheellock_pistol_in_hand"));
+    GunTooltip.register();
     ModelPredicateProviderRegistry.register(
         GearItems.HAND_CROSSBOW,
         Identifier.ofVanilla("charged"),

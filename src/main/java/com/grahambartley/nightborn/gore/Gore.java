@@ -12,7 +12,8 @@ public enum Gore {
   SILVER,
   DRAINED,
   STAKED,
-  SEVER;
+  SEVER,
+  SHOT;
 
   private static final IntFunction<Gore> BY_INDEX =
       ValueLists.createIdToValueFunction(

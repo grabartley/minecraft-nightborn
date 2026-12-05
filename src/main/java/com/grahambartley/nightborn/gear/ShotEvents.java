@@ -4,16 +4,17 @@ import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.item.Item;
 
-public final class HandCrossbowEvents {
+public final class ShotEvents {
 
   public static final Event<Shot> SHOT =
       EventFactory.createArrayBacked(
           Shot.class,
           listeners ->
-              (shooter, projectile) -> {
+              (shooter, projectile, weapon) -> {
                 for (final Shot listener : listeners) {
-                  listener.shot(shooter, projectile);
+                  listener.shot(shooter, projectile, weapon);
                 }
               });
 
@@ -21,21 +22,21 @@ public final class HandCrossbowEvents {
       EventFactory.createArrayBacked(
           Interrupted.class,
           listeners ->
-              (shooter, victim) -> {
+              (shooter, victim, weapon) -> {
                 for (final Interrupted listener : listeners) {
-                  listener.interrupted(shooter, victim);
+                  listener.interrupted(shooter, victim, weapon);
                 }
               });
 
   @FunctionalInterface
   public interface Shot {
-    void shot(LivingEntity shooter, ProjectileEntity projectile);
+    void shot(LivingEntity shooter, ProjectileEntity projectile, Item weapon);
   }
 
   @FunctionalInterface
   public interface Interrupted {
-    void interrupted(LivingEntity shooter, LivingEntity victim);
+    void interrupted(LivingEntity shooter, LivingEntity victim, Item weapon);
   }
 
-  private HandCrossbowEvents() {}
+  private ShotEvents() {}
 }

@@ -1,0 +1,17 @@
+{
+  "order": 65,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 14
+  },
+  "also_wants": {
+    "id": "minecraft:gunpowder",
+    "count": 2
+  },
+  "gives": {
+    "id": "nightborn:wheellock_pistol",
+    "count": 1
+  },
+  "max_uses": 2,
+  "rank": "nightborn:hunter"
+}

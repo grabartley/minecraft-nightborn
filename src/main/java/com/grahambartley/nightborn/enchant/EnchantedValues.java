@@ -22,6 +22,10 @@ public final class EnchantedValues {
       COATING_HITS = register("coating_hits");
   public static final ComponentType<List<EnchantmentEffectEntry<EnchantmentValueEffect>>>
       FINISHER_HEALTH = register("finisher_health");
+  public static final ComponentType<List<EnchantmentEffectEntry<EnchantmentValueEffect>>>
+      STEADY_HAND = register("steady_hand");
+  public static final ComponentType<List<EnchantmentEffectEntry<EnchantmentValueEffect>>>
+      CLEAN_BORE = register("clean_bore");
 
   private static final Random RANDOM = Random.create();
 

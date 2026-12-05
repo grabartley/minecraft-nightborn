@@ -3,15 +3,25 @@ package com.grahambartley.nightborn.ward;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonParser;
+import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.coating.Coat;
+import com.grahambartley.nightborn.coating.Coating;
+import com.grahambartley.nightborn.coating.Coatings;
+import com.grahambartley.nightborn.gun.GunComponents;
+import com.grahambartley.nightborn.gun.GunItems;
+import com.grahambartley.nightborn.gun.GunState;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.item.ItemStack;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@ExtendWith(MinecraftBootstrapExtension.class)
 class BurningHandsTest {
 
   private static final Path TAG =
@@ -30,6 +40,20 @@ class BurningHandsTest {
     assertEquals(burns, BurningHands.burns(tagged, coated, holyWater));
   }
 
+  @ParameterizedTest(name = "loaded {0}, coated round {1}: burns {2}")
+  @CsvSource({"true, true, true", "true, false, false", "false, false, false"})
+  @DisplayName("a gun burns a vampire's hand as the round loaded in it would")
+  void gunBurnsAsItsRound(final boolean loaded, final boolean coated, final boolean burns) {
+    final ItemStack round = new ItemStack(GunItems.IRON_BALL);
+    if (coated) {
+      round.set(Coatings.COAT, new Coat(Coating.GARLIC, 0, -1L, 0));
+    }
+    final ItemStack gun = new ItemStack(GunItems.WHEELLOCK_PISTOL);
+    GunComponents.set(
+        gun, new GunState(5, loaded ? round : ItemStack.EMPTY, loaded ? GunState.STEPS : 0, 0, 0));
+    assertEquals(burns, BurningHands.burns(gun));
+  }
+
   @ParameterizedTest(name = "{0}: in the tag {1}")
   @CsvSource({
     "nightborn:silver_sword, true",
@@ -43,7 +67,10 @@ class BurningHandsTest {
     "nightborn:holy_water_bolt, true",
     "nightborn:wooden_stake, false",
     "nightborn:hunting_knife, false",
-    "nightborn:silver_ingot, false"
+    "nightborn:silver_ingot, false",
+    "nightborn:silver_ball, true",
+    "nightborn:iron_ball, false",
+    "nightborn:wheellock_pistol, false"
   })
   @DisplayName("the tag holds silver arms, holy water bolts and crucifixes, not wood, iron or bars")
   void tagHoldsSilverNotWood(final String entry, final boolean listed) throws IOException {

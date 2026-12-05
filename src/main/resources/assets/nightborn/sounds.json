@@ -1146,5 +1146,140 @@
         "volume": 0.7
       }
     ]
+  },
+  "item.wheellock_pistol.shot": {
+    "subtitle": "subtitles.nightborn.item.wheellock_pistol.shot",
+    "sounds": [
+      {
+        "name": "minecraft:entity.firework_rocket.large_blast",
+        "type": "event",
+        "pitch": 0.55,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.8,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "item.wheellock_pistol.prime": {
+    "subtitle": "subtitles.nightborn.item.wheellock_pistol.prime",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_middle",
+        "type": "event",
+        "pitch": 1.3
+      }
+    ]
+  },
+  "item.wheellock_pistol.prime_fouled": {
+    "subtitle": "subtitles.nightborn.item.wheellock_pistol.prime_fouled",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_middle",
+        "type": "event",
+        "pitch": 0.95
+      },
+      {
+        "name": "minecraft:block.gravel.hit",
+        "type": "event",
+        "pitch": 1.4
+      }
+    ]
+  },
+  "item.wheellock_pistol.seat": {
+    "subtitle": "subtitles.nightborn.item.wheellock_pistol.seat",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event",
+        "pitch": 1.6
+      }
+    ]
+  },
+  "item.wheellock_pistol.seat_fouled": {
+    "subtitle": "subtitles.nightborn.item.wheellock_pistol.seat_fouled",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event",
+        "pitch": 1.2
+      },
+      {
+        "name": "minecraft:block.sand.hit",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "item.wheellock_pistol.ram": {
+    "subtitle": "subtitles.nightborn.item.wheellock_pistol.ram",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_end",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "item.wheellock_pistol.ram_fouled": {
+    "subtitle": "subtitles.nightborn.item.wheellock_pistol.ram_fouled",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_end",
+        "type": "event",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block.gravel.step",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "item.gun.misfire": {
+    "subtitle": "subtitles.nightborn.item.gun.misfire",
+    "sounds": [
+      {
+        "name": "minecraft:item.flintandsteel.use",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "item.gun.click": {
+    "subtitle": "subtitles.nightborn.item.gun.click",
+    "sounds": [
+      {
+        "name": "minecraft:block.dispenser.fail",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.6
+      }
+    ]
+  },
+  "item.gun.powder": {
+    "subtitle": "subtitles.nightborn.item.gun.powder",
+    "sounds": [
+      {
+        "name": "minecraft:block.sand.place",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "item.gun.clean": {
+    "subtitle": "subtitles.nightborn.item.gun.clean",
+    "sounds": [
+      {
+        "name": "minecraft:item.brush.brushing.generic",
+        "type": "event",
+        "pitch": 1.2
+      }
+    ]
   }
 }

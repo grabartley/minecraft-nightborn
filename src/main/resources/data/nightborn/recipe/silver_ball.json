@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "nightborn:silver_nugget"
+    },
+    {
+      "item": "nightborn:silver_nugget"
+    },
+    {
+      "item": "nightborn:silver_nugget"
+    },
+    {
+      "item": "nightborn:silver_nugget"
+    },
+    {
+      "item": "minecraft:paper"
+    }
+  ],
+  "result": {
+    "count": 8,
+    "id": "nightborn:silver_ball"
+  }
+}

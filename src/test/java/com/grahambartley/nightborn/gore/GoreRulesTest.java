@@ -33,7 +33,43 @@ class GoreRulesTest {
       final Gore expected) {
     assertEquals(
         Optional.ofNullable(expected),
-        GoreRules.onHit(bleeds, vampire, new Blow(bite, stake, silver, false, false)));
+        GoreRules.onHit(bleeds, vampire, new Blow(bite, stake, silver, false, false, false)));
+  }
+
+  @ParameterizedTest(name = "bleeds {0}, vampire {1}, silver {2} -> {3}")
+  @CsvSource({
+    "true, true, false, SHOT",
+    "true, false, false, SHOT",
+    "true, true, true, SILVER",
+    "false, true, false, "
+  })
+  @DisplayName(
+      "a ball bursts blood from anything that bleeds, and a silver one on a vampire reads as silver")
+  void shot(
+      final boolean bleeds, final boolean vampire, final boolean silver, final Gore expected) {
+    assertEquals(
+        Optional.ofNullable(expected),
+        GoreRules.onHit(bleeds, vampire, new Blow(false, false, silver, false, false, true)));
+  }
+
+  @ParameterizedTest(name = "hit at {0}, feet {1}, height {2}: {3}")
+  @CsvSource({
+    "65.8, 64, 1.8, 1.0",
+    "64.9, 64, 1.8, 0.5",
+    "64, 64, 1.8, 0.0",
+    "70, 64, 1.8, 1.0",
+    "63, 64, 1.8, 0.0"
+  })
+  @DisplayName("the blood comes from the height the ball went in, kept on the body")
+  void entryShare(final double hitY, final double feetY, final double height, final float share) {
+    assertEquals(share, GoreRules.entryShare(hitY, feetY, height), 1.0E-5F);
+  }
+
+  @ParameterizedTest(name = "height {0}")
+  @CsvSource({"0", "-1"})
+  @DisplayName("a body with no height has no entry point")
+  void noHeight(final double height) {
+    assertEquals(Float.NaN, GoreRules.entryShare(64.0, 64.0, height));
   }
 
   @ParameterizedTest(name = "bleeds {0}, vampire {1}, staked {2}, bite {3}, silver {4} -> {5}")
@@ -56,7 +92,7 @@ class GoreRulesTest {
       final Gore expected) {
     assertEquals(
         Optional.ofNullable(expected),
-        GoreRules.onDeath(bleeds, vampire, new Blow(bite, staked, silver, false, false)));
+        GoreRules.onDeath(bleeds, vampire, new Blow(bite, staked, silver, false, false, false)));
   }
 
   @ParameterizedTest(name = "dx {0}, dz {1} -> {2}")

@@ -21,6 +21,7 @@ import com.grahambartley.nightborn.fight.BodyRefits;
 import com.grahambartley.nightborn.gear.GearFeatures;
 import com.grahambartley.nightborn.gramophone.MusicDiscs;
 import com.grahambartley.nightborn.guild.GuildFeatures;
+import com.grahambartley.nightborn.gun.GunFeatures;
 import com.grahambartley.nightborn.house.HouseFeatures;
 import com.grahambartley.nightborn.hunt.HuntFeatures;
 import com.grahambartley.nightborn.hunter.HunterFeatures;
@@ -82,6 +83,7 @@ public class Nightborn implements ModInitializer {
     NightbornMobs.initialize();
     Familiars.initialize();
     GearFeatures.register();
+    GunFeatures.register();
     MirrorItems.register();
     HunterFeatures.register();
     GuildFeatures.register();

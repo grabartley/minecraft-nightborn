@@ -16,6 +16,7 @@ public record HunterKit(
     Optional<Identifier> stake,
     Optional<Carry> crucifix,
     Optional<Carry> handCrossbow,
+    Optional<KitPistol> pistol,
     int holyWater,
     double meleeWithin,
     double rangedBeyond) {
@@ -67,6 +68,7 @@ public record HunterKit(
                       Carry.CODEC
                           .optionalFieldOf("hand_crossbow")
                           .forGetter(HunterKit::handCrossbow),
+                      KitPistol.CODEC.optionalFieldOf("pistol").forGetter(HunterKit::pistol),
                       Codec.intRange(0, MOST_HOLY_WATER)
                           .optionalFieldOf("holy_water", 0)
                           .forGetter(HunterKit::holyWater),
@@ -88,6 +90,7 @@ public record HunterKit(
         0,
         stake,
         crucifix ? Optional.of(Carry.BELT) : Optional.empty(),
+        Optional.empty(),
         Optional.empty(),
         0,
         0.0,

@@ -30,6 +30,7 @@ class KitChoiceTest {
         Optional.empty(),
         Optional.empty(),
         Optional.empty(),
+        Optional.empty(),
         0,
         0.0,
         0.0);

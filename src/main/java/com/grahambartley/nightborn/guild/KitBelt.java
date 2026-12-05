@@ -1,24 +1,35 @@
 package com.grahambartley.nightborn.guild;
 
+import com.mojang.serialization.DynamicOps;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 
 public final class KitBelt {
 
   static final String HOLY_WATER_KEY = "BeltHolyWater";
   static final String BOLTS_KEY = "BeltBolts";
   static final String LOADED_KEY = "BeltHandCrossbowLoaded";
+  static final String ROUNDS_KEY = "BeltRounds";
+  static final String PISTOL_KEY = "BeltPistol";
 
   private int holyWater;
   private int bolts;
   private boolean loaded;
+  private int rounds;
+  private boolean pistolCarried;
+  private ItemStack pistol = ItemStack.EMPTY;
 
-  public void fill(final HunterKit kit) {
+  public void fill(final HunterKit kit, final float pistolRoll) {
     holyWater = kit.holyWater();
     bolts = kit.pouch() ? kit.bolts() : 0;
     loaded = false;
     if (kit.handCrossbow().isPresent()) {
       load();
     }
+    pistolCarried = kit.pistol().filter(carried -> carried.carried(pistolRoll)).isPresent();
+    rounds = pistolCarried ? kit.pistol().orElseThrow().rounds() : 0;
+    pistol = ItemStack.EMPTY;
   }
 
   public boolean loaded() {
@@ -45,6 +56,22 @@ public final class KitBelt {
     return bolts;
   }
 
+  public int rounds() {
+    return rounds;
+  }
+
+  public boolean carriesPistol() {
+    return pistolCarried;
+  }
+
+  public ItemStack pistol() {
+    return pistol;
+  }
+
+  public void holdPistol(final ItemStack held) {
+    pistol = held;
+  }
+
   public boolean takeHolyWater() {
     if (holyWater <= 0) {
       return false;
@@ -61,19 +88,43 @@ public final class KitBelt {
     return true;
   }
 
-  public void write(final NbtCompound nbt) {
+  public boolean takeRound() {
+    if (rounds <= 0) {
+      return false;
+    }
+    rounds--;
+    return true;
+  }
+
+  public void write(final NbtCompound nbt, final DynamicOps<NbtElement> ops) {
     nbt.putInt(HOLY_WATER_KEY, holyWater);
     nbt.putInt(BOLTS_KEY, bolts);
     nbt.putBoolean(LOADED_KEY, loaded);
+    nbt.putInt(ROUNDS_KEY, rounds);
+    if (pistolCarried) {
+      ItemStack.OPTIONAL_CODEC
+          .encodeStart(ops, pistol)
+          .ifSuccess(saved -> nbt.put(PISTOL_KEY, saved));
+    }
   }
 
-  public void read(final NbtCompound nbt, final HunterKit kit) {
+  public void read(final NbtCompound nbt, final HunterKit kit, final DynamicOps<NbtElement> ops) {
     if (nbt.contains(HOLY_WATER_KEY) && nbt.contains(BOLTS_KEY)) {
       holyWater = Math.min(nbt.getInt(HOLY_WATER_KEY), kit.holyWater());
       bolts = Math.min(nbt.getInt(BOLTS_KEY), kit.pouch() ? kit.bolts() : 0);
       loaded = nbt.getBoolean(LOADED_KEY) && kit.handCrossbow().isPresent();
+      pistolCarried = nbt.contains(PISTOL_KEY) && kit.pistol().isPresent();
+      rounds =
+          pistolCarried ? Math.min(nbt.getInt(ROUNDS_KEY), kit.pistol().orElseThrow().rounds()) : 0;
+      pistol =
+          pistolCarried
+              ? ItemStack.OPTIONAL_CODEC
+                  .parse(ops, nbt.get(PISTOL_KEY))
+                  .result()
+                  .orElse(ItemStack.EMPTY)
+              : ItemStack.EMPTY;
     } else {
-      fill(kit);
+      fill(kit, 1.0F);
     }
   }
 }
