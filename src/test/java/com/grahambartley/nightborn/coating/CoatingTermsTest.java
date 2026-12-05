@@ -13,11 +13,11 @@ class CoatingTermsTest {
 
   @ParameterizedTest(name = "{0}, silver {1}: {2}")
   @CsvSource({
-    "HOLY_WATER, 4, '3, 20, 6000, 20, 60'",
+    "HOLY_WATER, 4, '1, 20, 6000, 10, 60'",
     "GARLIC, 4, '2, 20, 6000, 15, 60'",
-    "HOLY_WATER, 3, '2, 20, 6000, 20, 60'",
+    "HOLY_WATER, 1, '0, 20, 6000, 10, 60'",
     "GARLIC, 1, '0, 20, 6000, 15, 60'",
-    "HOLY_WATER, 0, '0, 20, 6000, 20, 60'"
+    "HOLY_WATER, 0, '0, 20, 6000, 10, 60'"
   })
   @DisplayName("a coating never hits as hard as silver, and its times are in ticks")
   void staysBelowSilver(final Coating coating, final int silver, final String expected) {

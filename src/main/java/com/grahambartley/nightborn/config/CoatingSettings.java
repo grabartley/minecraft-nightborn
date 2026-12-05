@@ -17,7 +17,7 @@ public record CoatingSettings(
   static final String SECTION = "coatings";
 
   public static final IntSetting HOLY_WATER_DAMAGE =
-      new IntSetting(SECTION, "holyWaterDamage", 3, 0, 19, c -> c.coatings().holyWaterDamage());
+      new IntSetting(SECTION, "holyWaterDamage", 1, 0, 19, c -> c.coatings().holyWaterDamage());
   public static final IntSetting HOLY_WATER_HITS =
       new IntSetting(SECTION, "holyWaterHits", 20, 1, 500, c -> c.coatings().holyWaterHits());
   public static final IntSetting HOLY_WATER_SECONDS =
@@ -25,7 +25,7 @@ public record CoatingSettings(
           SECTION, "holyWaterSeconds", 300, 10, 3600, c -> c.coatings().holyWaterSeconds());
   public static final IntSetting HOLY_WATER_STRENGTH =
       new IntSetting(
-          SECTION, "holyWaterStrength", 20, 0, 100, c -> c.coatings().holyWaterStrength());
+          SECTION, "holyWaterStrength", 10, 0, 100, c -> c.coatings().holyWaterStrength());
   public static final IntSetting HOLY_WATER_WEAKEN_SECONDS =
       new IntSetting(
           SECTION, "holyWaterWeakenSeconds", 3, 1, 60, c -> c.coatings().holyWaterWeakenSeconds());

@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.hold;
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.batform.BatFormLimits;
 import com.grahambartley.nightborn.feeding.BiteGrips;
+import com.grahambartley.nightborn.seeker.Quarries;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerReach;
 import com.grahambartley.nightborn.vampire.Modifiers;
@@ -138,7 +139,9 @@ public final class Holds {
             state(target), now, target.getType().isIn(UNHOLDABLE), target.isAlive())) {
       return false;
     }
-    target.setAttached(TYPE, HoldRules.start(kind, now, ticks, graceTicks(), opening));
+    final int length =
+        HoldRules.length(kind, ticks, Quarries.staggerBonus(caster.getUuid(), target, now));
+    target.setAttached(TYPE, HoldRules.start(kind, now, length, graceTicks(), opening));
     stillen(target);
     if (target instanceof ServerPlayerEntity player) {
       player.sendMessage(Text.translatable("nightborn.hold." + kind.asString()), true);

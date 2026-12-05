@@ -18,13 +18,14 @@
     "mark_quarry": {
       "range": 24.0,
       "duration_ticks": 1200,
-      "damage_share": 0.15,
+      "damage_share": 0.25,
       "colour": 11674146,
       "hidden_by": [
         "shadow_veil",
         "mist",
         "glamour"
-      ]
+      ],
+      "stagger_bonus_ticks": 10
     },
     "sound": {
       "id": "minecraft:block.amethyst_block.resonate",

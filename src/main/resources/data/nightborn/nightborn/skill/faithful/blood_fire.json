@@ -19,7 +19,7 @@
     "blood_fire": {
       "health_cost": 4.0,
       "duration_ticks": 1800,
-      "damage": 3.0,
+      "damage": 1.5,
       "burn_ticks": 100
     },
     "sound": {

@@ -6,7 +6,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 
 public record MarkPower(
-    float range, int durationTicks, double damageShare, int colour, List<Veil> hiddenBy) {
+    float range,
+    int durationTicks,
+    double damageShare,
+    int staggerBonusTicks,
+    int colour,
+    List<Veil> hiddenBy) {
 
   public static final Codec<MarkPower> CODEC =
       RecordCodecBuilder.create(
@@ -22,6 +27,9 @@ public record MarkPower(
                       Codec.doubleRange(0.0, 1.0)
                           .optionalFieldOf("damage_share", 0.0)
                           .forGetter(MarkPower::damageShare),
+                      Codec.intRange(0, 200)
+                          .optionalFieldOf("stagger_bonus_ticks", 0)
+                          .forGetter(MarkPower::staggerBonusTicks),
                       Codec.intRange(0, 0xFFFFFF).fieldOf("colour").forGetter(MarkPower::colour),
                       Veil.CODEC
                           .listOf()

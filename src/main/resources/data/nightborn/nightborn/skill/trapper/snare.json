@@ -20,6 +20,8 @@
       "duration_ticks": 6000,
       "limit": 2,
       "arm_ticks": 40,
+      "rushed_arm_ticks": 10,
+      "rushed_within": 4.0,
       "seen_within": 6.0,
       "stepped": true,
       "catches_bats_and_mist": false,

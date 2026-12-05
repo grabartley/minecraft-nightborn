@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.seeker;
 import com.grahambartley.nightborn.raid.Trails;
 import com.grahambartley.nightborn.sight.Sights;
 import com.grahambartley.nightborn.skill.PowerReach;
+import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -29,7 +30,15 @@ public final class Quarries {
   static void register() {
     Sights.standing(Quarries::show);
     ServerLivingEntityEvents.AFTER_DEATH.register(
-        (entity, source) -> MARKS.values().removeIf(marked -> marked.mark().on(entity.getUuid())));
+        (entity, source) -> {
+          if (!(entity instanceof ServerPlayerEntity)) {
+            final Marked gone = MARKS.remove(entity.getUuid());
+            if (gone != null && entity.getServer() != null) {
+              rebrand(entity.getServer(), gone.mark().target(), entity.getWorld().getTime());
+            }
+          }
+          MARKS.values().removeIf(marked -> marked.mark().on(entity.getUuid()));
+        });
     ServerPlayConnectionEvents.DISCONNECT.register(
         (handler, server) -> {
           final Marked gone = MARKS.remove(handler.getPlayer().getUuid());
@@ -42,26 +51,30 @@ public final class Quarries {
 
   public static void mark(
       final LivingEntity caster, final LivingEntity target, final MarkPower power) {
-    if (!(caster instanceof ServerPlayerEntity hunter)) {
+    final MinecraftServer server = caster.getServer();
+    if (server == null) {
       return;
     }
-    final long now = hunter.getServerWorld().getTime();
+    final long now = caster.getWorld().getTime();
+    MARKS.values().removeIf(marked -> !marked.mark().lasts(now));
     final long until = now + power.durationTicks();
     final Marked before =
         MARKS.put(
-            hunter.getUuid(),
+            caster.getUuid(),
             new Marked(
                 new QuarryMark(target.getUuid(), until, power.damageShare(), power.colour()),
                 power));
     if (before != null) {
-      rebrand(hunter.getServer(), before.mark().target(), now);
+      rebrand(server, before.mark().target(), now);
     }
-    rebrand(hunter.getServer(), target.getUuid(), now);
-    Trails.follow(hunter, target, true);
-    hunter.sendMessage(
-        Text.translatable("nightborn.seeker.marked", target.getDisplayName())
-            .formatted(Formatting.GOLD),
-        true);
+    rebrand(server, target.getUuid(), now);
+    if (caster instanceof ServerPlayerEntity hunter) {
+      Trails.follow(hunter, target, true);
+      hunter.sendMessage(
+          Text.translatable("nightborn.seeker.marked", target.getDisplayName())
+              .formatted(Formatting.GOLD),
+          true);
+    }
     if (target instanceof ServerPlayerEntity marked) {
       marked.sendMessage(
           Text.translatable("nightborn.seeker.marked_you").formatted(Formatting.DARK_RED), true);
@@ -92,6 +105,27 @@ public final class Quarries {
     return marked != null && marked.mark().lasts(now) && marked.mark().on(target)
         ? marked.mark().share()
         : 0.0;
+  }
+
+  public static int staggerBonus(final UUID hunter, final LivingEntity target, final long now) {
+    final Marked marked = MARKS.get(hunter);
+    return marked == null
+        ? 0
+        : staggerBonus(
+            marked.mark(),
+            marked.power().staggerBonusTicks(),
+            target.getUuid(),
+            Vampires.isVampire(target),
+            now);
+  }
+
+  static int staggerBonus(
+      final QuarryMark mark,
+      final int bonusTicks,
+      final UUID target,
+      final boolean vampire,
+      final long now) {
+    return vampire && mark.lasts(now) && mark.on(target) ? bonusTicks : 0;
   }
 
   private static void rebrand(final MinecraftServer server, final UUID target, final long now) {

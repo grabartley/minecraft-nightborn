@@ -105,6 +105,32 @@ public class TrapperGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = LIMIT)
+  public void snareSetBesideAVampireArmsInHalfASecond(final TestContext context) {
+    final ServerPlayerEntity hunter = TestPlayers.hunter(context, new BlockPos(1, 2, 1));
+    final VampireEntity vampire = vampire(context, new BlockPos(3, 2, 5));
+    learn(hunter, "field_craft", "snare");
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          lookAtFloor(context, hunter, new BlockPos(3, 1, 3));
+          cast(context, hunter, SNARE);
+        });
+    context.runAtTick(
+        TestPlayers.READY + 12,
+        () -> {
+          final Vec3d snare = Vec3d.ofBottomCenter(context.getAbsolutePos(new BlockPos(3, 2, 3)));
+          vampire.refreshPositionAndAngles(snare.x, snare.y, snare.z, 0.0F, 0.0F);
+        });
+    context.runAtTick(
+        TestPlayers.READY + 20,
+        () -> {
+          context.assertTrue(
+              Holds.pinned(vampire), "a snare set beside the vampire is armed within a second");
+          TestPlayers.finish(context, hunter);
+        });
+  }
+
+  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = LIMIT)
   public void flashTrapBurnsAndBlindsAVampireThatComesNear(final TestContext context) {
     final ServerPlayerEntity hunter = TestPlayers.hunter(context, new BlockPos(1, 2, 1));
     learn(hunter, "field_craft", "snare", "flash_trap");

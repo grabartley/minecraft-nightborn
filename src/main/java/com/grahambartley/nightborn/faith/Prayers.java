@@ -67,7 +67,8 @@ public final class Prayers {
     final Vec3d centre = at == null ? caster.getPos() : at;
     if (power.health() > 0.0F) {
       for (final LivingEntity human : humans(world, centre, power, at != null)) {
-        if (PrayerHealing.heal(caster, human, power.health(), clears)) {
+        if (PrayerHealing.heal(
+            caster, human, power.healing(power.health(), human == caster), clears)) {
           PrayerSigns.mended(world, human);
         }
       }
@@ -121,7 +122,11 @@ public final class Prayers {
     final PrayerPower power = prayer.power();
     for (final LivingEntity human : humans(world, centre, power, prayer.spot() != null)) {
       if (power.healthPerSecond() > 0.0F) {
-        PrayerHealing.heal(caster, human, power.healthPerSecond(), prayer.clears());
+        PrayerHealing.heal(
+            caster,
+            human,
+            power.healing(power.healthPerSecond(), human == caster),
+            prayer.clears());
       }
       if (power.shelters()) {
         shelter(human);

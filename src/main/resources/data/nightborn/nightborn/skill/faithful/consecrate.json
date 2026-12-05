@@ -25,7 +25,8 @@
       ],
       "weakens": {
         "source": "consecrated",
-        "cue": "nightborn.faith.consecrated"
+        "cue": "nightborn.faith.consecrated",
+        "strength": 25
       },
       "unwings": true,
       "look": "nightborn:consecrate"

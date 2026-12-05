@@ -20,7 +20,8 @@ public record PrayerPower(
     Optional<Float> spotRange,
     float height,
     boolean pillar,
-    Optional<Identifier> look) {
+    Optional<Identifier> look,
+    float selfShare) {
 
   public static final Codec<PrayerPower> CODEC =
       RecordCodecBuilder.<PrayerPower>create(
@@ -57,12 +58,19 @@ public record PrayerPower(
                           Codec.BOOL
                               .optionalFieldOf("pillar", false)
                               .forGetter(PrayerPower::pillar),
-                          Identifier.CODEC.optionalFieldOf("look").forGetter(PrayerPower::look))
+                          Identifier.CODEC.optionalFieldOf("look").forGetter(PrayerPower::look),
+                          Codec.floatRange(0.0F, 1.0F)
+                              .optionalFieldOf("self_share", 1.0F)
+                              .forGetter(PrayerPower::selfShare))
                       .apply(instance, PrayerPower::new))
           .validate(PrayerPower::whole);
 
   public float rise() {
     return pillar ? height : 0.0F;
+  }
+
+  public float healing(final float health, final boolean onCaster) {
+    return onCaster ? health * selfShare : health;
   }
 
   public boolean lingers() {

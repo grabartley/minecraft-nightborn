@@ -17,7 +17,9 @@ class SightPowerTest {
         "{\"range\":24,\"duration_ticks\":120,\"colour\":15129792}; false",
         "{\"range\":24,\"duration_ticks\":120}; true",
         "{\"range\":0,\"duration_ticks\":120,\"colour\":1}; true",
-        "{\"range\":24,\"duration_ticks\":10,\"colour\":1}; true"
+        "{\"range\":24,\"duration_ticks\":10,\"colour\":1}; true",
+        "{\"range\":24,\"duration_ticks\":120,\"colour\":1,\"bars\":[\"nightborn:core/vanish\"]}; false",
+        "{\"range\":24,\"duration_ticks\":120,\"colour\":1,\"bars\":[\"Not An Id\"]}; true"
       })
   @DisplayName("true sight reads its reach, time and colour")
   void reads(final String json, final boolean refused) {
