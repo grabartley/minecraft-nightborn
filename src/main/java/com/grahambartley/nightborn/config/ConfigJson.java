@@ -38,11 +38,26 @@ public final class ConfigJson {
   }
 
   private static JsonElement elementFor(final JsonObject root, final Setting<?> setting) {
-    final JsonElement section = root.get(setting.section());
+    final JsonElement own = elementAt(root, setting.section(), setting.key());
+    if (own != null) {
+      return own;
+    }
+    for (final MovedSettings.Move move : MovedSettings.formerPlaces(setting)) {
+      final JsonElement former = elementAt(root, move.section(), move.key());
+      if (former != null) {
+        return former;
+      }
+    }
+    return null;
+  }
+
+  private static JsonElement elementAt(
+      final JsonObject root, final String sectionName, final String key) {
+    final JsonElement section = root.get(sectionName);
     if (section == null || !section.isJsonObject()) {
       return null;
     }
-    return section.getAsJsonObject().get(setting.key());
+    return section.getAsJsonObject().get(key);
   }
 
   private static SettingValues readInto(
