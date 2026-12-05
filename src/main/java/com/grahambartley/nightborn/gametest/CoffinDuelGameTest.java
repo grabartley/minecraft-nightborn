@@ -2,14 +2,19 @@ package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.coffin.CoffinOwnership;
 import com.grahambartley.nightborn.coffin.duel.CoffinChallenges;
+import com.grahambartley.nightborn.config.DuelSettings;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.duel.Challenge;
 import com.grahambartley.nightborn.duel.Challenges;
 import com.grahambartley.nightborn.duel.Duels;
+import com.grahambartley.nightborn.server.ServerConfigService;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.AfterBatch;
+import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -19,6 +24,22 @@ public final class CoffinDuelGameTest implements FabricGameTest {
 
   static final int DUEL_TICKS = 40;
   static final String BATCH = "coffin-duel";
+  static final int CIRCLE_RADIUS = 12;
+
+  @BeforeBatch(batchId = BATCH)
+  public void widenTheCircle(final ServerWorld world) {
+    ServerConfigService.update(
+        world.getServer(),
+        ServerConfigService.current().with(DuelSettings.DUEL_RADIUS, CIRCLE_RADIUS));
+  }
+
+  @AfterBatch(batchId = BATCH)
+  public void restoreTheCircle(final ServerWorld world) {
+    ServerConfigService.update(
+        world.getServer(),
+        ServerConfigService.current()
+            .with(DuelSettings.DUEL_RADIUS, DuelSettings.DUEL_RADIUS.defaultValue()));
+  }
 
   @GameTest(
       templateName = CoffinStage.YARD,
@@ -55,6 +76,10 @@ public final class CoffinDuelGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(
               Duels.of(owner.getUuid()).isPresent(), "the duel begins when both stand together");
+          context.assertEquals(
+              Duels.of(owner.getUuid()).orElseThrow().arena().radius(),
+              CIRCLE_RADIUS,
+              "the circle takes its radius from the duel settings");
           owner.damage(
               context.getWorld().getDamageSources().playerAttack(challenger), Float.MAX_VALUE);
           context.assertTrue(owner.isAlive(), "the loser is not ended");
