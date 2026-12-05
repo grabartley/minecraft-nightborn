@@ -21,7 +21,7 @@ public final class GearFeatures {
     HunterWeapons.register();
     KnifeStamp.register();
     EnchantGuard.register();
-    HandShots.register();
+    ShotInterrupts.register();
     WindowBlowShow.register();
     ParasolItems.register();
     ParasolEvents.register();

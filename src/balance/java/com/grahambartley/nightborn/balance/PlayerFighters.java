@@ -4,6 +4,10 @@ import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
 import com.grahambartley.nightborn.guild.GuildData;
 import com.grahambartley.nightborn.guild.HunterKit;
+import com.grahambartley.nightborn.guild.KitPistol;
+import com.grahambartley.nightborn.gun.GunComponents;
+import com.grahambartley.nightborn.gun.GunItems;
+import com.grahambartley.nightborn.gun.GunState;
 import com.grahambartley.nightborn.guild.KitChoice;
 import com.grahambartley.nightborn.mob.stage.VampireStages;
 import com.grahambartley.nightborn.mob.stage.VampireStaging;
@@ -137,9 +141,26 @@ public final class PlayerFighters {
           HandCrossbowItem.loadedWith(new ItemStack(GearItems.HAND_CROSSBOW), bolt.copy()));
       player.getInventory().insertStack(bolt.copyWithCount(kit.bolts() - 1));
     }
+    kit.pistol()
+        .filter(pistol -> pistol.carried(player.getRandom().nextFloat()))
+        .ifPresent(pistol -> carryPistol(player, pistol));
     if (player instanceof BalancePlayer fighter) {
       fighter.carry(kit);
     }
+  }
+
+  private static void carryPistol(final ServerPlayerEntity player, final KitPistol pistol) {
+    final ItemStack round = new ItemStack(Registries.ITEM.get(pistol.round()));
+    final ItemStack gun = new ItemStack(GunItems.WHEELLOCK_PISTOL);
+    GunComponents.set(
+        gun,
+        GunState.EMPTY
+            .filled(ServerConfigService.current().guns().pistolShotsPerPowder())
+            .primed()
+            .seated(round)
+            .rammed());
+    player.setStackInHand(Hand.OFF_HAND, gun);
+    player.getInventory().insertStack(round.copyWithCount(pistol.rounds() - 1));
   }
 
   public static void grip(final BalancePlayer player, final boolean finishing) {

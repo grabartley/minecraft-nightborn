@@ -5,6 +5,8 @@ import com.grahambartley.nightborn.age.StageRanks;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.fight.WindUps;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
+import com.grahambartley.nightborn.gun.PistolItem;
+import com.grahambartley.nightborn.gun.Reloader;
 import com.grahambartley.nightborn.mob.combat.WardStandOff;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerBar;
@@ -95,6 +97,10 @@ final class PlayerPilot {
 
   private void offHand(final boolean inReach) {
     final ItemStack crossbow = player.getOffHandStack();
+    if (crossbow.getItem() instanceof PistolItem pistol) {
+      offHandPistol(crossbow, pistol, inReach);
+      return;
+    }
     if (!(crossbow.getItem() instanceof HandCrossbowItem hand)) {
       return;
     }
@@ -120,6 +126,25 @@ final class PlayerPilot {
       if (result.shouldSwingHand()) {
         player.swingHand(Hand.OFF_HAND, true);
       }
+    }
+  }
+
+  private void offHandPistol(final ItemStack gun, final PistolItem pistol, final boolean inReach) {
+    if (PistolItem.reloading(player)) {
+      return;
+    }
+    final boolean loaded = PistolItem.loaded(gun);
+    final OffHandAim.Act act =
+        OffHandAim.decide(
+            loaded,
+            WindUps.windingUp(target),
+            player.canSee(target),
+            player.distanceTo(target) <= pistol.getRange(),
+            loaded || Reloader.canStart(player, gun),
+            inReach);
+    final boolean fires = reflex.act(FIRE_OFF_HAND, act == OffHandAim.Act.FIRE);
+    if (fires || act == OffHandAim.Act.RELOAD) {
+      player.interactionManager.interactItem(player, player.getServerWorld(), gun, Hand.OFF_HAND);
     }
   }
 

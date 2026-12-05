@@ -19,6 +19,7 @@ public final class ReportMarkdown {
     grid(out, report.grid());
     splits(out, report.splits());
     powers(out, report.rows());
+    shots(out, report.rows());
     damage(out, report.rows());
     tags(out, report.tags());
     checks(out, report.checks());
@@ -175,6 +176,24 @@ public final class ReportMarkdown {
                   stats.powerPerFighterMinute(power.getKey())));
         }
       }
+    }
+  }
+
+  private static void shots(final StringBuilder out, final List<MatchupRow> rows) {
+    out.append(
+        "\n## Ranged Weapons\n\nShots fired in the four same-tier duels, and the shots that"
+            + " caught a vampire winding up and interrupted it.\n\n");
+    out.append("| Matchup | Weapon | Shots | Interrupts | Share |\n|---|---|---|---|---|\n");
+    for (final ShotRows.Row row : ShotRows.of(rows)) {
+      out.append(
+          String.format(
+              Locale.ROOT,
+              "| %s | %s | %d | %d | %s |\n",
+              row.matchup(),
+              row.weapon(),
+              row.shots(),
+              row.interrupts(),
+              percent(row.share())));
     }
   }
 

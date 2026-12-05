@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.dismember.BodyRuleData;
 import com.grahambartley.nightborn.gear.Staking;
 import com.grahambartley.nightborn.gear.VampireBane;
 import com.grahambartley.nightborn.gear.WindowBlows;
+import com.grahambartley.nightborn.gun.BallEntity;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -58,7 +59,8 @@ public final class BlowReading {
                 && direct instanceof PlayerEntity player
                 && player.getMainHandStack().isEmpty(),
             source.getAttacker() != null,
-            blast(source)));
+            blast(source)),
+        direct instanceof BallEntity);
   }
 
   public static boolean edged(

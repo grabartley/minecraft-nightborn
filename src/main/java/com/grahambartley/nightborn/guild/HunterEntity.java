@@ -121,7 +121,7 @@ public class HunterEntity extends PathAwareEntity
       new MobFighting(new PowerCasting(), new JoinedMoves(tactics, this::extraMoves));
   private final WornLook worn = new WornLook();
   private final HunterBuildTicker building = new HunterBuildTicker();
-  private final CarriedKit carried = new CarriedKit();
+  private final CarriedKit carried = new CarriedKit(random);
   private final HunterAnimator animator = new HunterAnimator();
   private final StallWatch stall = new StallWatch();
   private WanderAroundFarGoal wander;
@@ -559,7 +559,7 @@ public class HunterEntity extends PathAwareEntity
     nbt.putBoolean(FEMALE_KEY, dataTracker.get(FEMALE));
     BustNbt.write(nbt, bust());
     nbt.putString(GuildData.LOOK_KEY, dataTracker.get(LOOK));
-    carried.write(nbt);
+    carried.write(nbt, getRegistryManager().getOps(NbtOps.INSTANCE));
     CampHome.write(this, nbt);
     if (partyLeader != null) {
       nbt.putUuid(PARTY_LEADER_KEY, partyLeader);
@@ -581,7 +581,7 @@ public class HunterEntity extends PathAwareEntity
       equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
       equipStack(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
       wear(nbt.getString(GuildData.LOOK_KEY));
-      carried.read(nbt, this::arm);
+      carried.read(nbt, this::arm, getRegistryManager().getOps(NbtOps.INSTANCE));
     }
     CampHome.read(this, nbt, CAMP_REACH);
     partyLeader = nbt.containsUuid(PARTY_LEADER_KEY) ? nbt.getUuid(PARTY_LEADER_KEY) : null;

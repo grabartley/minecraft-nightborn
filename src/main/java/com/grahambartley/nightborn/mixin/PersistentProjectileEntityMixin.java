@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.mixin;
 
 import com.grahambartley.nightborn.coating.Coatings;
 import com.grahambartley.nightborn.gear.HandShots;
+import com.grahambartley.nightborn.gear.ShotInterrupts;
 import com.grahambartley.nightborn.gear.VampireBane;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.util.hit.BlockHitResult;
@@ -24,7 +25,7 @@ abstract class PersistentProjectileEntityMixin {
   @Inject(method = "onEntityHit", at = @At("HEAD"))
   private void nightborn$handShotLandsThroughImmunity(
       final EntityHitResult hit, final CallbackInfo ci) {
-    HandShots.landsThroughImmunity((PersistentProjectileEntity) (Object) this, hit.getEntity());
+    ShotInterrupts.landsThroughImmunity((PersistentProjectileEntity) (Object) this, hit.getEntity());
   }
 
   @Inject(method = "onEntityHit", at = @At("HEAD"))

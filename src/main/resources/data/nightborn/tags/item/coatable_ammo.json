@@ -2,6 +2,8 @@
   "values": [
     "#minecraft:arrows",
     "nightborn:stake_bolt",
-    "nightborn:silver_bolt"
+    "nightborn:silver_bolt",
+    "nightborn:iron_ball",
+    "nightborn:silver_ball"
   ]
 }

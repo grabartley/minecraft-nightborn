@@ -15,6 +15,18 @@ public final class NightbornSounds {
   public static final SoundEvent SILVER_HIT = register("item.silver.hit");
   public static final SoundEvent WINDOW_BLOW = register("item.window_blow");
   public static final SoundEvent HAND_CROSSBOW_INTERRUPT = register("item.hand_crossbow.interrupt");
+  public static final SoundEvent PISTOL_SHOT = register("item.wheellock_pistol.shot");
+  public static final SoundEvent PISTOL_PRIME = register("item.wheellock_pistol.prime");
+  public static final SoundEvent PISTOL_SEAT = register("item.wheellock_pistol.seat");
+  public static final SoundEvent PISTOL_RAM = register("item.wheellock_pistol.ram");
+  public static final SoundEvent PISTOL_PRIME_FOULED =
+      register("item.wheellock_pistol.prime_fouled");
+  public static final SoundEvent PISTOL_SEAT_FOULED = register("item.wheellock_pistol.seat_fouled");
+  public static final SoundEvent PISTOL_RAM_FOULED = register("item.wheellock_pistol.ram_fouled");
+  public static final SoundEvent GUN_MISFIRE = register("item.gun.misfire");
+  public static final SoundEvent GUN_CLICK = register("item.gun.click");
+  public static final SoundEvent GUN_POWDER = register("item.gun.powder");
+  public static final SoundEvent GUN_CLEAN = register("item.gun.clean");
   public static final SoundEvent HOLY_WATER_HISS = register("item.holy_water.hiss");
   public static final SoundEvent COFFIN_OPEN = register("block.coffin.open");
   public static final SoundEvent COFFIN_CLOSE = register("block.coffin.close");

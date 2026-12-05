@@ -82,6 +82,7 @@ public final class AccessoryItems {
           "silk_sash",
           "cellarers_belt",
           "bandolier",
+          "cartridge_box",
           "stake_loops",
           "flask_belt",
           "trappers_pouch",

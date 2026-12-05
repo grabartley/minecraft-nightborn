@@ -1,0 +1,25 @@
+{
+  "holds": [
+    {
+      "items": [
+        "nightborn:iron_ball",
+        "nightborn:silver_ball"
+      ],
+      "count": 128
+    },
+    {
+      "items": [
+        "nightborn:stake_bolt",
+        "nightborn:silver_bolt",
+        "nightborn:holy_water_bolt"
+      ],
+      "count": 128
+    },
+    {
+      "items": [
+        "minecraft:gunpowder"
+      ],
+      "count": 128
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "known_from_the_start": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "known_from_the_start"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nightborn:wheellock_pistol"
+    ]
+  }
+}

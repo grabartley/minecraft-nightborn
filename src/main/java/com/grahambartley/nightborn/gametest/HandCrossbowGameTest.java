@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.config.GearSettings;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
 import com.grahambartley.nightborn.gear.HandShots;
+import com.grahambartley.nightborn.gear.ShotInterrupts;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.guild.Sidearm;
@@ -65,7 +66,7 @@ public class HandCrossbowGameTest implements FabricGameTest {
     final ArrowEntity bolt =
         new ArrowEntity(shooter.getWorld(), shooter, new ItemStack(Items.ARROW), null);
     HandShots.mark(bolt, TRUE_BLOCKS);
-    HandShots.landsThroughImmunity(bolt, victim);
+    ShotInterrupts.landsThroughImmunity(bolt, victim);
     return victim.damage(shooter.getDamageSources().arrow(bolt, shooter), BOLT);
   }
 

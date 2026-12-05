@@ -122,7 +122,7 @@ public class GuildMasterEntity extends MerchantEntity
   private final HunterAnimator animator = new HunterAnimator();
   private final StallWatch stall = new StallWatch();
   private WanderAroundFarGoal wander;
-  private final CarriedKit carried = new CarriedKit();
+  private final CarriedKit carried = new CarriedKit(random);
   private long lastRestock;
   private List<Integer> offerRanks = new ArrayList<>();
   private final MasterStance stance = new MasterStance();
@@ -566,7 +566,7 @@ public class GuildMasterEntity extends MerchantEntity
     nbt.putLong(LAST_RESTOCK, lastRestock);
     nbt.putIntArray(OFFER_RANKS, offerRanks);
     nbt.putString(GuildData.LOOK_KEY, dataTracker.get(LOOK));
-    carried.write(nbt);
+    carried.write(nbt, getRegistryManager().getOps(NbtOps.INSTANCE));
     CampHome.write(this, nbt);
     if (party != null) {
       HunterParty.CODEC
@@ -593,7 +593,7 @@ public class GuildMasterEntity extends MerchantEntity
     if (!getWorld().isClient()) {
       equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
       wear(nbt.getString(GuildData.LOOK_KEY));
-      carried.read(nbt, this::arm);
+      carried.read(nbt, this::arm, getRegistryManager().getOps(NbtOps.INSTANCE));
     }
     CampHome.read(this, nbt, TENT_REACH);
     party =

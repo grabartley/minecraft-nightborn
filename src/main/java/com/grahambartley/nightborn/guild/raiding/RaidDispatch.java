@@ -132,7 +132,11 @@ public final class RaidDispatch {
       final long now) {
     final Random random = world.getRandom();
     final RaidOrders orders =
-        new RaidOrders(quarry.getUuid(), DaySkip.nextDusk(now), house.map(GlobalPos::pos));
+        new RaidOrders(
+            quarry.getUuid(),
+            DaySkip.nextDusk(now),
+            house.map(GlobalPos::pos),
+            arms.veteran().isPresent());
     final List<UUID> members = new ArrayList<>();
     final int percent = ServerConfigService.current().parties().raidPartyPercent();
     arms.veteran()

@@ -44,14 +44,19 @@ public final class BloodFx {
   }
 
   private static Vec3d origin(
-      final ClientWorld world, final Entity entity, final Gore gore, final BloodBurst burst) {
+      final ClientWorld world,
+      final Entity entity,
+      final Gore gore,
+      final BloodBurst burst,
+      final float entryShare) {
     if (gore == Gore.SEVER && entity instanceof LivingEntity living) {
       final Optional<BodyPart> cut = Dismemberment.state(living).newestCut();
       if (cut.isPresent()) {
         return WoundBleeds.site(world, living, cut.get());
       }
     }
-    return entity.getPos().add(0.0, entity.getHeight() * burst.height(), 0.0);
+    final double height = Float.isNaN(entryShare) ? burst.height() : entryShare;
+    return entity.getPos().add(0.0, entity.getHeight() * height, 0.0);
   }
 
   private static void spray(
@@ -68,7 +73,7 @@ public final class BloodFx {
       return;
     }
     final Random random = world.random;
-    final Vec3d origin = origin(world, entity, payload.gore(), burst);
+    final Vec3d origin = origin(world, entity, payload.gore(), burst, payload.entryShare());
     final float yaw =
         Float.isNaN(payload.sprayYaw()) ? random.nextFloat() * 360.0F : payload.sprayYaw();
     for (int i = 0; i < burst.drops(); i++) {

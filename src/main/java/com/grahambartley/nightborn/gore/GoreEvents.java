@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.gore;
 import com.grahambartley.nightborn.blood.BloodQuality;
 import com.grahambartley.nightborn.fight.Blow;
 import com.grahambartley.nightborn.fight.BlowReading;
+import com.grahambartley.nightborn.gun.BallEntity;
 import com.grahambartley.nightborn.network.GorePayload;
 import com.grahambartley.nightborn.network.TrackingSends;
 import com.grahambartley.nightborn.vampire.Vampires;
@@ -55,11 +56,23 @@ public final class GoreEvents {
   }
 
   public static void spray(final LivingEntity entity, final Gore gore, final float yaw) {
-    TrackingSends.toSelfAndWatchers(entity, new GorePayload(entity.getId(), gore, yaw));
+    spray(entity, gore, yaw, Float.NaN);
+  }
+
+  public static float entryShare(final LivingEntity entity, final DamageSource source) {
+    return source.getSource() instanceof BallEntity ball
+        ? GoreRules.entryShare(ball.getY(), entity.getY(), entity.getHeight())
+        : Float.NaN;
+  }
+
+  private static void spray(
+      final LivingEntity entity, final Gore gore, final float yaw, final float entry) {
+    TrackingSends.toSelfAndWatchers(entity, new GorePayload(entity.getId(), gore, yaw, entry));
   }
 
   private static void send(
       final LivingEntity entity, final DamageSource source, final Optional<Gore> gore) {
-    gore.ifPresent(kind -> spray(entity, kind, sprayYaw(entity, source)));
+    gore.ifPresent(
+        kind -> spray(entity, kind, sprayYaw(entity, source), entryShare(entity, source)));
   }
 }

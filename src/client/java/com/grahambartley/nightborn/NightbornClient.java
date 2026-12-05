@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn;
 
 import com.grahambartley.nightborn.ammo.AmmoEntities;
+import com.grahambartley.nightborn.gun.GunEntities;
 import com.grahambartley.nightborn.boss.BossEntities;
 import com.grahambartley.nightborn.client.CoatingTooltip;
 import com.grahambartley.nightborn.client.FlameTooltip;
@@ -171,6 +172,7 @@ public class NightbornClient implements ClientModInitializer {
     EntityRendererRegistry.register(GuildMobs.GUILD_MASTER, HunterRenderer::new);
     EntityRendererRegistry.register(InquisitorMobs.GRAND_INQUISITOR, HunterRenderer::new);
     EntityRendererRegistry.register(AmmoEntities.BOLT, BoltEntityRenderer::new);
+    EntityRendererRegistry.register(GunEntities.BALL, FlyingItemEntityRenderer::new);
     EntityRendererRegistry.register(AmmoEntities.GARLIC_BOMB, FlyingItemEntityRenderer::new);
     AmmoModels.register();
     ClothingRenderProviders.use(item -> new ClothingRenderProvider());

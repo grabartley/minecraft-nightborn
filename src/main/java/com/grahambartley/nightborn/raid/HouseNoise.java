@@ -8,7 +8,7 @@ import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
 
@@ -18,14 +18,14 @@ public final class HouseNoise {
 
   private HouseNoise() {}
 
-  public static void make(final ServerPlayerEntity maker, final NoiseAct act) {
+  public static void make(final LivingEntity maker, final NoiseAct act) {
     if (maker.isSpectator()
-        || maker.isCreative()
+        || maker instanceof PlayerEntity player && player.isCreative()
         || !maker.isAlive()
-        || Vampires.isVampire(maker)) {
+        || Vampires.isVampire(maker)
+        || !(maker.getWorld() instanceof ServerWorld world)) {
       return;
     }
-    final ServerWorld world = maker.getServerWorld();
     RaidData.noise(world.getRegistryManager(), act)
         .filter(kind -> !kind.silent())
         .ifPresent(kind -> carry(world, maker, kind));
@@ -44,7 +44,7 @@ public final class HouseNoise {
   }
 
   private static void carry(
-      final ServerWorld world, final ServerPlayerEntity maker, final NoiseKind kind) {
+      final ServerWorld world, final LivingEntity maker, final NoiseKind kind) {
     final RaidSettings settings = ServerConfigService.current().raids();
     final long now = world.getTime();
     for (final LivingEntity sleeper : sleepers(world, maker, kind.reach())) {
@@ -61,7 +61,7 @@ public final class HouseNoise {
   }
 
   private static List<LivingEntity> sleepers(
-      final ServerWorld world, final ServerPlayerEntity maker, final int reach) {
+      final ServerWorld world, final LivingEntity maker, final int reach) {
     return world.getEntitiesByClass(
         LivingEntity.class,
         new Box(maker.getBlockPos()).expand(reach),

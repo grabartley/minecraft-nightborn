@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "item": "nightborn:pistol_barrel"
+    },
+    "L": {
+      "item": "nightborn:gunlock"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    " B",
+    "LI",
+    "P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "nightborn:wheellock_pistol"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "uses": [
+    {
+      "intent": "fight",
+      "considerations": [
+        {
+          "fact": "target_winding_up",
+          "low": 1,
+          "high": 1
+        },
+        {
+          "fact": "target_in_sight",
+          "low": 1,
+          "high": 1
+        },
+        {
+          "fact": "target_distance",
+          "high": 16
+        }
+      ],
+      "weight": 3.0,
+      "needs": [
+        "arm"
+      ]
+    }
+  ]
+}

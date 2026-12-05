@@ -1,10 +1,12 @@
 package com.grahambartley.nightborn.guild;
 
+import com.grahambartley.nightborn.gun.GunSupply;
+import com.grahambartley.nightborn.gun.Gunhand;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.RangedAttackMob;
 import org.jetbrains.annotations.Nullable;
 
-interface KitWielder extends GuildFighter, RangedAttackMob {
+interface KitWielder extends GuildFighter, RangedAttackMob, Gunhand {
 
   CarriedKit carried();
 
@@ -34,6 +36,16 @@ interface KitWielder extends GuildFighter, RangedAttackMob {
   @Override
   default void shootAt(final LivingEntity target, final float pullProgress) {
     tactics().shoot();
+  }
+
+  @Override
+  default GunSupply gunSupply() {
+    return tactics().gunSupply();
+  }
+
+  @Override
+  default void showGunwork(final String action, final boolean rightArm) {
+    tactics().showGunwork(action, rightArm);
   }
 
   default boolean standsOff() {

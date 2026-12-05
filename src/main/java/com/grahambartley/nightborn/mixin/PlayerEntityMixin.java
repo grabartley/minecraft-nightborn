@@ -15,6 +15,7 @@ import com.grahambartley.nightborn.dismember.Crawling;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.HandRules;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
+import com.grahambartley.nightborn.gun.PistolItem;
 import com.grahambartley.nightborn.hunter.HunterAttributes;
 import com.grahambartley.nightborn.levitation.Levitation;
 import com.grahambartley.nightborn.mind.MindAttributes;
@@ -89,6 +90,7 @@ abstract class PlayerEntityMixin {
   @Inject(method = "attack", at = @At("HEAD"))
   private void nightborn$attackBreaksAnOffHandReload(final Entity target, final CallbackInfo ci) {
     HandCrossbowItem.attacking((PlayerEntity) (Object) this, Hand.MAIN_HAND);
+    PistolItem.attacking((PlayerEntity) (Object) this, Hand.MAIN_HAND);
   }
 
   @Inject(method = "attack", at = @At("HEAD"))
