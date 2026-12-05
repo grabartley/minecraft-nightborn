@@ -4,12 +4,15 @@ import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.mob.brain.ActionReadiness;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.util.Identifier;
 
 public final class HunterSupport {
 
   public static final Identifier HOLY_WATER = Identifier.of(Nightborn.MOD_ID, "holy_water");
   public static final Identifier CRUCIFIX = Identifier.of(Nightborn.MOD_ID, "crucifix");
+  public static final Identifier HAND_CROSSBOW_ACTION =
+      Identifier.of(Nightborn.MOD_ID, "hand_crossbow");
 
   public record Moment(
       boolean foe,
@@ -24,9 +27,10 @@ public final class HunterSupport {
   public static List<ActionReadiness> actions(
       final boolean holyWater,
       final boolean crucifix,
+      final Optional<Boolean> handCrossbow,
       final Moment moment,
       final double wardRange) {
-    final List<ActionReadiness> actions = new ArrayList<>(2);
+    final List<ActionReadiness> actions = new ArrayList<>(3);
     if (holyWater) {
       actions.add(
           ActionReadiness.of(
@@ -42,6 +46,11 @@ public final class HunterSupport {
               0,
               moment.raised()));
     }
+    handCrossbow.ifPresent(
+        loaded ->
+            actions.add(
+                ActionReadiness.of(
+                    HAND_CROSSBOW_ACTION, moment.foe() && !moment.busy() && loaded, 0)));
     return actions;
   }
 }

@@ -4,6 +4,8 @@ import com.grahambartley.nightborn.client.feeding.DrainHissFx;
 import com.grahambartley.nightborn.client.vomit.VomitFx;
 import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.gear.GearTags;
+import com.grahambartley.nightborn.gear.HandCrossbowItem;
+import com.grahambartley.nightborn.gear.HandShot;
 import com.grahambartley.nightborn.gear.StakedFall;
 import com.grahambartley.nightborn.levitation.Levitation;
 import com.grahambartley.nightborn.mob.HeadlessBody;
@@ -63,6 +65,8 @@ public final class PlayerClips {
         world -> world.getPlayers().forEach(PlayerClips::followSwing));
     ClientTickEvents.END_WORLD_TICK.register(
         world -> world.getPlayers().forEach(player -> raiseCrucifix(player, world.getTime())));
+    ClientTickEvents.END_WORLD_TICK.register(
+        world -> world.getPlayers().forEach(PlayerClips::reloadHandCrossbow));
     ClientPlayNetworking.registerGlobalReceiver(
         PlayerCuePayload.ID,
         (payload, context) ->
@@ -218,6 +222,22 @@ public final class PlayerClips {
           state(player).power("", player.age, PlayerClips::powerSeconds);
         }
       }
+      case NONE -> {}
+    }
+  }
+
+  private static void reloadHandCrossbow(final PlayerEntity player) {
+    final Optional<String> wanted =
+        HandCrossbowItem.reloading(player)
+            ? Optional.of(
+                HandShot.clip(
+                    HandCrossbowItem.RELOAD,
+                    HandCrossbowItem.rightArm(player, player.getActiveHand())))
+            : Optional.empty();
+    switch (HandCrossbowCue.decide(wanted, power(player).orElse(""))) {
+      case START ->
+          state(player).power(wanted.orElseThrow(), player.age, PlayerClips::powerSeconds);
+      case STOP -> state(player).power("", player.age, PlayerClips::powerSeconds);
       case NONE -> {}
     }
   }

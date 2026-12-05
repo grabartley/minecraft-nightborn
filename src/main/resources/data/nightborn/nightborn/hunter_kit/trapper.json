@@ -1,6 +1,9 @@
 {
   "path": "nightborn:trapper",
   "main_hand": "nightborn:hunting_knife",
+  "hand_crossbow": "off_hand",
+  "bolt": "nightborn:stake_bolt",
+  "bolts": 8,
   "crucifix": "belt",
   "stake": "nightborn:wooden_stake"
 }

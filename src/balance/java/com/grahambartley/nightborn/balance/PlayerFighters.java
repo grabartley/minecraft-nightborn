@@ -1,5 +1,7 @@
 package com.grahambartley.nightborn.balance;
 
+import com.grahambartley.nightborn.gear.GearItems;
+import com.grahambartley.nightborn.gear.HandCrossbowItem;
 import com.grahambartley.nightborn.guild.GuildData;
 import com.grahambartley.nightborn.guild.HunterKit;
 import com.grahambartley.nightborn.guild.KitChoice;
@@ -128,6 +130,13 @@ public final class PlayerFighters {
         .ifPresent(
             finisher ->
                 player.getInventory().insertStack(new ItemStack(Registries.ITEM.get(finisher))));
+    if (kit.handCrossbow().isPresent() && kit.pouch()) {
+      final ItemStack bolt = new ItemStack(Registries.ITEM.get(kit.bolt().orElseThrow()));
+      player.setStackInHand(
+          Hand.OFF_HAND,
+          HandCrossbowItem.loadedWith(new ItemStack(GearItems.HAND_CROSSBOW), bolt.copy()));
+      player.getInventory().insertStack(bolt.copyWithCount(kit.bolts() - 1));
+    }
     if (player instanceof BalancePlayer fighter) {
       fighter.carry(kit);
     }

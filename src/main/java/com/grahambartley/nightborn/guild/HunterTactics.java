@@ -7,12 +7,14 @@ import com.grahambartley.nightborn.dismember.HandRules;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.mob.brain.ActionReadiness;
+import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.ward.CrucifixRaising;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ChargedProjectilesComponent;
 import net.minecraft.component.type.PotionContentsComponent;
@@ -41,11 +43,14 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   private final DrawnWeapon drawn = new DrawnWeapon();
   private final CrucifixLowering lowering = new CrucifixLowering();
   private final CloseQuarters quarters = new CloseQuarters();
+  private final Sidearm sidearm = new Sidearm();
+  private final Supplier<Mind> mind;
   private HunterKit.Grip grip = HunterKit.Grip.FIGHT;
   private HunterKit.Grip pending = HunterKit.Grip.FIGHT;
 
-  HunterTactics(final T hunter) {
+  HunterTactics(final T hunter, final Supplier<Mind> mind) {
     this.hunter = hunter;
+    this.mind = mind;
   }
 
   boolean shoots() {
@@ -82,7 +87,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
 
   private ItemStack weapon(final HunterKit kit, final HunterKit.Grip wanted) {
     final ItemStack weapon = stack(Optional.of(kit.main(wanted)));
-    if (wanted == HunterKit.Grip.FIGHT && hunter.belt().bolts() > 0) {
+    if (wanted == HunterKit.Grip.FIGHT && kit.ranged() && hunter.belt().bolts() > 0) {
       kit.bolt()
           .ifPresent(
               bolt ->
@@ -94,7 +99,10 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   }
 
   private ItemStack resting(final HunterKit kit) {
-    return stack(kit.off(grip, hunter.crucifix()));
+    final Optional<Identifier> off = kit.off(grip, hunter.crucifix());
+    return off.filter(HunterKit.HAND_CROSSBOW::equals).isPresent()
+        ? sidearm.stack(hunter, kit.bolt())
+        : stack(off);
   }
 
   private void draw(final HunterKit kit) {
@@ -235,8 +243,13 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     if (step == HunterActionTimer.Step.DONE && before == HunterAction.SHEATHE_WEAPON) {
       finishSwap(kit);
     }
+    sidearm.tick(hunter, kit.bolt(), hunting ? target : null);
     if (timer.busy()) {
       hunter.show(timer.action());
+      return;
+    }
+    if (Sidearm.reloading(hunter)) {
+      hunter.show(Sidearm.reload(hunter.getMainArm()));
       return;
     }
     final HunterAction pose = lowering.tick(CrucifixRaising.raised(hunter), lowered);
@@ -256,6 +269,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     return HunterSupport.actions(
         hunter.belt().holyWater() > 0,
         kit.raisesCrucifix() && hunter.crucifix().isPresent(),
+        kit.handCrossbow().map(carried -> Sidearm.ready(hunter)),
         new HunterSupport.Moment(
             hunter.foeOf(target),
             hunter.distanceTo(target),
@@ -271,6 +285,18 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     final HunterKit kit = hunter.carriedKit();
     if (kit == null) {
       return false;
+    }
+    if (HunterSupport.HAND_CROSSBOW_ACTION.equals(action)) {
+      final LivingEntity target = hunter.getTarget();
+      if (target == null
+          || timer.busy()
+          || !Sidearm.fire(hunter, target, mind.get().sharpness().blur())) {
+        return false;
+      }
+      lowering.stop();
+      timer.begin(Sidearm.shot(hunter.getMainArm()));
+      hunter.show(timer.action());
+      return true;
     }
     if (HunterSupport.HOLY_WATER.equals(action)) {
       if (hunter.belt().holyWater() <= 0 || !timer.begin(HunterAction.THROW_HOLY_WATER)) {

@@ -5,6 +5,8 @@ import com.grahambartley.nightborn.dismember.LimbKind;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.ChargedProjectilesComponent;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.item.AliasedBlockItem;
 import net.minecraft.item.AxeItem;
@@ -30,6 +32,17 @@ public final class GearItems {
   public static final Item SILVER_STAKE =
       item("silver_stake", settings -> new StakeItem(SilverMaterial.SILVER, settings));
   public static final Item HUNTING_KNIFE = item("hunting_knife", HuntingKnifeItem::new);
+  public static final Item HAND_CROSSBOW =
+      item(
+          "hand_crossbow",
+          settings ->
+              new HandCrossbowItem(
+                  settings
+                      .maxCount(1)
+                      .maxDamage(HandCrossbowItem.DURABILITY)
+                      .component(
+                          DataComponentTypes.CHARGED_PROJECTILES,
+                          ChargedProjectilesComponent.DEFAULT)));
   public static final Item SILVER_SWORD =
       item(
           "silver_sword",
@@ -76,6 +89,7 @@ public final class GearItems {
             entries -> {
               entries.addAfter(Items.IRON_SWORD, HUNTING_KNIFE, SILVER_SWORD);
               entries.addAfter(Items.IRON_AXE, SILVER_AXE);
+              entries.addAfter(Items.CROSSBOW, HAND_CROSSBOW);
               entries.addAfter(Items.NETHERITE_AXE, WOODEN_STAKE, SILVER_STAKE);
               entries.addAfter(SILVER_STAKE, GOLD_CRUCIFIX, SILVER_CRUCIFIX);
               entries.addAfter(SILVER_CRUCIFIX, SILVER_ARM, SILVER_LEG);

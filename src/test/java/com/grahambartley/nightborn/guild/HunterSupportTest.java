@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.grahambartley.nightborn.mob.brain.ActionReadiness;
 import com.grahambartley.nightborn.skill.PowerUse;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -28,6 +29,7 @@ class HunterSupportTest {
         HunterSupport.actions(
             true,
             false,
+            Optional.empty(),
             new HunterSupport.Moment(foe, 5.0, busy, canThrow, false, false),
             WARD_RANGE);
     assertEquals(
@@ -67,24 +69,52 @@ class HunterSupportTest {
         HunterSupport.actions(
             false,
             true,
+            Optional.empty(),
             new HunterSupport.Moment(foe, distance, busy, true, raised, resting),
             WARD_RANGE));
   }
 
-  @ParameterizedTest(name = "holy water {0}, crucifix {1}: {2}")
+  @ParameterizedTest(name = "foe {0}, busy {1}, loaded {2}: ready {3}")
   @CsvSource({
-    "true, true, 'nightborn:holy_water nightborn:crucifix'",
-    "true, false, 'nightborn:holy_water'",
-    "false, true, 'nightborn:crucifix'",
-    "false, false, ''"
+    "true, false, true, true",
+    "true, false, false, false",
+    "true, true, true, false",
+    "false, false, true, false"
+  })
+  @DisplayName("a loaded hand crossbow is on offer to a free hunter facing a foe")
+  void handCrossbow(
+      final boolean foe, final boolean busy, final boolean loaded, final boolean ready) {
+    assertEquals(
+        List.of(new ActionReadiness(HunterSupport.HAND_CROSSBOW_ACTION, verdict(ready), 0, false)),
+        HunterSupport.actions(
+            false,
+            false,
+            Optional.of(loaded),
+            new HunterSupport.Moment(foe, 5.0, busy, true, false, false),
+            WARD_RANGE));
+  }
+
+  @ParameterizedTest(name = "holy water {0}, crucifix {1}, hand crossbow {2}: {3}")
+  @CsvSource({
+    "true, true, true, 'nightborn:holy_water nightborn:crucifix nightborn:hand_crossbow'",
+    "true, true, false, 'nightborn:holy_water nightborn:crucifix'",
+    "true, false, false, 'nightborn:holy_water'",
+    "false, true, false, 'nightborn:crucifix'",
+    "false, false, true, 'nightborn:hand_crossbow'",
+    "false, false, false, ''"
   })
   @DisplayName("a hunter is offered only what its kit carries")
-  void offersWhatTheKitCarries(final boolean holyWater, final boolean crucifix, final String ids) {
+  void offersWhatTheKitCarries(
+      final boolean holyWater,
+      final boolean crucifix,
+      final boolean handCrossbow,
+      final String ids) {
     assertEquals(
         ids.isEmpty() ? List.of() : List.of(ids.split(" ")).stream().map(Identifier::of).toList(),
         HunterSupport.actions(
                 holyWater,
                 crucifix,
+                handCrossbow ? Optional.of(true) : Optional.empty(),
                 new HunterSupport.Moment(true, 5.0, false, true, false, false),
                 WARD_RANGE)
             .stream()

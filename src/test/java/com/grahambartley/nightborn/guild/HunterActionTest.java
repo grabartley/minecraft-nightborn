@@ -32,7 +32,11 @@ class HunterActionTest {
     "4, LOWER_CRUCIFIX",
     "5, SHEATHE_WEAPON",
     "6, DRAW_WEAPON",
-    "7, NONE"
+    "7, HAND_CROSSBOW_SHOT_LEFT",
+    "8, HAND_CROSSBOW_SHOT_RIGHT",
+    "9, HAND_CROSSBOW_RELOAD_LEFT",
+    "10, HAND_CROSSBOW_RELOAD_RIGHT",
+    "11, NONE"
   })
   void readsAnActionFromItsSyncedIndex(final int index, final HunterAction action) {
     assertEquals(action, HunterAction.byIndex(index));

@@ -21,7 +21,8 @@ class CarriedKitTest {
           Optional.empty(),
           0,
           Optional.of(Identifier.of("nightborn", "wooden_stake")),
-          Optional.of(HunterKit.CrucifixPlace.OFF_HAND),
+          Optional.of(HunterKit.Carry.OFF_HAND),
+          Optional.empty(),
           3,
           0.0,
           0.0);

@@ -6,6 +6,8 @@ import com.grahambartley.nightborn.client.accessory.InsightReadout;
 import com.grahambartley.nightborn.client.anim.HeldKicks;
 import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.client.anim.RigClipWatch;
+import com.grahambartley.nightborn.client.gear.FireOffHandKey;
+import com.grahambartley.nightborn.client.gear.HandCrossbowModel;
 import com.grahambartley.nightborn.client.gear.HuntingKnifeModel;
 import com.grahambartley.nightborn.client.gore.BloodFx;
 import com.grahambartley.nightborn.client.limb.TakeOffLimbKey;
@@ -22,6 +24,7 @@ import com.grahambartley.nightborn.client.vomit.VomitFx;
 import com.grahambartley.nightborn.client.wound.PlayerLimbFeature;
 import com.grahambartley.nightborn.client.wound.PlayerWoundFeature;
 import com.grahambartley.nightborn.gear.GearItems;
+import com.grahambartley.nightborn.gear.HandCrossbowItem;
 import com.grahambartley.nightborn.network.ToggleLevitationPayload;
 import com.grahambartley.nightborn.network.ToggleTurningBitePayload;
 import com.grahambartley.nightborn.render.HeldGeoItemRenderer;
@@ -32,6 +35,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.item.ModelPredicateProviderRegistry;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
@@ -66,6 +70,7 @@ public final class VampireClientFeatures {
     PayloadKey.register(
         "key.nightborn.turning_bite", GLFW.GLFW_KEY_J, ToggleTurningBitePayload.INSTANCE);
     TakeOffLimbKey.register();
+    FireOffHandKey.register();
     BatHangInput.register();
     StruggleInput.register();
     BatHangView.register();
@@ -83,6 +88,14 @@ public final class VampireClientFeatures {
         GearItems.HUNTING_KNIFE, new HeldGeoItemRenderer<>(HuntingKnifeModel::new));
     HeldItemModels.register(
         GearItems.HUNTING_KNIFE, Identifier.of(Nightborn.MOD_ID, "item/hunting_knife_in_hand"));
+    BuiltinItemRendererRegistry.INSTANCE.register(
+        GearItems.HAND_CROSSBOW, new HeldGeoItemRenderer<>(HandCrossbowModel::new));
+    HeldItemModels.register(
+        GearItems.HAND_CROSSBOW, Identifier.of(Nightborn.MOD_ID, "item/hand_crossbow_in_hand"));
+    ModelPredicateProviderRegistry.register(
+        GearItems.HAND_CROSSBOW,
+        Identifier.ofVanilla("charged"),
+        (stack, world, entity, seed) -> HandCrossbowItem.loaded(stack) ? 1.0F : 0.0F);
     RevealView.register();
     FlatDecalParticle.register();
     VomitFx.register();

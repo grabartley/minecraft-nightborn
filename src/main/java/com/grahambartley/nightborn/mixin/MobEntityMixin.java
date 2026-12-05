@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.dismember.HandRules;
 import com.grahambartley.nightborn.dismember.LimbPenalties;
 import com.grahambartley.nightborn.downed.DownedTargeting;
 import com.grahambartley.nightborn.fight.StrikeReach;
+import com.grahambartley.nightborn.gear.HandCrossbowItem;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mind.MindFeatures;
 import com.grahambartley.nightborn.wheel.WheelHold;
@@ -16,6 +17,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.Arm;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.Box;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -31,6 +33,12 @@ abstract class MobEntityMixin {
   @Shadow protected GoalSelector goalSelector;
 
   @Unique private boolean nightborn$heldByWheel;
+
+  @Inject(method = "tryAttack", at = @At("HEAD"))
+  private void nightborn$attackBreaksAnOffHandReload(
+      final Entity target, final CallbackInfoReturnable<Boolean> cir) {
+    HandCrossbowItem.attacking((MobEntity) (Object) this, Hand.MAIN_HAND);
+  }
 
   @Inject(method = "tickNewAi", at = @At("HEAD"))
   private void nightborn$forgetATargetThatGoesDown(final CallbackInfo ci) {

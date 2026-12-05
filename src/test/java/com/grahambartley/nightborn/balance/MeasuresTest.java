@@ -72,6 +72,23 @@ class MeasuresTest {
     assertEquals(casts, stats.casts());
   }
 
+  @ParameterizedTest(name = "{0} shots and {1} interrupts are tallied without counting as casts")
+  @CsvSource({"3, 1", "0, 0", "5, 5"})
+  void used(final int shots, final int interrupts) {
+    final Measures measures = new Measures();
+    measures.arrived(Side.HUNTERS, UUID.randomUUID(), 1, 20.0F);
+    for (int i = 0; i < shots; i++) {
+      measures.used(Side.HUNTERS, "hand crossbow shot");
+    }
+    for (int i = 0; i < interrupts; i++) {
+      measures.used(Side.HUNTERS, "hand crossbow interrupt");
+    }
+    final SideStats stats = measures.stats(Side.HUNTERS);
+    assertEquals(shots, stats.powers().getOrDefault("hand crossbow shot", 0));
+    assertEquals(interrupts, stats.powers().getOrDefault("hand crossbow interrupt", 0));
+    assertEquals(0, stats.casts());
+  }
+
   @ParameterizedTest(name = "focus samples {0} and {1} average {2}")
   @CsvSource({"3.0, 1.0, 2.0", "1.5, -1, 1.5"})
   void focus(final double first, final double second, final double average) {

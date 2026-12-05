@@ -56,8 +56,8 @@ class HunterDataCheckTest {
         Optional.ofNullable(bolt),
         bolt == null ? 0 : 16,
         Optional.ofNullable(stake),
-        Optional.of(
-            offHand.isPresent() ? HunterKit.CrucifixPlace.OFF_HAND : HunterKit.CrucifixPlace.BELT),
+        Optional.of(offHand.isPresent() ? HunterKit.Carry.OFF_HAND : HunterKit.Carry.BELT),
+        Optional.empty(),
         0,
         0.0,
         0.0);
@@ -135,12 +135,72 @@ class HunterDataCheckTest {
                     Optional.of(BOLT),
                     0,
                     Optional.of(STAKE),
-                    Optional.of(HunterKit.CrucifixPlace.BELT),
+                    Optional.of(HunterKit.Carry.BELT),
+                    Optional.empty(),
                     0,
                     0.0,
                     0.0)),
             List.of(),
-            List.of("nightborn:kit has a bolt but carries no bolts")));
+            List.of("nightborn:kit has a bolt but carries no bolts")),
+        Arguments.of(
+            "a knife kit with a hand crossbow in its off hand",
+            EVERY_RIG,
+            Map.of(
+                KIT,
+                new HunterKit(
+                    Optional.of(SLAYER),
+                    KNIFE,
+                    Optional.empty(),
+                    Optional.of(BOLT),
+                    8,
+                    Optional.of(STAKE),
+                    Optional.of(HunterKit.Carry.BELT),
+                    Optional.of(HunterKit.Carry.OFF_HAND),
+                    0,
+                    0.0,
+                    0.0)),
+            List.of(),
+            List.of()),
+        Arguments.of(
+            "a hand crossbow with no bolts",
+            EVERY_RIG,
+            Map.of(
+                KIT,
+                new HunterKit(
+                    Optional.of(SLAYER),
+                    KNIFE,
+                    Optional.empty(),
+                    Optional.of(BOLT),
+                    0,
+                    Optional.of(STAKE),
+                    Optional.of(HunterKit.Carry.BELT),
+                    Optional.of(HunterKit.Carry.OFF_HAND),
+                    0,
+                    0.0,
+                    0.0)),
+            List.of(),
+            List.of(
+                "nightborn:kit has a bolt but carries no bolts",
+                "nightborn:kit carries a hand crossbow but no bolts")),
+        Arguments.of(
+            "a hand crossbow and a crucifix in one off hand",
+            EVERY_RIG,
+            Map.of(
+                KIT,
+                new HunterKit(
+                    Optional.of(SLAYER),
+                    KNIFE,
+                    Optional.empty(),
+                    Optional.of(BOLT),
+                    8,
+                    Optional.of(STAKE),
+                    Optional.of(HunterKit.Carry.OFF_HAND),
+                    Optional.of(HunterKit.Carry.OFF_HAND),
+                    0,
+                    0.0,
+                    0.0)),
+            List.of(),
+            List.of("nightborn:kit holds its hand crossbow and something else in its off hand")));
   }
 
   @ParameterizedTest(name = "{0}")

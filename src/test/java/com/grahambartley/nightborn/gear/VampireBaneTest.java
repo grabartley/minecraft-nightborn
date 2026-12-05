@@ -17,7 +17,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class VampireBaneTest {
 
-  private static final GearSettings SETTINGS = new GearSettings(3, 6, 40, 10, 60, 5, 3, 10, 5, 12);
+  private static final GearSettings SETTINGS =
+      new GearSettings(3, 6, 40, 10, 60, 5, 3, 10, 5, 12, 5, 12, 120, 30);
 
   @ParameterizedTest(name = "bonus {0}, vampire {1}: +{2}")
   @CsvSource({"2.0, true, 2.0", "2.0, false, 0.0", "0.0, true, 0.0"})

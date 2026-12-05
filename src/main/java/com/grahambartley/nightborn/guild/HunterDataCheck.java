@@ -71,12 +71,19 @@ public final class HunterDataCheck {
         .filter(items.isStake().negate())
         .ifPresent(item -> problems.add(id + " finishes with " + item + ", which is not a stake"));
     if (kit.bolt().isPresent()
+        && !kit.handCrossbowInHand()
         && items.isItem().test(kit.mainHand())
         && !items.isCrossbow().test(kit.mainHand())) {
       problems.add(id + " has a bolt but " + kit.mainHand() + " is not a crossbow");
     }
     if (kit.bolt().isPresent() && kit.bolts() <= 0) {
       problems.add(id + " has a bolt but carries no bolts");
+    }
+    if (kit.handCrossbow().isPresent() && !kit.pouch()) {
+      problems.add(id + " carries a hand crossbow but no bolts");
+    }
+    if (kit.handCrossbowInHand() && (kit.crucifixInHand() || kit.offHand().isPresent())) {
+      problems.add(id + " holds its hand crossbow and something else in its off hand");
     }
     if (kit.crucifixInHand() && kit.offHand().isPresent()) {
       problems.add(id + " holds both its crucifix and " + kit.offHand().get() + " in its off hand");

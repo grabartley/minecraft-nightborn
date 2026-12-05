@@ -84,6 +84,10 @@ final class RoundWatch {
     measures.cast(side, power);
   }
 
+  void used(final Side side, final String gear) {
+    measures.used(side, gear);
+  }
+
   void staked(final int tick) {
     downs.staked(tick);
   }

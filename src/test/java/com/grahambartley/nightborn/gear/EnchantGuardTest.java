@@ -1,0 +1,34 @@
+package com.grahambartley.nightborn.gear;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class EnchantGuardTest {
+
+  @ParameterizedTest(name = "sweeping edge {0}, never sweeps {1}: refused {2}")
+  @CsvSource({
+    "true, true, true",
+    "true, false, false",
+    "false, true, false",
+    "false, false, false"
+  })
+  @DisplayName("only Sweeping Edge, and only on a blade that never sweeps, is refused")
+  void refusesSweep(final boolean sweepingEdge, final boolean neverSweeps, final boolean refused) {
+    assertEquals(refused, EnchantGuard.refusesSweep(sweepingEdge, neverSweeps));
+  }
+
+  @ParameterizedTest(name = "multishot {0}, single shot {1}: refused {2}")
+  @CsvSource({
+    "true, true, true",
+    "true, false, false",
+    "false, true, false",
+    "false, false, false"
+  })
+  @DisplayName("only Multishot, and only on a bow that holds one bolt, is refused")
+  void refusesMultishot(final boolean multishot, final boolean singleShot, final boolean refused) {
+    assertEquals(refused, EnchantGuard.refusesMultishot(multishot, singleShot));
+  }
+}

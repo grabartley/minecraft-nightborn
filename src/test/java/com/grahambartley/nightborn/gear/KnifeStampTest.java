@@ -37,6 +37,6 @@ class KnifeStampTest {
   }
 
   private static GearSettings settings(final int damage, final int ticks) {
-    return new GearSettings(4, 6, 40, 10, 60, 5, 3, 10, damage, ticks);
+    return new GearSettings(4, 6, 40, 10, 60, 5, 3, 10, damage, ticks, 5, 12, 120, 30);
   }
 }

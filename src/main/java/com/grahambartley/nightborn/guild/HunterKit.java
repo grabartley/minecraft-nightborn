@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.guild;
 
+import com.grahambartley.nightborn.Nightborn;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
@@ -13,25 +14,27 @@ public record HunterKit(
     Optional<Identifier> bolt,
     int bolts,
     Optional<Identifier> stake,
-    Optional<CrucifixPlace> crucifix,
+    Optional<Carry> crucifix,
+    Optional<Carry> handCrossbow,
     int holyWater,
     double meleeWithin,
     double rangedBeyond) {
+
+  public static final Identifier HAND_CROSSBOW = Identifier.of(Nightborn.MOD_ID, "hand_crossbow");
 
   public static final int MOST_BOLTS = 64;
   public static final int MOST_HOLY_WATER = 16;
   public static final double MOST_RANGE = 32.0;
 
-  public enum CrucifixPlace implements StringIdentifiable {
+  public enum Carry implements StringIdentifiable {
     OFF_HAND("off_hand"),
     BELT("belt");
 
-    public static final Codec<CrucifixPlace> CODEC =
-        StringIdentifiable.createCodec(CrucifixPlace::values);
+    public static final Codec<Carry> CODEC = StringIdentifiable.createCodec(Carry::values);
 
     private final String name;
 
-    CrucifixPlace(final String name) {
+    Carry(final String name) {
       this.name = name;
     }
 
@@ -60,9 +63,10 @@ public record HunterKit(
                           .optionalFieldOf("bolts", 0)
                           .forGetter(HunterKit::bolts),
                       Identifier.CODEC.optionalFieldOf("stake").forGetter(HunterKit::stake),
-                      CrucifixPlace.CODEC
-                          .optionalFieldOf("crucifix")
-                          .forGetter(HunterKit::crucifix),
+                      Carry.CODEC.optionalFieldOf("crucifix").forGetter(HunterKit::crucifix),
+                      Carry.CODEC
+                          .optionalFieldOf("hand_crossbow")
+                          .forGetter(HunterKit::handCrossbow),
                       Codec.intRange(0, MOST_HOLY_WATER)
                           .optionalFieldOf("holy_water", 0)
                           .forGetter(HunterKit::holyWater),
@@ -83,14 +87,23 @@ public record HunterKit(
         Optional.empty(),
         0,
         stake,
-        crucifix ? Optional.of(CrucifixPlace.BELT) : Optional.empty(),
+        crucifix ? Optional.of(Carry.BELT) : Optional.empty(),
+        Optional.empty(),
         0,
         0.0,
         0.0);
   }
 
-  public boolean ranged() {
+  public boolean pouch() {
     return bolt.isPresent() && bolts > 0;
+  }
+
+  public boolean ranged() {
+    return pouch() && !handCrossbowInHand();
+  }
+
+  public boolean handCrossbowInHand() {
+    return handCrossbow.filter(place -> place == Carry.OFF_HAND).isPresent();
   }
 
   public boolean raisesCrucifix() {
@@ -98,7 +111,7 @@ public record HunterKit(
   }
 
   public boolean crucifixInHand() {
-    return crucifix.filter(place -> place == CrucifixPlace.OFF_HAND).isPresent();
+    return crucifix.filter(place -> place == Carry.OFF_HAND).isPresent();
   }
 
   public Identifier main(final Grip grip) {
@@ -112,6 +125,9 @@ public record HunterKit(
   public Optional<Identifier> off(final Grip grip, final Optional<Identifier> crucifixItem) {
     if (crucifixInHand()) {
       return crucifixItem;
+    }
+    if (handCrossbowInHand() || handCrossbow.isPresent() && grip == Grip.CLOSE) {
+      return Optional.of(HAND_CROSSBOW);
     }
     return grip == Grip.CLOSE ? Optional.empty() : offHand;
   }

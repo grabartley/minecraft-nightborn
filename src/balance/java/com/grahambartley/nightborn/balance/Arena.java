@@ -141,6 +141,10 @@ final class Arena {
     sideOf(caster).ifPresent(side -> watch.cast(side, power));
   }
 
+  void used(final LivingEntity user, final String gear) {
+    sideOf(user).ifPresent(side -> watch.used(side, gear));
+  }
+
   void staked(final LivingEntity vampire) {
     if (sideOf(vampire).filter(side -> side == Side.VAMPIRES).isPresent()) {
       watch.staked(ticks);

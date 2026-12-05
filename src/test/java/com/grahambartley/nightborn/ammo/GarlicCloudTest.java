@@ -21,7 +21,21 @@ class GarlicCloudTest {
       final int weakenTicks) {
     final GarlicCloud cloud =
         GarlicCloud.of(
-            new GearSettings(4, 6, 40, 10, strength, weakenSeconds, radius, cloudSeconds, 5, 12));
+            new GearSettings(
+                4,
+                6,
+                40,
+                10,
+                strength,
+                weakenSeconds,
+                radius,
+                cloudSeconds,
+                5,
+                12,
+                5,
+                12,
+                120,
+                30));
     assertEquals(radius, cloud.radius());
     assertEquals(durationTicks, cloud.durationTicks());
     assertEquals(strength, cloud.strength());
@@ -33,7 +47,8 @@ class GarlicCloudTest {
   @DisplayName("the cloud thins to half its radius by the time it fades")
   void thinsToHalf(final int radius, final int cloudSeconds) {
     final GarlicCloud cloud =
-        GarlicCloud.of(new GearSettings(4, 6, 40, 10, 60, 5, radius, cloudSeconds, 5, 12));
+        GarlicCloud.of(
+            new GearSettings(4, 6, 40, 10, 60, 5, radius, cloudSeconds, 5, 12, 5, 12, 120, 30));
     assertEquals(
         radius * GarlicCloud.SHRINK_TO,
         cloud.radius() + cloud.radiusGrowth() * cloud.durationTicks(),

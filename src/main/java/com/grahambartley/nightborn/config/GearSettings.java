@@ -12,7 +12,11 @@ public record GearSettings(
     int garlicBombRadius,
     int garlicBombCloudSeconds,
     int huntingKnifeDamage,
-    int huntingKnifeBlowTicks) {
+    int huntingKnifeBlowTicks,
+    int handCrossbowDamage,
+    int handCrossbowTrueBlocks,
+    int handCrossbowReloadTicks,
+    int handCrossbowStaggerTicks) {
 
   static final String SECTION = "gear";
 
@@ -40,6 +44,28 @@ public record GearSettings(
       new IntSetting(
           SECTION, "huntingKnifeBlowTicks", 12, 2, 60, c -> c.gear().huntingKnifeBlowTicks());
 
+  public static final IntSetting HAND_CROSSBOW_DAMAGE =
+      new IntSetting(SECTION, "handCrossbowDamage", 5, 1, 40, c -> c.gear().handCrossbowDamage());
+  public static final IntSetting HAND_CROSSBOW_TRUE_BLOCKS =
+      new IntSetting(
+          SECTION, "handCrossbowTrueBlocks", 12, 1, 64, c -> c.gear().handCrossbowTrueBlocks());
+  public static final IntSetting HAND_CROSSBOW_RELOAD_TICKS =
+      new IntSetting(
+          SECTION,
+          "handCrossbowReloadTicks",
+          120,
+          10,
+          600,
+          c -> c.gear().handCrossbowReloadTicks());
+  public static final IntSetting HAND_CROSSBOW_STAGGER_TICKS =
+      new IntSetting(
+          SECTION,
+          "handCrossbowStaggerTicks",
+          30,
+          0,
+          200,
+          c -> c.gear().handCrossbowStaggerTicks());
+
   public static final List<Setting<?>> SETTINGS =
       List.of(
           SILVER_DAMAGE,
@@ -51,7 +77,11 @@ public record GearSettings(
           GARLIC_BOMB_RADIUS,
           GARLIC_BOMB_CLOUD_SECONDS,
           HUNTING_KNIFE_DAMAGE,
-          HUNTING_KNIFE_BLOW_TICKS);
+          HUNTING_KNIFE_BLOW_TICKS,
+          HAND_CROSSBOW_DAMAGE,
+          HAND_CROSSBOW_TRUE_BLOCKS,
+          HAND_CROSSBOW_RELOAD_TICKS,
+          HAND_CROSSBOW_STAGGER_TICKS);
 
   public GearSettings {
     silverDamage = SILVER_DAMAGE.clamp(silverDamage);
@@ -64,6 +94,10 @@ public record GearSettings(
     garlicBombCloudSeconds = GARLIC_BOMB_CLOUD_SECONDS.clamp(garlicBombCloudSeconds);
     huntingKnifeDamage = HUNTING_KNIFE_DAMAGE.clamp(huntingKnifeDamage);
     huntingKnifeBlowTicks = HUNTING_KNIFE_BLOW_TICKS.clamp(huntingKnifeBlowTicks);
+    handCrossbowDamage = HAND_CROSSBOW_DAMAGE.clamp(handCrossbowDamage);
+    handCrossbowTrueBlocks = HAND_CROSSBOW_TRUE_BLOCKS.clamp(handCrossbowTrueBlocks);
+    handCrossbowReloadTicks = HAND_CROSSBOW_RELOAD_TICKS.clamp(handCrossbowReloadTicks);
+    handCrossbowStaggerTicks = HAND_CROSSBOW_STAGGER_TICKS.clamp(handCrossbowStaggerTicks);
   }
 
   static GearSettings from(final SettingValues values) {
@@ -77,6 +111,10 @@ public record GearSettings(
         values.get(GARLIC_BOMB_RADIUS),
         values.get(GARLIC_BOMB_CLOUD_SECONDS),
         values.get(HUNTING_KNIFE_DAMAGE),
-        values.get(HUNTING_KNIFE_BLOW_TICKS));
+        values.get(HUNTING_KNIFE_BLOW_TICKS),
+        values.get(HAND_CROSSBOW_DAMAGE),
+        values.get(HAND_CROSSBOW_TRUE_BLOCKS),
+        values.get(HAND_CROSSBOW_RELOAD_TICKS),
+        values.get(HAND_CROSSBOW_STAGGER_TICKS));
   }
 }

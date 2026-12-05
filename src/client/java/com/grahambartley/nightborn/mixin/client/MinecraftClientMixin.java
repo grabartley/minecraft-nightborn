@@ -2,11 +2,13 @@ package com.grahambartley.nightborn.mixin.client;
 
 import com.grahambartley.nightborn.blood.PreySense;
 import com.grahambartley.nightborn.client.boss.BossArenaView;
+import com.grahambartley.nightborn.client.gear.FireOffHandKey;
 import com.grahambartley.nightborn.client.sight.RevealView;
 import com.grahambartley.nightborn.client.structure.NearbyStructure;
 import com.grahambartley.nightborn.core.NightTime;
 import com.grahambartley.nightborn.sound.GothicMusic;
 import com.grahambartley.nightborn.vampire.VampireAttributes;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
@@ -17,6 +19,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MinecraftClient.class)
@@ -40,6 +43,28 @@ abstract class MinecraftClientMixin {
     if (RevealView.colour(entity).isPresent()) {
       info.setReturnValue(true);
     }
+  }
+
+  @ModifyExpressionValue(
+      method = "handleInputEvents",
+      slice =
+          @Slice(
+              from =
+                  @At(
+                      value = "INVOKE",
+                      target = "Lnet/minecraft/client/network/ClientPlayerEntity;isUsingItem()Z"),
+              to =
+                  @At(
+                      value = "INVOKE",
+                      target =
+                          "Lnet/minecraft/client/network/ClientPlayerInteractionManager;stopUsingItem(Lnet/minecraft/entity/player/PlayerEntity;)V")),
+      at =
+          @At(
+              value = "INVOKE",
+              target = "Lnet/minecraft/client/option/KeyBinding;isPressed()Z",
+              ordinal = 0))
+  private boolean nightborn$fireOffHandKeyKeepsTheReload(final boolean useHeld) {
+    return useHeld || player != null && FireOffHandKey.keepsUse(player);
   }
 
   @Inject(method = "getMusicType", at = @At("RETURN"), cancellable = true)

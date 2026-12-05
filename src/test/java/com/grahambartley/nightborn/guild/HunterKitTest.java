@@ -40,7 +40,8 @@ class HunterKitTest {
         Optional.of(id("stake_bolt")),
         bolts,
         Optional.of(STAKE),
-        Optional.of(HunterKit.CrucifixPlace.BELT),
+        Optional.of(HunterKit.Carry.BELT),
+        Optional.empty(),
         0,
         4.0,
         6.0);
@@ -54,7 +55,8 @@ class HunterKitTest {
         Optional.empty(),
         0,
         Optional.of(STAKE),
-        Optional.of(HunterKit.CrucifixPlace.OFF_HAND),
+        Optional.of(HunterKit.Carry.OFF_HAND),
+        Optional.empty(),
         3,
         0.0,
         0.0);
@@ -101,22 +103,62 @@ class HunterKitTest {
     assertEquals(Optional.empty(), seeker(16).off(HunterKit.Grip.CLOSE, Optional.of(GOLD)));
   }
 
-  @ParameterizedTest(name = "bolt {0}, bolts {1}: ranged {2}")
-  @CsvSource({"true, 16, true", "true, 0, false", "false, 16, false"})
-  void isRangedOnlyWithBolts(final boolean bolt, final int bolts, final boolean ranged) {
-    final HunterKit kit =
-        new HunterKit(
-            Optional.empty(),
-            CROSSBOW,
-            Optional.empty(),
-            bolt ? Optional.of(id("stake_bolt")) : Optional.empty(),
-            bolts,
-            Optional.empty(),
-            Optional.empty(),
-            0,
-            0.0,
-            0.0);
+  @ParameterizedTest(name = "bolt {0}, bolts {1}, hand crossbow {2}: pouch {3}, ranged {4}")
+  @CsvSource({
+    "true, 16, '', true, true",
+    "true, 0, '', false, false",
+    "false, 16, '', false, false",
+    "true, 8, OFF_HAND, true, false",
+    "true, 16, BELT, true, true"
+  })
+  @DisplayName("a kit shoots from the main hand only when its bolts are not for an off-hand bow")
+  void isRangedOnlyWithBolts(
+      final boolean bolt,
+      final int bolts,
+      final String handCrossbow,
+      final boolean pouch,
+      final boolean ranged) {
+    final HunterKit kit = handCrossbowKit(bolt, bolts, handCrossbow, Optional.empty());
+    assertEquals(pouch, kit.pouch());
     assertEquals(ranged, kit.ranged());
+  }
+
+  @ParameterizedTest(name = "carried {0}, {1}: off hand {2}")
+  @CsvSource({
+    "OFF_HAND, FIGHT, nightborn:hand_crossbow",
+    "OFF_HAND, CLOSE, nightborn:hand_crossbow",
+    "OFF_HAND, FINISH, nightborn:hand_crossbow",
+    "BELT, FIGHT, nightborn:hunting_knife",
+    "BELT, CLOSE, nightborn:hand_crossbow",
+    "BELT, FINISH, nightborn:hunting_knife"
+  })
+  @DisplayName("a hand crossbow in hand stays there, and one at the belt is drawn to fight close")
+  void handCrossbowInTheOffHand(
+      final HunterKit.Carry carried, final HunterKit.Grip grip, final String off) {
+    final HunterKit kit = handCrossbowKit(true, 8, carried.name(), Optional.of(KNIFE));
+    assertEquals(Optional.of(Identifier.of(off)), kit.off(grip, Optional.of(GOLD)));
+    assertEquals(carried == HunterKit.Carry.OFF_HAND, kit.handCrossbowInHand());
+  }
+
+  private static HunterKit handCrossbowKit(
+      final boolean bolt,
+      final int bolts,
+      final String handCrossbow,
+      final Optional<Identifier> offHand) {
+    return new HunterKit(
+        Optional.empty(),
+        CROSSBOW,
+        offHand,
+        bolt ? Optional.of(id("stake_bolt")) : Optional.empty(),
+        bolts,
+        Optional.empty(),
+        Optional.empty(),
+        handCrossbow.isEmpty()
+            ? Optional.empty()
+            : Optional.of(HunterKit.Carry.valueOf(handCrossbow)),
+        0,
+        0.0,
+        0.0);
   }
 
   @ParameterizedTest(name = "holding {0} for {1}: swaps {2}")
@@ -149,11 +191,12 @@ class HunterKitTest {
 
   static Stream<Arguments> table() {
     return Stream.of(
-        Arguments.of("slayer", "nightborn:hunting_knife", "", "belt", 0, 0),
-        Arguments.of("faithful", "nightborn:hunting_knife", "", "off_hand", 3, 0),
-        Arguments.of("trapper", "nightborn:hunting_knife", "", "belt", 0, 0),
-        Arguments.of("seeker", "minecraft:crossbow", "nightborn:hunting_knife", "belt", 0, 16),
-        Arguments.of("master", "nightborn:silver_sword", "", "off_hand", 3, 0));
+        Arguments.of("slayer", "nightborn:hunting_knife", "", "belt", "off_hand", 0, 8),
+        Arguments.of("faithful", "nightborn:hunting_knife", "", "off_hand", "", 3, 0),
+        Arguments.of("trapper", "nightborn:hunting_knife", "", "belt", "off_hand", 0, 8),
+        Arguments.of(
+            "seeker", "minecraft:crossbow", "nightborn:hunting_knife", "belt", "belt", 0, 16),
+        Arguments.of("master", "nightborn:silver_sword", "", "off_hand", "", 3, 0));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -164,6 +207,7 @@ class HunterKitTest {
       final String main,
       final String off,
       final String crucifix,
+      final String handCrossbow,
       final int holyWater,
       final int bolts)
       throws IOException {
@@ -172,6 +216,7 @@ class HunterKitTest {
     assertEquals(
         off.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(off)), kit.offHand(), name);
     assertEquals(crucifix, kit.crucifix().orElseThrow().asString(), name);
+    assertEquals(handCrossbow, kit.handCrossbow().map(HunterKit.Carry::asString).orElse(""), name);
     assertEquals(holyWater, kit.holyWater(), name);
     assertEquals(bolts, kit.bolts(), name);
   }

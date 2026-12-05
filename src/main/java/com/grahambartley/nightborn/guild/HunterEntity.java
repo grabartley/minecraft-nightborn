@@ -116,7 +116,7 @@ public class HunterEntity extends PathAwareEntity
       DataTracker.registerData(HunterEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-  private final HunterTactics<HunterEntity> tactics = new HunterTactics<>(this);
+  private final HunterTactics<HunterEntity> tactics = new HunterTactics<>(this, this::mind);
   private final MobFighting fighting =
       new MobFighting(new PowerCasting(), new JoinedMoves(tactics, this::extraMoves));
   private final WornLook worn = new WornLook();

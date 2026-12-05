@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.balance;
 
+import com.grahambartley.nightborn.gear.HandCrossbowEvents;
 import com.grahambartley.nightborn.gear.Staking;
 import com.grahambartley.nightborn.skill.PowerCastEvents;
 import java.lang.management.ManagementFactory;
@@ -13,6 +14,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 public final class NightbornBalance implements ModInitializer {
+
+  static final String HAND_CROSSBOW_SHOT = "hand crossbow shot";
+  static final String HAND_CROSSBOW_INTERRUPT = "hand crossbow interrupt";
 
   static final String ROUNDS = "nightborn.balance.rounds";
   static final String MINUTES = "nightborn.balance.minutes";
@@ -83,6 +87,18 @@ public final class NightbornBalance implements ModInitializer {
         (entity, source) -> {
           if (run != null && Staking.staked(source)) {
             run.staked(entity);
+          }
+        });
+    HandCrossbowEvents.SHOT.register(
+        (shooter, projectile) -> {
+          if (run != null) {
+            run.used(shooter, HAND_CROSSBOW_SHOT);
+          }
+        });
+    HandCrossbowEvents.INTERRUPTED.register(
+        (shooter, victim) -> {
+          if (run != null) {
+            run.used(shooter, HAND_CROSSBOW_INTERRUPT);
           }
         });
     PowerCastEvents.CAST.register(
