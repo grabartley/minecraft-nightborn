@@ -32,6 +32,10 @@
     {
       "type": "patchouli:text",
       "text": "nightborn.journal.vampire.weaknesses.5"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "nightborn.journal.vampire.weaknesses.6"
     }
   ]
 }

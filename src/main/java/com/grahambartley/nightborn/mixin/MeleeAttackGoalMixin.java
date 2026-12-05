@@ -4,6 +4,8 @@ import com.grahambartley.nightborn.dismember.LimbPenalties;
 import com.grahambartley.nightborn.fight.MeleePace;
 import com.grahambartley.nightborn.trick.ChangeRules;
 import com.grahambartley.nightborn.trick.FormChanges;
+import com.grahambartley.nightborn.trick.TrickCasts;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.mob.PathAwareEntity;
 import org.spongepowered.asm.mixin.Final;
@@ -43,6 +45,17 @@ abstract class MeleeAttackGoalMixin {
                             finishedAt,
                             mob.getWorld().getTime(),
                             LimbPenalties.meleeCooldown(mob, MeleePace.cooldown(mob, 0)))));
+  }
+
+  @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
+  private void nightborn$castInsteadOfABlow(final LivingEntity target, final CallbackInfo ci) {
+    if (!TrickCasts.castsNow(mob)) {
+      return;
+    }
+    ci.cancel();
+    if (!TrickCasts.casting(mob) && !TrickCasts.cooling(mob)) {
+      TrickCasts.start(mob);
+    }
   }
 
   @Inject(method = "resetCooldown", at = @At("TAIL"))

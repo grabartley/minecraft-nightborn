@@ -1,6 +1,18 @@
 package com.grahambartley.nightborn.trick;
 
+import java.util.Locale;
+
 public final class TrickClips {
+
+  public enum Cast {
+    WINDUP,
+    CAST,
+    HAUL;
+
+    String clip() {
+      return name().toLowerCase(Locale.ROOT);
+    }
+  }
 
   private TrickClips() {}
 
@@ -14,6 +26,10 @@ public final class TrickClips {
 
   public static String swing(final String weapon, final TrickForm form, final boolean rightArm) {
     return weapon + (form == TrickForm.LONG ? "_long_sweep_" : "_short_strike_") + side(rightArm);
+  }
+
+  public static String cast(final String weapon, final Cast stage, final boolean rightArm) {
+    return weapon + "_" + stage.clip() + "_" + side(rightArm);
   }
 
   static String side(final boolean rightArm) {

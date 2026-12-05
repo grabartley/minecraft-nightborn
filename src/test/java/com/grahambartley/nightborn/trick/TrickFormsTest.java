@@ -54,4 +54,42 @@ class TrickFormsTest {
         forms.of(form));
     assertEquals("saw_blade", forms.clips());
   }
+
+  @ParameterizedTest(name = "{0} {1}")
+  @CsvSource({
+    "silver_chain, SHORT, 4, 2, 16, 1.5, 3.0, 5, 1.5, false",
+    "silver_chain, LONG, 2, 2, 20, 0.0, 1.0, 0, 0.0, true",
+    "ashen_silver_chain, SHORT, 4, 3, 16, 1.5, 3.0, 5, 1.5, false",
+    "ashen_silver_chain, LONG, 2, 3, 20, 0.0, 1.0, 0, 0.0, true"
+  })
+  @DisplayName("every chain grade lashes coiled and casts loose, with the issue's numbers")
+  void shippedChains(
+      final String item,
+      final TrickForm form,
+      final float damage,
+      final float vampire,
+      final int ticks,
+      final double reach,
+      final double window,
+      final float strike,
+      final double strikeReach,
+      final boolean casts)
+      throws IOException {
+    final TrickForms forms = shipped(item);
+    assertEquals(
+        new FormStats(
+            damage, vampire, ticks, reach, false, window, new ChangeStrike(strike, strikeReach)),
+        forms.of(form));
+    assertEquals(casts, forms.casts(form));
+    assertEquals("silver_chain", forms.clips());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"saw_blade", "silver_saw_blade", "ashen_silver_saw_blade"})
+  @DisplayName("a weapon with no cast never casts in either form")
+  void noCast(final String item) throws IOException {
+    final TrickForms forms = shipped(item);
+    assertEquals(false, forms.casts(TrickForm.SHORT));
+    assertEquals(false, forms.casts(TrickForm.LONG));
+  }
 }

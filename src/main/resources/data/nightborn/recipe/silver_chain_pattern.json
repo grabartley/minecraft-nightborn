@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SPS",
+    "SBS"
+  ],
+  "key": {
+    "S": {
+      "item": "nightborn:silver_ingot"
+    },
+    "P": {
+      "item": "nightborn:silver_chain_pattern"
+    },
+    "B": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "nightborn:silver_chain_pattern",
+    "count": 2
+  }
+}

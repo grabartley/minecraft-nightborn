@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.mixin.client;
 
 import com.grahambartley.nightborn.blood.PreySense;
 import com.grahambartley.nightborn.client.boss.BossArenaView;
+import com.grahambartley.nightborn.client.gear.CastAttack;
 import com.grahambartley.nightborn.client.gear.FireOffHandKey;
 import com.grahambartley.nightborn.client.sight.RevealView;
 import com.grahambartley.nightborn.client.structure.NearbyStructure;
@@ -42,6 +43,13 @@ abstract class MinecraftClientMixin {
     }
     if (RevealView.colour(entity).isPresent()) {
       info.setReturnValue(true);
+    }
+  }
+
+  @Inject(method = "doAttack", at = @At("HEAD"), cancellable = true)
+  private void nightborn$castTheChain(final CallbackInfoReturnable<Boolean> info) {
+    if (player != null && CastAttack.takes(player)) {
+      info.setReturnValue(false);
     }
   }
 

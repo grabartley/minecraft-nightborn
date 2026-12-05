@@ -19,7 +19,11 @@ public final class TrickItems {
   public static final int SILVER_SAW_BLADE_DURABILITY = 180;
   public static final int ASHEN_SILVER_SAW_BLADE_DURABILITY = 500;
 
+  public static final int SILVER_CHAIN_DURABILITY = 180;
+  public static final int ASHEN_SILVER_CHAIN_DURABILITY = 500;
+
   public static final String SAW_BLADE_MODEL = "saw_blade";
+  public static final String SILVER_CHAIN_MODEL = "silver_chain";
 
   public static final Item SAW_BLADE =
       item(
@@ -45,12 +49,33 @@ public final class TrickItems {
                   new TrickMaterial(SilverMaterial.SILVER, ASHEN_SILVER_SAW_BLADE_DURABILITY),
                   SAW_BLADE_MODEL,
                   settings.rarity(Rarity.RARE)));
+  public static final Item SILVER_CHAIN =
+      item(
+          "silver_chain",
+          settings ->
+              new TrickWeaponItem(
+                  new TrickMaterial(SilverMaterial.SILVER, SILVER_CHAIN_DURABILITY),
+                  SILVER_CHAIN_MODEL,
+                  settings.rarity(Rarity.UNCOMMON)));
+  public static final Item ASHEN_SILVER_CHAIN =
+      item(
+          "ashen_silver_chain",
+          settings ->
+              new TrickWeaponItem(
+                  new TrickMaterial(SilverMaterial.SILVER, ASHEN_SILVER_CHAIN_DURABILITY),
+                  SILVER_CHAIN_MODEL,
+                  settings.rarity(Rarity.RARE)));
   public static final int SAW_BLADE_SEAL = 0x8E1729;
+  public static final int SILVER_CHAIN_SEAL = 0x2F4A6B;
 
   public static final Item SAW_BLADE_PATTERN =
       item(
           "saw_blade_pattern",
           settings -> new PatternItem(SAW_BLADE_SEAL, settings.rarity(Rarity.UNCOMMON)));
+  public static final Item SILVER_CHAIN_PATTERN =
+      item(
+          "silver_chain_pattern",
+          settings -> new PatternItem(SILVER_CHAIN_SEAL, settings.rarity(Rarity.UNCOMMON)));
 
   private TrickItems() {}
 
@@ -59,9 +84,18 @@ public final class TrickItems {
         .register(
             entries ->
                 entries.addAfter(
-                    GearItems.SILVER_SWORD, SAW_BLADE, SILVER_SAW_BLADE, ASHEN_SILVER_SAW_BLADE));
+                    GearItems.SILVER_SWORD,
+                    SAW_BLADE,
+                    SILVER_SAW_BLADE,
+                    ASHEN_SILVER_SAW_BLADE,
+                    SILVER_CHAIN,
+                    ASHEN_SILVER_CHAIN));
     ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS)
-        .register(entries -> entries.add(SAW_BLADE_PATTERN));
+        .register(
+            entries -> {
+              entries.add(SAW_BLADE_PATTERN);
+              entries.add(SILVER_CHAIN_PATTERN);
+            });
   }
 
   private static Item item(final String name, final Function<Item.Settings, Item> factory) {

@@ -1,0 +1,52 @@
+{
+  "forms": {
+    "clips": "silver_chain",
+    "sounds": {
+      "open": "nightborn:item.silver_chain.uncoil",
+      "close": "nightborn:item.silver_chain.coil",
+      "hit": "nightborn:item.silver_chain.lash"
+    },
+    "short": {
+      "damage": 4,
+      "vampire_damage": 2,
+      "attack_ticks": 16,
+      "reach": 1.5,
+      "sweep": false,
+      "window_multiplier": 3,
+      "change_strike": {
+        "damage": 5,
+        "reach": 1.5
+      }
+    },
+    "long": {
+      "damage": 2,
+      "vampire_damage": 2,
+      "attack_ticks": 20,
+      "reach": 0,
+      "sweep": false,
+      "window_multiplier": 1,
+      "change_strike": {
+        "damage": 0,
+        "reach": 0
+      }
+    },
+    "cast": {
+      "windup_ticks": 20,
+      "cooldown_ticks": 300,
+      "reach": 12.0,
+      "speed": 1.5,
+      "hold_ticks": 60,
+      "windup_sound": "nightborn:item.silver_chain.windup",
+      "release_sound": "nightborn:item.silver_chain.run_out",
+      "bite_sound": "nightborn:item.silver_chain.bite",
+      "drag_sound": "nightborn:item.silver_chain.drag"
+    }
+  },
+  "drop": {
+    "chance": 0.08,
+    "least_durability": 0.1,
+    "most_durability": 0.4,
+    "pattern": "nightborn:silver_chain_pattern",
+    "pattern_chance": 0.1
+  }
+}

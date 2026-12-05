@@ -31,6 +31,20 @@ public final class TrickTooltip {
           detail(
               Text.translatable(
                   KEY + "damage", number(stats.damage()), number(stats.vampireDamage()))));
+      if (forms.casts(form)) {
+        final TrickCast cast = forms.cast().orElseThrow();
+        lines.add(
+            detail(
+                Text.translatable(
+                    KEY + "cast",
+                    number(cast.reach()),
+                    number(cast.holdTicks() / TICKS_PER_SECOND))));
+        lines.add(
+            detail(
+                Text.translatable(
+                    KEY + "cast_ready", number(cast.cooldownTicks() / TICKS_PER_SECOND))));
+        continue;
+      }
       lines.add(
           detail(Text.translatable(KEY + "pace", number(TICKS_PER_SECOND / stats.attackTicks()))));
       if (stats.reach() > 0.0) {

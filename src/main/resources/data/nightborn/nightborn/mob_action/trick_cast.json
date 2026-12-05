@@ -1,0 +1,52 @@
+{
+  "uses": [
+    {
+      "intent": "fight",
+      "considerations": [
+        {
+          "fact": "trick_long_form",
+          "low": 1,
+          "high": 1
+        },
+        {
+          "fact": "target_in_sight",
+          "low": 1,
+          "high": 1
+        },
+        {
+          "fact": "target_in_long_reach",
+          "low": 1,
+          "high": 1
+        }
+      ],
+      "weight": 3.0,
+      "needs": [
+        "arm"
+      ]
+    },
+    {
+      "intent": "close_in",
+      "considerations": [
+        {
+          "fact": "trick_long_form",
+          "low": 1,
+          "high": 1
+        },
+        {
+          "fact": "target_in_sight",
+          "low": 1,
+          "high": 1
+        },
+        {
+          "fact": "target_in_long_reach",
+          "low": 1,
+          "high": 1
+        }
+      ],
+      "weight": 3.0,
+      "needs": [
+        "arm"
+      ]
+    }
+  ]
+}

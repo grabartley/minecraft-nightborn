@@ -1339,5 +1339,114 @@
         "volume": 0.8
       }
     ]
+  },
+  "item.silver_chain.uncoil": {
+    "subtitle": "subtitles.nightborn.item.silver_chain.uncoil",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_chain",
+        "type": "event",
+        "pitch": 1.1
+      },
+      {
+        "name": "minecraft:block.chain.break",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.7
+      }
+    ]
+  },
+  "item.silver_chain.coil": {
+    "subtitle": "subtitles.nightborn.item.silver_chain.coil",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_chain",
+        "type": "event",
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 0.8
+      }
+    ]
+  },
+  "item.silver_chain.lash": {
+    "subtitle": "subtitles.nightborn.item.silver_chain.lash",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.hit",
+        "type": "event",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block.chain.break",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 0.9
+      }
+    ]
+  },
+  "item.silver_chain.windup": {
+    "subtitle": "subtitles.nightborn.item.silver_chain.windup",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_chain",
+        "type": "event",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:item.armor.equip_chain",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "item.silver_chain.run_out": {
+    "subtitle": "subtitles.nightborn.item.silver_chain.run_out",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.step",
+        "type": "event",
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:entity.fishing_bobber.throw",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "item.silver_chain.bite": {
+    "subtitle": "subtitles.nightborn.item.silver_chain.bite",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.break",
+        "type": "event",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:item.trident.hit",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.8
+      }
+    ]
+  },
+  "item.silver_chain.drag": {
+    "subtitle": "subtitles.nightborn.item.silver_chain.drag",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fishing_bobber.retrieve",
+        "type": "event",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block.chain.fall",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
   }
 }
