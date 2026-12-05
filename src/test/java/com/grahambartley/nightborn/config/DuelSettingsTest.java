@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -30,21 +32,18 @@ class DuelSettingsTest {
     assertTrue(NightbornConfig.SETTINGS.contains(setting));
   }
 
+  static Stream<Arguments> defaults() {
+    return Stream.of(
+        Arguments.of(named(DuelSettings.ANSWER_NIGHTS), 3, 1, 30),
+        Arguments.of(named(DuelSettings.REPEAT_NIGHTS), 7, 0, 60),
+        Arguments.of(named(DuelSettings.DUEL_REACH), 6, 2, 32),
+        Arguments.of(named(DuelSettings.DUEL_RADIUS), 8, 4, 32));
+  }
+
   @ParameterizedTest(name = "{0} defaults to {1} within {2}..{3}")
-  @CsvSource({
-    "answerNights, 3, 1, 30",
-    "repeatNights, 7, 0, 60",
-    "duelReach, 6, 2, 32",
-    "duelRadius, 8, 4, 32"
-  })
+  @MethodSource("defaults")
   @DisplayName("each setting keeps its default and bounds")
-  void defaultsAndBounds(final String key, final int value, final int min, final int max) {
-    final IntSetting setting =
-        (IntSetting)
-            DuelSettings.SETTINGS.stream()
-                .filter(s -> s.key().equals(key))
-                .findFirst()
-                .orElseThrow();
+  void defaultsAndBounds(final IntSetting setting, final int value, final int min, final int max) {
     assertEquals(value, setting.defaultValue());
     assertEquals(min, setting.min());
     assertEquals(max, setting.max());
@@ -73,5 +72,9 @@ class DuelSettingsTest {
     assertEquals(repeatKept, settings.repeatNights());
     assertEquals(reachKept, settings.duelReach());
     assertEquals(radiusKept, settings.duelRadius());
+  }
+
+  private static Named<IntSetting> named(final IntSetting setting) {
+    return Named.of(setting.id(), setting);
   }
 }

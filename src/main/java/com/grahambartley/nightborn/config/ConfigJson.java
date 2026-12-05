@@ -17,9 +17,9 @@ public final class ConfigJson {
     final List<String> problems = new ArrayList<>();
     SettingValues values = SettingValues.EMPTY;
     for (final Setting<?> setting : NightbornConfig.SETTINGS) {
-      final JsonElement element = elementFor(root, setting);
-      if (element != null) {
-        values = readInto(values, setting, element, problems);
+      final Found found = elementFor(root, setting);
+      if (found != null) {
+        values = readInto(values, setting, found, problems);
       }
     }
     return new ConfigFormat.Read<>(NightbornConfig.from(values), problems);
@@ -37,15 +37,17 @@ public final class ConfigJson {
     return root;
   }
 
-  private static JsonElement elementFor(final JsonObject root, final Setting<?> setting) {
+  private record Found(JsonElement element, String place) {}
+
+  private static Found elementFor(final JsonObject root, final Setting<?> setting) {
     final JsonElement own = elementAt(root, setting.section(), setting.key());
     if (own != null) {
-      return own;
+      return new Found(own, setting.id());
     }
     for (final MovedSettings.Move move : MovedSettings.formerPlaces(setting)) {
       final JsonElement former = elementAt(root, move.section(), move.key());
       if (former != null) {
-        return former;
+        return new Found(former, move.section() + "." + move.key());
       }
     }
     return null;
@@ -63,33 +65,34 @@ public final class ConfigJson {
   private static SettingValues readInto(
       final SettingValues values,
       final Setting<?> setting,
-      final JsonElement element,
+      final Found found,
       final List<String> problems) {
     return switch (setting) {
-      case IntSetting number -> readInt(values, number, element, problems);
-      case BoolSetting flag -> readBool(values, flag, element, problems);
+      case IntSetting number -> readInt(values, number, found, problems);
+      case BoolSetting flag -> readBool(values, flag, found, problems);
     };
   }
 
   private static SettingValues readInt(
       final SettingValues values,
       final IntSetting setting,
-      final JsonElement element,
+      final Found found,
       final List<String> problems) {
+    final JsonElement element = found.element();
     if (!isNumber(element)) {
-      problems.add(setting.id() + " is not a whole number, using " + setting.defaultValue());
+      problems.add(found.place() + " is not a whole number, using " + setting.defaultValue());
       return values;
     }
     final double raw = element.getAsDouble();
     if (!Double.isFinite(raw) || raw != Math.rint(raw)) {
-      problems.add(setting.id() + " is not a whole number, using " + setting.defaultValue());
+      problems.add(found.place() + " is not a whole number, using " + setting.defaultValue());
       return values;
     }
     final long whole = (long) raw;
     if (!setting.contains(whole)) {
       final int clamped = whole < setting.min() ? setting.min() : setting.max();
       problems.add(
-          setting.id()
+          found.place()
               + "="
               + whole
               + " is outside "
@@ -106,12 +109,13 @@ public final class ConfigJson {
   private static SettingValues readBool(
       final SettingValues values,
       final BoolSetting setting,
-      final JsonElement element,
+      final Found found,
       final List<String> problems) {
+    final JsonElement element = found.element();
     if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isBoolean()) {
       return values.with(setting, element.getAsBoolean());
     }
-    problems.add(setting.id() + " is not true or false, using " + setting.defaultValue());
+    problems.add(found.place() + " is not true or false, using " + setting.defaultValue());
     return values;
   }
 

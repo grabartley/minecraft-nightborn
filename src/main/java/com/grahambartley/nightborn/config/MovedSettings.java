@@ -2,9 +2,9 @@ package com.grahambartley.nightborn.config;
 
 import java.util.List;
 
-public final class MovedSettings {
+final class MovedSettings {
 
-  public record Move(String section, String key, Setting<?> setting) {}
+  record Move(String section, String key, Setting<?> setting) {}
 
   static final List<Move> MOVES =
       List.of(
@@ -15,7 +15,7 @@ public final class MovedSettings {
 
   private MovedSettings() {}
 
-  public static List<Move> formerPlaces(final Setting<?> setting) {
+  static List<Move> formerPlaces(final Setting<?> setting) {
     return formerPlaces(MOVES, setting);
   }
 
