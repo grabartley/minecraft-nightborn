@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.mind;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.hold.Holds;
+import com.grahambartley.nightborn.mob.brain.GroupViews;
 import com.grahambartley.nightborn.skill.PowerReach;
 import com.grahambartley.nightborn.skill.PowerSight;
 import java.util.Comparator;
@@ -45,7 +46,9 @@ public final class Commands {
         .map(
             subject -> {
               if (caster instanceof MobEntity mob) {
-                final Optional<LivingEntity> foe = CommandRules.foe(subject, mob.getTarget());
+                final Optional<LivingEntity> foe =
+                    CommandRules.nearestFoe(
+                        subject, GroupViews.foes(mob), mob::distanceTo, power.range());
                 return new CommandAim(
                     subject, CommandOrder.pick(false, foe.isPresent()), foe, Optional.empty());
               }

@@ -2,7 +2,11 @@ package com.grahambartley.nightborn.mind;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -42,5 +46,33 @@ class CommandRulesTest {
   @DisplayName("a commanded creature is never sent against itself, and no target means no foe")
   void foe(final String target, final String foe) {
     assertEquals(Optional.ofNullable(foe), CommandRules.foe("hunter", target));
+  }
+
+  @ParameterizedTest(name = "subject hunter, foes {0}: sent against {1}")
+  @CsvSource({
+    "'',",
+    "hunter:3,",
+    "hunter:3;knight:6, knight",
+    "hunter:2;knight:9;squire:4;page:7, squire",
+    "hunter:1;knight:10, knight",
+    "hunter:2;knight:13,",
+    "hunter:2;knight:12, knight"
+  })
+  @DisplayName(
+      "a mob sends the creature at its nearest other foe in range, never at the creature itself")
+  void nearestFoe(final String foes, final String sent) {
+    final Map<String, Double> distances =
+        Arrays.stream(foes.split(";"))
+            .filter(entry -> !entry.isEmpty())
+            .map(entry -> entry.split(":"))
+            .collect(
+                Collectors.toMap(
+                    entry -> entry[0],
+                    entry -> Double.parseDouble(entry[1]),
+                    (first, second) -> first,
+                    LinkedHashMap::new));
+    assertEquals(
+        Optional.ofNullable(sent),
+        CommandRules.nearestFoe("hunter", distances.keySet(), distances::get, 12.0));
   }
 }

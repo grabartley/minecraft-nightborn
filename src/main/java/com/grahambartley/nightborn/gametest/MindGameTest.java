@@ -1,22 +1,35 @@
 package com.grahambartley.nightborn.gametest;
 
+import com.grahambartley.nightborn.guild.GuildMobs;
+import com.grahambartley.nightborn.guild.HunterEntity;
+import com.grahambartley.nightborn.hunter.HunterAttributes;
 import com.grahambartley.nightborn.mind.Charm;
 import com.grahambartley.nightborn.mind.CharmDiscount;
+import com.grahambartley.nightborn.mind.CommandOrder;
+import com.grahambartley.nightborn.mind.Commanded;
+import com.grahambartley.nightborn.mind.Commands;
 import com.grahambartley.nightborn.mind.Gazes;
 import com.grahambartley.nightborn.mind.Mesmerise;
+import com.grahambartley.nightborn.mind.MesmeriseRules;
 import com.grahambartley.nightborn.mind.MindEffect;
 import com.grahambartley.nightborn.mind.MindFeatures;
 import com.grahambartley.nightborn.mind.MindTies;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
+import com.grahambartley.nightborn.mob.brain.Disposition;
+import com.grahambartley.nightborn.mob.brain.PowerChoice;
+import com.grahambartley.nightborn.mob.brain.Think;
+import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.skill.PowerUse;
 import com.grahambartley.nightborn.skill.Powers;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.ZombieEntity;
@@ -28,6 +41,7 @@ import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.VillagerProfession;
@@ -252,5 +266,86 @@ public class MindGameTest implements FabricGameTest {
           context.assertEquals(creeper.getFuseSpeed(), -1, "its fuse went out");
           TestPlayers.finish(context, vampire);
         });
+  }
+
+  @GameTest(templateName = ARENA, batchId = "command-two-hunters", tickLimit = 20)
+  public void aVampireMobCommandsAHeldHunterAgainstTheOther(final TestContext context) {
+    final VampireEntity vampire = commander(context);
+    final HunterEntity held = heldHunter(context, vampire, new BlockPos(4, 2, 4));
+    final HunterEntity other = stillHunter(context, new BlockPos(7, 2, 4));
+    vampire.setTarget(held);
+    context.assertTrue(
+        commandScore(vampire).orElse(0.0) > 0.0, "it weighs Command with another hunter near");
+    context.assertEquals(
+        Powers.cast(vampire, NobleSkills.COMMAND), PowerUse.Verdict.READY, "command cast");
+    final Commanded order = held.getAttached(Commands.TYPE);
+    context.assertTrue(order != null, "the held hunter is under orders");
+    context.assertEquals(order.order(), CommandOrder.ATTACK, "it is sent to fight");
+    context.assertEquals(
+        order.foe().orElse(null), other.getUuid(), "it is sent against the other hunter");
+    context.complete();
+  }
+
+  @GameTest(templateName = ARENA, batchId = "command-one-hunter", tickLimit = 20)
+  public void aVampireMobAloneWithOneHunterDoesNotCommandIt(final TestContext context) {
+    final VampireEntity vampire = commander(context);
+    final HunterEntity held = heldHunter(context, vampire, new BlockPos(4, 2, 4));
+    vampire.setTarget(held);
+    context.assertEquals(
+        commandScore(vampire).orElse(null),
+        0.0,
+        "Command is ready but scores nothing with no other foe");
+    context.assertFalse(Commands.commanded(held), "the hunter is never ordered");
+    context.complete();
+  }
+
+  private static VampireEntity commander(final TestContext context) {
+    final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, new BlockPos(1, 2, 4));
+    vampire.setAiDisabled(true);
+    vampire.becomeStage(Identifier.of("nightborn", "ancient"));
+    NobleSkills.learn(vampire, NobleSkills.MESMERISE, NobleSkills.COMMAND);
+    return vampire;
+  }
+
+  private static HunterEntity stillHunter(final TestContext context, final BlockPos at) {
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, at);
+    hunter.setAiDisabled(true);
+    return hunter;
+  }
+
+  private static HunterEntity heldHunter(
+      final TestContext context, final VampireEntity vampire, final BlockPos at) {
+    final HunterEntity hunter = stillHunter(context, at);
+    final EntityAttributeInstance resistance =
+        hunter.getAttributeInstance(HunterAttributes.MESMERISE_RESISTANCE);
+    if (resistance != null) {
+      resistance.clearModifiers();
+      resistance.setBaseValue(0.0);
+    }
+    context.assertEquals(
+        Mesmerise.land(vampire, hunter, NobleSkills.power(context)),
+        MesmeriseRules.Outcome.MESMERISED,
+        "the hunter is held");
+    return hunter;
+  }
+
+  private static Optional<Double> commandScore(final VampireEntity vampire) {
+    vampire
+        .mobFighting()
+        .tick(
+            vampire,
+            MobFighting.Engagement.FIGHTING,
+            () -> vampire.stage().combat().mind(() -> Disposition.EVEN),
+            vampire.stage().combat().bloodFloor());
+    return vampire
+        .mobFighting()
+        .lastThink()
+        .map(Think::ranked)
+        .flatMap(
+            ranked ->
+                ranked.stream()
+                    .filter(scored -> scored.option().id().equals(NobleSkills.COMMAND))
+                    .map(PowerChoice.Scored::score)
+                    .findFirst());
   }
 }
