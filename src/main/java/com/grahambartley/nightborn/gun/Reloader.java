@@ -45,12 +45,12 @@ public final class Reloader {
   }
 
   public static void tick(final LivingEntity holder, final ItemStack gun, final int usedTicks) {
-    holder.setSprinting(false);
     final GunState state = GunComponents.state(gun);
     final List<Reload.Step> left = Reload.left(state);
     if (left.isEmpty()) {
       return;
     }
+    holder.setSprinting(false);
     if (usedTicks == 0) {
       GunCues.shown(holder, holder.getActiveHand(), Reload.cue(left.getFirst()));
     }

@@ -131,6 +131,9 @@ final class PlayerPilot {
 
   private void offHandPistol(final ItemStack gun, final GunItem pistol, final boolean inReach) {
     if (GunItem.reloading(player)) {
+      if (GunItem.loaded(gun)) {
+        player.stopUsingItem();
+      }
       return;
     }
     final boolean loaded = GunItem.loaded(gun);
