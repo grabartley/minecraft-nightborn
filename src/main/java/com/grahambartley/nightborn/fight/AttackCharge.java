@@ -13,11 +13,13 @@ public final class AttackCharge {
   private AttackCharge() {}
 
   public static void record(final PlayerEntity player) {
-    CHARGES.put(player, player.getAttackCooldownProgress(0.5F));
+    if (!player.getWorld().isClient) {
+      CHARGES.put(player, player.getAttackCooldownProgress(0.5F));
+    }
   }
 
   public static float of(final PlayerEntity player) {
-    return CHARGES.getOrDefault(player, 1.0F);
+    return CHARGES.getOrDefault(player, 0.0F);
   }
 
   public static boolean strong(final float charge) {

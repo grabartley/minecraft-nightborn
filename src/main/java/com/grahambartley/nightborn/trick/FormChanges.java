@@ -9,10 +9,9 @@ import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.ClipShow;
 import com.grahambartley.nightborn.sound.NightbornSounds;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
+import java.util.OptionalLong;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
@@ -29,7 +28,7 @@ public final class FormChanges {
 
   private static final Map<LivingEntity, Change> CHANGING = new WeakHashMap<>();
   private static final Map<LivingEntity, Long> PRESSED = new WeakHashMap<>();
-  private static final Set<LivingEntity> PACED = Collections.newSetFromMap(new WeakHashMap<>());
+  private static final Map<LivingEntity, Long> PACED = new WeakHashMap<>();
 
   private FormChanges() {}
 
@@ -55,8 +54,9 @@ public final class FormChanges {
     return CHANGING.containsKey(holder) || PRESSED.containsKey(holder);
   }
 
-  public static boolean takeChange(final LivingEntity holder) {
-    return PACED.remove(holder);
+  public static OptionalLong takeChange(final LivingEntity holder) {
+    final Long finishedAt = PACED.remove(holder);
+    return finishedAt == null ? OptionalLong.empty() : OptionalLong.of(finishedAt);
   }
 
   static boolean refused(final LivingEntity holder) {
@@ -152,7 +152,7 @@ public final class FormChanges {
     if (holder instanceof PlayerEntity player) {
       player.resetLastAttackedTicks();
     } else {
-      PACED.add(holder);
+      PACED.put(holder, now);
     }
     change
         .claimed()

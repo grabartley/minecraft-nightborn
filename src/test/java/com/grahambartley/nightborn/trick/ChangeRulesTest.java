@@ -102,4 +102,17 @@ class ChangeRulesTest {
   void inReach(final double squared, final double reach, final boolean inside) {
     assertEquals(inside, ChangeRules.inReach(squared, reach));
   }
+
+  @ParameterizedTest(name = "finished {0}, now {1}, pace {2}: {3} left")
+  @CsvSource({
+    "100, 100, 20, 20",
+    "100, 105, 20, 15",
+    "100, 120, 20, 0",
+    "100, 400, 20, 0",
+    "100, 99, 20, 20"
+  })
+  @DisplayName("after a change the new pace runs from when the change finished")
+  void paceLeft(final long finished, final long now, final int pace, final int left) {
+    assertEquals(left, ChangeRules.paceLeft(finished, now, pace));
+  }
 }

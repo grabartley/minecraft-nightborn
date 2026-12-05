@@ -186,7 +186,10 @@ public class TrickWeaponGameTest implements FabricGameTest {
               TrickComponents.form(hunter.getMainHandStack()), TrickForm.LONG, "the saw opened");
           pace.nightborn$setCooldown(0);
           melee.tick();
-          context.assertEquals(pace.nightborn$cooldown(), 20, "the long form's 20 ticks");
+          context.assertTrue(
+              pace.nightborn$cooldown() > 15 && pace.nightborn$cooldown() <= 20,
+              "the long form's 20 ticks, less the few since the change: "
+                  + pace.nightborn$cooldown());
           pace.nightborn$setCooldown(0);
           melee.tick();
           context.assertEquals(pace.nightborn$cooldown(), 0, "the pace is set only once");

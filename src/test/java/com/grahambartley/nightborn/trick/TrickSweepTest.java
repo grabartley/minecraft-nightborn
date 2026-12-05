@@ -39,4 +39,26 @@ class TrickSweepTest {
   void spared(final boolean teammate, final boolean foe, final boolean spared) {
     assertEquals(spared, TrickSweep.spared(teammate, foe));
   }
+
+  @ParameterizedTest(name = "sided {0}, its foe {1}, mob {2}, its target {3}, targets it {4}: {5}")
+  @CsvSource({
+    "true, true, true, false, false, true",
+    "true, false, true, true, true, false",
+    "false, false, true, true, false, true",
+    "false, false, true, false, true, true",
+    "false, false, true, false, false, false",
+    "false, false, false, false, false, true"
+  })
+  @DisplayName(
+      "a fighter with sides sweeps its foes, another mob its target and whatever hunts it, and a"
+          + " player anyone")
+  void foe(
+      final boolean sided,
+      final boolean sidedFoe,
+      final boolean mob,
+      final boolean itsTarget,
+      final boolean targetsIt,
+      final boolean foe) {
+    assertEquals(foe, TrickSweep.foe(sided, sidedFoe, mob, itsTarget, targetsIt));
+  }
 }

@@ -12,6 +12,7 @@ public final class FormCooldown {
 
   @Nullable private static Item heldItem;
   @Nullable private static TrickForm heldForm;
+  private static int heldSlot = -1;
 
   private FormCooldown() {}
 
@@ -20,22 +21,28 @@ public final class FormCooldown {
   }
 
   static boolean resets(
-      final boolean sameItem, @Nullable final TrickForm before, @Nullable final TrickForm now) {
-    return sameItem && before != null && now != null && before != now;
+      final boolean sameSlot,
+      final boolean sameItem,
+      @Nullable final TrickForm before,
+      @Nullable final TrickForm now) {
+    return sameSlot && sameItem && before != null && now != null && before != now;
   }
 
   private static void tick(final MinecraftClient client) {
     if (client.player == null) {
       heldItem = null;
       heldForm = null;
+      heldSlot = -1;
       return;
     }
     final ItemStack held = client.player.getMainHandStack();
     final TrickForm form = held.get(TrickComponents.FORM);
-    if (resets(held.getItem() == heldItem, heldForm, form)) {
+    final int slot = client.player.getInventory().selectedSlot;
+    if (resets(slot == heldSlot, held.getItem() == heldItem, heldForm, form)) {
       client.player.resetLastAttackedTicks();
     }
     heldItem = held.getItem();
     heldForm = form;
+    heldSlot = slot;
   }
 }

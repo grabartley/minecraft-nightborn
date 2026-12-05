@@ -45,6 +45,10 @@ public final class ChangeRules {
     return swinging ? Remembered.WAIT : Remembered.START;
   }
 
+  public static int paceLeft(final long finishedAt, final long now, final int pace) {
+    return (int) Math.max(0L, pace - Math.max(0L, now - finishedAt));
+  }
+
   public static boolean done(final long startedAt, final long now, final int changeTicks) {
     return now - startedAt >= changeTicks;
   }

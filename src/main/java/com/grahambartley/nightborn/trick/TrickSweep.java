@@ -36,15 +36,25 @@ public final class TrickSweep {
     return teammate || !foe;
   }
 
+  public static boolean foe(
+      final boolean sided,
+      final boolean sidedFoe,
+      final boolean mob,
+      final boolean itsTarget,
+      final boolean targetsIt) {
+    if (sided) {
+      return sidedFoe;
+    }
+    return !mob || itsTarget || targetsIt;
+  }
+
   static boolean foe(final LivingEntity attacker, final LivingEntity other) {
-    if (attacker instanceof Sides sides) {
-      return sides.foeOf(other);
-    }
-    if (attacker instanceof MobEntity mob) {
-      return other == mob.getTarget()
-          || other instanceof MobEntity theirs && theirs.getTarget() == attacker;
-    }
-    return true;
+    return foe(
+        attacker instanceof Sides,
+        attacker instanceof Sides sides && sides.foeOf(other),
+        attacker instanceof MobEntity,
+        attacker instanceof MobEntity mob && other == mob.getTarget(),
+        other instanceof MobEntity theirs && theirs.getTarget() == attacker);
   }
 
   static void sweep(

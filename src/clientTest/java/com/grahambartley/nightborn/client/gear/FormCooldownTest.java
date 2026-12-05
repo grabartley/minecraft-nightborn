@@ -9,20 +9,25 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class FormCooldownTest {
 
-  @ParameterizedTest(name = "same item {0}, {1} to {2}: {3}")
+  @ParameterizedTest(name = "same slot {0}, same item {1}, {2} to {3}: {4}")
   @CsvSource({
-    "true, SHORT, LONG, true",
-    "true, LONG, SHORT, true",
-    "true, SHORT, SHORT, false",
-    "false, SHORT, LONG, false",
-    "true, , LONG, false",
-    "true, LONG, , false"
+    "true, true, SHORT, LONG, true",
+    "true, true, LONG, SHORT, true",
+    "true, true, SHORT, SHORT, false",
+    "true, false, SHORT, LONG, false",
+    "false, true, SHORT, LONG, false",
+    "true, true, , LONG, false",
+    "true, true, LONG, , false"
   })
   @DisplayName(
-      "the held weapon's pace restarts when the same weapon changes form, and vanilla handles a"
-          + " swap")
+      "the crosshair's charge restarts only when the weapon in the same slot changes form, as the"
+          + " server's does")
   void resets(
-      final boolean same, final TrickForm before, final TrickForm now, final boolean resets) {
-    assertEquals(resets, FormCooldown.resets(same, before, now));
+      final boolean slot,
+      final boolean same,
+      final TrickForm before,
+      final TrickForm now,
+      final boolean resets) {
+    assertEquals(resets, FormCooldown.resets(slot, same, before, now));
   }
 }
