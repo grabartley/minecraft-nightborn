@@ -49,7 +49,6 @@ public final class Reloader {
     final GunState state = GunComponents.state(gun);
     final List<Reload.Step> left = Reload.left(state);
     if (left.isEmpty()) {
-      holder.stopUsingItem();
       return;
     }
     if (usedTicks == 0) {
@@ -72,9 +71,7 @@ public final class Reloader {
     }
     GunComponents.set(gun, next.get());
     sound(holder, left.getFirst(), gun);
-    if (next.get().loaded()) {
-      holder.stopUsingItem();
-    } else {
+    if (!next.get().loaded()) {
       GunCues.shown(holder, holder.getActiveHand(), Reload.cue(Reload.left(next.get()).getFirst()));
     }
   }

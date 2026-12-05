@@ -25,7 +25,6 @@ public final class Gunfire {
     FIRED
   }
 
-  static final double MUZZLE_REACH = 0.9;
   static final int SMOKE_PUFFS = 8;
   static final int FLASH_SPARKS = 6;
 
@@ -51,7 +50,7 @@ public final class Gunfire {
                 settings.gunMisfireStart(),
                 settings.gunMisfireStep(),
                 settings.gunsMisfire());
-    final Vec3d muzzle = muzzle(shooter);
+    final Vec3d muzzle = muzzle(shooter, hand);
     if (shooter.getRandom().nextDouble() < misfire) {
       GunComponents.set(gun, state.misfired());
       world.spawnParticles(
@@ -107,8 +106,14 @@ public final class Gunfire {
         Math.round(EnchantedValues.apply(gun, EnchantedValues.STEADY_HAND, 0.0F)));
   }
 
-  private static Vec3d muzzle(final LivingEntity shooter) {
-    return shooter.getEyePos().add(shooter.getRotationVector().multiply(MUZZLE_REACH));
+  private static Vec3d muzzle(final LivingEntity shooter, final Hand hand) {
+    return shooter
+        .getEyePos()
+        .add(
+            Muzzle.offset(
+                shooter.getRotationVector(),
+                shooter.getYaw(),
+                GunCues.rightArm(shooter.getMainArm(), hand)));
   }
 
   private static void report(

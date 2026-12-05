@@ -125,7 +125,9 @@ public final class GunGameTest implements FabricGameTest {
           context.assertEquals(19, state.powder(), "the reload spends one shot of powder");
           context.assertEquals(
               2, player.getInventory().count(GunItems.IRON_BALL), "the reload takes one ball");
-          context.assertFalse(GunItem.reloading(player), "a loaded gun stops reloading");
+          player.stopUsingItem();
+          context.assertTrue(
+              GunItem.loaded(player.getMainHandStack()), "letting go keeps the gun loaded");
           TestPlayers.finish(context, player);
         });
   }

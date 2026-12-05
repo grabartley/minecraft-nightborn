@@ -115,7 +115,7 @@ public final class GunSidearm {
     final boolean hunting = target != null && target.isAlive();
     final boolean foeInReach = hunting && hunter.isInAttackRange(target);
     if (GunItem.reloading(hunter)) {
-      if (drops(hunting, foeInReach)) {
+      if (GunComponents.state(held).loaded() || drops(hunting, foeInReach)) {
         hunter.clearActiveItem();
       }
       return;
