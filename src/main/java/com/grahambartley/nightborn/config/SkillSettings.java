@@ -50,9 +50,9 @@ public record SkillSettings(
   public static final IntSetting MASTER_RANK_POINTS =
       new IntSetting(SECTION, "masterRankPoints", 100, 0, 1000, c -> c.skills().masterRankPoints());
   public static final IntSetting HUNTER_HEALTH =
-      new IntSetting(SECTION, "hunterHealth", 23, 1, 400, c -> c.skills().hunterHealth());
+      new IntSetting(SECTION, "hunterHealth", 22, 1, 400, c -> c.skills().hunterHealth());
   public static final IntSetting RANK_HEALTH_PERCENT =
-      new IntSetting(SECTION, "rankHealthPercent", 13, 0, 100, c -> c.skills().rankHealthPercent());
+      new IntSetting(SECTION, "rankHealthPercent", 16, 0, 100, c -> c.skills().rankHealthPercent());
   public static final IntSetting RANK_DAMAGE_TENTHS =
       new IntSetting(SECTION, "rankDamageTenths", 10, 0, 100, c -> c.skills().rankDamageTenths());
 

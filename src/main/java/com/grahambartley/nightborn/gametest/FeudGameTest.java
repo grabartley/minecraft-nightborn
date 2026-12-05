@@ -120,7 +120,7 @@ public class FeudGameTest implements FabricGameTest {
                 (float) mobs[rank].getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
                 "rank " + rank + " empty hand");
           }
-          context.assertEquals(mobs[0].getMaxHealth(), 23.0F, "an Initiate has 23 health");
+          context.assertEquals(mobs[0].getMaxHealth(), 22.0F, "an Initiate has 22 health");
           TestPlayers.finish(context, players);
         });
   }

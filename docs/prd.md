@@ -533,7 +533,7 @@ The hunter tree has a core that every hunter shares, and four paths, of which a 
 | ID | Requirement |
 |---|---|
 | RANK-1 | Every hunter has a rank in the guild. A rank is reached by earning a total of hunter points, none for Initiate, and doing its deed, and a deed done early counts |
-| RANK-2 | Each rank gives more health and more damage against vampires, and nothing against anyone else. A hunter's health starts at 23 for an Initiate and grows by 13% a rank, rounded: 23, 26, 29 and 33 by default. Each rank adds 1 damage against vampires. A hunter player and a hunter mob of the same rank have the same health and the same blow. A human player who has not sworn into the guild has an Initiate's health |
+| RANK-2 | Each rank gives more health and more damage against vampires, and nothing against anyone else. A hunter's health starts at 22 for an Initiate and grows by 16% a rank, rounded: 22, 26, 30 and 34 by default. Each rank adds 1 damage against vampires. A hunter player and a hunter mob of the same rank have the same health and the same blow. A human player who has not sworn into the guild has an Initiate's health |
 | RANK-3 | A rank also opens the deepest hunter skills (SKILL-2), better stock and harder contracts from Guild Masters (GUILD-3) |
 | RANK-4 | A rank is never lost, and is set aside with the hunter tree if its holder turns (TURN-6). A mark of rank, a shape as well as a colour, is drawn beside a hunter's name for everyone, hunter mobs and Guild Masters included (GUILD-15). A human who has not joined has none. A vampire player shows the rank that was set aside when they turned, or none, so the mark never gives them away (FACT-4) |
 
