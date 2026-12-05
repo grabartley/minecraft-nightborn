@@ -1,6 +1,10 @@
 package com.grahambartley.nightborn.balance;
 
+import com.grahambartley.nightborn.age.AgeLadder;
+import com.grahambartley.nightborn.age.StageRanks;
 import com.grahambartley.nightborn.downed.Downed;
+import com.grahambartley.nightborn.mob.combat.WardStandOff;
+import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerBar;
 import com.grahambartley.nightborn.skill.PowerLayout;
 import com.grahambartley.nightborn.skill.PowerUse;
@@ -9,6 +13,7 @@ import com.grahambartley.nightborn.skill.Skill;
 import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.Skills;
 import com.grahambartley.nightborn.vampire.Vampires;
+import com.grahambartley.nightborn.ward.CrucifixRaising;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -68,6 +73,11 @@ final class PlayerPilot {
     final boolean close =
         player.canInteractWithEntity(
             target, -player.getEntityInteractionRange() * (1 - CLOSE_ENOUGH));
+    if (warded()) {
+      player.forwardSpeed = -1.0F;
+      usePowers();
+      return;
+    }
     player.forwardSpeed = close ? 0.0F : 1.0F;
     if (player.horizontalCollision && player.isOnGround()) {
       player.jump();
@@ -76,6 +86,24 @@ final class PlayerPilot {
       attack();
     }
     usePowers();
+  }
+
+  private boolean warded() {
+    return Vampires.isVampire(player)
+        && target.isAlive()
+        && WardStandOff.wards(
+            CrucifixRaising.raised(target),
+            player.canSee(target),
+            player.distanceTo(target),
+            ServerConfigService.current().wards().crucifixRange(),
+            standOff());
+  }
+
+  private int standOff() {
+    return AgeLadder.of(player.getRegistryManager())
+        .rung(StageRanks.of(player))
+        .map(rung -> rung.stage().combat().wardStandOff())
+        .orElse(0);
   }
 
   private void attack() {

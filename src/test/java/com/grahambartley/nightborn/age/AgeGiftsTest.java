@@ -12,13 +12,13 @@ class AgeGiftsTest {
 
   @ParameterizedTest(name = "rank {0} -> {1} health, blow {2}, {3} blood")
   @CsvSource({
-    "-1, 40, 4.0, 0",
-    "0, 40, 4.0, 0",
-    "1, 50, 5.04, 4",
-    "2, 62, 6.35, 8",
-    "3, 78, 8.0, 12"
+    "-1, 44, 4.0, 0",
+    "0, 44, 4.0, 0",
+    "1, 56, 5.2, 4",
+    "2, 71, 6.76, 8",
+    "3, 90, 8.79, 12"
   })
-  @DisplayName("each stage grows health by a quarter and the bare-hand blow by a quarter again")
+  @DisplayName("each stage grows health by 27% and the bare-hand blow by 30%")
   void gifts(final int rank, final double health, final double blow, final int blood) {
     final AgeGifts gifts = AgeGifts.of(rank, NightbornConfig.DEFAULTS.age(), 3);
     assertEquals(health, gifts.health());
@@ -37,7 +37,7 @@ class AgeGiftsTest {
   }
 
   @ParameterizedTest(name = "bare hands {0}, rank {1} -> {2} extra")
-  @CsvSource({"3, 0, 0.0", "0, 1, 0.26", "7, 1, 2.08", "3, 3, 4.0015"})
+  @CsvSource({"3, 0, 0.0", "0, 1, 0.3", "7, 1, 2.4", "3, 3, 4.788"})
   @DisplayName("the stage's extra damage grows the whole fist blow, not only the base")
   void damageGrowsTheWholeBlow(final int bareHands, final int rank, final double extra) {
     assertEquals(

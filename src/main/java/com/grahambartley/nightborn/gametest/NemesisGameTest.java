@@ -86,7 +86,7 @@ public class NemesisGameTest implements FabricGameTest {
           context.assertEquals(
               mark.map(NemesisMark::quarry), Optional.of(vampire.getUuid()), "the grudge");
           context.assertEquals(mark.map(NemesisMark::growths), Optional.of(1), "the growth");
-          context.assertEquals(loaded.getMaxHealth(), 27.5F, "a better kit, a quarter more");
+          context.assertEquals(loaded.getMaxHealth(), 28.75F, "a better kit, a quarter more");
           loaded.discard();
           TestPlayers.finish(context, vampire);
         });
@@ -218,7 +218,7 @@ public class NemesisGameTest implements FabricGameTest {
           context.assertTrue(copy != hunter, "a copy comes from its saved state");
           context.assertEquals(copy.getUuid(), hunter.getUuid(), "the same nemesis");
           context.assertEquals(copy.getBlockPos(), at, "at the arrival spot");
-          context.assertEquals(copy.getMaxHealth(), 27.5F, "its growth came with it");
+          context.assertEquals(copy.getMaxHealth(), 28.75F, "its growth came with it");
           context.assertEquals(
               NemesisAttachment.get(copy).map(NemesisMark::token), Optional.of(1), "a new token");
           final NemesisEntry visited =

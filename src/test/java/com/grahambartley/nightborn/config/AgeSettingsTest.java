@@ -31,9 +31,9 @@ class AgeSettingsTest {
     assertEquals(
         List.of(new AgeNeeds(10, 100), new AgeNeeds(40, 500), new AgeNeeds(100, 1500)),
         age.needs());
-    assertEquals(40, age.vampireHealth());
-    assertEquals(25, age.stageHealthPercent());
-    assertEquals(26, age.stageDamagePercent());
+    assertEquals(44, age.vampireHealth());
+    assertEquals(27, age.stageHealthPercent());
+    assertEquals(30, age.stageDamagePercent());
     assertEquals(4, age.stageBlood());
     assertEquals(10, age.stageDrainSlower());
   }

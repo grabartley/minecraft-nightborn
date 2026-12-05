@@ -65,13 +65,15 @@ public class RankGameTest implements FabricGameTest {
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 20)
   public void aHunterWhoTurnsSetsTheRankAsideAndKeepsTheMark(final TestContext context) {
     final ServerPlayerEntity hunter = sworn(context);
-    final float base = hunter.getMaxHealth();
+    final ServerPlayerEntity neverSworn = context.createMockCreativeServerPlayerInWorld();
+    VampireTransitions.turn(neverSworn);
     Ranking.setRank(hunter, 2);
     VampireTransitions.turn(hunter);
     RankBody.apply(hunter, ServerConfigService.current().skills());
     context.assertEquals(GuildRanks.of(hunter), 0, "a vampire holds no rank");
     context.assertEquals(OathAttachment.get(hunter).rank(), 2, "the rank is set aside, not lost");
-    context.assertTrue(hunter.getMaxHealth() <= base + 0.001F, "no rank health as a vampire");
+    context.assertEquals(
+        hunter.getMaxHealth(), neverSworn.getMaxHealth(), "no rank health as a vampire");
     context.assertEquals(
         RankLadder.of(hunter.getRegistryManager()).markOf(OathAttachment.get(hunter)),
         Optional.of(Identifier.of("nightborn", "veteran")),

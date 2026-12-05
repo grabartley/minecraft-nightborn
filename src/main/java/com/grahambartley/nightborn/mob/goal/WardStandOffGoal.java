@@ -62,11 +62,12 @@ public final class WardStandOffGoal extends Goal {
 
   private boolean warded(final LivingEntity target) {
     return target.isAlive()
-        && WardStandOff.backsOff(
+        && WardStandOff.wards(
             CrucifixRaising.raised(target),
             mob.getVisibilityCache().canSee(target),
             mob.distanceTo(target),
-            reach());
+            ServerConfigService.current().wards().crucifixRange(),
+            standOff.getAsInt());
   }
 
   private double reach() {

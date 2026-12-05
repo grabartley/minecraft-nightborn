@@ -15,6 +15,8 @@ import com.grahambartley.nightborn.skill.TreeProgress;
 import com.grahambartley.nightborn.vampire.BodyBases;
 import java.util.List;
 import java.util.Map;
+import java.util.function.DoubleSupplier;
+import java.util.function.Predicate;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.util.Identifier;
@@ -49,6 +51,26 @@ public final class VampireStaging {
       final Identifier id,
       final Random random) {
     final VampireStage stage = VampireStages.stage(registries, id).orElse(VampireStage.PLAIN);
+    SkillAttachment.set(vampire, SkillTree.VAMPIRE, skills(vampire, registries, stage, random));
+    fit(vampire, stage);
+    SkillAttributes.apply(vampire);
+    vampire.setHealth(vampire.getMaxHealth());
+    return id;
+  }
+
+  static TreeProgress skills(
+      final LivingEntity vampire,
+      final DynamicRegistryManager registries,
+      final VampireStage stage,
+      final Random random) {
+    if (stage.skills().points().isPresent()) {
+      final int from = vampire instanceof Staged staged ? staged.stageRank() : 0;
+      return topUp(
+          kept(SkillAttachment.get(vampire, SkillTree.VAMPIRE), from, stage.rank()),
+          registries,
+          stage,
+          random);
+    }
     final Map<Identifier, Skill> skills = Skills.allSkills(registries);
     final Map<Identifier, SkillBranch> branches = Skills.allBranches(registries);
     final Map<Identifier, Skill> open =
@@ -62,11 +84,41 @@ public final class VampireStaging {
             ? SkillPicks.every(open)
             : SkillPicks.pick(
                 open, stage.skills(), stage.skills().count().get(random), random::nextDouble);
-    SkillAttachment.set(vampire, SkillTree.VAMPIRE, learned(picks, skills, branches));
-    fit(vampire, stage);
-    SkillAttributes.apply(vampire);
-    vampire.setHealth(vampire.getMaxHealth());
-    return id;
+    return learned(picks, skills, branches);
+  }
+
+  static TreeProgress kept(final TreeProgress held, final int fromRank, final int toRank) {
+    return toRank < fromRank ? TreeProgress.EMPTY : held;
+  }
+
+  public static TreeProgress topUp(
+      final TreeProgress held,
+      final DynamicRegistryManager registries,
+      final VampireStage stage,
+      final Random random) {
+    return topUp(
+        held,
+        Skills.allSkills(registries),
+        Skills.allBranches(registries),
+        stage,
+        skill -> StageGate.open(StageGate.needed(registries, skill), stage.rank()),
+        random::nextDouble);
+  }
+
+  static TreeProgress topUp(
+      final TreeProgress held,
+      final Map<Identifier, Skill> skills,
+      final Map<Identifier, SkillBranch> branches,
+      final VampireStage stage,
+      final Predicate<Skill> reached,
+      final DoubleSupplier rolls) {
+    return stage
+        .skills()
+        .points()
+        .map(
+            points ->
+                SkillSpend.spend(held, skills, branches, stage.skills(), points, reached, rolls))
+        .orElse(held);
   }
 
   public static void refit(
@@ -77,8 +129,26 @@ public final class VampireStaging {
   public static void reload(final VampireEntity vampire) {
     if (!vampire.getWorld().isClient()) {
       BodyBases.restore(
-          vampire, () -> refit(vampire, vampire.getRegistryManager(), vampire.stageId()));
+          vampire,
+          () -> {
+            topUpSaved(vampire);
+            refit(vampire, vampire.getRegistryManager(), vampire.stageId());
+          });
     }
+  }
+
+  private static void topUpSaved(final VampireEntity vampire) {
+    final DynamicRegistryManager registries = vampire.getRegistryManager();
+    VampireStages.stage(registries, vampire.stageId())
+        .ifPresent(
+            stage -> {
+              final TreeProgress held = SkillAttachment.get(vampire, SkillTree.VAMPIRE);
+              final TreeProgress topped = topUp(held, registries, stage, vampire.getRandom());
+              if (!topped.equals(held)) {
+                SkillAttachment.set(vampire, SkillTree.VAMPIRE, topped);
+                SkillAttributes.apply(vampire);
+              }
+            });
   }
 
   static void fit(final LivingEntity vampire, final VampireStage stage) {

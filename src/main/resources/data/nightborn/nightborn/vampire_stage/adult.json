@@ -1,9 +1,9 @@
 {
   "rank": 1,
   "weight": 35,
-  "skills": { "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 } },
+  "skills": { "points": 16, "opening": ["nightborn:core/thick_blood"], "power_weight": 3 },
   "combat": {
-    "blood_floor": 6,
+    "blood_floor": 4,
     "think_ticks": 30,
     "sharpness": { "blur": 0.3, "reads": ["group"], "foresight": 0.6 },
     "leap_chance": 30,
