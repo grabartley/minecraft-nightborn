@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -55,6 +56,8 @@ public record CountedSmithingRecipe(
     final ItemStack base = input.base();
     final ItemStack made = base.copyComponentsToNewStack(result.getItem(), result.getCount());
     made.applyUnvalidatedChanges(result.getComponentChanges());
+    EnchantmentHelper.apply(
+        made, enchantments -> enchantments.remove(entry -> !entry.value().isAcceptableItem(made)));
     if (base.isDamageable() && made.isDamageable()) {
       made.set(
           DataComponentTypes.DAMAGE,

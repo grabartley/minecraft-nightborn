@@ -1,11 +1,14 @@
 package com.grahambartley.nightborn.trick;
 
-import com.grahambartley.nightborn.guild.GuildFighter;
+import com.grahambartley.nightborn.fight.AttackCharge;
+import com.grahambartley.nightborn.fight.Sides;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
@@ -29,9 +32,19 @@ public final class TrickSweep {
     return !struck && !attacker && !ally && !marker;
   }
 
-  public static boolean spared(
-      final boolean teammate, final boolean guildFighter, final boolean foe) {
-    return teammate || guildFighter && !foe;
+  public static boolean spared(final boolean teammate, final boolean foe) {
+    return teammate || !foe;
+  }
+
+  static boolean foe(final LivingEntity attacker, final LivingEntity other) {
+    if (attacker instanceof Sides sides) {
+      return sides.foeOf(other);
+    }
+    if (attacker instanceof MobEntity mob) {
+      return other == mob.getTarget()
+          || other instanceof MobEntity theirs && theirs.getTarget() == attacker;
+    }
+    return true;
   }
 
   static void sweep(
@@ -41,7 +54,9 @@ public final class TrickSweep {
       final float base) {
     if (!(attacker.getWorld() instanceof ServerWorld world)
         || attacker.isSprinting()
-        || !attacker.isOnGround()) {
+        || !attacker.isOnGround()
+        || attacker instanceof PlayerEntity player
+            && !AttackCharge.strong(AttackCharge.of(player))) {
       return;
     }
     final double ratio =
@@ -60,10 +75,7 @@ public final class TrickSweep {
             if (swept(
                     other == victim,
                     other == attacker,
-                    spared(
-                        attacker.isTeammate(other),
-                        attacker instanceof GuildFighter,
-                        attacker instanceof GuildFighter fighter && fighter.foeOf(other)),
+                    spared(attacker.isTeammate(other), foe(attacker, other)),
                     other instanceof ArmorStandEntity stand && stand.isMarker())
                 && attacker.squaredDistanceTo(other) < MOST_DISTANCE * MOST_DISTANCE) {
               other.takeKnockback(

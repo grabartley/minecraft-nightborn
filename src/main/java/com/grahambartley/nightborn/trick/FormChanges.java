@@ -13,17 +13,10 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributeInstance;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
@@ -32,7 +25,7 @@ import net.minecraft.util.Arm;
 
 public final class FormChanges {
 
-  record Change(ItemStack stack, long startedAt, TrickForm to, Optional<UUID> strikeAt) {}
+  record Change(ItemStack stack, long startedAt, TrickForm to, Optional<Landed> claimed) {}
 
   private static final Map<LivingEntity, Change> CHANGING = new WeakHashMap<>();
   private static final Map<LivingEntity, Long> PRESSED = new WeakHashMap<>();
@@ -89,15 +82,14 @@ public final class FormChanges {
       return;
     }
     final TrickForm to = TrickComponents.form(stack).other();
-    final Optional<UUID> strikeAt =
-        TrickBlows.claim(holder, now, settings().trickStrikeTicks()).map(Landed::victim);
-    CHANGING.put(holder, new Change(stack, now, to, strikeAt));
+    final Optional<Landed> claimed = TrickBlows.claim(holder, now, settings().trickStrikeTicks());
+    CHANGING.put(holder, new Change(stack, now, to, claimed));
     stack.set(TrickComponents.CHANGING, to);
     forms.get().sounds().change(to).ifPresent(sound -> play(holder, sound));
     ClipShow.show(
         holder,
         TrickClips.change(
-            forms.get().clips(), to, strikeAt.isPresent(), holder.getMainArm() == Arm.RIGHT));
+            forms.get().clips(), to, claimed.isPresent(), holder.getMainArm() == Arm.RIGHT));
   }
 
   private static void tick(final ServerWorld world) {
@@ -141,6 +133,7 @@ public final class FormChanges {
       if (!holder.isAlive() || holder.isRemoved() || holder.getMainHandStack() != change.stack()) {
         CHANGING.remove(holder);
         change.stack().remove(TrickComponents.CHANGING);
+        change.claimed().ifPresent(claimed -> TrickBlows.giveBack(holder, claimed));
         continue;
       }
       if (ChangeRules.done(change.startedAt(), now, settings().trickChangeTicks())) {
@@ -162,7 +155,8 @@ public final class FormChanges {
       PACED.add(holder);
     }
     change
-        .strikeAt()
+        .claimed()
+        .map(Landed::victim)
         .map(world::getEntity)
         .filter(LivingEntity.class::isInstance)
         .map(LivingEntity.class::cast)
@@ -171,42 +165,9 @@ public final class FormChanges {
             target ->
                 TrickStamp.forms(world.getRegistryManager(), stack)
                     .ifPresent(
-                        forms -> strike(world, holder, target, stack, forms.of(change.to()))));
-  }
-
-  private static void strike(
-      final ServerWorld world,
-      final LivingEntity holder,
-      final LivingEntity target,
-      final ItemStack stack,
-      final FormStats form) {
-    final EntityAttributeInstance range =
-        holder.getAttributeInstance(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
-    final double reach =
-        range == null
-            ? ChangeRules.strikeReach(ChangeRules.PLAIN_REACH, 0.0, form.changeStrike().reach())
-            : ChangeRules.strikeReach(
-                range.getValue(),
-                Optional.ofNullable(range.getModifier(FormModifiers.REACH_ID))
-                    .map(EntityAttributeModifier::value)
-                    .orElse(0.0),
-                form.changeStrike().reach());
-    if (!ChangeRules.inReach(target.getBoundingBox().squaredMagnitude(holder.getEyePos()), reach)) {
-      return;
-    }
-    final DamageSource source =
-        holder instanceof PlayerEntity player
-            ? holder.getDamageSources().playerAttack(player)
-            : holder.getDamageSources().mobAttack(holder);
-    final float damage =
-        EnchantmentHelper.getDamage(world, stack, target, source, form.changeStrike().damage());
-    final boolean[] landed = {false};
-    TrickBlows.following(
-        holder, TrickBlows.Kind.STRIKE, () -> landed[0] = target.damage(source, damage));
-    if (landed[0]) {
-      EnchantmentHelper.onTargetDamaged(world, target, source);
-      stack.damage(2, holder, EquipmentSlot.MAINHAND);
-    }
+                        forms ->
+                            FormStrike.strike(
+                                world, holder, target, stack, forms.of(change.to()))));
   }
 
   private static void play(final Entity holder, final SoundEvent sound) {

@@ -3,7 +3,6 @@ package com.grahambartley.nightborn.client.gear;
 import com.grahambartley.nightborn.client.SkillKeys;
 import com.grahambartley.nightborn.network.ChangeFormPayload;
 import com.grahambartley.nightborn.trick.TrickKeys;
-import com.grahambartley.nightborn.trick.TrickWeaponItem;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -26,18 +25,14 @@ public final class ChangeFormKey {
     ClientTickEvents.END_CLIENT_TICK.register(ChangeFormKey::tick);
   }
 
-  static boolean sends(
-      final boolean trickInHand, final boolean screenOpen, final boolean spectating) {
-    return trickInHand && !screenOpen && !spectating;
+  static boolean sends(final boolean screenOpen, final boolean spectating) {
+    return !screenOpen && !spectating;
   }
 
   private static void tick(final MinecraftClient client) {
     while (key.wasPressed()) {
       if (client.player != null
-          && sends(
-              client.player.getMainHandStack().getItem() instanceof TrickWeaponItem,
-              client.currentScreen != null,
-              client.player.isSpectator())
+          && sends(client.currentScreen != null, client.player.isSpectator())
           && ClientPlayNetworking.canSend(ChangeFormPayload.ID)) {
         ClientPlayNetworking.send(ChangeFormPayload.INSTANCE);
       }

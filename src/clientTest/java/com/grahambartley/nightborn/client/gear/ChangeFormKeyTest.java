@@ -8,16 +8,16 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class ChangeFormKeyTest {
 
-  @ParameterizedTest(name = "trick {0}, screen {1}, spectating {2}: {3}")
+  @ParameterizedTest(name = "screen {0}, spectating {1}: {2}")
   @CsvSource({
-    "true, false, false, true",
-    "false, false, false, false",
-    "true, true, false, false",
-    "true, false, true, false"
+    "false, false, true",
+    "true, false, false",
+    "false, true, false",
+    "true, true, false"
   })
-  @DisplayName("the key asks the server only with a trick weapon in hand and no screen open")
-  void sends(
-      final boolean trick, final boolean screen, final boolean spectating, final boolean sends) {
-    assertEquals(sends, ChangeFormKey.sends(trick, screen, spectating));
+  @DisplayName(
+      "the key reaches the server whenever no screen is open, so a refused press always clicks")
+  void sends(final boolean screen, final boolean spectating, final boolean sends) {
+    assertEquals(sends, ChangeFormKey.sends(screen, spectating));
   }
 }

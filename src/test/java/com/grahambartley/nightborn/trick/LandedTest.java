@@ -16,4 +16,14 @@ class LandedTest {
     final UUID victim = UUID.nameUUIDFromBytes(Long.toString(at).getBytes());
     assertEquals(new Landed(at, victim, true), new Landed(at, victim, spent).spend());
   }
+
+  @ParameterizedTest(name = "newer blow {0}: given back {1}")
+  @CsvSource({"false, true", "true, false"})
+  @DisplayName("a cancelled change gives its blow back, unless a newer blow has landed since")
+  void givenBack(final boolean newer, final boolean back) {
+    final Landed claimed = new Landed(100, UUID.nameUUIDFromBytes(new byte[] {1}), false);
+    final Landed now =
+        newer ? new Landed(104, UUID.nameUUIDFromBytes(new byte[] {2}), false) : claimed.spend();
+    assertEquals(back ? claimed : now, now.givenBack(claimed));
+  }
 }

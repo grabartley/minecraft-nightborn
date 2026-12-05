@@ -19,12 +19,15 @@ public final class TrickItems {
   public static final int SILVER_SAW_BLADE_DURABILITY = 180;
   public static final int ASHEN_SILVER_SAW_BLADE_DURABILITY = 500;
 
+  public static final String SAW_BLADE_MODEL = "saw_blade";
+
   public static final Item SAW_BLADE =
       item(
           "saw_blade",
           settings ->
               new TrickWeaponItem(
                   ToolMaterials.IRON,
+                  SAW_BLADE_MODEL,
                   settings.maxDamage(SAW_BLADE_DURABILITY).rarity(Rarity.UNCOMMON)));
   public static final Item SILVER_SAW_BLADE =
       item(
@@ -32,6 +35,7 @@ public final class TrickItems {
           settings ->
               new TrickWeaponItem(
                   SilverMaterial.SILVER,
+                  SAW_BLADE_MODEL,
                   settings.maxDamage(SILVER_SAW_BLADE_DURABILITY).rarity(Rarity.UNCOMMON)));
   public static final Item ASHEN_SILVER_SAW_BLADE =
       item(
@@ -39,6 +43,7 @@ public final class TrickItems {
           settings ->
               new TrickWeaponItem(
                   SilverMaterial.SILVER,
+                  SAW_BLADE_MODEL,
                   settings.maxDamage(ASHEN_SILVER_SAW_BLADE_DURABILITY).rarity(Rarity.RARE)));
   public static final int SAW_BLADE_SEAL = 0x8E1729;
 

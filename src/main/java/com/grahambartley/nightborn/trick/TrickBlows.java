@@ -1,12 +1,9 @@
 package com.grahambartley.nightborn.trick;
 
 import com.grahambartley.nightborn.dismember.Wounds;
-import com.grahambartley.nightborn.gear.BleedRule;
 import com.grahambartley.nightborn.gear.HunterWeapon;
 import com.grahambartley.nightborn.gear.HunterWeapons;
 import com.grahambartley.nightborn.gear.VampireBane;
-import com.grahambartley.nightborn.gear.WindowBlows;
-import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.Map;
@@ -34,7 +31,6 @@ public final class TrickBlows {
   }
 
   private static final Map<LivingEntity, Landed> LANDED = new WeakHashMap<>();
-  private static final Map<LivingEntity, BleedRun> RUNS = new WeakHashMap<>();
   private static final Map<LivingEntity, Kind> FOLLOWING = new WeakHashMap<>();
 
   private TrickBlows() {}
@@ -66,6 +62,10 @@ public final class TrickBlows {
     }
     LANDED.put(attacker, landed.spend());
     return Optional.of(landed);
+  }
+
+  static void giveBack(final LivingEntity attacker, final Landed claimed) {
+    LANDED.computeIfPresent(attacker, (holder, now) -> now.givenBack(claimed));
   }
 
   private static void closesOnFeeding(final DamageSource source) {
@@ -118,30 +118,6 @@ public final class TrickBlows {
           .filter(FormStats::sweep)
           .ifPresent(form -> TrickSweep.sweep(attacker, victim, source, base));
     }
-    held.bleed().ifPresent(rule -> bleed(attacker, victim, source, rule, now));
-  }
-
-  private static void bleed(
-      final LivingEntity attacker,
-      final LivingEntity victim,
-      final DamageSource source,
-      final BleedRule rule,
-      final long now) {
-    if (!Vampires.isVampire(victim)) {
-      return;
-    }
-    final BleedRun before = RUNS.get(attacker);
-    final BleedRun run =
-        before == null
-            ? BleedRun.first(victim.getUuid(), now)
-            : before.next(victim.getUuid(), now, rule.blowWindowTicks());
-    if (run.opens(
-        WindowBlows.window(true, VampireBane.meleeBlow(source), Holds.still(victim)),
-        rule.afterBlows())) {
-      Wounds.gash(victim, rule.bleedTicks());
-      RUNS.remove(attacker);
-      return;
-    }
-    RUNS.put(attacker, run);
+    held.bleed().ifPresent(rule -> TrickBleeds.blow(attacker, victim, source, rule, now));
   }
 }

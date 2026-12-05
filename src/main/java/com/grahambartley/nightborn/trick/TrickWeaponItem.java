@@ -28,8 +28,15 @@ public class TrickWeaponItem extends ToolItem implements GeoItem {
 
   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-  public TrickWeaponItem(final ToolMaterial material, final Settings settings) {
+  private final String model;
+
+  public TrickWeaponItem(final ToolMaterial material, final String model, final Settings settings) {
     super(material, settings);
+    this.model = model;
+  }
+
+  public String model() {
+    return model;
   }
 
   @Override

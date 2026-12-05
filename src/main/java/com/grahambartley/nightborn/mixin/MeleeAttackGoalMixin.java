@@ -26,6 +26,11 @@ abstract class MeleeAttackGoalMixin {
     }
   }
 
+  @Inject(method = "start", at = @At("HEAD"))
+  private void nightborn$freshPace(final CallbackInfo ci) {
+    FormChanges.takeChange(mob);
+  }
+
   @Inject(method = "resetCooldown", at = @At("TAIL"))
   private void nightborn$strikePace(final CallbackInfo ci) {
     cooldown = LimbPenalties.meleeCooldown(mob, MeleePace.cooldown(mob, cooldown));

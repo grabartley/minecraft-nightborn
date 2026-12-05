@@ -19,6 +19,8 @@ import com.grahambartley.nightborn.trick.TrickStamp;
 import com.grahambartley.nightborn.ward.BurningHands;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
@@ -30,6 +32,8 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.screen.SmithingScreenHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -316,6 +320,54 @@ public class TrickWeaponGameTest implements FabricGameTest {
           context.assertTrue(
               table.getSlot(SmithingScreenHandler.EQUIPMENT_ID).getStack().isEmpty(),
               "the axe is used");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = START + 5)
+  public void aSmithedSawKeepsOnlyTheEnchantmentsItCanTake(final TestContext context) {
+    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    context.runAtTick(
+        START,
+        () -> {
+          final Registry<Enchantment> enchantments =
+              context.getWorld().getRegistryManager().get(RegistryKeys.ENCHANTMENT);
+          final ItemStack axe = new ItemStack(Items.IRON_AXE);
+          axe.addEnchantment(enchantments.entryOf(Enchantments.SHARPNESS), 2);
+          axe.addEnchantment(enchantments.entryOf(Enchantments.SMITE), 3);
+          axe.addEnchantment(enchantments.entryOf(Enchantments.EFFICIENCY), 4);
+          axe.addEnchantment(enchantments.entryOf(Enchantments.UNBREAKING), 1);
+          final SmithingScreenHandler table =
+              new SmithingScreenHandler(
+                  0,
+                  player.getInventory(),
+                  ScreenHandlerContext.create(
+                      context.getWorld(), context.getAbsolutePos(BlockPos.ORIGIN)));
+          table
+              .getSlot(SmithingScreenHandler.TEMPLATE_ID)
+              .setStack(new ItemStack(TrickItems.SAW_BLADE_PATTERN));
+          table.getSlot(SmithingScreenHandler.EQUIPMENT_ID).setStack(axe);
+          table
+              .getSlot(SmithingScreenHandler.MATERIAL_ID)
+              .setStack(new ItemStack(Items.IRON_INGOT, 3));
+          table.updateResult();
+          final ItemStack made = table.getSlot(SmithingScreenHandler.OUTPUT_ID).getStack();
+          context.assertEquals(
+              made.getEnchantments().getLevel(enchantments.entryOf(Enchantments.SHARPNESS)),
+              2,
+              "Sharpness carries over");
+          context.assertEquals(
+              made.getEnchantments().getLevel(enchantments.entryOf(Enchantments.UNBREAKING)),
+              1,
+              "Unbreaking carries over");
+          context.assertEquals(
+              made.getEnchantments().getLevel(enchantments.entryOf(Enchantments.SMITE)),
+              0,
+              "Smite never sits on a trick weapon");
+          context.assertEquals(
+              made.getEnchantments().getLevel(enchantments.entryOf(Enchantments.EFFICIENCY)),
+              0,
+              "a tool's Efficiency is dropped");
           context.complete();
         });
   }

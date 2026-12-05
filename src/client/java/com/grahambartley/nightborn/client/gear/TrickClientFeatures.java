@@ -1,0 +1,52 @@
+package com.grahambartley.nightborn.client.gear;
+
+import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.render.HeldGeoItemRenderer;
+import com.grahambartley.nightborn.render.HeldItemModels;
+import com.grahambartley.nightborn.trick.PatternItem;
+import com.grahambartley.nightborn.trick.TrickComponents;
+import com.grahambartley.nightborn.trick.TrickForm;
+import com.grahambartley.nightborn.trick.TrickWeaponItem;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.minecraft.client.item.ModelPredicateProviderRegistry;
+import net.minecraft.item.Item;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.ColorHelper;
+
+public final class TrickClientFeatures {
+
+  static final Identifier LONG_PREDICATE = Identifier.of(Nightborn.MOD_ID, "trick_long");
+
+  private TrickClientFeatures() {}
+
+  public static void register() {
+    ChangeFormKey.register();
+    FormCooldown.register();
+    for (final Item item : Registries.ITEM) {
+      if (item instanceof TrickWeaponItem trick) {
+        weapon(trick);
+      } else if (item instanceof PatternItem pattern) {
+        ColorProviderRegistry.ITEM.register(
+            (stack, layer) -> layer == 1 ? ColorHelper.Argb.fullAlpha(pattern.seal()) : -1,
+            pattern);
+      }
+    }
+  }
+
+  static float longForm(final TrickForm form) {
+    return form == TrickForm.LONG ? 1.0F : 0.0F;
+  }
+
+  private static void weapon(final TrickWeaponItem trick) {
+    final Identifier id = Registries.ITEM.getId(trick);
+    BuiltinItemRendererRegistry.INSTANCE.register(
+        trick, new HeldGeoItemRenderer<>(() -> new TrickWeaponModel(trick.model())));
+    HeldItemModels.register(trick, id.withPath(path -> "item/" + path + "_in_hand"));
+    ModelPredicateProviderRegistry.register(
+        trick,
+        LONG_PREDICATE,
+        (stack, world, entity, seed) -> longForm(TrickComponents.form(stack)));
+  }
+}
