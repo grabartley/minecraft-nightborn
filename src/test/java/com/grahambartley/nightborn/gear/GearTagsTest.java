@@ -117,6 +117,22 @@ class GearTagsTest {
             .toList());
   }
 
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource({"nightborn:hunting_knife, true", "nightborn:wooden_stake, false"})
+  @DisplayName("the hunting knife slashes, and a stake never does")
+  void slashGrip(final String item, final boolean slashes) {
+    assertEquals("nightborn:slash_grip", GearTags.SLASH_GRIP.id().toString());
+    assertEquals(slashes, items("nightborn:slash_grip").anyMatch(item::equals));
+  }
+
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource({"nightborn:hunting_knife, true", "minecraft:iron_sword, false"})
+  @DisplayName("only a blade that never sweeps refuses Sweeping Edge")
+  void neverSweeps(final String item, final boolean refuses) {
+    assertEquals("nightborn:never_sweeps", SweepGuard.NEVER_SWEEPS.id().toString());
+    assertEquals(refuses, items("nightborn:never_sweeps").anyMatch(item::equals));
+  }
+
   @ParameterizedTest(name = "{0}")
   @CsvSource({"nightborn:wooden_stake", "nightborn:silver_stake", "nightborn:ashen_silver_stake"})
   @DisplayName("each stake holds the reverse grip")

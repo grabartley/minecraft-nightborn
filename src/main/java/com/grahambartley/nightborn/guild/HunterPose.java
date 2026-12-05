@@ -13,6 +13,8 @@ public enum HunterPose {
   RUN("run", Play.LOOP, true),
   STAKE_STRIKE("stake_strike", Play.ONCE, false),
   STAKE_STRIKE_LEFT("stake_strike_left", Play.ONCE, false),
+  KNIFE_STRIKE("knife_strike", Play.ONCE, false),
+  KNIFE_STRIKE_LEFT("knife_strike_left", Play.ONCE, false),
   TRADE("trade", Play.LOOP, false),
   BEHEADED_FALL("beheaded_fall", Play.HOLD, false);
 
@@ -58,9 +60,13 @@ public enum HunterPose {
       final boolean sprinting,
       final float limbSwing,
       final boolean armed,
-      final boolean leftHanded) {
+      final boolean leftHanded,
+      final boolean slashes) {
     if (beheaded) {
       return BEHEADED_FALL;
+    }
+    if (swinging && slashes) {
+      return leftHanded ? KNIFE_STRIKE_LEFT : KNIFE_STRIKE;
     }
     if (swinging) {
       return leftHanded ? STAKE_STRIKE_LEFT : STAKE_STRIKE;

@@ -32,8 +32,6 @@ final class HunterBuildFixtures {
   static final Identifier FAITHFUL = id("faithful");
   static final Identifier SLAYER = id("slayer");
   static final Identifier SEEKER = id("seeker");
-  static final Identifier STAKE = id("stake");
-  static final Identifier CROSSBOW = id("crossbow");
 
   private HunterBuildFixtures() {}
 

@@ -18,6 +18,7 @@ import net.minecraft.component.type.ChargedProjectilesComponent;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.thrown.PotionEntity;
@@ -39,62 +40,118 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   private final HunterActionTimer timer = new HunterActionTimer();
   private final DrawnWeapon drawn = new DrawnWeapon();
   private final CrucifixLowering lowering = new CrucifixLowering();
+  private final CloseQuarters quarters = new CloseQuarters();
+  private HunterKit.Grip grip = HunterKit.Grip.FIGHT;
+  private HunterKit.Grip pending = HunterKit.Grip.FIGHT;
 
   HunterTactics(final T hunter) {
     this.hunter = hunter;
   }
 
-  private static ItemStack weapon(final HunterKit kit, final boolean finishing) {
-    final ItemStack weapon = stack(Optional.of(kit.hand(finishing)));
-    kit.bolt()
-        .ifPresent(
-            bolt ->
-                weapon.set(
-                    DataComponentTypes.CHARGED_PROJECTILES,
-                    ChargedProjectilesComponent.of(stack(Optional.of(bolt)))));
+  boolean shoots() {
+    final HunterKit kit = hunter.carriedKit();
+    return kit != null
+        && kit.ranged()
+        && hunter.belt().bolts() > 0
+        && grip == HunterKit.Grip.FIGHT
+        && !quarters.close()
+        && wields(kit, HunterKit.Grip.FIGHT);
+  }
+
+  boolean carriesStake() {
+    final HunterKit kit = hunter.carriedKit();
+    return kit != null && kit.stake().isPresent() && wields(kit, HunterKit.Grip.FINISH);
+  }
+
+  void drawStake() {
+    final HunterKit kit = hunter.carriedKit();
+    if (kit == null || kit.stake().isEmpty()) {
+      return;
+    }
+    grip = HunterKit.Grip.FINISH;
+    pending = HunterKit.Grip.FINISH;
+    hunter.equipStack(EquipmentSlot.MAINHAND, weapon(kit, HunterKit.Grip.FINISH));
+    hunter.show(HunterAction.DRAW_WEAPON);
+  }
+
+  private boolean wields(final HunterKit kit, final HunterKit.Grip wanted) {
+    return GuildData.item(kit.main(wanted))
+        .map(item -> HandLimits.wields(hunter, item))
+        .orElse(true);
+  }
+
+  private ItemStack weapon(final HunterKit kit, final HunterKit.Grip wanted) {
+    final ItemStack weapon = stack(Optional.of(kit.main(wanted)));
+    if (wanted == HunterKit.Grip.FIGHT && hunter.belt().bolts() > 0) {
+      kit.bolt()
+          .ifPresent(
+              bolt ->
+                  weapon.set(
+                      DataComponentTypes.CHARGED_PROJECTILES,
+                      ChargedProjectilesComponent.of(stack(Optional.of(bolt)))));
+    }
     return weapon;
   }
 
-  boolean shoots() {
-    final HunterKit kit = hunter.carriedKit();
-    return kit != null && kit.ranged() && wieldsKit(kit);
-  }
-
-  private boolean wieldsKit(final HunterKit kit) {
-    return GuildData.item(kit.weapon()).map(item -> HandLimits.wields(hunter, item)).orElse(true);
+  private ItemStack resting(final HunterKit kit) {
+    return stack(kit.off(grip, hunter.crucifix()));
   }
 
   private void draw(final HunterKit kit) {
     hunter.equipStack(
-        EquipmentSlot.MAINHAND, wieldsKit(kit) ? weapon(kit, false) : ItemStack.EMPTY);
+        EquipmentSlot.MAINHAND, wields(kit, grip) ? weapon(kit, grip) : ItemStack.EMPTY);
+    hold(resting(kit));
     hunter.playSound(SoundEvents.ITEM_ARMOR_EQUIP_LEATHER.value(), 1.0F, 1.0F);
     hunter.speak(HunterVoice.ALERT);
   }
 
-  private void grip(final HunterKit kit, final boolean finishing) {
+  private void grip(final HunterKit kit, final HunterKit.Grip wanted) {
     final ItemStack held = hunter.getMainHandStack();
     switch (HandRules.grip(
         hunter.armed(),
         !held.isEmpty(),
         !held.isEmpty() && HandLimits.wields(hunter, held),
-        wieldsKit(kit))) {
-      case DRAW -> hunter.equipStack(EquipmentSlot.MAINHAND, weapon(kit, finishing));
+        wields(kit, wanted))) {
+      case DRAW -> {
+        grip = wanted;
+        hunter.equipStack(EquipmentSlot.MAINHAND, weapon(kit, wanted));
+      }
       case EMPTY -> hunter.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
       case KEEP -> {
-        if (kit.swaps(
-            hunter.armed(),
-            wieldsKit(kit),
-            held.isEmpty() ? Optional.empty() : Optional.of(Registries.ITEM.getId(held.getItem())),
-            finishing)) {
-          hunter.equipStack(EquipmentSlot.MAINHAND, weapon(kit, finishing));
+        if (hunter.armed()
+            && wields(kit, wanted)
+            && !timer.busy()
+            && kit.swaps(
+                held.isEmpty()
+                    ? Optional.empty()
+                    : Optional.of(Registries.ITEM.getId(held.getItem())),
+                wanted)) {
+          pending = wanted;
+          timer.begin(HunterAction.SHEATHE_WEAPON);
         }
       }
     }
   }
 
+  private void finishSwap(final HunterKit kit) {
+    if (!hunter.armed()) {
+      pending = HunterKit.Grip.FIGHT;
+      return;
+    }
+    grip = pending;
+    hunter.equipStack(EquipmentSlot.MAINHAND, weapon(kit, grip));
+    if (!CrucifixRaising.raised(hunter)) {
+      hold(resting(kit));
+    }
+    timer.begin(HunterAction.DRAW_WEAPON);
+  }
+
   void sheathe() {
     drawn.sheathe();
     lowering.stop();
+    timer.cancel();
+    grip = HunterKit.Grip.FIGHT;
+    pending = HunterKit.Grip.FIGHT;
     hunter.setArmed(false);
     hunter.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
     hold(ItemStack.EMPTY);
@@ -102,7 +159,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   }
 
   void shoot() {
-    if (timer.begin(HunterAction.CROSSBOW_SHOT)) {
+    if (hunter.belt().bolts() > 0 && timer.begin(HunterAction.CROSSBOW_SHOT)) {
       hunter.playSound(SoundEvents.ITEM_CROSSBOW_LOADING_END.value(), 1.0F, 1.0F);
     }
   }
@@ -113,11 +170,45 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       return;
     }
     hunter.setArmed(armed);
+    grip = HunterKit.Grip.FIGHT;
+    pending = HunterKit.Grip.FIGHT;
     if (armed) {
       draw(kit);
     } else {
+      timer.cancel();
       hunter.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+      hold(ItemStack.EMPTY);
     }
+  }
+
+  private boolean finishes(final HunterKit kit, final LivingEntity target) {
+    if (kit.stake().isEmpty() || !Vampires.isVampire(target) || !Downed.helpless(target)) {
+      return false;
+    }
+    return StakeFinisher.chosen(
+        candidate(hunter, target),
+        hunter
+            .getWorld()
+            .getEntitiesByClass(
+                MobEntity.class,
+                target
+                    .getBoundingBox()
+                    .expand(hunter.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE)),
+                other ->
+                    other.isAlive()
+                        && other instanceof GuildFighter fighter
+                        && fighter.carriesStake())
+            .stream()
+            .map(other -> candidate(other, target))
+            .toList());
+  }
+
+  private static StakeFinisher.Candidate candidate(
+      final LivingEntity fighter, final LivingEntity target) {
+    return new StakeFinisher.Candidate(
+        fighter.getId(),
+        fighter.squaredDistanceTo(target),
+        fighter instanceof MobEntity mob && mob.getTarget() == target);
   }
 
   @Override
@@ -130,9 +221,19 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     final LivingEntity target = hunter.getTarget();
     final boolean hunting = target != null && target.isAlive();
     ready(kit, hunting);
-    grip(kit, hunting && Vampires.isVampire(target) && Downed.helpless(target));
-    if (timer.tick() == HunterActionTimer.Step.RELEASE && hunting) {
+    grip(
+        kit,
+        hunting
+            ? quarters.grip(
+                kit, hunter.belt().bolts() > 0, hunter.distanceTo(target), finishes(kit, target))
+            : HunterKit.Grip.FIGHT);
+    final HunterAction before = timer.action();
+    final HunterActionTimer.Step step = timer.tick();
+    if (step == HunterActionTimer.Step.RELEASE && hunting) {
       release(kit, target);
+    }
+    if (step == HunterActionTimer.Step.DONE && before == HunterAction.SHEATHE_WEAPON) {
+      finishSwap(kit);
     }
     if (timer.busy()) {
       hunter.show(timer.action());
@@ -140,7 +241,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     }
     final HunterAction pose = lowering.tick(CrucifixRaising.raised(hunter), lowered);
     if (pose == HunterAction.NONE) {
-      hold(ItemStack.EMPTY);
+      hold(hunter.armed() ? resting(kit) : ItemStack.EMPTY);
     }
     hunter.show(pose);
   }
@@ -153,8 +254,8 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       return List.of();
     }
     return HunterSupport.actions(
-        kit.holyWater(),
-        kit.crucifix().isPresent(),
+        hunter.belt().holyWater() > 0,
+        kit.raisesCrucifix() && hunter.crucifix().isPresent(),
         new HunterSupport.Moment(
             hunter.foeOf(target),
             hunter.distanceTo(target),
@@ -172,7 +273,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       return false;
     }
     if (HunterSupport.HOLY_WATER.equals(action)) {
-      if (!timer.begin(HunterAction.THROW_HOLY_WATER)) {
+      if (hunter.belt().holyWater() <= 0 || !timer.begin(HunterAction.THROW_HOLY_WATER)) {
         return false;
       }
       lowering.stop();
@@ -180,13 +281,13 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       hunter.show(timer.action());
       return true;
     }
-    if (HunterSupport.CRUCIFIX.equals(action) && kit.crucifix().isPresent()) {
+    if (HunterSupport.CRUCIFIX.equals(action) && kit.raisesCrucifix()) {
       if (CrucifixRaising.raised(hunter)) {
         return true;
       }
-      hold(stack(kit.crucifix()));
+      hold(stack(hunter.crucifix()));
       if (!CrucifixRaising.raise(hunter, Hand.OFF_HAND, ServerConfigService.current().wards())) {
-        hold(ItemStack.EMPTY);
+        hold(resting(kit));
         return false;
       }
       hunter.show(HunterAction.RAISE_CRUCIFIX);
@@ -198,7 +299,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   private void release(final HunterKit kit, final LivingEntity target) {
     if (timer.action() == HunterAction.CROSSBOW_SHOT) {
       final ItemStack bolt = stack(kit.bolt());
-      if (bolt.getItem() instanceof CrossbowAmmo ammo) {
+      if (bolt.getItem() instanceof CrossbowAmmo ammo && hunter.belt().takeBolt()) {
         launch(
             ammo.createProjectile(
                 hunter.getWorld(), hunter, bolt, hunter.getMainHandStack(), false),
@@ -210,11 +311,13 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       }
       return;
     }
-    final PotionEntity potion = new PotionEntity(hunter.getWorld(), hunter);
-    potion.setItem(splash());
-    launch(potion, target, target.getEyeY(), THROW_SPEED, THROW_SPREAD);
-    hunter.playSound(SoundEvents.ENTITY_SPLASH_POTION_THROW, 1.0F, 1.0F);
-    hold(ItemStack.EMPTY);
+    if (timer.action() == HunterAction.THROW_HOLY_WATER && hunter.belt().takeHolyWater()) {
+      final PotionEntity potion = new PotionEntity(hunter.getWorld(), hunter);
+      potion.setItem(splash());
+      launch(potion, target, target.getEyeY(), THROW_SPEED, THROW_SPREAD);
+      hunter.playSound(SoundEvents.ENTITY_SPLASH_POTION_THROW, 1.0F, 1.0F);
+      hold(resting(kit));
+    }
   }
 
   private void launch(

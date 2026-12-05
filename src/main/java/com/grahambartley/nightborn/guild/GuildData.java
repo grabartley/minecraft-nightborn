@@ -1,6 +1,8 @@
 package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.gear.VampireBane;
+import com.grahambartley.nightborn.guild.build.HunterBuilds;
 import com.grahambartley.nightborn.guild.build.PathPick;
 import com.grahambartley.nightborn.rank.RankData;
 import com.grahambartley.nightborn.skill.SkillTree;
@@ -55,9 +57,15 @@ public final class GuildData {
     HunterDataCheck.problems(
             looks(registries),
             kits(registries),
-            id -> item(id).isPresent(),
-            id -> item(id).filter(CrossbowItem.class::isInstance).isPresent(),
-            id -> item(id).filter(i -> i.getDefaultStack().isIn(WardTags.CRUCIFIXES)).isPresent())
+            Set.copyOf(PathPick.paths(Skills.allBranches(registries), SkillTree.HUNTER)),
+            HunterBuilds.build(registries).crucifixes().values(),
+            new HunterDataCheck.Items(
+                id -> item(id).isPresent(),
+                id -> item(id).filter(CrossbowItem.class::isInstance).isPresent(),
+                id ->
+                    item(id).filter(i -> i.getDefaultStack().isIn(WardTags.CRUCIFIXES)).isPresent(),
+                id ->
+                    item(id).filter(i -> i.getDefaultStack().isIn(VampireBane.STAKES)).isPresent()))
         .forEach(problem -> Nightborn.LOGGER.error("Bad hunter data: {}", problem));
     HunterOfferCheck.problems(
             hunterOffers(registries),

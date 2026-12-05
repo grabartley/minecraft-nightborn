@@ -35,7 +35,7 @@ public final class Beheading {
     if (!SeverRules.beheads(
             ServerConfigService.current().dismemberment(),
             facts,
-            BlowReading.read(source),
+            BlowReading.read(source, victim),
             source.getAttacker() instanceof PlayerEntity,
             PowerReach.pvp(victim),
             LastBlow.taken(victim, source, amount),

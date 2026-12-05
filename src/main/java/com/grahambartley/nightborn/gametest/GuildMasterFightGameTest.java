@@ -17,7 +17,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -72,7 +71,8 @@ public class GuildMasterFightGameTest implements FabricGameTest {
           master.setTarget(vampire);
           master.fight();
           context.assertTrue(master.armed(), "he readies himself for the fight");
-          context.assertTrue(master.getMainHandStack().isOf(Items.IRON_SWORD), "and draws a sword");
+          context.assertTrue(
+              master.getMainHandStack().isOf(GearItems.SILVER_SWORD), "and draws a silver sword");
           context.complete();
         });
   }

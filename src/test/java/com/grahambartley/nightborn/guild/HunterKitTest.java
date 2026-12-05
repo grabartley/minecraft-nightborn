@@ -15,6 +15,7 @@ import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -22,25 +23,44 @@ class HunterKitTest {
 
   private static final Path KITS =
       Path.of("src/main/resources/data/nightborn/nightborn/hunter_kit");
+  private static final Identifier KNIFE = id("hunting_knife");
+  private static final Identifier CROSSBOW = Identifier.of("minecraft", "crossbow");
+  private static final Identifier STAKE = id("wooden_stake");
+  private static final Identifier GOLD = id("gold_crucifix");
 
   private static Identifier id(final String path) {
     return Identifier.of("nightborn", path);
   }
 
-  private static HunterKit kit(final boolean bolt, final int weight) {
+  private static HunterKit seeker(final int bolts) {
     return new HunterKit(
-        id("weapon"),
-        Optional.empty(),
-        bolt ? Optional.of(id("bolt")) : Optional.empty(),
-        Optional.empty(),
-        false,
-        weight);
+        Optional.of(id("seeker")),
+        CROSSBOW,
+        Optional.of(KNIFE),
+        Optional.of(id("stake_bolt")),
+        bolts,
+        Optional.of(STAKE),
+        Optional.of(HunterKit.CrucifixPlace.BELT),
+        0,
+        4.0,
+        6.0);
   }
 
-  private static final Map<Identifier, HunterKit> SAMPLE =
-      Map.of(id("a_stake"), kit(false, 3), id("b_crossbow"), kit(true, 1));
+  private static HunterKit faithful() {
+    return new HunterKit(
+        Optional.of(id("faithful")),
+        KNIFE,
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        Optional.of(STAKE),
+        Optional.of(HunterKit.CrucifixPlace.OFF_HAND),
+        3,
+        0.0,
+        0.0);
+  }
 
-  static Stream<Map.Entry<Identifier, HunterKit>> shippedKits() throws IOException {
+  static Map<Identifier, HunterKit> shipped() throws IOException {
     final Map<Identifier, HunterKit> kits = new TreeMap<>();
     try (Stream<Path> files = Files.list(KITS)) {
       for (final Path file : files.toList()) {
@@ -51,98 +71,131 @@ class HunterKitTest {
                 .getOrThrow());
       }
     }
-    return kits.entrySet().stream();
+    return kits;
   }
 
-  @ParameterizedTest(name = "roll {0}: {1}")
-  @CsvSource({"0.0, a_stake", "0.74, a_stake", "0.76, b_crossbow", "0.99, b_crossbow"})
-  void picksAKitByWeight(final double roll, final String picked) {
-    assertEquals(Optional.of(id(picked)), HunterKit.pick(SAMPLE, roll));
+  static Stream<Map.Entry<Identifier, HunterKit>> shippedKits() throws IOException {
+    return shipped().entrySet().stream();
   }
 
-  @ParameterizedTest(name = "roll {0}")
-  @CsvSource({"0.0", "0.5", "0.99"})
-  void neverPicksAKitWeightedNothingForAnOrdinaryHunter(final double roll) {
-    assertEquals(
-        Optional.of(id("b_crossbow")),
-        HunterKit.pick(Map.of(id("a_raid"), kit(false, 0), id("b_crossbow"), kit(true, 1)), roll));
-  }
-
-  @ParameterizedTest(name = "roll {0}")
-  @CsvSource({"0.0", "0.99"})
-  void picksNothingWhenThereAreNoKits(final double roll) {
-    assertEquals(Optional.empty(), HunterKit.pick(Map.of(), roll));
-  }
-
-  @ParameterizedTest(name = "finisher {0}, finishing {1} -> {2}")
-  @CsvSource({"stake, false, sword", "stake, true, stake", "'', true, sword", "'', false, sword"})
-  @DisplayName("a kit fights with its weapon and draws its finisher only to finish")
-  void handsTheFinisherOnlyToFinish(
-      final String finisher, final boolean finishing, final String held) {
-    final HunterKit kit =
-        new HunterKit(
-            id("sword"),
-            finisher.isEmpty() ? Optional.empty() : Optional.of(id(finisher)),
-            Optional.empty(),
-            Optional.empty(),
-            false,
-            1);
-    assertEquals(id(held), kit.hand(finishing));
-  }
-
-  @ParameterizedTest(name = "armed {0}, wields {1}, holding {2}, finishing {3} -> swaps {4}")
+  @ParameterizedTest(name = "{0}: main {1}, off {2}")
   @CsvSource({
-    "true, true, sword, false, false",
-    "true, true, sword, true, true",
-    "true, true, stake, true, false",
-    "true, true, stake, false, true",
-    "true, true, '', true, false",
-    "false, true, sword, true, false",
-    "true, false, sword, true, false"
+    "FIGHT, minecraft:crossbow, nightborn:hunting_knife",
+    "CLOSE, nightborn:hunting_knife, ''",
+    "FINISH, nightborn:wooden_stake, nightborn:hunting_knife"
   })
-  @DisplayName(
-      "an armed hunter that can wield its kit swaps only when it holds the wrong one of the two")
-  void swapsOnlyWhenHoldingTheWrongOne(
-      final boolean armed,
-      final boolean wields,
-      final String held,
-      final boolean finishing,
-      final boolean swaps) {
+  @DisplayName("a seeker shoots with the crossbow, closes with the knife and finishes with a stake")
+  void seekerHands(final HunterKit.Grip grip, final String main, final String off) {
+    final HunterKit kit = seeker(16);
+    assertEquals(Identifier.of(main), kit.main(grip));
+    assertEquals(
+        off.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(off)),
+        kit.off(grip, Optional.of(GOLD)));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"FIGHT", "CLOSE", "FINISH"})
+  @DisplayName("a kit that keeps its crucifix in hand holds it whatever the main hand does")
+  void crucifixStaysInTheOffHand(final HunterKit.Grip grip) {
+    assertEquals(Optional.of(GOLD), faithful().off(grip, Optional.of(GOLD)));
+    assertEquals(Optional.empty(), seeker(16).off(HunterKit.Grip.CLOSE, Optional.of(GOLD)));
+  }
+
+  @ParameterizedTest(name = "bolt {0}, bolts {1}: ranged {2}")
+  @CsvSource({"true, 16, true", "true, 0, false", "false, 16, false"})
+  void isRangedOnlyWithBolts(final boolean bolt, final int bolts, final boolean ranged) {
     final HunterKit kit =
         new HunterKit(
-            id("sword"), Optional.of(id("stake")), Optional.empty(), Optional.empty(), false, 1);
+            Optional.empty(),
+            CROSSBOW,
+            Optional.empty(),
+            bolt ? Optional.of(id("stake_bolt")) : Optional.empty(),
+            bolts,
+            Optional.empty(),
+            Optional.empty(),
+            0,
+            0.0,
+            0.0);
+    assertEquals(ranged, kit.ranged());
+  }
+
+  @ParameterizedTest(name = "holding {0} for {1}: swaps {2}")
+  @CsvSource({
+    "nightborn:hunting_knife, FIGHT, false",
+    "nightborn:hunting_knife, FINISH, true",
+    "nightborn:wooden_stake, FINISH, false",
+    "nightborn:wooden_stake, FIGHT, true",
+    "'', FINISH, false"
+  })
+  @DisplayName("a hunter swaps only when it holds the wrong item for its grip")
+  void swapsOnlyWhenHoldingTheWrongOne(
+      final String held, final HunterKit.Grip grip, final boolean swaps) {
     assertEquals(
         swaps,
-        kit.swaps(
-            armed,
-            wields,
-            held == null || held.isEmpty() ? Optional.empty() : Optional.of(id(held)),
-            finishing));
+        faithful()
+            .swaps(held.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(held)), grip));
   }
 
-  @ParameterizedTest(name = "bolt {0}: ranged {0}")
-  @CsvSource({"true", "false"})
-  void isRangedOnlyWithABolt(final boolean bolt) {
-    assertEquals(bolt, kit(bolt, 1).ranged());
+  @ParameterizedTest(name = "stake {0}, crucifix {1}")
+  @CsvSource({"true, true", "false, false"})
+  @DisplayName("a plain melee kit carries only what it is given")
+  void meleeKitCarriesWhatItIsGiven(final boolean stake, final boolean crucifix) {
+    final HunterKit kit =
+        HunterKit.melee(KNIFE, stake ? Optional.of(STAKE) : Optional.empty(), crucifix);
+    assertEquals(stake ? STAKE : KNIFE, kit.main(HunterKit.Grip.FINISH));
+    assertEquals(crucifix, kit.raisesCrucifix());
+    assertEquals(false, kit.crucifixInHand());
+  }
+
+  static Stream<Arguments> table() {
+    return Stream.of(
+        Arguments.of("slayer", "nightborn:hunting_knife", "", "belt", 0, 0),
+        Arguments.of("faithful", "nightborn:hunting_knife", "", "off_hand", 3, 0),
+        Arguments.of("trapper", "nightborn:hunting_knife", "", "belt", 0, 0),
+        Arguments.of("seeker", "minecraft:crossbow", "nightborn:hunting_knife", "belt", 0, 16),
+        Arguments.of("master", "nightborn:silver_sword", "", "off_hand", 3, 0));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("table")
+  @DisplayName("the shipped kits match the kit table")
+  void shippedKitsMatchTheTable(
+      final String name,
+      final String main,
+      final String off,
+      final String crucifix,
+      final int holyWater,
+      final int bolts)
+      throws IOException {
+    final HunterKit kit = shipped().get(id(name));
+    assertEquals(Identifier.of(main), kit.mainHand(), name);
+    assertEquals(
+        off.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(off)), kit.offHand(), name);
+    assertEquals(crucifix, kit.crucifix().orElseThrow().asString(), name);
+    assertEquals(holyWater, kit.holyWater(), name);
+    assertEquals(bolts, kit.bolts(), name);
   }
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("shippedKits")
-  void everyShippedKitFinishesAVampireWithAStake(final Map.Entry<Identifier, HunterKit> kit) {
+  @DisplayName("every shipped kit keeps a stake to finish and never fights with it")
+  void everyShippedKitFinishesWithAStake(final Map.Entry<Identifier, HunterKit> kit) {
     final HunterKit shipped = kit.getValue();
-    final Identifier finisher = shipped.bolt().orElse(shipped.hand(true));
-    assertTrue(finisher.getPath().contains("stake"), kit.getKey() + " ends with " + finisher);
+    assertTrue(shipped.stake().isPresent(), kit.getKey() + " keeps a stake");
+    assertTrue(
+        shipped.main(HunterKit.Grip.FINISH).getPath().contains("stake"), kit.getKey().toString());
+    assertTrue(
+        !shipped.main(HunterKit.Grip.FIGHT).getPath().contains("stake"), kit.getKey().toString());
+    assertTrue(
+        !shipped.main(HunterKit.Grip.CLOSE).getPath().contains("stake"), kit.getKey().toString());
   }
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("shippedKits")
-  @DisplayName("every melee kit fights with a sword and keeps its stake to finish")
-  void everyMeleeKitFightsWithASword(final Map.Entry<Identifier, HunterKit> kit) {
-    final HunterKit shipped = kit.getValue();
-    if (!shipped.ranged()) {
-      assertEquals(
-          Identifier.of("minecraft", "iron_sword"), shipped.hand(false), kit.getKey().toString());
-      assertTrue(shipped.finisher().isPresent(), kit.getKey() + " keeps a finisher");
-    }
+  @DisplayName("every shipped path kit follows the path it is named after")
+  void everyPathKitFollowsItsPath(final Map.Entry<Identifier, HunterKit> kit) {
+    kit.getValue()
+        .path()
+        .ifPresent(path -> assertEquals(kit.getKey(), path, "kit " + kit.getKey()));
   }
 }

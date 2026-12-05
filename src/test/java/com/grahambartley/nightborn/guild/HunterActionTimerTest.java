@@ -68,4 +68,33 @@ class HunterActionTimerTest {
     assertEquals(ready, timer.canThrow());
     assertEquals(ready, timer.begin(HunterAction.THROW_HOLY_WATER));
   }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(
+      value = HunterAction.class,
+      names = {"SHEATHE_WEAPON", "DRAW_WEAPON", "CROSSBOW_SHOT"})
+  void aCancelledActionNeverFinishes(final HunterAction action) {
+    final HunterActionTimer timer = new HunterActionTimer();
+    assertEquals(true, timer.begin(action));
+    timer.tick();
+    timer.cancel();
+    assertEquals(false, timer.busy());
+    for (int tick = 0; tick < action.lengthTicks(); tick++) {
+      assertEquals(Step.IDLE, timer.tick());
+    }
+    assertEquals(HunterAction.NONE, timer.action());
+  }
+
+  @ParameterizedTest(name = "cancel after a throw keeps the cooldown: {0} ticks in")
+  @CsvSource({"1", "5"})
+  void cancellingKeepsTheThrowCooldown(final int ticks) {
+    final HunterActionTimer timer = new HunterActionTimer();
+    timer.begin(HunterAction.THROW_HOLY_WATER);
+    for (int tick = 0; tick < ticks; tick++) {
+      timer.tick();
+    }
+    timer.cancel();
+    assertEquals(false, timer.canThrow());
+    assertEquals(false, timer.begin(HunterAction.THROW_HOLY_WATER));
+  }
 }

@@ -1,7 +1,5 @@
 package com.grahambartley.nightborn.guild.build;
 
-import static com.grahambartley.nightborn.guild.build.HunterBuildFixtures.CROSSBOW;
-import static com.grahambartley.nightborn.guild.build.HunterBuildFixtures.STAKE;
 import static com.grahambartley.nightborn.guild.build.HunterBuildFixtures.id;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -18,6 +16,7 @@ import com.grahambartley.nightborn.mob.brain.Sharpness;
 import com.grahambartley.nightborn.rank.RankLadder;
 import com.mojang.serialization.JsonOps;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -72,7 +71,7 @@ class HunterBuildTest {
   @ParameterizedTest(name = "rank {0}, kit {1}")
   @CsvSource({
     "none, none, true, true",
-    "baron, crossbow, true, false",
+    "baron, seeker, true, false",
     "master, jester, false, true"
   })
   @DisplayName("a missing rank thinks keenly and a missing kit leans no way")
@@ -94,10 +93,10 @@ class HunterBuildTest {
 
   @ParameterizedTest(name = "kit {0}, skill {1}, path {2} -> {3}")
   @CsvSource({
-    "crossbow, slayer/quick_shot, true, 11",
-    "crossbow, slayer/heartstrike, true, 3",
-    "stake, slayer/heartstrike, true, 11",
-    "stake, hunter/faith, false, 6",
+    "seeker, slayer/quick_shot, true, 11",
+    "seeker, slayer/heartstrike, true, 3",
+    "slayer, slayer/heartstrike, true, 11",
+    "faithful, hunter/faith, false, 8",
     "none, slayer/heartstrike, true, 3",
     "none, hunter/tracking, false, 2"
   })
@@ -135,7 +134,8 @@ class HunterBuildTest {
             1200,
             0,
             Map.of(id("plain"), 1, id("silver"), 3),
-            Map.of());
+            Map.of(),
+            List.of());
     final Set<Identifier> known =
         Arrays.stream(carried.split(";")).map(HunterBuildFixtures::id).collect(Collectors.toSet());
     assertEquals(
@@ -143,7 +143,7 @@ class HunterBuildTest {
   }
 
   @ParameterizedTest(name = "{0}")
-  @ValueSource(strings = {"nightborn:master_silver"})
+  @ValueSource(strings = {"nightborn:master"})
   @DisplayName("the shipped build arms every Guild Master from a master kit")
   void shippedArmsGuildMasters(final String kit) {
     assertEquals(
@@ -186,8 +186,6 @@ class HunterBuildTest {
   void stakingPaysMore(final int stake) {
     assertEquals(stake, SHIPPED.stakeExperience());
     assertTrue(SHIPPED.stakeExperience() > SHIPPED.trickleExperience());
-    assertEquals(CROSSBOW, id("crossbow"));
-    assertEquals(STAKE, id("stake"));
   }
 
   @ParameterizedTest(name = "{0}, rolls {1} and {2}: {3}")
@@ -213,11 +211,11 @@ class HunterBuildTest {
 
   @ParameterizedTest(name = "{0} leans {2} toward {1}")
   @CsvSource({
-    "crossbow, TARGET, 1.25",
-    "stake, TARGET, 1.2",
-    "silver_stake, ALLY, 1.25",
-    "raid_silver, ALLY, 1.15",
-    "master_silver, TARGET, 1"
+    "seeker, TARGET, 1.25",
+    "slayer, TARGET, 1.2",
+    "faithful, ALLY, 1.25",
+    "trapper, TARGET, 1.2",
+    "master, TARGET, 1"
   })
   @DisplayName("a hunter's kit colours what it reaches for: its quarry, or its fellows")
   void kitsLean(final String kit, final Aim aim, final double lean) {
@@ -225,19 +223,26 @@ class HunterBuildTest {
         lean, SHIPPED.mind(Optional.empty(), Optional.of(id(kit))).disposition().lean(aim), 1.0E-6);
   }
 
-  @ParameterizedTest(name = "kit {0} -> {1} slots")
-  @CsvSource({"crossbow, 2", "raid_wooden, 1", "jester, 0", "none, 0"})
-  @DisplayName("a kit gives the path slots it names, and a missing kit gives none")
-  void pathsByKit(final String kit, final int slots) {
-    final Optional<Identifier> held = kit.equals("none") ? Optional.empty() : Optional.of(id(kit));
-    assertEquals(slots, SHIPPED.paths(held).size());
-  }
-
   @ParameterizedTest(name = "slot {0} -> {1}")
   @CsvSource({"0, faithful", "1, slayer"})
-  @DisplayName("the Guild Master's kit makes Faithful and Slayer certain")
-  void masterKitPathsAreCertain(final int slot, final String path) {
-    assertEquals(Map.of(id(path), 1), SHIPPED.paths(Optional.of(id("master_silver"))).get(slot));
+  @DisplayName("the Guild Master is always one of the Faithful and a Slayer")
+  void masterPathsAreCertain(final int slot, final String path) {
+    assertEquals(Map.of(id(path), 1), SHIPPED.masterLeanings().get(slot));
+  }
+
+  @ParameterizedTest(name = "rank {0} raises {1}")
+  @CsvSource({
+    "initiate, gold_crucifix",
+    "hunter, gold_crucifix",
+    "veteran, silver_crucifix",
+    "master, silver_crucifix",
+    "none, ''"
+  })
+  @DisplayName("a hunter raises gold below Veteran and silver from Veteran up")
+  void crucifixByRank(final String rank, final String crucifix) {
+    assertEquals(
+        crucifix.isEmpty() ? Optional.empty() : Optional.of(id(crucifix)),
+        SHIPPED.crucifix(rank.equals("none") ? Optional.empty() : Optional.of(id(rank))));
   }
 
   @ParameterizedTest(name = "{0} flees a lost limb {1} times in 100")

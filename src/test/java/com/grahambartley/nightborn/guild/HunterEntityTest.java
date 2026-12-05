@@ -1,6 +1,13 @@
 package com.grahambartley.nightborn.guild;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import java.util.stream.Stream;
@@ -12,6 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
@@ -33,5 +41,26 @@ class HunterEntityTest {
   void startsWith(final RegistryEntry<EntityAttribute> attribute, final double value) {
     final DefaultAttributeContainer container = HunterEntity.createHunterAttributes().build();
     assertEquals(value, container.getBaseValue(attribute), 0.0001);
+  }
+
+  @ParameterizedTest(name = "carries a stake {0}, stands off {1}")
+  @CsvSource({"true, false", "false, true", "true, true", "false, false"})
+  @DisplayName("a hunter mob's kit and stake calls go to the kit it carries and to its tactics")
+  void wieldsItsKit(final boolean stake, final boolean shoots) {
+    final HunterEntity hunter = mock(HunterEntity.class, CALLS_REAL_METHODS);
+    final CarriedKit carried = new CarriedKit();
+    final HunterTactics<?> tactics = mock(HunterTactics.class);
+    doReturn(carried).when(hunter).carried();
+    doReturn(tactics).when(hunter).tactics();
+    when(tactics.carriesStake()).thenReturn(stake);
+    when(tactics.shoots()).thenReturn(shoots);
+    assertSame(carried.belt(), hunter.belt());
+    assertNull(hunter.carriedKit());
+    assertEquals(stake, hunter.carriesStake());
+    assertEquals(shoots, hunter.standsOff());
+    hunter.drawStake();
+    hunter.shootAt(null, 1.0F);
+    verify(tactics).drawStake();
+    verify(tactics).shoot();
   }
 }

@@ -94,14 +94,14 @@ class RaidArmsTest {
   @ParameterizedTest(name = "{0}: {1} hunters, {2} with silver, {3} with holy water, veteran {4}")
   @CsvSource({
     "fledgling, 3, 1, 0, false",
-    "adult, 5, 3, 1, false",
-    "elder, 8, 6, 2, true",
-    "ancient, 12, 12, 3, true"
+    "adult, 5, 2, 1, false",
+    "elder, 8, 3, 2, true",
+    "ancient, 12, 8, 3, true"
   })
   void shipsTheLockedPartyForEachStage(
       final String stage,
       final int size,
-      final int silver,
+      final int slayers,
       final int holyWater,
       final boolean veteran)
       throws IOException {
@@ -109,38 +109,38 @@ class RaidArmsTest {
     assertEquals(id(stage), arms.stage());
     assertEquals(size, arms.size(100));
     assertEquals(veteran, arms.veteran().isPresent());
-    int silvered = veteran ? 1 : 0;
+    int slaying = 0;
     int holy = 0;
     for (final Identifier kitId : arms.hunterKits(100)) {
       final HunterKit kit = kit(kitId);
-      silvered += kit.hand(true).getPath().startsWith("silver") ? 1 : 0;
-      holy += kit.holyWater() ? 1 : 0;
-      assertEquals(0, kit.weight(), kitId + " must never be picked for an ordinary hunter");
+      slaying += kit.path().filter(id("slayer")::equals).isPresent() ? 1 : 0;
+      holy += kit.holyWater() > 0 ? 1 : 0;
+      assertEquals(Optional.of(kitId), kit.path(), kitId + " is a kit of the path it names");
     }
-    assertEquals(silver, silvered);
+    assertEquals(slayers, slaying);
     assertEquals(holyWater, holy);
   }
 
-  @ParameterizedTest(name = "{0} at {1}%: {2} hunters, {3} with silver, {4} with holy water")
+  @ParameterizedTest(name = "{0} at {1}%: {2} hunters, {3} Slayers, {4} with holy water")
   @CsvSource({
-    "elder, 50, 5, 4, 1",
-    "elder, 200, 12, 11, 4",
-    "adult, 50, 3, 2, 1",
-    "ancient, 50, 7, 7, 2"
+    "elder, 50, 5, 2, 1",
+    "elder, 200, 12, 6, 4",
+    "adult, 50, 3, 1, 1",
+    "ancient, 50, 7, 4, 2"
   })
   void keepsTheSharesCloseWhenTheSettingScalesAParty(
-      final String stage, final int percent, final int size, final int silver, final int holyWater)
+      final String stage, final int percent, final int size, final int slayers, final int holyWater)
       throws IOException {
     final RaidArms arms = shipped(stage);
-    int silvered = arms.led(percent) ? 1 : 0;
+    int slaying = 0;
     int holy = 0;
     for (final Identifier kitId : arms.hunterKits(percent)) {
       final HunterKit kit = kit(kitId);
-      silvered += kit.hand(true).getPath().startsWith("silver") ? 1 : 0;
-      holy += kit.holyWater() ? 1 : 0;
+      slaying += kit.path().filter(id("slayer")::equals).isPresent() ? 1 : 0;
+      holy += kit.holyWater() > 0 ? 1 : 0;
     }
     assertEquals(size, arms.size(percent));
-    assertEquals(silver, silvered);
+    assertEquals(slayers, slaying);
     assertEquals(holyWater, holy);
   }
 

@@ -10,7 +10,9 @@ public record GearSettings(
     int garlicBombStrength,
     int garlicBombSeconds,
     int garlicBombRadius,
-    int garlicBombCloudSeconds) {
+    int garlicBombCloudSeconds,
+    int huntingKnifeDamage,
+    int huntingKnifeBlowTicks) {
 
   static final String SECTION = "gear";
 
@@ -32,6 +34,12 @@ public record GearSettings(
       new IntSetting(
           SECTION, "garlicBombCloudSeconds", 10, 1, 60, c -> c.gear().garlicBombCloudSeconds());
 
+  public static final IntSetting HUNTING_KNIFE_DAMAGE =
+      new IntSetting(SECTION, "huntingKnifeDamage", 5, 1, 40, c -> c.gear().huntingKnifeDamage());
+  public static final IntSetting HUNTING_KNIFE_BLOW_TICKS =
+      new IntSetting(
+          SECTION, "huntingKnifeBlowTicks", 12, 2, 60, c -> c.gear().huntingKnifeBlowTicks());
+
   public static final List<Setting<?>> SETTINGS =
       List.of(
           SILVER_DAMAGE,
@@ -41,7 +49,9 @@ public record GearSettings(
           GARLIC_BOMB_STRENGTH,
           GARLIC_BOMB_SECONDS,
           GARLIC_BOMB_RADIUS,
-          GARLIC_BOMB_CLOUD_SECONDS);
+          GARLIC_BOMB_CLOUD_SECONDS,
+          HUNTING_KNIFE_DAMAGE,
+          HUNTING_KNIFE_BLOW_TICKS);
 
   public GearSettings {
     silverDamage = SILVER_DAMAGE.clamp(silverDamage);
@@ -52,6 +62,8 @@ public record GearSettings(
     garlicBombSeconds = GARLIC_BOMB_SECONDS.clamp(garlicBombSeconds);
     garlicBombRadius = GARLIC_BOMB_RADIUS.clamp(garlicBombRadius);
     garlicBombCloudSeconds = GARLIC_BOMB_CLOUD_SECONDS.clamp(garlicBombCloudSeconds);
+    huntingKnifeDamage = HUNTING_KNIFE_DAMAGE.clamp(huntingKnifeDamage);
+    huntingKnifeBlowTicks = HUNTING_KNIFE_BLOW_TICKS.clamp(huntingKnifeBlowTicks);
   }
 
   static GearSettings from(final SettingValues values) {
@@ -63,6 +75,8 @@ public record GearSettings(
         values.get(GARLIC_BOMB_STRENGTH),
         values.get(GARLIC_BOMB_SECONDS),
         values.get(GARLIC_BOMB_RADIUS),
-        values.get(GARLIC_BOMB_CLOUD_SECONDS));
+        values.get(GARLIC_BOMB_CLOUD_SECONDS),
+        values.get(HUNTING_KNIFE_DAMAGE),
+        values.get(HUNTING_KNIFE_BLOW_TICKS));
   }
 }

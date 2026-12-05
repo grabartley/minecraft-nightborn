@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.guild;
 import com.grahambartley.nightborn.boss.BossWard;
 import com.grahambartley.nightborn.boss.SwornAlly;
 import com.grahambartley.nightborn.dismember.SilverLimbs;
+import com.grahambartley.nightborn.faction.OathAttachment;
 import com.grahambartley.nightborn.fight.StrikeReach;
 import com.grahambartley.nightborn.guild.build.GrowingHunter;
 import com.grahambartley.nightborn.guild.build.HunterBuildTicker;
@@ -86,10 +87,9 @@ public class HunterEntity extends PathAwareEntity
         PowerShow,
         RankBearer,
         GrowingHunter,
-        GuildFighter {
+        KitWielder {
 
   static final String FEMALE_KEY = "Female";
-  static final String KIT_KEY = "Kit";
   public static final int ANIMATION_BLEND_TICKS = 4;
   static final int CAMP_REACH = 12;
   static final String PARTY_LEADER_KEY = "PartyLeader";
@@ -121,8 +121,7 @@ public class HunterEntity extends PathAwareEntity
       new MobFighting(new PowerCasting(), new JoinedMoves(tactics, this::extraMoves));
   private final WornLook worn = new WornLook();
   private final HunterBuildTicker building = new HunterBuildTicker();
-  private String kitId = "";
-  private HunterKit kit;
+  private final CarriedKit carried = new CarriedKit();
   private final HunterAnimator animator = new HunterAnimator();
   private final StallWatch stall = new StallWatch();
   private WanderAroundFarGoal wander;
@@ -141,6 +140,16 @@ public class HunterEntity extends PathAwareEntity
         .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 1.0)
         .add(EntityAttributes.GENERIC_ARMOR, 2.0)
         .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32.0);
+  }
+
+  @Override
+  public CarriedKit carried() {
+    return carried;
+  }
+
+  @Override
+  public HunterTactics<?> tactics() {
+    return tactics;
   }
 
   @Override
@@ -231,27 +240,12 @@ public class HunterEntity extends PathAwareEntity
         rig(), dataTracker.get(LOOK), look -> GuildData.texture(getRegistryManager(), look, rig()));
   }
 
-  @Override
-  public void shootAt(final LivingEntity target, final float pullProgress) {
-    tactics.shoot();
-  }
-
   public String look() {
     return dataTracker.get(LOOK);
   }
 
   public String kit() {
-    return kitId;
-  }
-
-  @Override
-  @Nullable
-  public HunterKit carriedKit() {
-    return kit;
-  }
-
-  public boolean standsOff() {
-    return tactics.shoots();
+    return carried.idString();
   }
 
   @Override
@@ -316,8 +310,15 @@ public class HunterEntity extends PathAwareEntity
       settle();
     }
     SilverLimbs.atCamp(this, this::refuge, CAMP_REACH);
-    if (grows() && (building.tick(this, fixedRank(), heldKit()) || shownRank().isEmpty())) {
+    if (grows()
+        && (building.tick(
+                this, fixedRank(), heldKit(), chosen -> chosen.ifPresent(id -> arm(id.toString())))
+            || shownRank().isEmpty())) {
       showRank();
+    }
+    if (grows() && carried.seeks() && HunterSkills.built(this)) {
+      carried.sought();
+      followFirstPath();
     }
     wares.tick();
     MobNaming.ensure(this);
@@ -362,7 +363,7 @@ public class HunterEntity extends PathAwareEntity
   }
 
   private Optional<Identifier> heldKit() {
-    return Optional.ofNullable(Identifier.tryParse(kitId));
+    return carried.id();
   }
 
   private void showRank() {
@@ -495,19 +496,22 @@ public class HunterEntity extends PathAwareEntity
   }
 
   public void arm(final String wanted) {
-    final var kits = GuildData.kits(getRegistryManager());
-    final String picked =
-        Optional.ofNullable(Identifier.tryParse(wanted))
-            .filter(kits::containsKey)
-            .or(() -> HunterKit.pick(kits, getRandom().nextDouble()))
-            .map(Identifier::toString)
-            .orElse("");
-    carry(picked, kits.get(Identifier.tryParse(picked)));
+    carried.arm(GuildData.kits(getRegistryManager()), wanted);
   }
 
-  protected void carry(final String id, @Nullable final HunterKit carried) {
-    kitId = id;
-    kit = carried;
+  private void followFirstPath() {
+    HunterSkills.kitFor(
+            this, Optional.empty(), HunterSkills.firstPath(this), OathAttachment.get(this).rank())
+        .ifPresent(id -> arm(id.toString()));
+  }
+
+  protected void carry(final String id, @Nullable final HunterKit kit) {
+    carried.carry(id, kit);
+  }
+
+  @Override
+  public Optional<Identifier> crucifix() {
+    return HunterBuilds.build(getRegistryManager()).crucifix(shownRank());
   }
 
   @Override
@@ -555,7 +559,7 @@ public class HunterEntity extends PathAwareEntity
     nbt.putBoolean(FEMALE_KEY, dataTracker.get(FEMALE));
     BustNbt.write(nbt, bust());
     nbt.putString(GuildData.LOOK_KEY, dataTracker.get(LOOK));
-    nbt.putString(KIT_KEY, kitId);
+    carried.write(nbt);
     CampHome.write(this, nbt);
     if (partyLeader != null) {
       nbt.putUuid(PARTY_LEADER_KEY, partyLeader);
@@ -577,7 +581,7 @@ public class HunterEntity extends PathAwareEntity
       equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
       equipStack(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
       wear(nbt.getString(GuildData.LOOK_KEY));
-      arm(nbt.getString(KIT_KEY));
+      carried.read(nbt, this::arm);
     }
     CampHome.read(this, nbt, CAMP_REACH);
     partyLeader = nbt.containsUuid(PARTY_LEADER_KEY) ? nbt.getUuid(PARTY_LEADER_KEY) : null;

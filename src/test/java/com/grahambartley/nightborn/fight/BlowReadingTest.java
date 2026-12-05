@@ -45,4 +45,20 @@ class BlowReadingTest {
       final Cutting cutting, final boolean marked, final boolean blast, final boolean barred) {
     assertEquals(barred, BlowReading.barred(cutting, marked, false, false, false, !blast, blast));
   }
+
+  @ParameterizedTest(name = "severing weapon {0}, window weapon {1}, window {2}: edged {3}")
+  @CsvSource({
+    "true, false, false, true",
+    "false, true, true, true",
+    "false, true, false, false",
+    "false, false, true, false"
+  })
+  @DisplayName("a knife cuts like a blade only on a window blow")
+  void knifeCutsOnlyInAWindow(
+      final boolean severing,
+      final boolean windowWeapon,
+      final boolean window,
+      final boolean edged) {
+    assertEquals(edged, BlowReading.edged(severing, windowWeapon, window));
+  }
 }

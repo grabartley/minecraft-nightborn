@@ -2,8 +2,8 @@
   "stage": "nightborn:ancient",
   "veteran": "nightborn:veteran",
   "kits": [
-    { "kit": "nightborn:raid_silver_holy_water", "count": 3 },
-    { "kit": "nightborn:raid_silver", "count": 8 }
+    { "kit": "nightborn:faithful", "count": 3 },
+    { "kit": "nightborn:slayer", "count": 8 }
   ],
   "rank_weights": {
     "nightborn:hunter": 30,

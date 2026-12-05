@@ -16,13 +16,17 @@ import org.junit.jupiter.params.provider.CsvSource;
 class ThrustStateTest {
 
   static final PlayerClipState.Lengths LENGTHS =
-      animation -> animation.startsWith("stake_thrust") ? 0.45 : 0.0;
+      animation ->
+          animation.startsWith("stake_thrust")
+              ? 0.45
+              : animation.startsWith("knife_strike") ? 0.3 : 0.0;
 
   private static ThrustState swungAt(
       final int age, final boolean reverseGrip, final boolean rightArm) {
     final ThrustState state = new ThrustState();
-    state.swing(false, 0, reverseGrip, rightArm, true, age - 1, LENGTHS);
-    state.swing(true, 0, reverseGrip, rightArm, true, age, LENGTHS);
+    state.swing(
+        false, 0, ThrustState.Swing.of(reverseGrip, false), rightArm, true, age - 1, LENGTHS);
+    state.swing(true, 0, ThrustState.Swing.of(reverseGrip, false), rightArm, true, age, LENGTHS);
     return state;
   }
 
@@ -51,6 +55,28 @@ class ThrustStateTest {
     assertEquals(expected, thrust(swungAt(10, true, rightArm), 11));
   }
 
+  @ParameterizedTest(name = "right arm {0}: {1}")
+  @CsvSource({"true, KNIFE_STRIKE_RIGHT", "false, KNIFE_STRIKE_LEFT"})
+  @DisplayName("a swing with a slashing blade plays the knife strike on the arm that swung")
+  void slashArm(final boolean rightArm, final String expected) {
+    final ThrustState state = new ThrustState();
+    state.swing(false, 0, ThrustState.Swing.SLASH, rightArm, true, 9, LENGTHS);
+    state.swing(true, 0, ThrustState.Swing.SLASH, rightArm, true, 10, LENGTHS);
+    assertEquals(expected, thrust(state, 11));
+  }
+
+  @ParameterizedTest(name = "reverse {0}, slash {1}: {2}")
+  @CsvSource({
+    "true, false, THRUST",
+    "true, true, THRUST",
+    "false, true, SLASH",
+    "false, false, NONE"
+  })
+  @DisplayName("a reverse grip thrusts, a slashing blade slashes, anything else neither")
+  void gripOf(final boolean reverse, final boolean slash, final ThrustState.Swing swing) {
+    assertEquals(swing, ThrustState.Swing.of(reverse, slash));
+  }
+
   @Test
   @DisplayName("a swing with any other item plays no thrust")
   void otherItemsSwing() {
@@ -61,8 +87,8 @@ class ThrustStateTest {
   @DisplayName("a swing with another item ends a thrust that is still playing")
   void otherSwingEndsTheThrust() {
     final ThrustState state = swungAt(10, true, true);
-    state.swing(false, 0, false, true, true, 13, LENGTHS);
-    state.swing(true, 0, false, true, true, 14, LENGTHS);
+    state.swing(false, 0, ThrustState.Swing.NONE, true, true, 13, LENGTHS);
+    state.swing(true, 0, ThrustState.Swing.NONE, true, true, 14, LENGTHS);
     assertEquals("NONE", thrust(state, 15));
   }
 
@@ -71,8 +97,8 @@ class ThrustStateTest {
   void swingInProgress() {
     final ThrustState state = swungAt(10, true, true);
     assertTrue(state.takeFresh());
-    state.swing(true, 1, true, true, true, 11, LENGTHS);
-    state.swing(true, 2, true, true, true, 12, LENGTHS);
+    state.swing(true, 1, ThrustState.Swing.THRUST, true, true, 11, LENGTHS);
+    state.swing(true, 2, ThrustState.Swing.THRUST, true, true, 12, LENGTHS);
     assertFalse(state.takeFresh());
     assertEquals(2 / OneShot.TICKS_PER_SECOND, state.seconds(12), 1e-9);
   }
@@ -83,13 +109,13 @@ class ThrustStateTest {
   void restartedSwing() {
     final ThrustState state = swungAt(10, true, true);
     state.takeFresh();
-    state.swing(true, 3, true, true, true, 13, LENGTHS);
-    state.swing(true, 0, true, true, true, 14, LENGTHS);
+    state.swing(true, 3, ThrustState.Swing.THRUST, true, true, 13, LENGTHS);
+    state.swing(true, 0, ThrustState.Swing.THRUST, true, true, 14, LENGTHS);
     assertFalse(state.takeFresh());
     assertEquals(4 / OneShot.TICKS_PER_SECOND, state.seconds(14), 1e-9);
     assertEquals("NONE", thrust(state, 19));
-    state.swing(true, 3, true, true, true, 19, LENGTHS);
-    state.swing(true, 0, true, true, true, 20, LENGTHS);
+    state.swing(true, 3, ThrustState.Swing.THRUST, true, true, 19, LENGTHS);
+    state.swing(true, 0, ThrustState.Swing.THRUST, true, true, 20, LENGTHS);
     assertTrue(state.takeFresh());
     assertEquals("STAKE_THRUST_RIGHT", thrust(state, 28));
   }
@@ -118,7 +144,7 @@ class ThrustStateTest {
   @DisplayName("a swing that cannot be shown, as when sneaking, starts no thrust to show later")
   void hiddenSwing() {
     final ThrustState state = new ThrustState();
-    state.swing(true, 0, true, true, false, 10, LENGTHS);
+    state.swing(true, 0, ThrustState.Swing.THRUST, true, false, 10, LENGTHS);
     assertEquals("NONE", thrust(state, 11));
     assertFalse(state.takeFresh());
   }
@@ -171,7 +197,7 @@ class ThrustStateTest {
   @DisplayName("putting the stake away ends its thrust")
   void switchedAway() {
     final ThrustState state = swungAt(10, true, true);
-    state.swing(true, 1, false, true, true, 11, LENGTHS);
+    state.swing(true, 1, ThrustState.Swing.NONE, true, true, 11, LENGTHS);
     assertEquals("NONE", thrust(state, 12));
   }
 

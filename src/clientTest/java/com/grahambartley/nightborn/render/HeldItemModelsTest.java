@@ -1,4 +1,4 @@
-package com.grahambartley.nightborn.client.sun;
+package com.grahambartley.nightborn.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -7,7 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class ParasolHeldModelTest {
+class HeldItemModelsTest {
 
   @ParameterizedTest(name = "{0}: 3D {1}")
   @CsvSource({
@@ -22,8 +22,8 @@ class ParasolHeldModelTest {
     "FIXED, false"
   })
   @DisplayName(
-      "the parasol is a model when held and a flat sprite in slots, frames and on the ground")
+      "a held model is drawn in hand, and the flat sprite in slots, frames and on the ground")
   void drawsInHand(final ModelTransformationMode mode, final boolean model) {
-    assertEquals(model, ParasolHeldModel.drawsInHand(mode));
+    assertEquals(model, HeldItemModels.drawsInHand(mode));
   }
 }

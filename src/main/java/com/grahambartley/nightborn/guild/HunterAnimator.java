@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.guild;
 
+import com.grahambartley.nightborn.gear.GearTags;
 import com.grahambartley.nightborn.mob.CrawlAnimator;
 import com.grahambartley.nightborn.mob.HeadlessBody;
 import com.grahambartley.nightborn.mob.Hobbling;
@@ -57,7 +58,8 @@ public final class HunterAnimator {
                                 hunter.isSprinting() || hunter.isAttacking(),
                                 state.getLimbSwingAmount(),
                                 cues.armed().getAsBoolean(),
-                                hunter.getMainArm() == Arm.LEFT)
+                                hunter.getMainArm() == Arm.LEFT,
+                                hunter.getMainHandStack().isIn(GearTags.SLASH_GRIP))
                             .clip(Hobbling.clip(hunter, state.getLimbSwingAmount())))));
     controllers.add(
         new AnimationController<>(

@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.slayer;
 
+import com.grahambartley.nightborn.gear.StakeDrawer;
 import com.grahambartley.nightborn.gear.VampireBane;
 import com.grahambartley.nightborn.landing.Landing;
 import com.grahambartley.nightborn.skill.PowerReach;
@@ -21,7 +22,17 @@ public final class Lunges {
   private Lunges() {}
 
   public static boolean armed(final LivingEntity caster) {
-    return caster.getMainHandStack().isIn(VampireBane.STAKES);
+    return armed(
+        caster.getMainHandStack().isIn(VampireBane.STAKES),
+        caster instanceof StakeDrawer drawer && drawer.carriesStake());
+  }
+
+  static boolean armed(final boolean holdsStake, final boolean carriesStake) {
+    return holdsStake || carriesStake;
+  }
+
+  static boolean drawsFirst(final boolean holdsStake, final boolean drawer) {
+    return !holdsStake && drawer;
   }
 
   public static Optional<Vec3d> destination(
@@ -46,6 +57,10 @@ public final class Lunges {
       final LungePower power) {
     if (caster.getWorld().isClient()) {
       return;
+    }
+    if (caster instanceof StakeDrawer drawer
+        && drawsFirst(caster.getMainHandStack().isIn(VampireBane.STAKES), drawer.carriesStake())) {
+      drawer.drawStake();
     }
     Landing.move(caster, to);
     caster.swingHand(Hand.MAIN_HAND, true);

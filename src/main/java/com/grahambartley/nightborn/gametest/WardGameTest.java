@@ -281,6 +281,27 @@ public class WardGameTest implements FabricGameTest {
     context.complete();
   }
 
+  static final int LONGEST_TOUCH = 100;
+
+  @GameTest(templateName = ARENA, tickLimit = SCANNED * 2 + LONGEST_TOUCH + 5)
+  public void silverInAVampiresHandWeakensItUntilItPutsItAway(final TestContext context) {
+    final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, new BlockPos(4, 2, 4));
+    vampire.setAiDisabled(true);
+    vampire.setStackInHand(Hand.MAIN_HAND, new ItemStack(GearItems.SILVER_SWORD));
+    context.runAtTick(
+        SCANNED,
+        () -> {
+          context.assertEquals(strength(vampire, Wards.TOUCH), 80, "silver in hand burns");
+          vampire.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+        });
+    context.runAtTick(
+        SCANNED * 2 + WardSettings.TOUCH_SECONDS.defaultValue() * 20,
+        () -> {
+          context.assertEquals(strength(vampire, Wards.TOUCH), 0, "and stops once put away");
+          context.complete();
+        });
+  }
+
   @GameTest(templateName = ARENA, tickLimit = SCANNED + 5)
   public void walkingThroughGarlicWeakensFarMoreThanAString(final TestContext context) {
     context.setBlockState(new BlockPos(4, 1, 4), Blocks.FARMLAND);

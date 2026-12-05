@@ -13,6 +13,7 @@ import net.minecraft.util.Identifier;
 
 public record Veteran(
     Identifier weapon,
+    Optional<Identifier> stake,
     Optional<Identifier> crucifix,
     double healthScale,
     double armor,
@@ -31,6 +32,7 @@ public record Veteran(
               instance
                   .group(
                       Identifier.CODEC.fieldOf("weapon").forGetter(Veteran::weapon),
+                      Identifier.CODEC.optionalFieldOf("stake").forGetter(Veteran::stake),
                       Identifier.CODEC.optionalFieldOf("crucifix").forGetter(Veteran::crucifix),
                       Codec.doubleRange(1.0, MOST_SCALE)
                           .optionalFieldOf("health_scale", 1.0)
@@ -62,7 +64,7 @@ public record Veteran(
   }
 
   public HunterKit kit() {
-    return new HunterKit(weapon, Optional.empty(), Optional.empty(), crucifix, false, 1);
+    return HunterKit.melee(weapon, stake, crucifix.isPresent());
   }
 
   public double health(final double hunterHealth) {

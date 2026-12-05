@@ -84,6 +84,11 @@ public class VeteranHunterEntity extends HunterEntity {
   }
 
   @Override
+  public Optional<Identifier> crucifix() {
+    return veteran().flatMap(Veteran::crucifix).or(super::crucifix);
+  }
+
+  @Override
   public void arm(final String wanted) {
     veteran().ifPresentOrElse(kind -> carry(veteranId.toString(), kind.kit()), () -> super.arm(""));
   }

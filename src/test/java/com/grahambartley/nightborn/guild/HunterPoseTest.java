@@ -49,7 +49,25 @@ class HunterPoseTest {
       final boolean leftHanded,
       final HunterPose pose) {
     assertEquals(
-        pose, HunterPose.of(false, swinging, trading, sprinting, limbSwing, armed, leftHanded));
+        pose,
+        HunterPose.of(false, swinging, trading, sprinting, limbSwing, armed, leftHanded, false));
+  }
+
+  @ParameterizedTest(name = "swing {0}, left-handed {1}, slashes {2}: {3}")
+  @CsvSource({
+    "true, false, true, KNIFE_STRIKE",
+    "true, true, true, KNIFE_STRIKE_LEFT",
+    "true, false, false, STAKE_STRIKE",
+    "false, false, true, IDLE"
+  })
+  @DisplayName("a hunter slashes with a knife and thrusts with anything else")
+  void slashesWithAKnife(
+      final boolean swinging,
+      final boolean leftHanded,
+      final boolean slashes,
+      final HunterPose pose) {
+    assertEquals(
+        pose, HunterPose.of(false, swinging, false, false, 0.0F, true, leftHanded, slashes));
   }
 
   @ParameterizedTest(name = "swing {0}, trade {1}, sprint {2}, limb swing {3}")
@@ -68,7 +86,7 @@ class HunterPoseTest {
       final float limbSwing) {
     assertEquals(
         HunterPose.BEHEADED_FALL,
-        HunterPose.of(true, swinging, trading, sprinting, limbSwing, true, false));
+        HunterPose.of(true, swinging, trading, sprinting, limbSwing, true, false, true));
   }
 
   @ParameterizedTest(name = "{0} with hobble {1}: {2}")

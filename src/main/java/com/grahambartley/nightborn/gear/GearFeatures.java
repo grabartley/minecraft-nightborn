@@ -18,6 +18,10 @@ public final class GearFeatures {
   public static void register() {
     GearBlocks.initialize();
     GearItems.register();
+    HunterWeapons.register();
+    KnifeStamp.register();
+    SweepGuard.register();
+    WindowBlowShow.register();
     ParasolItems.register();
     ParasolEvents.register();
     SilverOreGeneration.register();

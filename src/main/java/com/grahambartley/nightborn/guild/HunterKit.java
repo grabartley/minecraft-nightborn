@@ -1,60 +1,122 @@
 package com.grahambartley.nightborn.guild;
 
-import com.grahambartley.nightborn.mob.look.Weighted;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Map;
 import java.util.Optional;
-import java.util.TreeMap;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.StringIdentifiable;
 
 public record HunterKit(
-    Identifier weapon,
-    Optional<Identifier> finisher,
+    Optional<Identifier> path,
+    Identifier mainHand,
+    Optional<Identifier> offHand,
     Optional<Identifier> bolt,
-    Optional<Identifier> crucifix,
-    boolean holyWater,
-    int weight) {
+    int bolts,
+    Optional<Identifier> stake,
+    Optional<CrucifixPlace> crucifix,
+    int holyWater,
+    double meleeWithin,
+    double rangedBeyond) {
+
+  public static final int MOST_BOLTS = 64;
+  public static final int MOST_HOLY_WATER = 16;
+  public static final double MOST_RANGE = 32.0;
+
+  public enum CrucifixPlace implements StringIdentifiable {
+    OFF_HAND("off_hand"),
+    BELT("belt");
+
+    public static final Codec<CrucifixPlace> CODEC =
+        StringIdentifiable.createCodec(CrucifixPlace::values);
+
+    private final String name;
+
+    CrucifixPlace(final String name) {
+      this.name = name;
+    }
+
+    @Override
+    public String asString() {
+      return name;
+    }
+  }
+
+  public enum Grip {
+    FIGHT,
+    CLOSE,
+    FINISH
+  }
 
   public static final Codec<HunterKit> CODEC =
       RecordCodecBuilder.create(
           instance ->
               instance
                   .group(
-                      Identifier.CODEC.fieldOf("weapon").forGetter(HunterKit::weapon),
-                      Identifier.CODEC.optionalFieldOf("finisher").forGetter(HunterKit::finisher),
+                      Identifier.CODEC.optionalFieldOf("path").forGetter(HunterKit::path),
+                      Identifier.CODEC.fieldOf("main_hand").forGetter(HunterKit::mainHand),
+                      Identifier.CODEC.optionalFieldOf("off_hand").forGetter(HunterKit::offHand),
                       Identifier.CODEC.optionalFieldOf("bolt").forGetter(HunterKit::bolt),
-                      Identifier.CODEC.optionalFieldOf("crucifix").forGetter(HunterKit::crucifix),
-                      Codec.BOOL
-                          .optionalFieldOf("holy_water", false)
+                      Codec.intRange(0, MOST_BOLTS)
+                          .optionalFieldOf("bolts", 0)
+                          .forGetter(HunterKit::bolts),
+                      Identifier.CODEC.optionalFieldOf("stake").forGetter(HunterKit::stake),
+                      CrucifixPlace.CODEC
+                          .optionalFieldOf("crucifix")
+                          .forGetter(HunterKit::crucifix),
+                      Codec.intRange(0, MOST_HOLY_WATER)
+                          .optionalFieldOf("holy_water", 0)
                           .forGetter(HunterKit::holyWater),
-                      Codec.intRange(0, Weighted.MAX_WEIGHT)
-                          .optionalFieldOf("weight", 1)
-                          .forGetter(HunterKit::weight))
+                      Codec.doubleRange(0.0, MOST_RANGE)
+                          .optionalFieldOf("melee_within", 0.0)
+                          .forGetter(HunterKit::meleeWithin),
+                      Codec.doubleRange(0.0, MOST_RANGE)
+                          .optionalFieldOf("ranged_beyond", 0.0)
+                          .forGetter(HunterKit::rangedBeyond))
                   .apply(instance, HunterKit::new));
 
+  public static HunterKit melee(
+      final Identifier weapon, final Optional<Identifier> stake, final boolean crucifix) {
+    return new HunterKit(
+        Optional.empty(),
+        weapon,
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        stake,
+        crucifix ? Optional.of(CrucifixPlace.BELT) : Optional.empty(),
+        0,
+        0.0,
+        0.0);
+  }
+
   public boolean ranged() {
-    return bolt.isPresent();
+    return bolt.isPresent() && bolts > 0;
   }
 
-  public Identifier hand(final boolean finishing) {
-    return finishing ? finisher.orElse(weapon) : weapon;
+  public boolean raisesCrucifix() {
+    return crucifix.isPresent();
   }
 
-  public boolean swaps(
-      final boolean armed,
-      final boolean wieldsKit,
-      final Optional<Identifier> held,
-      final boolean finishing) {
-    return armed && wieldsKit && held.filter(item -> !item.equals(hand(finishing))).isPresent();
+  public boolean crucifixInHand() {
+    return crucifix.filter(place -> place == CrucifixPlace.OFF_HAND).isPresent();
   }
 
-  public static Optional<Identifier> pick(
-      final Map<Identifier, HunterKit> kits, final double roll) {
-    return Weighted.pick(
-            new TreeMap<>(kits).entrySet().stream().toList(),
-            entry -> entry.getValue().weight(),
-            roll)
-        .map(Map.Entry::getKey);
+  public Identifier main(final Grip grip) {
+    return switch (grip) {
+      case FIGHT -> mainHand;
+      case CLOSE -> offHand.orElse(mainHand);
+      case FINISH -> stake.orElse(mainHand);
+    };
+  }
+
+  public Optional<Identifier> off(final Grip grip, final Optional<Identifier> crucifixItem) {
+    if (crucifixInHand()) {
+      return crucifixItem;
+    }
+    return grip == Grip.CLOSE ? Optional.empty() : offHand;
+  }
+
+  public boolean swaps(final Optional<Identifier> held, final Grip grip) {
+    return held.filter(item -> !item.equals(main(grip))).isPresent();
   }
 }
