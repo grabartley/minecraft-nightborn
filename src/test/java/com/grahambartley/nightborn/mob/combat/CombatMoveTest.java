@@ -10,6 +10,7 @@ import com.grahambartley.nightborn.mob.ShippedClips;
 import com.grahambartley.nightborn.mob.brain.ActionReadiness;
 import com.grahambartley.nightborn.mob.brain.Sharpness;
 import com.grahambartley.nightborn.mob.stage.StageCombat;
+import com.grahambartley.nightborn.mob.stage.StageRecovery;
 import com.grahambartley.nightborn.mob.stage.StageStuck;
 import com.grahambartley.nightborn.skill.PowerUse;
 import java.util.Optional;
@@ -36,6 +37,9 @@ class CombatMoveTest {
           StageStuck.PLAIN,
           Optional.empty(),
           80,
+          0,
+          0,
+          StageRecovery.NEVER,
           0);
   private static final int REST = 60;
 

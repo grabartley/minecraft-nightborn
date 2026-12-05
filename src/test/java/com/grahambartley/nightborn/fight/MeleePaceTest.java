@@ -47,4 +47,18 @@ class MeleePaceTest {
   void speed(final double fist, final double modifier, final double speed) {
     assertEquals(speed, MeleePace.speed(fist, modifier), 0.0001);
   }
+
+  @ParameterizedTest(name = "pace {0}, age {1}, last blow at {2}: waits {3}")
+  @CsvSource({
+    "13, 100, 100, 13",
+    "13, 105, 100, 8",
+    "13, 113, 100, 0",
+    "13, 500, 100, 0",
+    "20, 10, 0, 10",
+    "13, 90, 100, 13"
+  })
+  @DisplayName("a mob that takes up its swing again waits out what is left of its weapon's pace")
+  void remaining(final int pace, final int age, final int lastAttack, final int waits) {
+    assertEquals(waits, MeleePace.remaining(pace, age, lastAttack));
+  }
 }

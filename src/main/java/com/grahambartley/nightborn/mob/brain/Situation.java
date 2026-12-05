@@ -36,7 +36,21 @@ public record Situation(
       boolean downed,
       boolean stuck,
       boolean held,
-      Body body) {
+      Body body,
+      boolean windowToolReady,
+      boolean reloading) {
+
+    public Self(
+        final float health,
+        final int blood,
+        final boolean inForm,
+        final boolean sunlit,
+        final boolean downed,
+        final boolean stuck,
+        final boolean held,
+        final Body body) {
+      this(health, blood, inForm, sunlit, downed, stuck, held, body, false, false);
+    }
 
     public Self(
         final float health,
@@ -99,7 +113,41 @@ public record Situation(
       boolean threatening,
       boolean healing,
       boolean ranged,
-      boolean held) {
+      boolean held,
+      boolean warding) {
+
+    public Target(
+        final double distance,
+        final boolean inSight,
+        final float health,
+        final boolean windingUp,
+        final boolean running,
+        final boolean slowed,
+        final boolean airborne,
+        final boolean vampire,
+        final boolean hunter,
+        final boolean aware,
+        final boolean threatening,
+        final boolean healing,
+        final boolean ranged,
+        final boolean held) {
+      this(
+          distance,
+          inSight,
+          health,
+          windingUp,
+          running,
+          slowed,
+          airborne,
+          vampire,
+          hunter,
+          aware,
+          threatening,
+          healing,
+          ranged,
+          held,
+          false);
+    }
 
     public Target(
         final double distance,

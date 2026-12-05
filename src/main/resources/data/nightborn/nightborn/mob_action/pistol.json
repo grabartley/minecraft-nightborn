@@ -23,5 +23,6 @@
         "arm"
       ]
     }
-  ]
+  ],
+  "opens_window": true
 }

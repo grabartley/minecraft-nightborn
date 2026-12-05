@@ -247,10 +247,51 @@ class FactTest {
   @ParameterizedTest(name = "{0}")
   @EnumSource(
       value = Fact.class,
-      names = {"TARGET_HEALING", "TARGET_RANGED", "TARGET_HELD", "OWN_HELD"})
+      names = {
+        "TARGET_HEALING",
+        "TARGET_RANGED",
+        "TARGET_HELD",
+        "TARGET_WARDING",
+        "OWN_HELD",
+        "WINDOW_TOOL_READY",
+        "OWN_RELOADING"
+      })
   @DisplayName("the tactical facts are their own group, apart from group and place")
   void tacticsStandApart(final Fact fact) {
     assertTrue(Fact.TACTICS.contains(fact));
     assertFalse(Fact.GROUP.contains(fact) || Fact.PLACE.contains(fact));
+  }
+
+  @ParameterizedTest(name = "warding {0}, window tool {1}, reloading {2}")
+  @CsvSource({
+    "true, false, false",
+    "false, true, false",
+    "false, false, true",
+    "false, false, false",
+    "true, true, true"
+  })
+  @DisplayName(
+      "the duelling facts read a raised crucifix in reach, a ready window tool and a reload")
+  void readsDuelling(final boolean warding, final boolean window, final boolean reloading) {
+    final Situation situation =
+        new Situation(
+            Intent.FIGHT,
+            new Situation.Self(
+                1.0F,
+                0,
+                false,
+                false,
+                false,
+                false,
+                false,
+                Situation.Body.WHOLE,
+                window,
+                reloading),
+            new Situation.Target(
+                5.0, true, 1.0F, false, false, false, false, false, true, true, false, false, false,
+                false, warding));
+    assertEquals(warding ? 1.0 : 0.0, Fact.TARGET_WARDING.read(situation));
+    assertEquals(window ? 1.0 : 0.0, Fact.WINDOW_TOOL_READY.read(situation));
+    assertEquals(reloading ? 1.0 : 0.0, Fact.OWN_RELOADING.read(situation));
   }
 }

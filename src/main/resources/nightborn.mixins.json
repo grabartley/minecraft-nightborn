@@ -27,6 +27,7 @@
 		"LivingEntityMixin",
 		"LootableInventoryMixin",
 		"MapStateMixin",
+		"MeleeAttackGoalAccessor",
 		"MeleeAttackGoalMixin",
 		"MerchantScreenHandlerMixin",
 		"MobEntityAccessor",

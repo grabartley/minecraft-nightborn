@@ -23,10 +23,15 @@ public record StageCombat(
     StageStuck stuck,
     Optional<Presence> presence,
     int maimedFleeChance,
-    int wardStandOff) {
+    int wardStandOff,
+    int nearerBy,
+    StageRecovery recovery,
+    int spacing) {
 
   static final int PLAIN_FLOOR = 20;
   static final int PLAIN_THINK = 40;
+  static final int MOST_NEARER_BY = 16;
+  static final int MOST_SPACING = 4;
 
   public static final StageCombat PLAIN =
       new StageCombat(
@@ -42,6 +47,9 @@ public record StageCombat(
           StageStuck.PLAIN,
           Optional.empty(),
           MaimedFlight.PLAIN_FLEE_CHANCE,
+          0,
+          0,
+          StageRecovery.NEVER,
           0);
 
   public static final Codec<StageCombat> CODEC =
@@ -83,7 +91,14 @@ public record StageCombat(
                           .forGetter(StageCombat::maimedFleeChance),
                       Codec.intRange(0, 16)
                           .optionalFieldOf("ward_stand_off", 0)
-                          .forGetter(StageCombat::wardStandOff))
+                          .forGetter(StageCombat::wardStandOff),
+                      Codec.intRange(0, MOST_NEARER_BY)
+                          .fieldOf("nearer_by")
+                          .forGetter(StageCombat::nearerBy),
+                      StageRecovery.MAP_CODEC.forGetter(StageCombat::recovery),
+                      Codec.intRange(0, MOST_SPACING)
+                          .fieldOf("spacing")
+                          .forGetter(StageCombat::spacing))
                   .apply(instance, StageCombat::new));
 
   public Mind mind(final Supplier<Disposition> disposition) {

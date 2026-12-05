@@ -89,7 +89,15 @@ public final class Thinking {
     if (forAllies && !group.allyFighting()) {
       return Optional.empty();
     }
-    final Situation situation = Situations.read(mob, intent, needed, moved, group);
+    final Situation situation =
+        Situations.read(
+            mob,
+            intent,
+            needed,
+            moved,
+            group,
+            needed.contains(Fact.WINDOW_TOOL_READY)
+                && WindowTools.ready(options, option -> WindowTools.opens(mob, option)));
     final IntentBudget budget = mind.budget(MobIntents.budget(mob.getRegistryManager(), intent));
     return Optional.of(
         new Think(

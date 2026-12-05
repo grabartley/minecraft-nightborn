@@ -35,6 +35,10 @@ public final class MeleePace {
         : Math.max(1, (int) Math.round(TICKS_PER_SECOND / strikesPerSecond));
   }
 
+  public static int remaining(final int pace, final int age, final int lastAttack) {
+    return Math.clamp(pace - (age - lastAttack), 0, pace);
+  }
+
   public static double speed(final double fistSpeed, final double weaponModifiers) {
     return fistSpeed + weaponModifiers;
   }

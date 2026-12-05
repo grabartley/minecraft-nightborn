@@ -135,7 +135,8 @@ class HunterBuildTest {
             0,
             Map.of(id("plain"), 1, id("silver"), 3),
             Map.of(),
-            List.of());
+            List.of(),
+            HunterDuelling.PLAIN);
     final Set<Identifier> known =
         Arrays.stream(carried.split(";")).map(HunterBuildFixtures::id).collect(Collectors.toSet());
     assertEquals(
@@ -168,13 +169,14 @@ class HunterBuildTest {
   @CsvSource(
       delimiter = '|',
       value = {
-        "{\"rank_weights\":{}} | true",
-        "{\"rank_weights\":{},\"think_ticks\":{\"nightborn:master\":0}} | false",
-        "{\"rank_weights\":{},\"trickle_ticks\":0} | false",
-        "{\"rank_weights\":{\"nightborn:master\":1001}} | false",
+        "{\"rank_weights\":{},\"open_wait_ticks\":{},\"open_within\":6,\"open_distance\":4,\"reload_beyond\":5,\"finish_give_up_hits\":2} | true",
+        "{\"rank_weights\":{}} | false",
+        "{\"rank_weights\":{},\"think_ticks\":{\"nightborn:master\":0},\"open_wait_ticks\":{},\"open_within\":6,\"open_distance\":4,\"reload_beyond\":5,\"finish_give_up_hits\":2} | false",
+        "{\"rank_weights\":{},\"trickle_ticks\":0,\"open_wait_ticks\":{},\"open_within\":6,\"open_distance\":4,\"reload_beyond\":5,\"finish_give_up_hits\":2} | false",
+        "{\"rank_weights\":{\"nightborn:master\":1001},\"open_wait_ticks\":{},\"open_within\":6,\"open_distance\":4,\"reload_beyond\":5,\"finish_give_up_hits\":2} | false",
         "{} | false"
       })
-  @DisplayName("the build reads only inside its bounds")
+  @DisplayName("the build reads only inside its bounds and with its duelling numbers")
   void readsInsideItsBounds(final String json, final boolean reads) {
     assertEquals(
         reads, HunterBuild.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).isSuccess());

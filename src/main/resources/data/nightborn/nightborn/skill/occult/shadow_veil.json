@@ -89,6 +89,17 @@
             }
           ],
           "weight": 1.5
+        },
+        {
+          "intent": "recover",
+          "aim": "self",
+          "considerations": [
+            {
+              "fact": "target_distance",
+              "high": 16
+            }
+          ],
+          "weight": 1.5
         }
       ]
     }

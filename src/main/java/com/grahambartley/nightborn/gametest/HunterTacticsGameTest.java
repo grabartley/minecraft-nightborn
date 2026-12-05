@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.guild.CrossbowGoal;
+import com.grahambartley.nightborn.guild.FinishGoal;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterAction;
 import com.grahambartley.nightborn.guild.HunterEntity;
@@ -66,6 +67,15 @@ public class HunterTacticsGameTest implements FabricGameTest {
     for (int tick = 0; tick < ticks; tick++) {
       hunter.fight();
     }
+  }
+
+  private static boolean goesToStake(final HunterEntity hunter) {
+    final FinishGoal<HunterEntity> finish = new FinishGoal<>(hunter);
+    if (!finish.canStart()) {
+      return false;
+    }
+    finish.start();
+    return true;
   }
 
   @GameTest(templateName = ARENA, tickLimit = START + 20)
@@ -197,6 +207,7 @@ public class HunterTacticsGameTest implements FabricGameTest {
           context.assertTrue(
               staker.getMainHandStack().isOf(GearItems.HUNTING_KNIFE), "it fights with its knife");
           vampire.setAttached(Downed.TYPE, new DownedState(DownedState.Phase.DOWNED, 200));
+          context.assertTrue(goesToStake(staker), "it goes to stake the downed vampire");
           fight(staker, 1);
           context.assertEquals(
               staker.action(), HunterAction.SHEATHE_WEAPON, "it sheathes the knife first");
@@ -293,6 +304,8 @@ public class HunterTacticsGameTest implements FabricGameTest {
           fight(near, 1);
           fight(far, 1);
           vampire.setAttached(Downed.TYPE, new DownedState(DownedState.Phase.DOWNED, 200));
+          context.assertTrue(goesToStake(near), "the nearest goes to stake it");
+          context.assertFalse(goesToStake(far), "the other does not");
           fight(near, SWAP + 1);
           fight(far, SWAP + 1);
           context.assertTrue(

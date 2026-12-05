@@ -14,4 +14,16 @@ class HunterTargetGoalTest {
   void reach(final double follow, final double seen, final double reach) {
     assertEquals(reach, HunterTargetGoal.reach(follow, seen), 1.0E-9);
   }
+
+  @ParameterizedTest(name = "hunted {0}, helpless {1}: sought {2}")
+  @CsvSource({
+    "true, false, true",
+    "true, true, false",
+    "false, false, false",
+    "false, true, false"
+  })
+  @DisplayName("a hunter looks for a vampire that is still on its feet, and leaves a downed one")
+  void sought(final boolean hunted, final boolean helpless, final boolean sought) {
+    assertEquals(sought, HunterTargetGoal.sought(hunted, helpless));
+  }
 }

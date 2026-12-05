@@ -7,6 +7,8 @@ import com.grahambartley.nightborn.dismember.BodyState;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.downed.Downed;
+import com.grahambartley.nightborn.gear.HandCrossbowItem;
+import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.mob.Unsticking;
 import com.grahambartley.nightborn.sun.DirectSun;
 import java.util.Collections;
@@ -35,7 +37,8 @@ public final class Situations {
 
   public static Situation read(
       final MobEntity mob, final Intent intent, final Set<Fact> needed, final Vec3d moved) {
-    return read(mob, intent, needed, moved, readsGroup(needed) ? GroupViews.read(mob) : null);
+    return read(
+        mob, intent, needed, moved, readsGroup(needed) ? GroupViews.read(mob) : null, false);
   }
 
   public static Situation read(
@@ -43,7 +46,8 @@ public final class Situations {
       final Intent intent,
       final Set<Fact> needed,
       final Vec3d moved,
-      @Nullable final Situation.Group group) {
+      @Nullable final Situation.Group group,
+      final boolean windowToolReady) {
     final LivingEntity target = mob.getTarget();
     return new Situation(
         intent,
@@ -55,7 +59,10 @@ public final class Situations {
             Downed.state(mob) != null,
             Unsticking.stuck(mob),
             needed.contains(Fact.OWN_HELD) && TargetSigns.held(mob),
-            body(mob)),
+            body(mob),
+            windowToolReady,
+            needed.contains(Fact.OWN_RELOADING)
+                && (HandCrossbowItem.reloading(mob) || GunItem.reloading(mob))),
         target == null
             ? null
             : TargetSigns.read(

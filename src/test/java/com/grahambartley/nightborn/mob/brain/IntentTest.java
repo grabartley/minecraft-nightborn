@@ -29,6 +29,8 @@ class IntentTest {
     "FIGHT, true",
     "CLOSE_IN, true",
     "RETREAT, false",
+    "RECOVER, false",
+    "FINISH, false",
     "HUNT, false",
     "TRAVEL, false",
     "GUARD, false",

@@ -191,7 +191,8 @@
             "arms"
           ]
         }
-      ]
+      ],
+      "opens_window": true
     }
   }
 }

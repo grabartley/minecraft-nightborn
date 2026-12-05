@@ -116,6 +116,7 @@ public class GuildMasterEntity extends MerchantEntity
 
   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
   private final WornLook worn = new WornLook();
+  private final Finishing finishing = new Finishing();
   private final HunterTactics<GuildMasterEntity> tactics =
       new HunterTactics<>(this, () -> HunterSkills.mind(this, shownRank(), heldKit()));
   private final MobFighting fighting = new MobFighting(new PowerCasting(), tactics);
@@ -154,6 +155,11 @@ public class GuildMasterEntity extends MerchantEntity
   }
 
   @Override
+  public Finishing finishing() {
+    return finishing;
+  }
+
+  @Override
   protected void initDataTracker(final DataTracker.Builder builder) {
     super.initDataTracker(builder);
     builder.add(TRADING, false);
@@ -169,6 +175,7 @@ public class GuildMasterEntity extends MerchantEntity
   @Override
   protected void initGoals() {
     goalSelector.add(0, new SwimGoal(this));
+    goalSelector.add(0, new FinishGoal<>(this));
     goalSelector.add(1, new StopFollowingCustomerGoal(this));
     goalSelector.add(1, new LookAtCustomerGoal(this));
     goalSelector.add(2, new CrossbowGoal(this, this::standsOff));

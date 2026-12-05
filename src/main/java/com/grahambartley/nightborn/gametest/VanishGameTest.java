@@ -9,6 +9,7 @@ import com.grahambartley.nightborn.mob.combat.CombatMoves;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.mob.combat.PowerCasting;
 import com.grahambartley.nightborn.mob.stage.StageCombat;
+import com.grahambartley.nightborn.mob.stage.StageRecovery;
 import com.grahambartley.nightborn.mob.stage.StageStuck;
 import com.grahambartley.nightborn.skill.PowerHeading;
 import com.grahambartley.nightborn.skill.PowerUse;
@@ -41,7 +42,22 @@ public final class VanishGameTest implements FabricGameTest {
   static final int FULL_BLOOD = 20;
   static final StageCombat ALWAYS_DODGES =
       new StageCombat(
-          0, 20, Sharpness.KEEN, true, 0, 0, 0, 100, 0, StageStuck.PLAIN, Optional.empty(), 80, 0);
+          0,
+          20,
+          Sharpness.KEEN,
+          true,
+          0,
+          0,
+          0,
+          100,
+          0,
+          StageStuck.PLAIN,
+          Optional.empty(),
+          80,
+          0,
+          0,
+          StageRecovery.NEVER,
+          0);
 
   private static void react(final VampireEntity vampire) {
     new MobFighting(new PowerCasting(), new CombatMoves<>(vampire, () -> ALWAYS_DODGES))

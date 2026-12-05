@@ -268,6 +268,21 @@
           "needs": [
             "legs"
           ]
+        },
+        {
+          "intent": "recover",
+          "aim": "spot",
+          "considerations": [
+            {
+              "fact": "spot_distance",
+              "low": 4,
+              "high": 11
+            }
+          ],
+          "weight": 1.5,
+          "needs": [
+            "legs"
+          ]
         }
       ]
     }

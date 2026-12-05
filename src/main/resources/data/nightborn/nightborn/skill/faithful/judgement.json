@@ -52,14 +52,13 @@
             },
             {
               "fact": "target_health",
-              "curve": "rising",
-              "low": 0.2,
-              "high": 0.5
+              "high": 0.3
             }
           ],
           "needs": [
             "arm"
-          ]
+          ],
+          "weight": 0.5
         },
         {
           "intent": "close_in",
@@ -75,14 +74,59 @@
             },
             {
               "fact": "target_health",
-              "curve": "rising",
-              "low": 0.2,
-              "high": 0.5
+              "high": 0.3
             }
           ],
           "needs": [
             "arm"
-          ]
+          ],
+          "weight": 0.5
+        },
+        {
+          "intent": "fight",
+          "considerations": [
+            {
+              "fact": "target_distance",
+              "high": 16
+            },
+            {
+              "fact": "target_vampire",
+              "low": 1,
+              "high": 1
+            },
+            {
+              "fact": "target_held",
+              "low": 1,
+              "high": 1
+            }
+          ],
+          "needs": [
+            "arm"
+          ],
+          "weight": 2.4
+        },
+        {
+          "intent": "close_in",
+          "considerations": [
+            {
+              "fact": "target_distance",
+              "high": 16
+            },
+            {
+              "fact": "target_vampire",
+              "low": 1,
+              "high": 1
+            },
+            {
+              "fact": "target_held",
+              "low": 1,
+              "high": 1
+            }
+          ],
+          "needs": [
+            "arm"
+          ],
+          "weight": 2.4
         }
       ]
     }

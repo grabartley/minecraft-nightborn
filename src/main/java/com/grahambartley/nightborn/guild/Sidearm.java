@@ -17,12 +17,12 @@ public final class Sidearm {
   private ItemStack stack = ItemStack.EMPTY;
 
   static boolean reloads(
-      final boolean held, final boolean loaded, final boolean boltsLeft, final boolean foeInReach) {
-    return held && !loaded && boltsLeft && !foeInReach;
+      final boolean held, final boolean loaded, final boolean boltsLeft, final boolean pressed) {
+    return held && !loaded && boltsLeft && !pressed;
   }
 
-  static boolean drops(final boolean hunting, final boolean foeInReach) {
-    return !hunting || foeInReach;
+  static boolean drops(final boolean hunting, final boolean pressed) {
+    return !hunting || pressed;
   }
 
   static HunterAction shot(final Arm mainArm) {
@@ -63,10 +63,10 @@ public final class Sidearm {
   public <T extends MobEntity & GuildFighter> void tick(
       final T hunter, final Optional<Identifier> bolt, @Nullable final LivingEntity target) {
     final ItemStack held = hunter.getOffHandStack();
-    final boolean foeInReach = target != null && hunter.isInAttackRange(target);
+    final boolean pressed = target != null && ReloadTiming.pressed(hunter, target);
     if (reloading(hunter)) {
       if (!(held.getItem() instanceof HandCrossbowItem)
-          || drops(target != null && target.isAlive(), foeInReach)) {
+          || drops(target != null && target.isAlive(), pressed)) {
         hunter.clearActiveItem();
       } else if (hunter.getItemUseTime() >= HandCrossbowItem.pullTicks(held, hunter)) {
         hunter.clearActiveItem();
@@ -82,7 +82,7 @@ public final class Sidearm {
             held.getItem() instanceof HandCrossbowItem,
             hunter.belt().loaded(),
             hunter.belt().bolts() > 0,
-            foeInReach)) {
+            pressed)) {
       hunter.setCurrentHand(Hand.OFF_HAND);
     }
   }

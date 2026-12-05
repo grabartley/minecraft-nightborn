@@ -30,7 +30,8 @@ public record HunterBuild(
     int stakeExperience,
     Map<Identifier, Integer> masterKits,
     Map<Identifier, Integer> maimedFleeChance,
-    List<Identifier> masterPaths) {
+    List<Identifier> masterPaths,
+    HunterDuelling duelling) {
 
   public static final int MOST_THINK_TICKS = 400;
   public static final int MOST_SPREAD = 100;
@@ -55,7 +56,8 @@ public record HunterBuild(
           0,
           Map.of(),
           Map.of(),
-          List.of());
+          List.of(),
+          HunterDuelling.PLAIN);
 
   private static final Codec<Integer> WEIGHT = Codec.intRange(0, Weighted.MAX_WEIGHT);
 
@@ -106,7 +108,8 @@ public record HunterBuild(
                       Identifier.CODEC
                           .listOf(0, SkillPurchase.LINE_LIMIT)
                           .optionalFieldOf("master_paths", List.of())
-                          .forGetter(HunterBuild::masterPaths))
+                          .forGetter(HunterBuild::masterPaths),
+                      HunterDuelling.MAP_CODEC.forGetter(HunterBuild::duelling))
                   .apply(instance, HunterBuild::new));
 
   public HunterBuild {

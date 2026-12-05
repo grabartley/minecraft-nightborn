@@ -23,7 +23,6 @@ import net.minecraft.component.type.ChargedProjectilesComponent;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.thrown.PotionEntity;
@@ -219,33 +218,10 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   }
 
   private boolean finishes(final HunterKit kit, final LivingEntity target) {
-    if (kit.stake().isEmpty() || !Vampires.isVampire(target) || !Downed.helpless(target)) {
-      return false;
-    }
-    return StakeFinisher.chosen(
-        candidate(hunter, target),
-        hunter
-            .getWorld()
-            .getEntitiesByClass(
-                MobEntity.class,
-                target
-                    .getBoundingBox()
-                    .expand(hunter.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE)),
-                other ->
-                    other.isAlive()
-                        && other instanceof GuildFighter fighter
-                        && fighter.carriesStake())
-            .stream()
-            .map(other -> candidate(other, target))
-            .toList());
-  }
-
-  private static StakeFinisher.Candidate candidate(
-      final LivingEntity fighter, final LivingEntity target) {
-    return new StakeFinisher.Candidate(
-        fighter.getId(),
-        fighter.squaredDistanceTo(target),
-        fighter instanceof MobEntity mob && mob.getTarget() == target);
+    return kit.stake().isPresent()
+        && Vampires.isVampire(target)
+        && Downed.helpless(target)
+        && hunter.finishing().on(target.getUuid());
   }
 
   @Override
