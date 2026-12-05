@@ -63,6 +63,11 @@ public final class OpenWindowGoal<T extends PathAwareEntity & KitWielder & RankB
   }
 
   @Override
+  public boolean shouldRunEveryTick() {
+    return true;
+  }
+
+  @Override
   public void start() {
     ticks = 0;
   }

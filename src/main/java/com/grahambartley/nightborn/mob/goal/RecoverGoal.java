@@ -90,6 +90,11 @@ public class RecoverGoal extends Goal implements IntentGoal {
   }
 
   @Override
+  public boolean shouldRunEveryTick() {
+    return true;
+  }
+
+  @Override
   public void start() {
     active = true;
     ticks = 0;
