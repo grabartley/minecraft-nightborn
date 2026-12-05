@@ -102,6 +102,31 @@ public final class GunGameTest implements FabricGameTest {
     return ItemStack.EMPTY;
   }
 
+  private static String held(final ServerPlayerEntity player) {
+    final StringBuilder out = new StringBuilder("[");
+    for (int slot = 0; slot < player.getInventory().size(); slot++) {
+      final ItemStack stack = player.getInventory().getStack(slot);
+      if (!stack.isEmpty()) {
+        out.append(slot).append('=').append(stack.getCount()).append(' ').append(stack.getItem());
+        if (stack.isOf(CARTRIDGE_BOX)) {
+          out.append(" holding ")
+              .append(
+                  inBox(stack, GunItems.SILVER_BALL)
+                      + inBox(stack, GunItems.IRON_BALL)
+                      + inBox(stack, Items.GUNPOWDER));
+        }
+        out.append(", ");
+      }
+    }
+    return out.append("] vampire=")
+        .append(com.grahambartley.nightborn.vampire.Vampires.isVampire(player))
+        .append(" using=")
+        .append(player.isUsingItem())
+        .append(" alive=")
+        .append(player.isAlive())
+        .toString();
+  }
+
   private static void startReload(final ServerPlayerEntity player) {
     player.interactionManager.interactItem(
         player, player.getServerWorld(), player.getMainHandStack(), Hand.MAIN_HAND);
@@ -192,7 +217,8 @@ public final class GunGameTest implements FabricGameTest {
           final GunState state = GunComponents.state(player.getMainHandStack());
           context.assertTrue(state.loaded(), "four steps load a dry gun");
           context.assertTrue(
-              state.round().isOf(GunItems.SILVER_BALL), "the ball comes from the box");
+              state.round().isOf(GunItems.SILVER_BALL),
+              "the ball comes from the box " + held(player));
           context.assertEquals(19, state.powder(), "one gunpowder fills the charge");
           final ItemStack box = carriedBox(player);
           context.assertFalse(box.isEmpty(), "the box is still carried");
@@ -222,7 +248,8 @@ public final class GunGameTest implements FabricGameTest {
         RELOADED,
         () -> {
           context.assertTrue(
-              GunItem.loaded(first.getMainHandStack()), "the first hand loads from the box");
+              GunItem.loaded(first.getMainHandStack()),
+              "the first hand loads from the box " + held(first));
           final ItemStack handed = carriedBox(first).copyAndEmpty();
           context.assertFalse(handed.isEmpty(), "the first hand still carries the box");
           second.getInventory().insertStack(handed);
