@@ -4,9 +4,14 @@ import java.util.List;
 
 final class MovedSettings {
 
-  record Move(String section, String key, Setting<?> setting) {}
+  record Move(String section, String key, Setting<?> setting) {
 
-  static final List<Move> MOVES =
+    String id() {
+      return section + "." + key;
+    }
+  }
+
+  private static final List<Move> MOVES =
       List.of(
           new Move("households", "answerNights", DuelSettings.ANSWER_NIGHTS),
           new Move("households", "repeatNights", DuelSettings.REPEAT_NIGHTS),

@@ -47,7 +47,7 @@ public final class ConfigJson {
     for (final MovedSettings.Move move : MovedSettings.formerPlaces(setting)) {
       final JsonElement former = elementAt(root, move.section(), move.key());
       if (former != null) {
-        return new Found(former, move.section() + "." + move.key());
+        return new Found(former, move.id());
       }
     }
     return null;

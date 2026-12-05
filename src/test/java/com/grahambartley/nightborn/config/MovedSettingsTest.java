@@ -7,6 +7,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class MovedSettingsTest {
@@ -38,6 +39,14 @@ class MovedSettingsTest {
   @DisplayName("a setting that never moved has no former place")
   void unmovedHasNoFormerPlace(final Setting<?> setting) {
     assertEquals(List.of(), MovedSettings.formerPlaces(setting));
+  }
+
+  @ParameterizedTest(name = "{0}.{1}")
+  @CsvSource({"households, answerNights", "old, a"})
+  @DisplayName("a former place is named as its section and key")
+  void namesTheFormerPlace(final String section, final String key) {
+    assertEquals(
+        section + "." + key, new MovedSettings.Move(section, key, DuelSettings.DUEL_REACH).id());
   }
 
   static Stream<Arguments> chains() {

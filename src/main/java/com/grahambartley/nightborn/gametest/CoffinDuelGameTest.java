@@ -24,7 +24,7 @@ public final class CoffinDuelGameTest implements FabricGameTest {
 
   static final int DUEL_TICKS = 40;
   static final String BATCH = "coffin-duel";
-  static final int CIRCLE_RADIUS = 12;
+  static final int CIRCLE_RADIUS = 10;
 
   @BeforeBatch(batchId = BATCH)
   public void widenTheCircle(final ServerWorld world) {
