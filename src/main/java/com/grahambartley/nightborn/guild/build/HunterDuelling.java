@@ -26,19 +26,19 @@ public record HunterDuelling(
               instance
                   .group(
                       Codec.unboundedMap(Identifier.CODEC, Codec.intRange(0, MOST_WAIT_TICKS))
-                          .optionalFieldOf("open_wait_ticks", Map.of())
+                          .fieldOf("open_wait_ticks")
                           .forGetter(HunterDuelling::openWaitTicks),
                       Codec.floatRange(0.0F, MOST_BLOCKS)
-                          .optionalFieldOf("open_within", 0.0F)
+                          .fieldOf("open_within")
                           .forGetter(HunterDuelling::openWithin),
                       Codec.floatRange(0.0F, MOST_BLOCKS)
-                          .optionalFieldOf("open_distance", 0.0F)
+                          .fieldOf("open_distance")
                           .forGetter(HunterDuelling::openDistance),
                       Codec.floatRange(0.0F, MOST_BLOCKS)
-                          .optionalFieldOf("reload_beyond", 0.0F)
+                          .fieldOf("reload_beyond")
                           .forGetter(HunterDuelling::reloadBeyond),
                       Codec.intRange(0, MOST_HITS)
-                          .optionalFieldOf("finish_give_up_hits", 0)
+                          .fieldOf("finish_give_up_hits")
                           .forGetter(HunterDuelling::finishGiveUpHits))
                   .apply(instance, HunterDuelling::new));
 

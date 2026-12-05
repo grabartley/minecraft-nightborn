@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.mob.goal;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mob.brain.GroupViews;
+import com.grahambartley.nightborn.mob.combat.CheckPace;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
 import com.grahambartley.nightborn.mob.combat.NearerFoe;
 import java.util.EnumSet;
@@ -36,7 +37,7 @@ public final class NearerFoeGoal extends Goal {
     if (now < nextCheck || target == null) {
       return false;
     }
-    nextCheck = now + NearerFoe.CHECK_TICKS;
+    nextCheck = CheckPace.next(now);
     final List<LivingEntity> foes =
         GroupViews.foes(mob).stream()
             .filter(foe -> foe != target && !Downed.helpless(foe) && mob.canTarget(foe))

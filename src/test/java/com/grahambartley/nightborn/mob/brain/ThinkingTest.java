@@ -226,14 +226,16 @@ class ThinkingTest {
 
   private static Optional<MobAction> data(final Identifier id) {
     if (id.equals(LEAP)) {
-      return Optional.of(new MobAction(List.of(new MobUse("fight", "target", List.of(), 1.0F))));
+      return Optional.of(
+          new MobAction(List.of(new MobUse("fight", "target", List.of(), 1.0F)), false));
     }
     return id.equals(SIDESTEP)
         ? Optional.of(
             new MobAction(
                 List.of(
                     new MobUse("fight", "target", List.of(), 1.0F),
-                    new MobUse("retreat", "target", List.of(), 1.0F))))
+                    new MobUse("retreat", "target", List.of(), 1.0F)),
+                false))
         : Optional.empty();
   }
 

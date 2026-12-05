@@ -5,8 +5,6 @@ import java.util.OptionalInt;
 
 public final class NearerFoe {
 
-  public static final int CHECK_TICKS = 10;
-
   private NearerFoe() {}
 
   public static boolean busy(final boolean windingUp, final boolean swinging, final boolean held) {

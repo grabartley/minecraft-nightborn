@@ -62,9 +62,7 @@
             },
             {
               "fact": "target_health",
-              "curve": "falling",
-              "low": 0.3,
-              "high": 0.7
+              "high": 0.3
             }
           ],
           "weight": 0.75
@@ -84,9 +82,7 @@
             },
             {
               "fact": "target_health",
-              "curve": "falling",
-              "low": 0.3,
-              "high": 0.7
+              "high": 0.3
             }
           ],
           "weight": 0.75

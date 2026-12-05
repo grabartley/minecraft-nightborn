@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import com.grahambartley.nightborn.mob.brain.Aim;
@@ -29,12 +31,23 @@ import org.junit.jupiter.params.provider.CsvSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class StageCombatTest {
 
+  private static final String DUELLING =
+      "\"nearer_by\": 0, \"spacing\": 0, \"recover_below\": 0, \"recover_gain\": 0,"
+          + " \"recover_seconds\": 0, \"recover_rest_seconds\": 0, \"recover_near\": 0,"
+          + " \"recover_far\": 0, \"recover_clear\": 0";
+
+  private static JsonElement combat(final String json) {
+    final JsonObject given = JsonParser.parseString(json).getAsJsonObject();
+    final JsonObject full = JsonParser.parseString("{" + DUELLING + "}").getAsJsonObject();
+    given.entrySet().forEach(entry -> full.add(entry.getKey(), entry.getValue()));
+    return full;
+  }
+
   @Test
-  @DisplayName("a stage with no fighting habits fights like a plain vampire")
+  @DisplayName("a stage that sets only its duelling numbers, all at 0, fights like a plain vampire")
   void defaults() {
     assertEquals(
-        StageCombat.PLAIN,
-        StageCombat.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{}")).getOrThrow());
+        StageCombat.PLAIN, StageCombat.CODEC.parse(JsonOps.INSTANCE, combat("{}")).getOrThrow());
   }
 
   @ParameterizedTest(name = "{0}: {1}")
@@ -65,8 +78,7 @@ class StageCombatTest {
       "blood floors stay within a blood bar, chances within 0 to 100 and waits within ten"
           + " seconds")
   void bounds(final String json, final boolean loads) {
-    assertEquals(
-        loads, StageCombat.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).isSuccess());
+    assertEquals(loads, StageCombat.CODEC.parse(JsonOps.INSTANCE, combat(json)).isSuccess());
   }
 
   @ParameterizedTest(name = "{0}")
@@ -76,9 +88,7 @@ class StageCombatTest {
     assertEquals(
         chance,
         StageCombat.CODEC
-            .parse(
-                JsonOps.INSTANCE,
-                JsonParser.parseString("{\"power_dodge_chance\": " + chance + "}"))
+            .parse(JsonOps.INSTANCE, combat("{\"power_dodge_chance\": " + chance + "}"))
             .getOrThrow()
             .powerDodgeChance());
   }
@@ -90,8 +100,7 @@ class StageCombatTest {
     assertEquals(
         ticks,
         StageCombat.CODEC
-            .parse(
-                JsonOps.INSTANCE, JsonParser.parseString("{\"stuck\": {\"ticks\": " + ticks + "}}"))
+            .parse(JsonOps.INSTANCE, combat("{\"stuck\": {\"ticks\": " + ticks + "}}"))
             .getOrThrow()
             .stuck()
             .ticks());
@@ -137,8 +146,7 @@ class StageCombatTest {
       value = {"{\"sharpness\": {\"blur\": 0.3}} | true", "{\"sharpness\": {\"blur\": 2}} | false"})
   @DisplayName("a stage refuses a sharpness out of range")
   void sharpnessBounds(final String json, final boolean loads) {
-    assertEquals(
-        loads, StageCombat.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).isSuccess());
+    assertEquals(loads, StageCombat.CODEC.parse(JsonOps.INSTANCE, combat(json)).isSuccess());
   }
 
   @ParameterizedTest(name = "{0}")
@@ -252,8 +260,7 @@ class StageCombatTest {
       })
   @DisplayName("a stage's chance to flee a lost limb is a share out of 100")
   void maimedFleeChanceBounds(final String json, final boolean loads) {
-    assertEquals(
-        loads, StageCombat.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).isSuccess());
+    assertEquals(loads, StageCombat.CODEC.parse(JsonOps.INSTANCE, combat(json)).isSuccess());
   }
 
   @ParameterizedTest(name = "{0} stands {1} blocks past a raised crucifix")
@@ -275,22 +282,29 @@ class StageCombatTest {
       })
   @DisplayName("a stage stands off a raised crucifix by up to 16 blocks, and by none unless told")
   void wardStandOffBounds(final String json, final int blocks) {
-    final var parsed = StageCombat.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json));
+    final var parsed = StageCombat.CODEC.parse(JsonOps.INSTANCE, combat(json));
     assertEquals(blocks, parsed.result().map(StageCombat::wardStandOff).orElse(-1));
   }
 
-  @ParameterizedTest(name = "{0}: nearer by {1}, spacing {2}, recover below {3}")
+  @ParameterizedTest(name = "{0}: nearer by {1}, spacing {2}, recover below {3}, recovers {4}")
   @CsvSource({
-    "fledgling, 2, 1, 0",
-    "adult, 2, 1, 50",
-    "elder, 2, 1, 50",
-    "ancient, 2, 1, 50",
-    "lord, 2, 1, 50"
+    "fledgling, 2, 1, 0, true",
+    "adult, 2, 1, 50, true",
+    "elder, 2, 1, 50, true",
+    "ancient, 2, 1, 50, true",
+    "lord, 2, 0, 0, false",
+    "eldest, 0, 0, 0, false"
   })
   @DisplayName(
-      "every player stage and the lord turns to a foe two blocks nearer, keeps a block from its"
-          + " housemates and breaks off to recover, and a fledgling never for its health")
-  void duelling(final String stage, final int nearerBy, final int spacing, final int below)
+      "every player stage turns to a foe two blocks nearer, keeps a block from its housemates and"
+          + " breaks off to recover, a fledgling never for its health, while the lord only turns"
+          + " and the Eldest keeps its own fight")
+  void duelling(
+      final String stage,
+      final int nearerBy,
+      final int spacing,
+      final int below,
+      final boolean recovers)
       throws IOException {
     final StageCombat combat =
         StageCombat.CODEC
@@ -302,6 +316,27 @@ class StageCombatTest {
             .getOrThrow();
     assertEquals(nearerBy, combat.nearerBy());
     assertEquals(spacing, combat.spacing());
-    assertEquals(new StageRecovery(below, 15, 6, 8, 8, 12, 16), combat.recovery());
+    assertEquals(
+        recovers ? new StageRecovery(below, 15, 6, 8, 8, 12, 16) : StageRecovery.NEVER,
+        combat.recovery());
+  }
+
+  @ParameterizedTest(name = "without {0}")
+  @CsvSource({
+    "nearer_by",
+    "spacing",
+    "recover_below",
+    "recover_gain",
+    "recover_seconds",
+    "recover_rest_seconds",
+    "recover_near",
+    "recover_far",
+    "recover_clear"
+  })
+  @DisplayName("a combat block that leaves out a duelling number fails to load")
+  void rejectsAMissingDuellingNumber(final String key) {
+    final JsonObject json = combat("{}").getAsJsonObject();
+    json.remove(key);
+    assertFalse(StageCombat.CODEC.parse(JsonOps.INSTANCE, json).isSuccess());
   }
 }

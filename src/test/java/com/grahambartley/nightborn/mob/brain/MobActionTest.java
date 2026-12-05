@@ -68,7 +68,7 @@ class MobActionTest {
   void copiesUses(final int count) {
     final List<MobUse> uses =
         new ArrayList<>(Collections.nCopies(count, new MobUse("fight", "target", List.of(), 1.0F)));
-    final MobAction action = new MobAction(uses);
+    final MobAction action = new MobAction(uses, false);
     uses.add(new MobUse("retreat", "self", List.of(), 1.0F));
     assertEquals(count, action.uses().size());
   }

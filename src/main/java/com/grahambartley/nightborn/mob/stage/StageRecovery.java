@@ -18,25 +18,23 @@ public record StageRecovery(
               instance
                   .group(
                       Codec.intRange(0, 100)
-                          .optionalFieldOf("recover_below", 0)
+                          .fieldOf("recover_below")
                           .forGetter(StageRecovery::below),
-                      Codec.intRange(0, 100)
-                          .optionalFieldOf("recover_gain", 0)
-                          .forGetter(StageRecovery::gain),
+                      Codec.intRange(0, 100).fieldOf("recover_gain").forGetter(StageRecovery::gain),
                       Codec.intRange(0, MOST_SECONDS)
-                          .optionalFieldOf("recover_seconds", 0)
+                          .fieldOf("recover_seconds")
                           .forGetter(StageRecovery::seconds),
                       Codec.intRange(0, MOST_SECONDS)
-                          .optionalFieldOf("recover_rest_seconds", 0)
+                          .fieldOf("recover_rest_seconds")
                           .forGetter(StageRecovery::restSeconds),
                       Codec.intRange(0, MOST_BLOCKS)
-                          .optionalFieldOf("recover_near", 0)
+                          .fieldOf("recover_near")
                           .forGetter(StageRecovery::near),
                       Codec.intRange(0, MOST_BLOCKS)
-                          .optionalFieldOf("recover_far", 0)
+                          .fieldOf("recover_far")
                           .forGetter(StageRecovery::far),
                       Codec.intRange(0, MOST_BLOCKS)
-                          .optionalFieldOf("recover_clear", 0)
+                          .fieldOf("recover_clear")
                           .forGetter(StageRecovery::clear))
                   .apply(instance, StageRecovery::new));
 

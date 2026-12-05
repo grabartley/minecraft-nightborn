@@ -32,7 +32,7 @@ public final class FreeSpot {
         .min(Comparator.comparingDouble(spot -> flat(self, spot)));
   }
 
-  static double flat(final Vec3d one, final Vec3d other) {
+  public static double flat(final Vec3d one, final Vec3d other) {
     final double dx = one.x - other.x;
     final double dz = one.z - other.z;
     return Math.sqrt(dx * dx + dz * dz);

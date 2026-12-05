@@ -5,7 +5,7 @@ import com.grahambartley.nightborn.guild.build.HunterBuilds;
 import com.grahambartley.nightborn.mob.brain.GroupViews;
 import com.grahambartley.nightborn.mob.brain.Intent;
 import com.grahambartley.nightborn.mob.brain.IntentGoal;
-import com.grahambartley.nightborn.mob.combat.NearerFoe;
+import com.grahambartley.nightborn.mob.combat.CheckPace;
 import com.grahambartley.nightborn.skill.Powers;
 import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.Comparator;
@@ -40,7 +40,7 @@ public final class FinishGoal<T extends PathAwareEntity & KitWielder> extends Go
     if (now < nextCheck) {
       return false;
     }
-    nextCheck = now + NearerFoe.CHECK_TICKS;
+    nextCheck = CheckPace.next(now);
     hunter.finishing().forget(this::stillDown);
     final LivingEntity target = hunter.getTarget();
     vampire = hunter.carriesStake() ? downed().orElse(null) : null;

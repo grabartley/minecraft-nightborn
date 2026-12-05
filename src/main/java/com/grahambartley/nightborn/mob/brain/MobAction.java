@@ -20,8 +20,4 @@ public record MobAction(List<MobUse> uses, boolean opensWindow) {
   public MobAction {
     uses = List.copyOf(uses);
   }
-
-  public MobAction(final List<MobUse> uses) {
-    this(uses, false);
-  }
 }

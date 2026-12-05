@@ -31,6 +31,7 @@ public record StageCombat(
   static final int PLAIN_FLOOR = 20;
   static final int PLAIN_THINK = 40;
   static final int MOST_NEARER_BY = 16;
+  static final int MOST_SPACING = 4;
 
   public static final StageCombat PLAIN =
       new StageCombat(
@@ -92,46 +93,13 @@ public record StageCombat(
                           .optionalFieldOf("ward_stand_off", 0)
                           .forGetter(StageCombat::wardStandOff),
                       Codec.intRange(0, MOST_NEARER_BY)
-                          .optionalFieldOf("nearer_by", 0)
+                          .fieldOf("nearer_by")
                           .forGetter(StageCombat::nearerBy),
                       StageRecovery.MAP_CODEC.forGetter(StageCombat::recovery),
-                      Codec.intRange(0, MOST_NEARER_BY)
-                          .optionalFieldOf("spacing", 0)
+                      Codec.intRange(0, MOST_SPACING)
+                          .fieldOf("spacing")
                           .forGetter(StageCombat::spacing))
                   .apply(instance, StageCombat::new));
-
-  public StageCombat(
-      final int bloodFloor,
-      final int thinkTicks,
-      final Sharpness sharpness,
-      final boolean tempered,
-      final int leapChance,
-      final int dashChance,
-      final int dodgeChance,
-      final int powerDodgeChance,
-      final int retreatHealth,
-      final StageStuck stuck,
-      final Optional<Presence> presence,
-      final int maimedFleeChance,
-      final int wardStandOff) {
-    this(
-        bloodFloor,
-        thinkTicks,
-        sharpness,
-        tempered,
-        leapChance,
-        dashChance,
-        dodgeChance,
-        powerDodgeChance,
-        retreatHealth,
-        stuck,
-        presence,
-        maimedFleeChance,
-        wardStandOff,
-        0,
-        StageRecovery.NEVER,
-        0);
-  }
 
   public Mind mind(final Supplier<Disposition> disposition) {
     return new Mind(thinkTicks, sharpness, tempered ? disposition.get() : Disposition.EVEN);

@@ -13,6 +13,7 @@ import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.brain.Intent;
 import com.grahambartley.nightborn.mob.brain.Intents;
+import com.grahambartley.nightborn.mob.goal.DuelMeleeGoal;
 import com.grahambartley.nightborn.mob.goal.RecoverGoal;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.slayer.Charges;
@@ -36,6 +37,7 @@ public class DuellistGameTest implements FabricGameTest {
   static final int START = 5;
   static final int RECOVER_TICKS = 6 * 20;
   static final int WAIT_TICKS = 10;
+  static final int OPEN_WAIT = 40;
   static final Identifier ADULT = Identifier.of(Nightborn.MOD_ID, "adult");
 
   private static <T extends MobEntity> T still(final T mob) {
@@ -172,8 +174,28 @@ public class DuellistGameTest implements FabricGameTest {
           context.assertTrue(hunter.belt().loaded(), "it has not spent its shot");
           Charges.start(vampire);
           context.assertTrue(Sidearm.fire(hunter, vampire, 0.0F), "it fires into the wind-up");
-          context.assertFalse(open.shouldContinue(), "with its shot spent it fights on");
+          for (int tick = WAIT_TICKS; tick < OPEN_WAIT; tick++) {
+            open.tick();
+          }
+          context.assertFalse(open.shouldContinue(), "after two seconds it goes back to blows");
           open.stop();
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = START + 5)
+  public void aHunterSwingsAgainAtOnceWhenItsFoeIsInReach(final TestContext context) {
+    final HunterEntity hunter = hunter(context, new BlockPos(4, 2, 3));
+    final VampireEntity vampire = adult(context, new BlockPos(4, 2, 4));
+    final DuelMeleeGoal melee = new DuelMeleeGoal(hunter, 1.0);
+    context.runAtTick(
+        START,
+        () -> {
+          hunter.setTarget(vampire);
+          context.assertTrue(melee.canStart(), "it closes on a foe in reach");
+          melee.start();
+          melee.stop();
+          context.assertTrue(melee.canStart(), "and takes it up again in the same tick");
           context.complete();
         });
   }

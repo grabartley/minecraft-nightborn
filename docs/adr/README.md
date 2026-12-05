@@ -32,3 +32,4 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0022](0022-mobs-think-outside-a-fight-from-the-route-they-already-walk.md) | Mobs think outside a fight from the route they already walk |
 | [0023](0023-built-in-mob-actions-are-scored-beside-powers-from-data.md) | Built-in mob actions are scored beside powers from data |
 | [0024](0024-a-moment-plays-from-a-script-in-data.md) | A moment plays from a script in data |
+| [0025](0025-mobs-leave-a-fight-to-recover-and-return.md) | Mobs leave a fight to recover and return |

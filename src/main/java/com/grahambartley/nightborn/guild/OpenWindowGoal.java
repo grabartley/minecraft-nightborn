@@ -4,7 +4,7 @@ import com.grahambartley.nightborn.guild.build.HunterBuilds;
 import com.grahambartley.nightborn.guild.build.HunterDuelling;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mob.brain.WindowTools;
-import com.grahambartley.nightborn.mob.combat.NearerFoe;
+import com.grahambartley.nightborn.mob.combat.CheckPace;
 import com.grahambartley.nightborn.rank.RankBearer;
 import java.util.EnumSet;
 import net.minecraft.entity.LivingEntity;
@@ -96,7 +96,7 @@ public final class OpenWindowGoal<T extends PathAwareEntity & KitWielder & RankB
   private boolean toolReady() {
     final long now = hunter.getWorld().getTime();
     if (now >= nextLook) {
-      nextLook = now + NearerFoe.CHECK_TICKS;
+      nextLook = CheckPace.next(now);
       ready = WindowTools.ready(hunter, hunter.tactics().actions());
     }
     return ready;

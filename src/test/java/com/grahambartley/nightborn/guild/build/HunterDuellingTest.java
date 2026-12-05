@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.guild.build;
 import static com.grahambartley.nightborn.guild.build.HunterBuildFixtures.id;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import com.mojang.serialization.JsonOps;
@@ -41,25 +42,44 @@ class HunterDuellingTest {
     assertEquals(hits, SHIPPED.finishGiveUpHits());
   }
 
-  @ParameterizedTest(name = "{0}: loads {1}")
+  private static final String SHIPPED_JSON =
+      "{\"open_wait_ticks\": {\"nightborn:hunter\": 40}, \"open_within\": 6,"
+          + " \"open_distance\": 4, \"reload_beyond\": 5, \"finish_give_up_hits\": 2}";
+
+  private static boolean loads(final JsonObject json) {
+    return HunterDuelling.MAP_CODEC.codec().parse(JsonOps.INSTANCE, json).isSuccess();
+  }
+
+  @ParameterizedTest(name = "{0} {1}: loads {2}")
   @CsvSource(
       delimiter = '|',
       value = {
-        "{} | true",
-        "{\"open_wait_ticks\": {\"nightborn:hunter\": 200}} | true",
-        "{\"open_wait_ticks\": {\"nightborn:hunter\": 201}} | false",
-        "{\"open_within\": 32} | true",
-        "{\"open_distance\": 33} | false",
-        "{\"reload_beyond\": -1} | false",
-        "{\"finish_give_up_hits\": 21} | false"
+        "open_wait_ticks | {\"nightborn:hunter\": 200} | true",
+        "open_wait_ticks | {\"nightborn:hunter\": 201} | false",
+        "open_within | 32 | true",
+        "open_distance | 33 | false",
+        "reload_beyond | -1 | false",
+        "finish_give_up_hits | 21 | false"
       })
   @DisplayName("duelling numbers stay within ten seconds, 32 blocks and 20 hits")
-  void bounds(final String json, final boolean loads) {
-    assertEquals(
-        loads,
-        HunterDuelling.MAP_CODEC
-            .codec()
-            .parse(JsonOps.INSTANCE, JsonParser.parseString(json))
-            .isSuccess());
+  void bounds(final String key, final String value, final boolean loads) {
+    final JsonObject json = JsonParser.parseString(SHIPPED_JSON).getAsJsonObject();
+    json.add(key, JsonParser.parseString(value));
+    assertEquals(loads, loads(json));
+  }
+
+  @ParameterizedTest(name = "without {0}")
+  @CsvSource({
+    "open_wait_ticks",
+    "open_within",
+    "open_distance",
+    "reload_beyond",
+    "finish_give_up_hits"
+  })
+  @DisplayName("a hunter build that leaves out a duelling number fails to load")
+  void rejectsAMissingNumber(final String key) {
+    final JsonObject json = JsonParser.parseString(SHIPPED_JSON).getAsJsonObject();
+    json.remove(key);
+    assertEquals(false, loads(json));
   }
 }

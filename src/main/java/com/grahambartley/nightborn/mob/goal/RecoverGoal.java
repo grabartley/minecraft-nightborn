@@ -6,7 +6,7 @@ import com.grahambartley.nightborn.mob.brain.GroupViews;
 import com.grahambartley.nightborn.mob.brain.Intent;
 import com.grahambartley.nightborn.mob.brain.IntentGoal;
 import com.grahambartley.nightborn.mob.brain.TargetSigns;
-import com.grahambartley.nightborn.mob.combat.NearerFoe;
+import com.grahambartley.nightborn.mob.combat.CheckPace;
 import com.grahambartley.nightborn.mob.combat.Recovery;
 import com.grahambartley.nightborn.mob.combat.Retreat;
 import com.grahambartley.nightborn.mob.stage.StageRecovery;
@@ -131,7 +131,7 @@ public class RecoverGoal extends Goal implements IntentGoal {
     if (now < nextLook) {
       return;
     }
-    nextLook = now + NearerFoe.CHECK_TICKS;
+    nextLook = CheckPace.next(now);
     final List<LivingEntity> foes = GroupViews.foes(mob);
     foeNear = Recovery.foeNear(distances(foes, mob.getPos()), recovery.get());
     seen = foes.stream().filter(mob::canSee).toList();

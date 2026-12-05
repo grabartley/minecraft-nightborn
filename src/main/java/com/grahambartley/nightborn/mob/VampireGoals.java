@@ -15,6 +15,7 @@ import com.grahambartley.nightborn.mob.goal.RetreatGoal;
 import com.grahambartley.nightborn.mob.goal.SeekShadeGoal;
 import com.grahambartley.nightborn.mob.goal.SleepInCoffinGoal;
 import com.grahambartley.nightborn.mob.goal.StepBackGoal;
+import com.grahambartley.nightborn.mob.goal.VampireMeleeGoal;
 import com.grahambartley.nightborn.mob.goal.WalkHomeGoal;
 import com.grahambartley.nightborn.mob.goal.WardStandOffGoal;
 import com.grahambartley.nightborn.mob.goal.WatchStrangerGoal;
