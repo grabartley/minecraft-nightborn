@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.house;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.vampire.Vampires;
+import com.grahambartley.nightborn.wheel.WheelGate;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -25,12 +26,11 @@ public final class GuestAsking {
     if (!(player instanceof ServerPlayerEntity lord)
         || !(entity instanceof VampireEntity guest)
         || !asks(
-            HouseRules.opensWheel(
+            WheelGate.opensBareHanded(
                 hand == Hand.MAIN_HAND,
                 lord.getMainHandStack().isEmpty(),
                 lord.isSneaking(),
-                lord.isSpectator(),
-                true),
+                lord.isSpectator()),
             Vampires.isVampire(lord),
             guest.getTarget() == lord,
             Downed.helpless(guest) || guest.isSleeping())) {
