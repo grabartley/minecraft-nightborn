@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.rank;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.config.SkillSettings;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -35,6 +36,15 @@ class RankGiftsTest {
     final RankGifts gifts = RankGifts.of(rank, settings(health, percent, tenths));
     assertEquals(expectedHealth, gifts.health());
     assertEquals(expectedDamage, gifts.against(true), 0.0001F);
+  }
+
+  @ParameterizedTest(name = "rank {0} -> {1} health, {2} damage")
+  @CsvSource({"0, 22, 0.0", "1, 26, 1.0", "2, 30, 2.0", "3, 34, 3.0"})
+  @DisplayName("the shipped settings give each rank its health and damage against vampires")
+  void shipped(final int rank, final double health, final float damage) {
+    final RankGifts gifts = RankGifts.of(rank, NightbornConfig.DEFAULTS.skills());
+    assertEquals(health, gifts.health());
+    assertEquals(damage, gifts.against(true), 0.0001F);
   }
 
   @ParameterizedTest(name = "rank {0}")

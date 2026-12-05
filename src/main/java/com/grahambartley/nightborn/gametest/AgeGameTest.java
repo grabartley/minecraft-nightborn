@@ -28,8 +28,8 @@ public class AgeGameTest implements FabricGameTest {
   static final String NIGHT = "age-night";
   static final int ADULT = 1;
   static final int ELDER = 2;
-  static final float ADULT_HEALTH = 56.0F;
-  static final float ELDER_HEALTH = 71.0F;
+  static final float ADULT_HEALTH = 60.0F;
+  static final float ELDER_HEALTH = 73.0F;
 
   @BeforeBatch(batchId = NIGHT)
   public void freezeAtMidnight(final ServerWorld world) {
@@ -53,7 +53,7 @@ public class AgeGameTest implements FabricGameTest {
           AgeAttachment.set(vampire, new AgeProgress(0, 10, 100, 0));
           AgeDeeds.drained(vampire, villager);
           context.assertEquals(AgeAttachment.get(vampire).rank(), ADULT, "reaches adult");
-          context.assertEquals(vampire.getMaxHealth(), ADULT_HEALTH, "an adult has 56 health");
+          context.assertEquals(vampire.getMaxHealth(), ADULT_HEALTH, "an adult has 60 health");
           context.assertEquals(
               BloodCapacity.of(vampire),
               BloodAttachment.FULL + ServerConfigService.current().age().stageBlood(),
@@ -129,13 +129,13 @@ public class AgeGameTest implements FabricGameTest {
         TestPlayers.READY,
         () -> {
           context.assertTrue(Ageing.setRank(vampire, ELDER), "the stage is set");
-          context.assertEquals(vampire.getMaxHealth(), ELDER_HEALTH, "an elder has 71 health");
+          context.assertEquals(vampire.getMaxHealth(), ELDER_HEALTH, "an elder has 73 health");
           BloodAttachment.set(vampire, 24);
           context.assertEquals(BloodAttachment.get(vampire), 24, "an elder holds 24 blood");
           VampireTransitions.makeHuman(vampire);
           context.assertEquals(AgeAttachment.get(vampire), AgeProgress.EMPTY, "age is gone");
           context.assertEquals(BloodCapacity.of(vampire), BloodAttachment.FULL, "a plain bar");
-          context.assertEquals(vampire.getMaxHealth(), 23.0F, "a human's health");
+          context.assertEquals(vampire.getMaxHealth(), 22.0F, "a human's health");
           TestPlayers.finish(context, vampire);
         });
   }
