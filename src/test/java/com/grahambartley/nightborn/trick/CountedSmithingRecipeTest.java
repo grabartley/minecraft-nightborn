@@ -2,10 +2,13 @@ package com.grahambartley.nightborn.trick;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@ExtendWith(MinecraftBootstrapExtension.class)
 class CountedSmithingRecipeTest {
 
   @ParameterizedTest(name = "holding {0}, needing {1}: {2}")
