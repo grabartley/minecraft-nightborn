@@ -37,16 +37,8 @@ public final class Situations {
 
   public static Situation read(
       final MobEntity mob, final Intent intent, final Set<Fact> needed, final Vec3d moved) {
-    return read(mob, intent, needed, moved, readsGroup(needed) ? GroupViews.read(mob) : null);
-  }
-
-  public static Situation read(
-      final MobEntity mob,
-      final Intent intent,
-      final Set<Fact> needed,
-      final Vec3d moved,
-      @Nullable final Situation.Group group) {
-    return read(mob, intent, needed, moved, group, false);
+    return read(
+        mob, intent, needed, moved, readsGroup(needed) ? GroupViews.read(mob) : null, false);
   }
 
   public static Situation read(

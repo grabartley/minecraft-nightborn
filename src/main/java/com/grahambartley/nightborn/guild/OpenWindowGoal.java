@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.guild;
 
+import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.guild.build.HunterBuilds;
 import com.grahambartley.nightborn.guild.build.HunterDuelling;
 import com.grahambartley.nightborn.hold.Holds;
@@ -40,14 +41,16 @@ public final class OpenWindowGoal<T extends PathAwareEntity & KitWielder & RankB
     final HunterDuelling duelling = duelling();
     waitTicks = duelling.openWaitTicks(hunter.shownRank());
     final boolean held = Holds.still(target);
+    final boolean down = Downed.helpless(target);
     final double distance = hunter.distanceTo(target);
-    if (!OpenWindow.near(waitTicks, held, distance, duelling.openWithin())) {
+    if (!OpenWindow.near(waitTicks, held, down, distance, duelling.openWithin())) {
       spent = OpenWindow.stillSpent(spent, true, distance, duelling.openWithin());
       return false;
     }
     final boolean toolReady = toolReady();
     spent = OpenWindow.stillSpent(spent, toolReady, distance, duelling.openWithin());
-    return OpenWindow.opens(waitTicks, toolReady, held, distance, duelling.openWithin(), spent);
+    return OpenWindow.opens(
+        waitTicks, toolReady, held, down, distance, duelling.openWithin(), spent);
   }
 
   @Override
@@ -55,7 +58,8 @@ public final class OpenWindowGoal<T extends PathAwareEntity & KitWielder & RankB
     final LivingEntity target = hunter.getTarget();
     return target != null
         && target.isAlive()
-        && OpenWindow.holds(ticks, waitTicks, toolReady(), Holds.still(target));
+        && OpenWindow.holds(
+            ticks, waitTicks, toolReady(), Holds.still(target), Downed.helpless(target));
   }
 
   @Override

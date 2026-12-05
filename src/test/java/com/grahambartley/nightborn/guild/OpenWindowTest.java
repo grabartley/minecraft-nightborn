@@ -8,15 +8,16 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class OpenWindowTest {
 
-  @ParameterizedTest(name = "wait {0}, tool {1}, held {2}, at {3}, spent {4}: opens {5}")
+  @ParameterizedTest(name = "wait {0}, tool {1}, held {2}, down {3}, at {4}, spent {5}: opens {6}")
   @CsvSource({
-    "40, true, false, 5, false, true",
-    "40, true, false, 6, false, true",
-    "40, true, false, 6.1, false, false",
-    "40, false, false, 5, false, false",
-    "40, true, true, 5, false, false",
-    "40, true, false, 5, true, false",
-    "0, true, false, 5, false, false"
+    "40, true, false, false, 5, false, true",
+    "40, true, false, false, 6, false, true",
+    "40, true, false, false, 6.1, false, false",
+    "40, false, false, false, 5, false, false",
+    "40, true, true, false, 5, false, false",
+    "40, true, false, true, 5, false, false",
+    "40, true, false, false, 5, true, false",
+    "0, true, false, false, 5, false, false"
   })
   @DisplayName(
       "a hunter with a window tool ready waits for a wind-up only when its foe is close, free and"
@@ -25,29 +26,33 @@ class OpenWindowTest {
       final int waitTicks,
       final boolean toolReady,
       final boolean held,
+      final boolean down,
       final double distance,
       final boolean spent,
       final boolean opens) {
-    assertEquals(opens, OpenWindow.opens(waitTicks, toolReady, held, distance, 6.0F, spent));
+    assertEquals(opens, OpenWindow.opens(waitTicks, toolReady, held, down, distance, 6.0F, spent));
   }
 
-  @ParameterizedTest(name = "{0} of {1} ticks, tool {2}, held {3}: holds {4}")
+  @ParameterizedTest(name = "{0} of {1} ticks, tool {2}, held {3}, down {4}: holds {5}")
   @CsvSource({
-    "0, 40, true, false, true",
-    "39, 40, true, false, true",
-    "40, 40, true, false, false",
-    "10, 40, false, false, false",
-    "10, 40, true, true, false"
+    "0, 40, true, false, false, true",
+    "39, 40, true, false, false, true",
+    "40, 40, true, false, false, false",
+    "10, 40, false, false, false, false",
+    "10, 40, true, true, false, false",
+    "10, 40, true, false, true, false"
   })
   @DisplayName(
-      "the hunter holds its guard until the wait runs out, the tool is used or the foe is held")
+      "the hunter holds its guard until the wait runs out, the tool is used, or the foe is held"
+          + " or down")
   void holds(
       final int ticks,
       final int waitTicks,
       final boolean toolReady,
       final boolean held,
+      final boolean down,
       final boolean holds) {
-    assertEquals(holds, OpenWindow.holds(ticks, waitTicks, toolReady, held));
+    assertEquals(holds, OpenWindow.holds(ticks, waitTicks, toolReady, held, down));
   }
 
   @ParameterizedTest(name = "{0} of {1} ticks: spent {2}")
@@ -71,15 +76,22 @@ class OpenWindowTest {
     assertEquals(still, OpenWindow.stillSpent(spent, toolReady, distance, 6.0F));
   }
 
-  @ParameterizedTest(name = "wait {0}, held {1}, foe at {2}: near {3}")
+  @ParameterizedTest(name = "wait {0}, held {1}, down {2}, foe at {3}: near {4}")
   @CsvSource({
-    "40, false, 6, true",
-    "40, false, 6.5, false",
-    "40, true, 3, false",
-    "0, false, 3, false"
+    "40, false, false, 6, true",
+    "40, false, false, 6.5, false",
+    "40, true, false, 3, false",
+    "40, false, true, 3, false",
+    "0, false, false, 3, false"
   })
-  @DisplayName("a hunter only thinks of waiting for a free foe inside six blocks")
-  void near(final int waitTicks, final boolean held, final double distance, final boolean near) {
-    assertEquals(near, OpenWindow.near(waitTicks, held, distance, 6.0F));
+  @DisplayName(
+      "a hunter only thinks of waiting for a foe inside six blocks that is neither held nor down")
+  void near(
+      final int waitTicks,
+      final boolean held,
+      final boolean down,
+      final double distance,
+      final boolean near) {
+    assertEquals(near, OpenWindow.near(waitTicks, held, down, distance, 6.0F));
   }
 }

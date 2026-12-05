@@ -70,16 +70,17 @@ class RecoveryTest {
     assertEquals(lately, Recovery.hurtLately(age, lastAttacked));
   }
 
-  @ParameterizedTest(name = "held before {0}, held now {1}: freed {2}")
+  @ParameterizedTest(name = "was held {0}, until {1}, now {2}: freed {3}")
   @CsvSource({
-    "true, false, true",
-    "true, true, false",
-    "false, false, false",
-    "false, true, false"
+    "true, 100, 100, true",
+    "true, 100, 110, true",
+    "true, 100, 111, false",
+    "true, 120, 110, false",
+    "false, 100, 105, false"
   })
-  @DisplayName("a vampire is freed the moment a hold on it ends")
-  void freed(final boolean before, final boolean now, final boolean freed) {
-    assertEquals(freed, Recovery.freed(before, now));
+  @DisplayName("a vampire counts as freed for half a second after a hold on it ends")
+  void freed(final boolean wasHeld, final long until, final long now, final boolean freed) {
+    assertEquals(freed, Recovery.freed(wasHeld, until, now, CheckPace.TICKS));
   }
 
   @ParameterizedTest(name = "from {0} to {1} of {2}: {3}%")

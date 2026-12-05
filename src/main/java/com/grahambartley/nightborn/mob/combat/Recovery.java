@@ -40,8 +40,9 @@ public final class Recovery {
     return lastAttacked > 0 && age - lastAttacked <= HURT_LATELY_TICKS;
   }
 
-  public static boolean freed(final boolean heldBefore, final boolean heldNow) {
-    return heldBefore && !heldNow;
+  public static boolean freed(
+      final boolean wasHeld, final long heldUntil, final long now, final int window) {
+    return wasHeld && heldUntil <= now && now - heldUntil <= window;
   }
 
   public static float gainedPercent(final float from, final float now, final float maxHealth) {

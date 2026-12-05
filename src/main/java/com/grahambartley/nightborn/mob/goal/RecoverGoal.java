@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.mob.goal;
 
 import com.grahambartley.nightborn.downed.Downed;
+import com.grahambartley.nightborn.hold.HoldState;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mob.brain.GroupViews;
 import com.grahambartley.nightborn.mob.brain.Intent;
@@ -34,7 +35,6 @@ public class RecoverGoal extends Goal implements IntentGoal {
   private final Supplier<StageRecovery> recovery;
   private final BooleanSupplier retreating;
   private boolean active;
-  private boolean wasHeld;
   private long restUntil;
   private int ticks;
   private float startHealth;
@@ -59,20 +59,20 @@ public class RecoverGoal extends Goal implements IntentGoal {
   @Override
   public boolean canStart() {
     final boolean held = Holds.still(mob);
-    final boolean freed = Recovery.freed(wasHeld, held);
-    wasHeld = held;
+    final HoldState hold = Holds.state(mob);
+    final long now = mob.getWorld().getTime();
     final LivingEntity target = mob.getTarget();
     if (target == null || held || Downed.state(mob) != null || retreating.getAsBoolean()) {
       return false;
     }
     return Recovery.starts(
         recovery.get(),
-        mob.getWorld().getTime() < restUntil,
+        now < restUntil,
         TargetSigns.warding(
             CrucifixRaising.raised(target),
             mob.distanceTo(target),
             ServerConfigService.current().wards().crucifixRange()),
-        freed,
+        Recovery.freed(hold.kind().isPresent(), hold.until(), now, CheckPace.TICKS),
         Retreat.healthPercent(mob.getHealth(), mob.getMaxHealth()),
         Recovery.hurtLately(mob.age, mob.getLastAttackedTime()));
   }
@@ -117,7 +117,6 @@ public class RecoverGoal extends Goal implements IntentGoal {
   public void stop() {
     active = false;
     restUntil = mob.getWorld().getTime() + Recovery.restTicks(recovery.get());
-    wasHeld = Holds.still(mob);
     mob.getNavigation().stop();
   }
 

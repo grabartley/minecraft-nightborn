@@ -8,15 +8,20 @@ public final class OpenWindow {
       final int waitTicks,
       final boolean toolReady,
       final boolean targetHeld,
+      final boolean targetDown,
       final double distance,
       final float within,
       final boolean spent) {
-    return near(waitTicks, targetHeld, distance, within) && toolReady && !spent;
+    return near(waitTicks, targetHeld, targetDown, distance, within) && toolReady && !spent;
   }
 
   public static boolean holds(
-      final int ticks, final int waitTicks, final boolean toolReady, final boolean targetHeld) {
-    return ticks < waitTicks && toolReady && !targetHeld;
+      final int ticks,
+      final int waitTicks,
+      final boolean toolReady,
+      final boolean targetHeld,
+      final boolean targetDown) {
+    return ticks < waitTicks && toolReady && !targetHeld && !targetDown;
   }
 
   public static boolean spentAfter(final int ticks, final int waitTicks) {
@@ -24,8 +29,12 @@ public final class OpenWindow {
   }
 
   public static boolean near(
-      final int waitTicks, final boolean targetHeld, final double distance, final float within) {
-    return waitTicks > 0 && !targetHeld && distance <= within;
+      final int waitTicks,
+      final boolean targetHeld,
+      final boolean targetDown,
+      final double distance,
+      final float within) {
+    return waitTicks > 0 && !targetHeld && !targetDown && distance <= within;
   }
 
   public static boolean stillSpent(

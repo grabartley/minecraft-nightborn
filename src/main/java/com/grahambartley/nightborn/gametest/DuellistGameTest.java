@@ -16,7 +16,6 @@ import com.grahambartley.nightborn.mob.brain.Intents;
 import com.grahambartley.nightborn.mob.goal.DuelMeleeGoal;
 import com.grahambartley.nightborn.mob.goal.RecoverGoal;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.slayer.Charges;
 import com.grahambartley.nightborn.ward.CrucifixRaising;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
@@ -172,8 +171,6 @@ public class DuellistGameTest implements FabricGameTest {
           }
           context.assertTrue(open.shouldContinue(), "it keeps its guard up");
           context.assertTrue(hunter.belt().loaded(), "it has not spent its shot");
-          Charges.start(vampire);
-          context.assertTrue(Sidearm.fire(hunter, vampire, 0.0F), "it fires into the wind-up");
           for (int tick = WAIT_TICKS; tick < OPEN_WAIT; tick++) {
             open.tick();
           }
@@ -196,6 +193,12 @@ public class DuellistGameTest implements FabricGameTest {
           melee.start();
           melee.stop();
           context.assertTrue(melee.canStart(), "and takes it up again in the same tick");
+          hunter.onAttacking(vampire);
+          melee.start();
+          final float before = vampire.getHealth();
+          melee.tick();
+          context.assertEquals(
+              vampire.getHealth(), before, "but waits out its weapon before the next blow");
           context.complete();
         });
   }

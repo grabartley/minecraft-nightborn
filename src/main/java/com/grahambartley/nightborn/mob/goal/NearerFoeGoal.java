@@ -40,7 +40,9 @@ public final class NearerFoeGoal extends Goal {
     nextCheck = CheckPace.next(now);
     final List<LivingEntity> foes =
         GroupViews.foes(mob).stream()
-            .filter(foe -> foe != target && !Downed.helpless(foe) && mob.canTarget(foe))
+            .filter(
+                foe ->
+                    foe != target && !Downed.helpless(foe) && mob.canTarget(foe) && mob.canSee(foe))
             .toList();
     final OptionalInt pick =
         NearerFoe.nearer(

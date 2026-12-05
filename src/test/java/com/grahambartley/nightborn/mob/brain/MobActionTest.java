@@ -92,4 +92,34 @@ class MobActionTest {
             .getOrThrow()
             .opensWindow());
   }
+
+  @ParameterizedTest(name = "{0}, winding up {1}: {2}")
+  @CsvSource({
+    "hand_crossbow, true, 3.0",
+    "hand_crossbow, false, 0.0",
+    "pistol, true, 3.0",
+    "pistol, false, 0.0"
+  })
+  @DisplayName("a hunter saves its shot for a vampire winding up in sight")
+  void savesTheShot(final String action, final boolean windingUp, final double score)
+      throws IOException {
+    final Situation situation =
+        new Situation(
+            Intent.FIGHT,
+            Situation.Self.of(1.0F, 0),
+            new Situation.Target(5.0, true, 1.0F, windingUp, false, false, false, true, false));
+    assertEquals(
+        score,
+        MobAction.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(Files.readString(ACTIONS.resolve(action + ".json"))))
+            .getOrThrow()
+            .uses()
+            .stream()
+            .mapToDouble(use -> use.score(situation))
+            .max()
+            .orElse(0.0),
+        1.0E-6);
+  }
 }
