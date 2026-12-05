@@ -83,7 +83,9 @@ class TrickClipsTest {
 
   private static JsonObject forms(final Path file) {
     try {
-      return JsonParser.parseString(Files.readString(file)).getAsJsonObject().getAsJsonObject("forms");
+      return JsonParser.parseString(Files.readString(file))
+          .getAsJsonObject()
+          .getAsJsonObject("forms");
     } catch (final IOException e) {
       throw new UncheckedIOException(e);
     }

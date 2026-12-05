@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.gear.StakeDrawer;
+import com.grahambartley.nightborn.rank.RankBearer;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
@@ -28,4 +29,13 @@ public interface GuildFighter extends StakeDrawer {
   Optional<Identifier> crucifix();
 
   Finishing finishing();
+
+  default Optional<Identifier> carriedRare() {
+    final HunterKit kit = carriedKit();
+    return kit == null
+        ? Optional.empty()
+        : kit.rare(
+            belt().carriesRare(),
+            this instanceof RankBearer bearer ? bearer.shownRank() : Optional.empty());
+  }
 }

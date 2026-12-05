@@ -12,7 +12,6 @@ import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.mob.brain.ActionReadiness;
 import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
-import com.grahambartley.nightborn.rank.RankBearer;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.trick.FormChanges;
 import com.grahambartley.nightborn.trick.TrickWeaponItem;
@@ -87,13 +86,13 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   }
 
   private boolean wields(final HunterKit kit, final HunterKit.Grip wanted) {
-    return GuildData.item(kit.main(wanted, rare(kit)))
+    return GuildData.item(kit.main(wanted, hunter.carriedRare()))
         .map(item -> HandLimits.wields(hunter, item))
         .orElse(true);
   }
 
   private ItemStack weapon(final HunterKit kit, final HunterKit.Grip wanted) {
-    final ItemStack weapon = stack(Optional.of(kit.main(wanted, rare(kit))));
+    final ItemStack weapon = stack(Optional.of(kit.main(wanted, hunter.carriedRare())));
     if (wanted == HunterKit.Grip.FIGHT && kit.ranged() && hunter.belt().bolts() > 0) {
       kit.bolt()
           .ifPresent(
@@ -103,12 +102,6 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
                       ChargedProjectilesComponent.of(stack(Optional.of(bolt)))));
     }
     return weapon;
-  }
-
-  private Optional<Identifier> rare(final HunterKit kit) {
-    return kit.rare(
-        hunter.belt().carriesRare(),
-        hunter instanceof RankBearer bearer ? bearer.shownRank() : Optional.empty());
   }
 
   GunSupply gunSupply() {
@@ -172,7 +165,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
                     ? Optional.empty()
                     : Optional.of(Registries.ITEM.getId(held.getItem())),
                 wanted,
-                rare(kit))) {
+                hunter.carriedRare())) {
           pending = wanted;
           timer.begin(HunterAction.SHEATHE_WEAPON);
         }

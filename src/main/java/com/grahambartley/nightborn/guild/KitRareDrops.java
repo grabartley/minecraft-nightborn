@@ -2,8 +2,6 @@ package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.gear.HunterWeapons;
 import com.grahambartley.nightborn.gear.RareDrop;
-import com.grahambartley.nightborn.rank.RankBearer;
-import java.util.Optional;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.LivingEntity;
@@ -26,13 +24,8 @@ public final class KitRareDrops {
   }
 
   private static void drop(final LivingEntity entity, final GuildFighter fighter) {
-    final HunterKit kit = fighter.carriedKit();
-    if (kit == null) {
-      return;
-    }
-    kit.rare(
-            fighter.belt().carriesRare(),
-            entity instanceof RankBearer bearer ? bearer.shownRank() : Optional.empty())
+    fighter
+        .carriedRare()
         .flatMap(GuildData::item)
         .ifPresent(
             item -> {
