@@ -16,8 +16,12 @@ public final class CastRules {
   private CastRules() {}
 
   public static Start start(
-      final boolean castsNow, final boolean refused, final boolean busy, final boolean cooling) {
-    if (!castsNow) {
+      final boolean castsNow,
+      final boolean winding,
+      final boolean refused,
+      final boolean busy,
+      final boolean cooling) {
+    if (!castsNow || winding) {
       return Start.NOT_A_CAST;
     }
     return refused || busy || cooling ? Start.REFUSE : Start.START;
@@ -32,11 +36,8 @@ public final class CastRules {
   }
 
   public static boolean castsInsteadOfBlow(
-      final boolean castsNow,
-      final boolean inBlowReach,
-      final boolean casting,
-      final boolean cooling) {
-    return castsNow && inBlowReach && !casting && !cooling;
+      final boolean inBlowReach, final boolean casting, final boolean cooling) {
+    return inBlowReach && !casting && !cooling;
   }
 
   public static boolean opensLong(final boolean casts, final boolean cooling) {

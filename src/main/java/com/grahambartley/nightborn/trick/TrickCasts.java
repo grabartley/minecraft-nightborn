@@ -3,6 +3,8 @@ package com.grahambartley.nightborn.trick;
 import com.grahambartley.nightborn.skill.ClipShow;
 import com.grahambartley.nightborn.sound.NightbornSounds;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
@@ -30,6 +32,7 @@ public final class TrickCasts {
 
   private static final Map<LivingEntity, Winding> WINDING = new WeakHashMap<>();
   private static final Map<LivingEntity, Long> READY_AT = new WeakHashMap<>();
+  private static final Map<String, List<Item>> KIN = new HashMap<>();
 
   private TrickCasts() {}
 
@@ -72,8 +75,9 @@ public final class TrickCasts {
     final Optional<TrickForms> forms = TrickStamp.forms(holder.getRegistryManager(), held);
     switch (CastRules.start(
         castsNow(holder),
+        casting(holder),
         FormChanges.refused(holder) || holder.isSpectator(),
-        casting(holder) || FormChanges.busy(holder),
+        FormChanges.busy(holder),
         cooling(holder))) {
       case START -> {
         final TrickCast cast = forms.flatMap(TrickForms::cast).orElseThrow();
@@ -145,14 +149,18 @@ public final class TrickCasts {
     READY_AT.put(holder, now + cast.cooldownTicks());
     if (holder instanceof PlayerEntity player
         && winding.stack().getItem() instanceof TrickWeaponItem thrown) {
-      for (final Item item : Registries.ITEM) {
-        if (item instanceof TrickWeaponItem kin && kin.model().equals(thrown.model())) {
-          player.getItemCooldownManager().set(item, cast.cooldownTicks());
-        }
+      for (final Item item : KIN.computeIfAbsent(thrown.model(), TrickCasts::kin)) {
+        player.getItemCooldownManager().set(item, cast.cooldownTicks());
       }
     }
     cast.release().ifPresent(sound -> play(holder, sound));
     show(holder, winding.forms(), TrickClips.Cast.CAST);
+  }
+
+  private static List<Item> kin(final String model) {
+    return Registries.ITEM.stream()
+        .filter(item -> item instanceof TrickWeaponItem kin && kin.model().equals(model))
+        .toList();
   }
 
   static Vec3d heading(final LivingEntity holder) {

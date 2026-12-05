@@ -58,7 +58,7 @@ abstract class MeleeAttackGoalMixin {
     }
     ci.cancel();
     if (CastRules.castsInsteadOfBlow(
-        true, canAttack(target), TrickCasts.casting(mob), TrickCasts.cooling(mob))) {
+        canAttack(target), TrickCasts.casting(mob), TrickCasts.cooling(mob))) {
       TrickCasts.start(mob);
     }
   }
