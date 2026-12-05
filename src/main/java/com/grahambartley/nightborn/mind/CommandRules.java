@@ -1,5 +1,7 @@
 package com.grahambartley.nightborn.mind;
 
+import java.util.Optional;
+
 public final class CommandRules {
 
   static final double FOLLOW_GAP = 3.0;
@@ -13,6 +15,10 @@ public final class CommandRules {
   public static boolean commandable(
       final boolean player, final boolean mesmerisedByCaster, final boolean boss) {
     return !player && mesmerisedByCaster && !boss;
+  }
+
+  public static <T> Optional<T> foe(final T subject, final T candidate) {
+    return Optional.ofNullable(candidate).filter(found -> !found.equals(subject));
   }
 
   public static boolean closesIn(final double distance, final double gap) {

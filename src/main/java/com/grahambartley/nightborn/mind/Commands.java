@@ -45,13 +45,13 @@ public final class Commands {
         .map(
             subject -> {
               if (caster instanceof MobEntity mob) {
-                final Optional<LivingEntity> foe = Optional.ofNullable(mob.getTarget());
+                final Optional<LivingEntity> foe = CommandRules.foe(subject, mob.getTarget());
                 return new CommandAim(
                     subject, CommandOrder.pick(false, foe.isPresent()), foe, Optional.empty());
               }
               final Optional<LivingEntity> foe =
-                  Optional.ofNullable(PowerSight.looked(caster, power.range()))
-                      .filter(looked -> looked != subject && PowerReach.touches(caster, looked));
+                  CommandRules.foe(subject, PowerSight.looked(caster, power.range()))
+                      .filter(looked -> PowerReach.touches(caster, looked));
               final Optional<BlockPos> door = door(caster, power.range());
               return new CommandAim(
                   subject, CommandOrder.pick(door.isPresent(), foe.isPresent()), foe, door);
@@ -132,7 +132,12 @@ public final class Commands {
       final Commanded order,
       final LivingEntity leader,
       final long now) {
-    final Entity foe = order.foe().map(world::getEntity).orElse(null);
+    final Entity foe =
+        order
+            .foe()
+            .flatMap(id -> CommandRules.foe(mob.getUuid(), id))
+            .map(world::getEntity)
+            .orElse(null);
     if (!(foe instanceof LivingEntity target) || !target.isAlive()) {
       mob.setAttached(TYPE, order.following());
       return;

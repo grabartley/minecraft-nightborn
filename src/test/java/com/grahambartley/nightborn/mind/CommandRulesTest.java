@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.mind;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -34,5 +35,12 @@ class CommandRulesTest {
   @DisplayName("a commanded creature walks only while too far away")
   void closes(final double distance, final double gap, final boolean closes) {
     assertEquals(closes, CommandRules.closesIn(distance, gap));
+  }
+
+  @ParameterizedTest(name = "subject hunter, target {0}: foe {1}")
+  @CsvSource({"hunter,", "villager, villager", "golem, golem", ","})
+  @DisplayName("a commanded creature is never sent against itself, and no target means no foe")
+  void foe(final String target, final String foe) {
+    assertEquals(Optional.ofNullable(foe), CommandRules.foe("hunter", target));
   }
 }
