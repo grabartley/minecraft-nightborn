@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.gametest;
 
+import com.grahambartley.nightborn.accessory.AccessoryItems;
 import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.gun.BallEntity;
 import com.grahambartley.nightborn.gun.GunComponents;
@@ -43,8 +44,6 @@ public final class GunGameTest implements FabricGameTest {
   static final String GUN_BATCH = "gun";
   static final int START = TestPlayers.READY;
   static final int RELOADED = START + 240;
-  static final Item CARTRIDGE_BOX =
-      Registries.ITEM.get(Identifier.of("nightborn", "cartridge_box"));
 
   @BeforeBatch(batchId = WAKE_BATCH)
   public void pinNoonForWaking(final ServerWorld world) {
@@ -79,7 +78,7 @@ public final class GunGameTest implements FabricGameTest {
   }
 
   private static ItemStack box(final ItemStack... held) {
-    final ItemStack box = new ItemStack(CARTRIDGE_BOX);
+    final ItemStack box = new ItemStack(AccessoryItems.of("cartridge_box"));
     box.set(DataComponentTypes.BUNDLE_CONTENTS, new BundleContentsComponent(List.of(held)));
     return box;
   }
@@ -95,54 +94,11 @@ public final class GunGameTest implements FabricGameTest {
 
   private static ItemStack carriedBox(final ServerPlayerEntity player) {
     for (int slot = 0; slot < player.getInventory().size(); slot++) {
-      if (player.getInventory().getStack(slot).isOf(CARTRIDGE_BOX)) {
+      if (player.getInventory().getStack(slot).isOf(AccessoryItems.of("cartridge_box"))) {
         return player.getInventory().getStack(slot);
       }
     }
     return ItemStack.EMPTY;
-  }
-
-  private static String held(final ServerPlayerEntity player) {
-    final StringBuilder out = new StringBuilder("[");
-    for (int slot = 0; slot < player.getInventory().size(); slot++) {
-      final ItemStack stack = player.getInventory().getStack(slot);
-      if (!stack.isEmpty()) {
-        out.append(slot).append('=').append(stack.getCount()).append(' ').append(stack.getItem());
-        if (stack.isOf(CARTRIDGE_BOX)) {
-          out.append(" holding ")
-              .append(
-                  inBox(stack, GunItems.SILVER_BALL)
-                      + inBox(stack, GunItems.IRON_BALL)
-                      + inBox(stack, Items.GUNPOWDER));
-        }
-        out.append(", ");
-      }
-    }
-    return out.append("] vampire=")
-        .append(com.grahambartley.nightborn.vampire.Vampires.isVampire(player))
-        .append(" using=")
-        .append(player.isUsingItem())
-        .append(" alive=")
-        .append(player.isAlive())
-        .append(" worn=")
-        .append(
-            com.grahambartley.nightborn.accessory.WornStores.worn(player).stream()
-                .map(worn -> worn.stack().getItem().toString())
-                .toList())
-        .append(" dropped=")
-        .append(
-            player
-                .getServerWorld()
-                .getEntitiesByClass(
-                    net.minecraft.entity.ItemEntity.class,
-                    player.getBoundingBox().expand(16.0),
-                    item -> true)
-                .stream()
-                .map(item -> item.getStack().getItem().toString())
-                .toList())
-        .append(" selected=")
-        .append(player.getInventory().selectedSlot)
-        .toString();
   }
 
   private static void startReload(final ServerPlayerEntity player) {
@@ -221,10 +177,12 @@ public final class GunGameTest implements FabricGameTest {
         START,
         () -> {
           player.setStackInHand(Hand.MAIN_HAND, gun(GunState.EMPTY));
-          player
-              .getInventory()
-              .insertStack(
-                  box(new ItemStack(Items.GUNPOWDER), new ItemStack(GunItems.SILVER_BALL)));
+          context.assertTrue(
+              player
+                  .getInventory()
+                  .insertStack(
+                      box(new ItemStack(Items.GUNPOWDER), new ItemStack(GunItems.SILVER_BALL))),
+              "the box goes into the bag");
           player.getInventory().insertStack(new ItemStack(Items.GUNPOWDER));
           player.getInventory().insertStack(new ItemStack(GunItems.IRON_BALL));
           startReload(player);
@@ -236,7 +194,7 @@ public final class GunGameTest implements FabricGameTest {
           context.assertTrue(state.loaded(), "four steps load a dry gun");
           context.assertTrue(
               state.round().isOf(GunItems.SILVER_BALL),
-              "the ball comes from the box " + held(player));
+              "the ball comes from the box "));
           context.assertEquals(19, state.powder(), "one gunpowder fills the charge");
           final ItemStack box = carriedBox(player);
           context.assertFalse(box.isEmpty(), "the box is still carried");
@@ -259,7 +217,9 @@ public final class GunGameTest implements FabricGameTest {
         () -> {
           first.setStackInHand(Hand.MAIN_HAND, gun(GunState.EMPTY.filled(20)));
           second.setStackInHand(Hand.MAIN_HAND, gun(GunState.EMPTY.filled(20)));
-          first.getInventory().insertStack(box(new ItemStack(GunItems.IRON_BALL)));
+          context.assertTrue(
+              first.getInventory().insertStack(box(new ItemStack(GunItems.IRON_BALL))),
+              "the box goes into the bag");
           startReload(first);
         });
     context.runAtTick(
@@ -267,7 +227,7 @@ public final class GunGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(
               GunItem.loaded(first.getMainHandStack()),
-              "the first hand loads from the box " + held(first));
+              "the first hand loads from the box");
           final ItemStack handed = carriedBox(first).copyAndEmpty();
           context.assertFalse(handed.isEmpty(), "the first hand still carries the box");
           second.getInventory().insertStack(handed);
