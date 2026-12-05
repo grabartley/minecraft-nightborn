@@ -115,4 +115,18 @@ class ChangeRulesTest {
   void paceLeft(final long finished, final long now, final int pace, final int left) {
     assertEquals(left, ChangeRules.paceLeft(finished, now, pace));
   }
+
+  @ParameterizedTest(name = "drawn long {0}, may open {1}: {2}")
+  @CsvSource({"true, false, true", "false, true, true", "false, false, false", "true, true, true"})
+  @DisplayName("a weapon always closes, and opens only when its cast is not waiting")
+  void opens(final boolean drawnLong, final boolean opensLong, final boolean opens) {
+    assertEquals(opens, ChangeRules.opens(drawnLong, opensLong));
+  }
+
+  @ParameterizedTest(name = "strike damage {0}: {1}")
+  @CsvSource({"0.0, false", "5.0, true", "8.0, true"})
+  @DisplayName("a change into a form with no strike claims no landed blow")
+  void claimsStrike(final float damage, final boolean claims) {
+    assertEquals(claims, ChangeRules.claimsStrike(damage));
+  }
 }

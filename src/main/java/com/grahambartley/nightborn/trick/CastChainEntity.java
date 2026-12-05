@@ -78,7 +78,7 @@ public class CastChainEntity extends ThrownEntity implements GeoEntity {
 
   @Override
   protected boolean canHit(final Entity entity) {
-    return super.canHit(entity) && !CastRules.passes(MistForm.on(entity));
+    return super.canHit(entity) && !MistForm.on(entity);
   }
 
   @Override
@@ -91,10 +91,11 @@ public class CastChainEntity extends ThrownEntity implements GeoEntity {
     super.tick();
     if (!getWorld().isClient()
         && (forms == null
+            || !(getOwner() instanceof LivingEntity thrower)
+            || !thrower.isAlive()
+            || thrower.getMainHandStack() != held
             || forms.cast().isEmpty()
-            || CastRules.spent(getPos().distanceTo(from), forms.cast().get().reach())
-            || !(getOwner() instanceof LivingEntity owner)
-            || !owner.isAlive())) {
+            || CastRules.spent(getPos().distanceTo(from), forms.cast().get().reach()))) {
       discard();
     }
   }

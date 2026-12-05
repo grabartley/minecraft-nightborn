@@ -48,11 +48,22 @@ class CastRulesTest {
     assertEquals(opens, CastRules.opensLong(casts, cooling));
   }
 
-  @ParameterizedTest(name = "misted {0}: passes {1}")
-  @CsvSource({"true, true", "false, false"})
-  @DisplayName("the chain passes through a creature in mist")
-  void passes(final boolean misted, final boolean passes) {
-    assertEquals(passes, CastRules.passes(misted));
+  @ParameterizedTest(name = "casts {0}, in reach {1}, casting {2}, cooling {3}: {4}")
+  @CsvSource({
+    "true, true, false, false, true",
+    "true, false, false, false, false",
+    "true, true, true, false, false",
+    "true, true, false, true, false",
+    "false, true, false, false, false"
+  })
+  @DisplayName("a mob's blow becomes a cast only within its blow's reach and sight, free and ready")
+  void castsInsteadOfBlow(
+      final boolean casts,
+      final boolean inReach,
+      final boolean casting,
+      final boolean cooling,
+      final boolean expected) {
+    assertEquals(expected, CastRules.castsInsteadOfBlow(casts, inReach, casting, cooling));
   }
 
   @ParameterizedTest(name = "vampire {0}, touches {1}: {2}")

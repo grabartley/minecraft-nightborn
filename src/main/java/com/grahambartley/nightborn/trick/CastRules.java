@@ -31,12 +31,16 @@ public final class CastRules {
     return travelled >= reach;
   }
 
-  public static boolean opensLong(final boolean casts, final boolean cooling) {
-    return !casts || !cooling;
+  public static boolean castsInsteadOfBlow(
+      final boolean castsNow,
+      final boolean inBlowReach,
+      final boolean casting,
+      final boolean cooling) {
+    return castsNow && inBlowReach && !casting && !cooling;
   }
 
-  public static boolean passes(final boolean misted) {
-    return misted;
+  public static boolean opensLong(final boolean casts, final boolean cooling) {
+    return !casts || !cooling;
   }
 
   public static Hit hit(final boolean vampire, final boolean touches) {

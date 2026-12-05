@@ -34,7 +34,7 @@ final class CastHits {
         EnchantmentHelper.getDamage(world, weapon, target, source, forms.longForm().damage());
     final boolean[] landed = {false};
     TrickBlows.following(
-        owner, TrickBlows.Kind.STRIKE, () -> landed[0] = target.damage(source, damage));
+        owner, TrickBlows.Kind.CAST, () -> landed[0] = target.damage(source, damage));
     if (landed[0]) {
       EnchantmentHelper.onTargetDamaged(world, target, source);
       if (owner.getMainHandStack() == weapon) {

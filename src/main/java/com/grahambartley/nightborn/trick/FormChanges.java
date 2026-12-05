@@ -57,7 +57,8 @@ public final class FormChanges {
   }
 
   private static boolean opens(final LivingEntity holder, final ItemStack held) {
-    return TrickComponents.form(held) == TrickForm.LONG || TrickCasts.opensLong(holder);
+    return ChangeRules.opens(
+        TrickComponents.form(held) == TrickForm.LONG, TrickCasts.opensLong(holder));
   }
 
   public static OptionalLong takeChange(final LivingEntity holder) {
@@ -89,7 +90,7 @@ public final class FormChanges {
     }
     final TrickForm to = TrickComponents.form(stack).other();
     final Optional<Landed> claimed =
-        forms.get().of(to).changeStrike().damage() > 0.0F
+        ChangeRules.claimsStrike(forms.get().of(to).changeStrike().damage())
             ? TrickBlows.claim(holder, now, settings().trickStrikeTicks())
             : Optional.empty();
     CHANGING.put(holder, new Change(stack, now, to, claimed));

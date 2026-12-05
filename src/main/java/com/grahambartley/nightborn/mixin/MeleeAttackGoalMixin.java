@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.mixin;
 
 import com.grahambartley.nightborn.dismember.LimbPenalties;
 import com.grahambartley.nightborn.fight.MeleePace;
+import com.grahambartley.nightborn.trick.CastRules;
 import com.grahambartley.nightborn.trick.ChangeRules;
 import com.grahambartley.nightborn.trick.FormChanges;
 import com.grahambartley.nightborn.trick.TrickCasts;
@@ -22,6 +23,9 @@ abstract class MeleeAttackGoalMixin {
   @Shadow @Final protected PathAwareEntity mob;
 
   @Shadow private int cooldown;
+
+  @Shadow
+  protected abstract boolean canAttack(LivingEntity target);
 
   @Inject(method = "tick", at = @At("HEAD"))
   private void nightborn$paceAfterAFormChange(final CallbackInfo ci) {
@@ -53,7 +57,8 @@ abstract class MeleeAttackGoalMixin {
       return;
     }
     ci.cancel();
-    if (!TrickCasts.casting(mob) && !TrickCasts.cooling(mob)) {
+    if (CastRules.castsInsteadOfBlow(
+        true, canAttack(target), TrickCasts.casting(mob), TrickCasts.cooling(mob))) {
       TrickCasts.start(mob);
     }
   }

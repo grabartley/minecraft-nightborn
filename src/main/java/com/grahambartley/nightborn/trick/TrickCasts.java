@@ -12,7 +12,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.ActionResult;
@@ -54,10 +56,6 @@ public final class TrickCasts {
   }
 
   public static boolean cooling(final LivingEntity holder) {
-    final ItemStack held = holder.getMainHandStack();
-    if (holder instanceof PlayerEntity player) {
-      return player.getItemCooldownManager().isCoolingDown(held.getItem());
-    }
     return READY_AT.getOrDefault(holder, Long.MIN_VALUE) > holder.getWorld().getTime();
   }
 
@@ -74,7 +72,7 @@ public final class TrickCasts {
     final Optional<TrickForms> forms = TrickStamp.forms(holder.getRegistryManager(), held);
     switch (CastRules.start(
         castsNow(holder),
-        FormChanges.refused(holder),
+        FormChanges.refused(holder) || holder.isSpectator(),
         casting(holder) || FormChanges.busy(holder),
         cooling(holder))) {
       case START -> {
@@ -144,10 +142,14 @@ public final class TrickCasts {
     final Vec3d heading = heading(holder);
     chain.setVelocity(heading.x, heading.y, heading.z, (float) cast.speed(), 0.0F);
     world.spawnEntity(chain);
-    if (holder instanceof PlayerEntity player) {
-      player.getItemCooldownManager().set(winding.stack().getItem(), cast.cooldownTicks());
-    } else {
-      READY_AT.put(holder, now + cast.cooldownTicks());
+    READY_AT.put(holder, now + cast.cooldownTicks());
+    if (holder instanceof PlayerEntity player
+        && winding.stack().getItem() instanceof TrickWeaponItem thrown) {
+      for (final Item item : Registries.ITEM) {
+        if (item instanceof TrickWeaponItem kin && kin.model().equals(thrown.model())) {
+          player.getItemCooldownManager().set(item, cast.cooldownTicks());
+        }
+      }
     }
     cast.release().ifPresent(sound -> play(holder, sound));
     show(holder, winding.forms(), TrickClips.Cast.CAST);
