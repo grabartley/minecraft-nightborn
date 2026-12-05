@@ -35,11 +35,7 @@ public final class HandShots {
 
   static void register() {
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
-        (victim, source, base, taken, blocked) -> {
-          if (!blocked) {
-            struck(victim, source);
-          }
-        });
+        (victim, source, base, taken, blocked) -> struck(victim, source, blocked));
   }
 
   public static void mark(final Entity shot, final int trueBlocks) {
@@ -61,10 +57,14 @@ public final class HandShots {
     return mark == null ? usual : mark.gravity(shot.getPos());
   }
 
-  private static void struck(final LivingEntity victim, final DamageSource source) {
-    if (!marked(source.getSource())
-        || !(source.getAttacker() instanceof LivingEntity shooter)
-        || !HandShot.interrupts(Vampires.isVampire(victim), WindUps.windingUp(victim))
+  private static void struck(
+      final LivingEntity victim, final DamageSource source, final boolean blocked) {
+    if (!(source.getAttacker() instanceof LivingEntity shooter)
+        || !HandShot.interrupts(
+            blocked,
+            marked(source.getSource()),
+            Vampires.isVampire(victim),
+            WindUps.windingUp(victim))
         || !Holds.open(
             shooter, victim, ServerConfigService.current().gear().handCrossbowStaggerTicks())) {
       return;

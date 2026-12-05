@@ -5,7 +5,6 @@ import com.grahambartley.nightborn.age.StageRanks;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.fight.WindUps;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
-import com.grahambartley.nightborn.gear.OffHandFire;
 import com.grahambartley.nightborn.mob.combat.WardStandOff;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerBar;
@@ -115,7 +114,12 @@ final class PlayerPilot {
             inReach);
     final boolean fires = reflex.act(FIRE_OFF_HAND, act == OffHandAim.Act.FIRE);
     if (fires || act == OffHandAim.Act.RELOAD) {
-      OffHandFire.press(player);
+      final ActionResult result =
+          player.interactionManager.interactItem(
+              player, player.getServerWorld(), crossbow, Hand.OFF_HAND);
+      if (result.shouldSwingHand()) {
+        player.swingHand(Hand.OFF_HAND, true);
+      }
     }
   }
 

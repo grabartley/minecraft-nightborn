@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.client.gear;
 
 import com.grahambartley.nightborn.client.SkillKeys;
-import com.grahambartley.nightborn.gear.OffHandFire;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
@@ -38,19 +37,28 @@ public final class FireOffHandKey {
     return held && using && offHand;
   }
 
+  static boolean fires(
+      final boolean ranged, final boolean busy, final boolean breaking, final boolean spectating) {
+    return ranged && !busy && !breaking && !spectating;
+  }
+
   private static void tick(final MinecraftClient client) {
     while (key.wasPressed()) {
       final ClientPlayerEntity player = client.player;
       if (client.currentScreen == null
           && player != null
           && client.interactionManager != null
-          && OffHandFire.fires(
+          && fires(
               player.getOffHandStack().getItem() instanceof RangedWeaponItem,
               player.isUsingItem(),
+              client.interactionManager.isBreakingBlock(),
               player.isSpectator())) {
         final ActionResult result = client.interactionManager.interactItem(player, Hand.OFF_HAND);
         if (result.shouldSwingHand()) {
           player.swingHand(Hand.OFF_HAND);
+        }
+        if (result.isAccepted()) {
+          client.gameRenderer.firstPersonRenderer.resetEquipProgress(Hand.OFF_HAND);
         }
       }
     }

@@ -4,7 +4,6 @@ import com.grahambartley.nightborn.config.GearSettings;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
 import com.grahambartley.nightborn.gear.HandShots;
-import com.grahambartley.nightborn.gear.OffHandFire;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.guild.Sidearm;
@@ -63,14 +62,15 @@ public class HandCrossbowGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void theFireKeyShootsTheOffHandPastAKnife(final TestContext context) {
+  public void anOffHandUseFiresPastAKnife(final TestContext context) {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
     context.runAtTick(
         START,
         () -> {
           player.setStackInHand(Hand.MAIN_HAND, new ItemStack(GearItems.HUNTING_KNIFE));
           player.setStackInHand(Hand.OFF_HAND, loaded());
-          OffHandFire.press(player);
+          player.interactionManager.interactItem(
+              player, player.getServerWorld(), player.getOffHandStack(), Hand.OFF_HAND);
           context.assertFalse(
               HandCrossbowItem.loaded(player.getOffHandStack()), "the off hand has fired");
           context.assertFalse(

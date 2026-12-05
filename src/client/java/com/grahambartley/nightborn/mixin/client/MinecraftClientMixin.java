@@ -19,6 +19,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MinecraftClient.class)
@@ -46,11 +47,22 @@ abstract class MinecraftClientMixin {
 
   @ModifyExpressionValue(
       method = "handleInputEvents",
+      slice =
+          @Slice(
+              from =
+                  @At(
+                      value = "INVOKE",
+                      target = "Lnet/minecraft/client/network/ClientPlayerEntity;isUsingItem()Z"),
+              to =
+                  @At(
+                      value = "INVOKE",
+                      target =
+                          "Lnet/minecraft/client/network/ClientPlayerInteractionManager;stopUsingItem(Lnet/minecraft/entity/player/PlayerEntity;)V")),
       at =
           @At(
               value = "INVOKE",
               target = "Lnet/minecraft/client/option/KeyBinding;isPressed()Z",
-              ordinal = 2))
+              ordinal = 0))
   private boolean nightborn$fireOffHandKeyKeepsTheReload(final boolean useHeld) {
     return useHeld || player != null && FireOffHandKey.keepsUse(player);
   }

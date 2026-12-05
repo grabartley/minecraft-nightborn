@@ -45,16 +45,24 @@ class HandShotTest {
     assertEquals(spread, HandShot.spread(blur), CLOSE);
   }
 
-  @ParameterizedTest(name = "vampire {0}, winding up {1}: interrupts {2}")
+  @ParameterizedTest(
+      name = "blocked {0}, hand shot {1}, vampire {2}, winding up {3}: interrupts {4}")
   @CsvSource({
-    "true, true, true",
-    "true, false, false",
-    "false, true, false",
-    "false, false, false"
+    "false, true, true, true, true",
+    "true, true, true, true, false",
+    "false, false, true, true, false",
+    "false, true, true, false, false",
+    "false, true, false, true, false",
+    "false, true, false, false, false"
   })
-  @DisplayName("only a vampire caught winding up is interrupted")
-  void interrupts(final boolean vampire, final boolean windingUp, final boolean interrupts) {
-    assertEquals(interrupts, HandShot.interrupts(vampire, windingUp));
+  @DisplayName("only an unblocked hand shot on a vampire caught winding up interrupts")
+  void interrupts(
+      final boolean blocked,
+      final boolean handShot,
+      final boolean vampire,
+      final boolean windingUp,
+      final boolean interrupts) {
+    assertEquals(interrupts, HandShot.interrupts(blocked, handShot, vampire, windingUp));
   }
 
   @ParameterizedTest(name = "reloading {0}, attacks with the reloading hand {1}: breaks {2}")

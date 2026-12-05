@@ -37,8 +37,12 @@ public final class HandShot {
     return "hand_crossbow_" + action + (rightArm ? "_right" : "_left");
   }
 
-  public static boolean interrupts(final boolean vampire, final boolean windingUp) {
-    return vampire && windingUp;
+  public static boolean interrupts(
+      final boolean blocked,
+      final boolean handShot,
+      final boolean vampire,
+      final boolean windingUp) {
+    return !blocked && handShot && vampire && windingUp;
   }
 
   public static boolean breaksReload(
