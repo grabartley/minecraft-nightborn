@@ -2,7 +2,6 @@ package com.grahambartley.nightborn.mob.goal;
 
 import com.grahambartley.nightborn.boss.BossTargets;
 import com.grahambartley.nightborn.downed.Downed;
-import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mob.brain.GroupViews;
 import com.grahambartley.nightborn.mob.combat.CheckPace;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
@@ -19,14 +18,12 @@ import org.jetbrains.annotations.Nullable;
 public final class NearerFoeGoal extends Goal {
 
   private final MobEntity mob;
-  private final MobFighter fighter;
   private final IntSupplier nearerBy;
   @Nullable private LivingEntity nearer;
   private long nextCheck;
 
   public <T extends MobEntity & MobFighter> NearerFoeGoal(final T mob, final IntSupplier nearerBy) {
     this.mob = mob;
-    this.fighter = mob;
     this.nearerBy = nearerBy;
     setControls(EnumSet.noneOf(Control.class));
   }
@@ -54,7 +51,7 @@ public final class NearerFoeGoal extends Goal {
             mob.distanceTo(target),
             foes.stream().map(foe -> (double) mob.distanceTo(foe)).toList(),
             nearerBy.getAsInt(),
-            NearerFoe.busy(fighter.mobFighting().telling(), mob.handSwinging, Holds.still(mob)));
+            NearerFoe.busy(mob));
     nearer = pick.isPresent() ? foes.get(pick.getAsInt()) : null;
     return nearer != null;
   }

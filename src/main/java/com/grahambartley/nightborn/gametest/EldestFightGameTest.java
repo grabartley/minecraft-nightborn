@@ -60,7 +60,6 @@ public class EldestFightGameTest implements FabricGameTest {
   static final int CHANGE_TICKS = 80;
   static final int CALL_TICKS = 30;
   static final int END_TICKS = 120;
-  static final int WARD_CALL_TICKS = 30;
   static final int SWITCH_TICKS = CheckPace.TICKS + 1;
 
   private static EldestEntity inArena(final TestContext context) {
@@ -539,7 +538,7 @@ public class EldestFightGameTest implements FabricGameTest {
 
   @GameTest(
       templateName = ARENA,
-      tickLimit = TestPlayers.READY + WARD_CALL_TICKS + SWITCH_TICKS * 2 + 10)
+      tickLimit = TestPlayers.READY + CALL_TICKS + SWITCH_TICKS * 2 + 10)
   public void aHunterTurnsFromTheWardedEldestToAKeeperAndBackWhenTheWardFalls(
       final TestContext context) {
     final EldestEntity eldest = inArena(context);
@@ -558,13 +557,13 @@ public class EldestFightGameTest implements FabricGameTest {
               .bossFight()
               .counter(eldest, List.of(Identifier.of(Nightborn.MOD_ID, "beast_ward")));
         });
-    for (int tick = 1; tick <= WARD_CALL_TICKS; tick++) {
+    for (int tick = 1; tick <= CALL_TICKS; tick++) {
       context.runAtTick(TestPlayers.READY + tick, eldest::tickFight);
     }
     context.runAtEveryTick(
         () -> {
           final long now = context.getTick();
-          if (now <= TestPlayers.READY + WARD_CALL_TICKS) {
+          if (now <= TestPlayers.READY + CALL_TICKS) {
             return;
           }
           if (wardAt[0] < 0) {

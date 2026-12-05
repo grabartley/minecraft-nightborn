@@ -45,10 +45,11 @@ public final class UntouchableSwitch {
       final boolean switched,
       final boolean onChosen,
       final boolean onKeeper,
+      final boolean onArenaFoe,
       final boolean noTarget) {
     if (!bossAlive) {
       return false;
     }
-    return onBoss || switched && (onChosen || onKeeper || noTarget);
+    return onBoss || switched && (onChosen || onKeeper || onArenaFoe || noTarget);
   }
 }

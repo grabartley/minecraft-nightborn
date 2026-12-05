@@ -1,11 +1,20 @@
 package com.grahambartley.nightborn.mob.combat;
 
+import com.grahambartley.nightborn.hold.Holds;
 import java.util.List;
 import java.util.OptionalInt;
+import net.minecraft.entity.mob.MobEntity;
 
 public final class NearerFoe {
 
   private NearerFoe() {}
+
+  public static boolean busy(final MobEntity mob) {
+    return busy(
+        mob instanceof MobFighter fighter && fighter.mobFighting().telling(),
+        mob.handSwinging,
+        Holds.still(mob));
+  }
 
   public static boolean busy(final boolean windingUp, final boolean swinging, final boolean held) {
     return windingUp || swinging || held;

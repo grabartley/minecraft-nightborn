@@ -1,10 +1,8 @@
 package com.grahambartley.nightborn.boss;
 
 import com.grahambartley.nightborn.downed.Downed;
-import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mob.brain.GroupViews;
 import com.grahambartley.nightborn.mob.combat.CheckPace;
-import com.grahambartley.nightborn.mob.combat.MobFighter;
 import com.grahambartley.nightborn.mob.combat.NearerFoe;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -42,12 +40,15 @@ public final class UntouchableBossGoal extends Goal {
     }
     final MobEntity fought = boss;
     final BossFight held = fight;
+    if (target == fought && !held.untouchable(now)) {
+      return false;
+    }
     final List<LivingEntity> keepers = held.wardKeepers().stream().filter(this::usable).toList();
     final List<LivingEntity> others = others(fought, held);
     next =
         switch (UntouchableSwitch.turn(
             new UntouchableSwitch.Situation(
-                busy(),
+                NearerFoe.busy(mob),
                 target == fought,
                 !held.untouchable(now),
                 target != null && BossTargets.wardKeeper(held, target),
@@ -90,6 +91,7 @@ public final class UntouchableBossGoal extends Goal {
             chosen != null,
             target != null && target == chosen,
             target != null && BossTargets.wardKeeper(fight, target),
+            target != null && inArena(fight, target),
             target == null)) {
       boss = null;
       fight = null;
@@ -97,11 +99,8 @@ public final class UntouchableBossGoal extends Goal {
     }
   }
 
-  private boolean busy() {
-    return NearerFoe.busy(
-        mob instanceof MobFighter fighter && fighter.mobFighting().telling(),
-        mob.handSwinging,
-        Holds.still(mob));
+  private static boolean inArena(final BossFight held, final LivingEntity entity) {
+    return held.arena().map(a -> a.holds(entity.getX(), entity.getY(), entity.getZ())).orElse(true);
   }
 
   private boolean usable(final LivingEntity candidate) {
@@ -114,9 +113,7 @@ public final class UntouchableBossGoal extends Goal {
             foe ->
                 foe != fought
                     && !BossTargets.wardKeeper(held, foe)
-                    && held.arena()
-                        .map(a -> a.holds(foe.getX(), foe.getY(), foe.getZ()))
-                        .orElse(true)
+                    && inArena(held, foe)
                     && !BossTargets.untouchable(foe)
                     && usable(foe))
         .toList();
