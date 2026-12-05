@@ -23,7 +23,6 @@ import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.AfterBatch;
@@ -31,7 +30,6 @@ import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -193,8 +191,7 @@ public final class GunGameTest implements FabricGameTest {
           final GunState state = GunComponents.state(player.getMainHandStack());
           context.assertTrue(state.loaded(), "four steps load a dry gun");
           context.assertTrue(
-              state.round().isOf(GunItems.SILVER_BALL),
-              "the ball comes from the box "));
+              state.round().isOf(GunItems.SILVER_BALL), "the ball comes from the box");
           context.assertEquals(19, state.powder(), "one gunpowder fills the charge");
           final ItemStack box = carriedBox(player);
           context.assertFalse(box.isEmpty(), "the box is still carried");
@@ -226,8 +223,7 @@ public final class GunGameTest implements FabricGameTest {
         RELOADED,
         () -> {
           context.assertTrue(
-              GunItem.loaded(first.getMainHandStack()),
-              "the first hand loads from the box");
+              GunItem.loaded(first.getMainHandStack()), "the first hand loads from the box");
           final ItemStack handed = carriedBox(first).copyAndEmpty();
           context.assertFalse(handed.isEmpty(), "the first hand still carries the box");
           second.getInventory().insertStack(handed);
