@@ -25,6 +25,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public class HandCrossbowGameTest implements FabricGameTest {
 
@@ -38,6 +39,13 @@ public class HandCrossbowGameTest implements FabricGameTest {
   private static ItemStack loaded() {
     return HandCrossbowItem.loadedWith(
         new ItemStack(GearItems.HAND_CROSSBOW), new ItemStack(Items.ARROW));
+  }
+
+  private static ServerPlayerEntity shooter(final TestContext context) {
+    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    final Vec3d at = context.getAbsolute(new Vec3d(1.5, 2.0, 1.5));
+    player.refreshPositionAndAngles(at.getX(), at.getY(), at.getZ(), 0.0F, 0.0F);
+    return player;
   }
 
   private static <T extends LivingEntity> T still(final T body) {
@@ -63,7 +71,7 @@ public class HandCrossbowGameTest implements FabricGameTest {
 
   @GameTest(templateName = ARENA, tickLimit = START + 5)
   public void anOffHandUseFiresPastAKnife(final TestContext context) {
-    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    final ServerPlayerEntity player = shooter(context);
     context.runAtTick(
         START,
         () -> {
@@ -88,7 +96,7 @@ public class HandCrossbowGameTest implements FabricGameTest {
 
   @GameTest(templateName = ARENA, tickLimit = START + 5)
   public void aBoltStaggersAVampireMidLeapButNotOneStandingStill(final TestContext context) {
-    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    final ServerPlayerEntity player = shooter(context);
     final VampireEntity leaping = windingUp(context, new BlockPos(2, 4, 4));
     final VampireEntity standing =
         still(context.spawnEntity(NightbornMobs.VAMPIRE, new BlockPos(5, 2, 4)));
@@ -109,7 +117,7 @@ public class HandCrossbowGameTest implements FabricGameTest {
 
   @GameTest(templateName = ARENA, tickLimit = START + 5)
   public void aBossTakesTheBoltButIsNeverStaggered(final TestContext context) {
-    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    final ServerPlayerEntity player = shooter(context);
     final EldestEntity eldest =
         still(context.spawnEntity(NightbornMobs.ELDEST, new BlockPos(4, 4, 4)));
     eldest.setNoGravity(true);
@@ -127,8 +135,8 @@ public class HandCrossbowGameTest implements FabricGameTest {
 
   @GameTest(templateName = ARENA, tickLimit = START + 5)
   public void twoBoltsInOneTickStaggerOnceAndBothHurt(final TestContext context) {
-    final ServerPlayerEntity first = context.createMockCreativeServerPlayerInWorld();
-    final ServerPlayerEntity second = context.createMockCreativeServerPlayerInWorld();
+    final ServerPlayerEntity first = shooter(context);
+    final ServerPlayerEntity second = shooter(context);
     final VampireEntity vampire = windingUp(context, new BlockPos(4, 4, 4));
     context.runAtTick(
         START,
