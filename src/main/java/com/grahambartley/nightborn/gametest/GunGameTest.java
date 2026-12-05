@@ -40,6 +40,7 @@ public final class GunGameTest implements FabricGameTest {
   static final String YARD = VillageSuspicionGameTest.YARD;
   static final String WAKE_BATCH = "gun-wake";
   static final String QUIET_BATCH = "gun-quiet";
+  static final String GUN_BATCH = "gun";
   static final int START = TestPlayers.READY;
   static final int RELOADED = START + 240;
   static final Item CARTRIDGE_BOX =
@@ -106,7 +107,7 @@ public final class GunGameTest implements FabricGameTest {
         player, player.getServerWorld(), player.getMainHandStack(), Hand.MAIN_HAND);
   }
 
-  @GameTest(templateName = ARENA, tickLimit = RELOADED + 5)
+  @GameTest(templateName = ARENA, batchId = GUN_BATCH, tickLimit = RELOADED + 5)
   public void aReloadTakesOneBallAndOneShotOfPowder(final TestContext context) {
     final ServerPlayerEntity player = TestPlayers.hunter(context, new BlockPos(2, 2, 2));
     context.runAtTick(
@@ -141,7 +142,7 @@ public final class GunGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
+  @GameTest(templateName = ARENA, batchId = GUN_BATCH, tickLimit = START + 5)
   public void aShotSpendsTheBallAndOnePointOfTheGun(final TestContext context) {
     final ServerPlayerEntity player = TestPlayers.hunter(context, new BlockPos(2, 2, 2));
     context.runAtTick(
@@ -149,6 +150,7 @@ public final class GunGameTest implements FabricGameTest {
         () -> {
           player.setStackInHand(Hand.MAIN_HAND, loaded(GunItems.IRON_BALL));
           player.getInventory().insertStack(new ItemStack(GunItems.IRON_BALL, 3));
+          player.setPitch(90.0F);
           startReload(player);
           final ItemStack gun = player.getMainHandStack();
           final GunState state = GunComponents.state(gun);
@@ -169,7 +171,7 @@ public final class GunGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = RELOADED + 5)
+  @GameTest(templateName = ARENA, batchId = GUN_BATCH, tickLimit = RELOADED + 5)
   public void aDryGunDrawsPowderAndBallFromTheBoxFirst(final TestContext context) {
     final ServerPlayerEntity player = TestPlayers.hunter(context, new BlockPos(2, 2, 2));
     context.runAtTick(
@@ -204,7 +206,7 @@ public final class GunGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = RELOADED + 10)
+  @GameTest(templateName = ARENA, batchId = GUN_BATCH, tickLimit = RELOADED + 10)
   public void aBallTakenFromABoxIsNotThereForTheNextHand(final TestContext context) {
     final ServerPlayerEntity first = TestPlayers.hunter(context, new BlockPos(2, 2, 2));
     final ServerPlayerEntity second = TestPlayers.hunter(context, new BlockPos(5, 2, 5));
@@ -233,7 +235,7 @@ public final class GunGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = START + 100)
+  @GameTest(templateName = ARENA, batchId = GUN_BATCH, tickLimit = START + 100)
   public void aCleaningTakesOneUseAndClearsOnlyTheFouling(final TestContext context) {
     final ServerPlayerEntity player = TestPlayers.hunter(context, new BlockPos(2, 2, 2));
     final GunState fouled =
@@ -269,7 +271,7 @@ public final class GunGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = START + 20)
+  @GameTest(templateName = ARENA, batchId = GUN_BATCH, tickLimit = START + 20)
   public void aSilverBallHurtsAVampireMoreThanAnIronOne(final TestContext context) {
     final ServerPlayerEntity shooter = TestPlayers.hunter(context, new BlockPos(3, 2, 3));
     final VampireEntity ironStruck = VampireMobGameTest.still(context, new BlockPos(1, 2, 3));
