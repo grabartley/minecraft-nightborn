@@ -40,7 +40,7 @@ It writes two files to `build/balance`:
 
 ## Rounds
 
-- Each matchup gets its own arena, 64 blocks from the next. Mob spawning, weather and the daylight cycle are off.
+- Each server gives every share of up to 3 rounds of a matchup its own arena, 64 blocks from the next. Mob spawning, weather, the daylight cycle, random ticks and world saving are off.
 - Each team spawns at its end with the entity type, stage or rank and data a natural spawn gives it. Kits, paths, bloodlines, temperaments and powers are rolled as in the world. A vampire team shares a home, as a household does.
 - Nothing scripts the NPCs' targeting. Hunters attack on sight, and vampires fight as they would.
 - The hunters win when every vampire is dead, or when no vampire has stood for 10 seconds in a row. A downed vampire that rises fights on.
