@@ -1,6 +1,8 @@
 package com.grahambartley.nightborn.balance;
 
 import com.grahambartley.nightborn.downed.Downed;
+import com.grahambartley.nightborn.guild.HunterEntity;
+import com.grahambartley.nightborn.guild.raiding.RaidConduct;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.moment.Moments;
 import java.util.ArrayList;
@@ -230,6 +232,13 @@ final class Arena {
         final MobEntity mob = Fighters.spawn(world, roster.at(i), at, yaw);
         if (mob instanceof VampireEntity vampire) {
           vampire.settleAt(origin.add(home.x(), home.y(), home.z()));
+        }
+        if (mob instanceof HunterEntity hunter) {
+          SceneLayout.sentTo(scene)
+              .ifPresent(
+                  place ->
+                      hunter.setPositionTarget(
+                          origin.add(place.x(), place.y(), place.z()), RaidConduct.PLACE_REACH));
         }
         fighter = mob;
       }

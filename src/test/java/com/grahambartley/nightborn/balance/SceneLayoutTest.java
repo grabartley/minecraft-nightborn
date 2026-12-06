@@ -38,7 +38,13 @@ class SceneLayoutTest {
     "HOUSE, 6, 1, -11, WALL",
     "HOUSE, -4, 1, -11, WALL",
     "HOUSE, 4, 1, 11, WALL",
-    "HOUSE, 4, 1, -14, AIR"
+    "HOUSE, 4, 1, -14, AIR",
+    "HOUSE, 4, 1, -17, WALL",
+    "HOUSE, 11, 3, -14, WALL",
+    "HOUSE, -11, 6, -12, WALL",
+    "HOUSE, 12, 1, -14, AIR",
+    "OPEN, 0, 3, -17, AIR",
+    "SUNLIGHT, 11, 3, -14, AIR"
   })
   void cell(final Scene scene, final int x, final int y, final int z, final Cell want) {
     assertEquals(want, SceneLayout.cell(scene, x, y, z));
@@ -71,5 +77,12 @@ class SceneLayoutTest {
   void sides(final Scene scene, final double vampires, final double hunters) {
     assertEquals(vampires, SceneLayout.vampireSpot(scene, 0, 1).z(), 1e-9);
     assertEquals(hunters, SceneLayout.hunterSpot(scene, 0, 1).z(), 1e-9);
+  }
+
+  @ParameterizedTest(name = "hunters in {0} are sent to a place: {1}")
+  @CsvSource({"OPEN, false", "PREPARED, false", "SUNLIGHT, false", "HOUSE, true"})
+  void sentTo(final Scene scene, final boolean sent) {
+    assertEquals(sent, SceneLayout.sentTo(scene).isPresent());
+    SceneLayout.sentTo(scene).ifPresent(place -> assertEquals(SceneLayout.home(scene), place));
   }
 }
