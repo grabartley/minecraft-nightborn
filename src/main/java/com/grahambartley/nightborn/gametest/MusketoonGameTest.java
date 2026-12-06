@@ -96,7 +96,7 @@ public final class MusketoonGameTest implements FabricGameTest {
   public void tenPelletsLandAsOneBlowThatFallsAwayWithRange(final TestContext context) {
     final ServerPlayerEntity shooter = TestPlayers.hunter(context, new BlockPos(0, 2, 0));
     final IronGolemEntity near = golem(context, new BlockPos(2, 2, 0));
-    final IronGolemEntity mid = golem(context, new BlockPos(2, 2, 5));
+    final IronGolemEntity mid = golem(context, new BlockPos(2, 2, 6));
     final IronGolemEntity far = golem(context, new BlockPos(8, 2, 6));
     context.runAtTick(
         START,

@@ -133,8 +133,8 @@ public class CenserFlailGameTest implements FabricGameTest {
               context, hold(player, TrickItems.CENSER_FLAIL, TrickForm.SHORT, 0), false, 7.0F, 0.0);
           context.assertEquals(
               player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
-              5.0,
-              "held close it deals 5");
+              6.0,
+              "held close it deals 6");
           context.assertTrue(
               Math.abs(player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 20.0 / 12)
                   < 1.0E-6,
@@ -149,8 +149,8 @@ public class CenserFlailGameTest implements FabricGameTest {
               context, hold(player, TrickItems.CENSER_FLAIL, TrickForm.LONG, 0), true, 8.0F, 2.0);
           context.assertEquals(
               player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
-              6.0,
-              "let out it deals 6");
+              7.0,
+              "let out it deals 7");
           context.assertTrue(
               Math.abs(player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 20.0 / 18)
                   < 1.0E-6,

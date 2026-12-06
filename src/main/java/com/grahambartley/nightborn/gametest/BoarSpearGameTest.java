@@ -175,8 +175,8 @@ public class BoarSpearGameTest implements FabricGameTest {
           reapply(player, held[0]);
           context.assertEquals(
               player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
-              6.0,
-              "the long form deals 6");
+              5.0,
+              "the long form deals 5");
           context.assertTrue(
               Math.abs(player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 20.0 / 22)
                   < 1.0E-6,

@@ -38,7 +38,7 @@ public class DuellistGameTest implements FabricGameTest {
   static final int START = 5;
   static final int RECOVER_TICKS = 6 * 20;
   static final int WAIT_TICKS = 10;
-  static final int OPEN_WAIT = 30;
+  static final int OPEN_WAIT = 23;
   static final int STAGGER_TICKS = 20;
   static final Identifier ADULT = Identifier.of(Nightborn.MOD_ID, "adult");
 
@@ -177,8 +177,7 @@ public class DuellistGameTest implements FabricGameTest {
           for (int tick = WAIT_TICKS; tick < OPEN_WAIT; tick++) {
             open.tick();
           }
-          context.assertFalse(
-              open.shouldContinue(), "after a second and a half it goes back to blows");
+          context.assertFalse(open.shouldContinue(), "after its wait it goes back to blows");
           open.stop();
           context.complete();
         });

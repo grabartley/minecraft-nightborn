@@ -22,7 +22,7 @@ class HunterDuellingTest {
   @CsvSource({"initiate, 0", "hunter, 23", "veteran, 50", "master, 50", "unknown, 0"})
   @DisplayName(
       "a Hunter waits 23 ticks for a wind-up,"
-          + " a Veteran and a Master two and a half seconds, an Initiate never")
+          + " a Veteran and a Master 50 ticks, an Initiate never")
   void openWaitTicks(final String rank, final int ticks) {
     assertEquals(ticks, SHIPPED.openWaitTicks(Optional.of(id(rank))));
   }

@@ -141,7 +141,7 @@ Each win share in the pass table also shows its 95% range, the Wilson score inte
 
 ## Played Duels
 
-The final tuning pass played the duels with two real clients on a local dedicated server, three fights a matchup, to check the simulation against real play. Each client walked at its foe, aimed, attacked on a full cooldown, fired its hand crossbow at a wind-up and pressed each power key when the power was ready, at the same skill as the player-like fighter. A vampire fought bare-handed. A hunter held a hunting knife, a loaded hand crossbow in the off hand, a crucifix and a stake. Each bought the core first, then two bloodlines or paths, cheapest first.
+The final tuning pass played the duels with two real clients on a local dedicated server, three fights a matchup, to check the simulation against real play. Each client walked at its foe, aimed, attacked on a full cooldown, fired its hand crossbow at a wind-up and pressed each power key when the power was ready, at skill 70, the simulation's default at the time. A vampire fought bare-handed. A hunter held a hunting knife, a loaded hand crossbow in the off hand, a crucifix and a stake. Each bought the core first, then two bloodlines or paths, cheapest first.
 
 | Matchup | Played, vampire wins | Played seconds | Simulated vampire share | Simulated seconds |
 |---|---|---|---|---|
