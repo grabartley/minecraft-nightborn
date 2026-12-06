@@ -1,6 +1,6 @@
 {
   "stage": "nightborn:ancient",
-  "veteran": "nightborn:veteran",
+  "leader": { "kit": "nightborn:raid_leader", "rank": "nightborn:master" },
   "kits": [
     { "kit": "nightborn:faithful", "count": 3 },
     { "kit": "nightborn:slayer", "count": 8 }

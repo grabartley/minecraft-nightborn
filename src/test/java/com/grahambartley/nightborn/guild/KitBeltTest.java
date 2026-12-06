@@ -230,7 +230,8 @@ class KitBeltTest {
             new KitRare(
                 Identifier.of("nightborn", "saw_blade"),
                 chance,
-                java.util.List.of(Identifier.of("nightborn", "veteran")))));
+                java.util.List.of(Identifier.of("nightborn", "veteran")))),
+        Optional.empty());
   }
 
   @ParameterizedTest(name = "chance {0}, roll {1}: carried {2}")
@@ -266,7 +267,8 @@ class KitBeltTest {
                 Identifier.of("nightborn", "censer_flail"),
                 1.0F,
                 java.util.List.of(Identifier.of("nightborn", "veteran")),
-                refills)));
+                refills)),
+        Optional.empty());
   }
 
   @ParameterizedTest(name = "refills {0}, burnt out {1} times: refilled {2}, {3} left")

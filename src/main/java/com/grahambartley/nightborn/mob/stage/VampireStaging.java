@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.mob.stage;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.age.AgeBody;
+import com.grahambartley.nightborn.fight.FixedBodies;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.Skill;
@@ -153,6 +154,7 @@ public final class VampireStaging {
 
   static void fit(final LivingEntity vampire, final VampireStage stage) {
     StageStats.apply(vampire, stage.body());
+    FixedBodies.apply(vampire, ServerConfigService.current());
     if (stage.age().isPresent()) {
       AgeBody.apply(vampire, stage.rank(), ServerConfigService.current());
     }

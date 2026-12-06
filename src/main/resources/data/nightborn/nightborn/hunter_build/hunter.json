@@ -81,7 +81,15 @@
   "trickle_ticks": 1200,
   "stake_experience": 250,
   "master_kits": {
-    "nightborn:master": 1
+    "nightborn:master": 1,
+    "nightborn:raid_leader": 0
   },
-  "master_paths": ["nightborn:faithful", "nightborn:slayer"]
+  "master_paths": ["nightborn:faithful", "nightborn:slayer"],
+  "kit_minds": {
+    "nightborn:raid_leader": {
+      "think_ticks": 20,
+      "sharpness": { "blur": 0.0, "reads": ["group", "place", "tactics"], "foresight": 2.0, "chains": true },
+      "maimed_flee_chance": 0
+    }
+  }
 }

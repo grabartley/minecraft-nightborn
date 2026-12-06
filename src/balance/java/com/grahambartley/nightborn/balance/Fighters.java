@@ -2,6 +2,8 @@ package com.grahambartley.nightborn.balance;
 
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
+import com.grahambartley.nightborn.guild.raiding.RaidArms;
+import com.grahambartley.nightborn.guild.raiding.RaidingData;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.skill.Skill;
@@ -46,6 +48,15 @@ final class Fighters {
                 hunter.rollFrom(Map.of(id, 1));
               }
             });
+    if (roster.kind() == Roster.Kind.RAID_LEADER && mob instanceof HunterEntity hunter) {
+      RaidingData.arms(world.getRegistryManager(), Identifier.of(Tier.stage(Matchup.ANCIENT)))
+          .flatMap(RaidArms::leader)
+          .ifPresent(
+              leader -> {
+                hunter.takeUp(leader.kit().toString());
+                hunter.rollFrom(leader.rankOdds());
+              });
+    }
     mob.setPersistent();
     world.spawnEntity(mob);
     return mob;
@@ -117,8 +128,7 @@ final class Fighters {
     return switch (roster.kind()) {
       case VAMPIRE -> NightbornMobs.VAMPIRE;
       case VAMPIRE_LORD -> NightbornMobs.VAMPIRE_LORD;
-      case HUNTER -> GuildMobs.HUNTER;
-      case VETERAN_HUNTER -> GuildMobs.VETERAN_HUNTER;
+      case HUNTER, RAID_LEADER -> GuildMobs.HUNTER;
       case GUILD_MASTER -> GuildMobs.GUILD_MASTER;
     };
   }

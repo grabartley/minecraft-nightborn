@@ -85,4 +85,50 @@ class CloseQuartersTest {
           "step " + i);
     }
   }
+
+  private static final HunterKit LEADER =
+      new HunterKit(
+          Optional.empty(),
+          Identifier.of("nightborn", "silver_sword"),
+          Optional.empty(),
+          Optional.empty(),
+          0,
+          Optional.of(Identifier.of("nightborn", "silver_stake")),
+          Optional.of(HunterKit.Carry.BELT),
+          Optional.empty(),
+          Optional.empty(),
+          3,
+          0.0,
+          0.0,
+          Optional.empty(),
+          Optional.of(new KitBeltWeapon(Identifier.of("nightborn", "silver_chain"), 5.0, 3.0)));
+
+  @ParameterizedTest(name = "steps {0}")
+  @CsvSource({
+    "'2,6,4,3,2', 'true,true,true,true,true', 'FIGHT,REACH,REACH,FIGHT,FIGHT'",
+    "'2,2,2', 'true,false,true', 'FIGHT,REACH,FIGHT'",
+    "'8,2', 'true,true', 'REACH,FINISH'"
+  })
+  @DisplayName(
+      "a raid leader draws its chain for a foe out of reach and goes back to the sword up close,"
+          + " and finishing wins")
+  void leaderDrawsItsChainOutOfReach(
+      final String distances, final String reachables, final String grips) {
+    final CloseQuarters quarters = new CloseQuarters();
+    final String[] steps = distances.split(",");
+    final String[] reach = reachables.split(",");
+    final String[] wanted = grips.split(",");
+    for (int i = 0; i < steps.length; i++) {
+      final boolean finishing = wanted[i].equals("FINISH");
+      assertEquals(
+          HunterKit.Grip.valueOf(wanted[i]),
+          quarters.grip(
+              LEADER,
+              false,
+              Double.parseDouble(steps[i]),
+              Boolean.parseBoolean(reach[i]),
+              finishing),
+          "step " + i);
+    }
+  }
 }

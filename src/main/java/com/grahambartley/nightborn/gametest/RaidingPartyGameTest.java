@@ -12,22 +12,20 @@ import com.grahambartley.nightborn.guild.raiding.RaidRules;
 import com.grahambartley.nightborn.guild.raiding.RaidingData;
 import com.grahambartley.nightborn.guild.raiding.RaidingParties;
 import com.grahambartley.nightborn.guild.raiding.RaidingParty;
-import com.grahambartley.nightborn.guild.veteran.Grounding;
-import com.grahambartley.nightborn.guild.veteran.VeteranHunterEntity;
 import com.grahambartley.nightborn.hunt.HuntAttachment;
 import com.grahambartley.nightborn.hunt.Hunts;
-import com.grahambartley.nightborn.mob.NightbornMobs;
-import com.grahambartley.nightborn.mob.VampireEntity;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.entity.attribute.DefaultAttributeRegistry;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -37,11 +35,15 @@ public class RaidingPartyGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
   static final long FAR_OFF = 100_000L;
+  static final String RAID_LEADER = "nightborn:raid_leader";
+  static final Identifier MASTER = Identifier.of("nightborn", "master");
 
-  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
-  public void anElderIsRaidedByEightHuntersLedByAVeteranWithTwiceTheHealth(
-      final TestContext context) {
+  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 30)
+  public void anElderIsRaidedByEightHuntersLedByOneMasterRaidLeader(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(1, 2, 1));
+    final BlockPos house = context.getAbsolutePos(new BlockPos(6, 2, 6));
+    final List<HunterEntity> raiders = new ArrayList<>();
+    final List<RaidingParty> raids = new ArrayList<>();
     context.runAtTick(
         TestPlayers.READY,
         () -> {
@@ -49,7 +51,6 @@ public class RaidingPartyGameTest implements FabricGameTest {
               RaidingData.arms(
                       context.getWorld().getRegistryManager(), Identifier.of("nightborn", "elder"))
                   .orElseThrow();
-          final BlockPos house = context.getAbsolutePos(new BlockPos(6, 2, 6));
           final RaidingParty raid =
               RaidDispatch.send(
                       context.getWorld(),
@@ -59,37 +60,66 @@ public class RaidingPartyGameTest implements FabricGameTest {
                       arms,
                       context.getWorld().getTimeOfDay())
                   .orElseThrow();
-          final List<HunterEntity> raiders =
-              raid.members().stream()
-                  .map(context.getWorld()::getEntity)
-                  .filter(HunterEntity.class::isInstance)
-                  .map(HunterEntity.class::cast)
-                  .toList();
-          raiders.forEach(raider -> raider.setAiDisabled(true));
+          raids.add(raid);
+          raid.members().stream()
+              .map(context.getWorld()::getEntity)
+              .filter(HunterEntity.class::isInstance)
+              .map(HunterEntity.class::cast)
+              .forEach(
+                  raider -> {
+                    raider.setAiDisabled(true);
+                    raiders.add(raider);
+                  });
+        });
+    context.runAtTick(
+        TestPlayers.READY + 5,
+        () -> {
           context.assertEquals(raiders.size(), 8, "an elder faces eight hunters");
-          final List<VeteranHunterEntity> veterans =
-              raiders.stream()
-                  .filter(VeteranHunterEntity.class::isInstance)
-                  .map(VeteranHunterEntity.class::cast)
-                  .toList();
-          context.assertEquals(veterans.size(), 1, "one veteran leads the party");
-          final double hunterHealth =
-              DefaultAttributeRegistry.get(GuildMobs.HUNTER)
-                  .getBaseValue(EntityAttributes.GENERIC_MAX_HEALTH);
+          final List<HunterEntity> leaders =
+              raiders.stream().filter(raider -> raider.kit().equals(RAID_LEADER)).toList();
+          context.assertEquals(leaders.size(), 1, "one raid leader leads the party");
           context.assertEquals(
-              (double) veterans.getFirst().getMaxHealth(),
-              hunterHealth * 2.0,
-              "the veteran has twice a hunter's health");
+              leaders.getFirst().shownRank(), Optional.of(MASTER), "the raid leader is a Master");
           context.assertTrue(
               raiders.stream()
                   .allMatch(
                       raider ->
                           raider.raid().flatMap(RaidOrders::place).equals(Optional.of(house))),
               "every raider is sent to the house");
-          RaidEnding.end(context.getWorld().getServer(), raid, RaidRules.End.CALLED_OFF);
+          RaidEnding.end(
+              context.getWorld().getServer(), raids.getFirst(), RaidRules.End.CALLED_OFF);
           context.assertTrue(
               raiders.stream().allMatch(HunterEntity::isRemoved), "the party leaves when it ends");
           TestPlayers.finish(context, vampire);
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = 20)
+  public void aVeteranHunterFromAnOlderWorldLoadsAsANamedMasterRaidLeader(
+      final TestContext context) {
+    final HunterEntity saved = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(4, 2, 4));
+    saved.setAiDisabled(true);
+    saved.setCustomName(Text.literal("Olive"));
+    final NbtCompound nbt = new NbtCompound();
+    saved.saveNbt(nbt);
+    saved.discard();
+    nbt.putString("id", "nightborn:veteran_hunter");
+    nbt.putString("Veteran", "nightborn:veteran");
+    nbt.putString("Kit", "nightborn:veteran");
+    nbt.remove("UUID");
+    final Entity loaded =
+        EntityType.loadEntityWithPassengers(nbt, context.getWorld(), entity -> entity);
+    context.assertTrue(loaded instanceof HunterEntity, "the old veteran loads as a hunter");
+    context.getWorld().spawnEntity(loaded);
+    context.runAtTick(
+        5,
+        () -> {
+          final HunterEntity leader = (HunterEntity) loaded;
+          context.assertEquals(leader.kit(), RAID_LEADER, "it carries the raid leader kit");
+          context.assertEquals(leader.shownRank(), Optional.of(MASTER), "it is a Master");
+          context.assertEquals(leader.getCustomName().getString(), "Olive", "it keeps its name");
+          leader.discard();
+          context.complete();
         });
   }
 
@@ -149,72 +179,6 @@ public class RaidingPartyGameTest implements FabricGameTest {
               HuntAttachment.get(vampire).quiet(AgeNight.index(Hunts.time(vampire))),
               "the vampire has quiet nights after the raid");
           TestPlayers.finish(context, vampire);
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
-  public void aVampireCaughtByTheChainCannotJump(final TestContext context) {
-    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(4, 2, 4));
-    context.runAtTick(TestPlayers.READY, () -> Grounding.ground(vampire, 60));
-    context.runAtTick(
-        TestPlayers.READY + 5,
-        () -> {
-          context.assertTrue(
-              vampire.getAttributeValue(EntityAttributes.GENERIC_JUMP_STRENGTH) == 0.0,
-              "a grounded vampire cannot jump");
-          TestPlayers.finish(context, vampire);
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = 80)
-  public void aVeteransBrainWeighsItsOwnAttacks(final TestContext context) {
-    final VeteranHunterEntity veteran =
-        context.spawnEntity(GuildMobs.VETERAN_HUNTER, new BlockPos(1, 2, 4));
-    veteran.setAiDisabled(true);
-    final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, new BlockPos(7, 2, 4));
-    vampire.setAiDisabled(true);
-    veteran.setTarget(vampire);
-    final Identifier chain = Identifier.of("nightborn", "silver_chain");
-    context.runAtEveryTick(
-        () -> {
-          veteran.fight();
-          if (veteran
-              .mobFighting()
-              .lastThink()
-              .filter(
-                  think ->
-                      think.ranked().stream()
-                          .anyMatch(scored -> scored.option().id().equals(chain)))
-              .isPresent()) {
-            context.complete();
-          }
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = 40)
-  public void aHunterOfTheVeteransPartyStandsFirmerBesideHim(final TestContext context) {
-    final VeteranHunterEntity veteran =
-        context.spawnEntity(GuildMobs.VETERAN_HUNTER, new BlockPos(4, 2, 4));
-    veteran.setAiDisabled(true);
-    final HunterEntity fellow = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(2, 2, 4));
-    fellow.setAiDisabled(true);
-    fellow.join(veteran.getUuid());
-    final HunterEntity outsider = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(6, 2, 4));
-    outsider.setAiDisabled(true);
-    final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, new BlockPos(4, 2, 7));
-    vampire.setAiDisabled(true);
-    veteran.setTarget(vampire);
-    fellow.setTarget(vampire);
-    outsider.setTarget(vampire);
-    context.runAtEveryTick(
-        () -> {
-          veteran.lead();
-          context.assertFalse(
-              outsider.hasStatusEffect(StatusEffects.RESISTANCE),
-              "a hunter outside the veteran's party gains nothing from him");
-          if (fellow.hasStatusEffect(StatusEffects.RESISTANCE)) {
-            context.complete();
-          }
         });
   }
 }

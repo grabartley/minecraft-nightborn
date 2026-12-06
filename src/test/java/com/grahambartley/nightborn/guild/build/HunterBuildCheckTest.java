@@ -4,11 +4,13 @@ import static com.grahambartley.nightborn.guild.build.HunterBuildFixtures.id;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.guild.raiding.RaidLeader;
 import com.grahambartley.nightborn.mob.brain.Disposition;
 import com.grahambartley.nightborn.mob.brain.Sharpness;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.util.Identifier;
@@ -28,7 +30,13 @@ class HunterBuildCheckTest {
   private static final Set<Identifier> PATHS =
       Set.of(id("faithful"), id("seeker"), id("slayer"), id("trapper"));
   private static final Set<Identifier> KITS =
-      Set.of(id("slayer"), id("faithful"), id("trapper"), id("seeker"), id("master"));
+      Set.of(
+          id("slayer"),
+          id("faithful"),
+          id("trapper"),
+          id("seeker"),
+          id("master"),
+          id("raid_leader"));
   private static final Map<Identifier, Integer> MASTER_KITS = Map.of(id("master"), 1);
 
   @ParameterizedTest(name = "{0}")
@@ -74,7 +82,8 @@ class HunterBuildCheckTest {
             MASTER_KITS,
             Map.of(),
             List.of(),
-            HunterDuelling.PLAIN);
+            HunterDuelling.PLAIN,
+            Map.of());
     final List<String> problems =
         HunterBuildCheck.problems(build, RANKS, HUNTER_SKILLS, PATHS, KITS);
     assertEquals(1, problems.size(), problems.toString());
@@ -102,7 +111,8 @@ class HunterBuildCheckTest {
             MASTER_KITS,
             Map.of(),
             List.of(),
-            HunterDuelling.PLAIN);
+            HunterDuelling.PLAIN,
+            Map.of());
     assertEquals(
         List.of("no rank has a weight above zero"),
         HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS));
@@ -140,7 +150,8 @@ class HunterBuildCheckTest {
             MASTER_KITS,
             Map.of(),
             List.of(),
-            HunterDuelling.PLAIN);
+            HunterDuelling.PLAIN,
+            Map.of());
     assertEquals(
         reported ? 1 : 0,
         HunterBuildCheck.problems(build, RANKS, HUNTER_SKILLS, PATHS, KITS).size());
@@ -182,7 +193,8 @@ class HunterBuildCheckTest {
             masterKits,
             Map.of(),
             List.of(),
-            HunterDuelling.PLAIN);
+            HunterDuelling.PLAIN,
+            Map.of());
     final List<String> problems =
         HunterBuildCheck.problems(build, RANKS, HUNTER_SKILLS, PATHS, KITS);
     assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
@@ -215,7 +227,8 @@ class HunterBuildCheckTest {
             MASTER_KITS,
             Map.of(),
             List.of(),
-            HunterDuelling.PLAIN);
+            HunterDuelling.PLAIN,
+            Map.of());
     final List<String> problems = HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS);
     assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
     problems.forEach(line -> assertEquals(true, line.startsWith(problem), line));
@@ -242,7 +255,8 @@ class HunterBuildCheckTest {
             MASTER_KITS,
             Map.of(),
             List.of(),
-            HunterDuelling.PLAIN);
+            HunterDuelling.PLAIN,
+            Map.of());
     final List<String> problems = HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS);
     assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
     assertEquals(
@@ -270,10 +284,58 @@ class HunterBuildCheckTest {
             MASTER_KITS,
             Map.of(),
             Arrays.stream(paths.split(";")).map(HunterBuildFixtures::id).toList(),
-            HunterDuelling.PLAIN);
+            HunterDuelling.PLAIN,
+            Map.of());
     final List<String> problems = HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS);
     assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
     assertEquals(
         true, problem.isEmpty() || problems.getFirst().startsWith(problem), problems.toString());
+  }
+
+  @ParameterizedTest(name = "minds for {0}: {1}")
+  @CsvSource({"seeker, ''", "sling, kit minds name nightborn:sling"})
+  @DisplayName("a mind for an unknown kit is reported")
+  void reportsUnknownKitMinds(final String kit, final String problem) {
+    final HunterBuild build =
+        new HunterBuild(
+            Map.of(id("master"), 1),
+            Map.of(),
+            Map.of(),
+            0,
+            1,
+            1,
+            Map.of(),
+            Map.of(),
+            Map.of(),
+            0,
+            1200,
+            0,
+            MASTER_KITS,
+            Map.of(),
+            List.of(),
+            HunterDuelling.PLAIN,
+            Map.of(id(kit), new KitMind(Optional.of(20), Optional.empty(), Optional.of(0))));
+    final List<String> problems = HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS);
+    assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
+    problems.forEach(line -> assertEquals(true, line.startsWith(problem), line));
+  }
+
+  @ParameterizedTest(name = "leader {0} of rank {1}, master kits {2}: {3}")
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "seeker | master | seeker | ''",
+        "sling | master | seeker | elder leader names kit nightborn:sling",
+        "seeker | baron | seeker | elder leader names rank nightborn:baron",
+        "seeker | master | slayer | elder leader carries nightborn:seeker"
+      })
+  @DisplayName("a raid leader must name a known rank and a kit a Master takes up")
+  void reportsBadLeaders(
+      final String kit, final String rank, final String masterKit, final String problem) {
+    final List<String> problems =
+        HunterBuildCheck.leaderProblems(
+            "elder", new RaidLeader(id(kit), id(rank)), RANKS, KITS, Set.of(id(masterKit)));
+    assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
+    problems.forEach(line -> assertEquals(true, line.startsWith(problem), line));
   }
 }

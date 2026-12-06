@@ -181,15 +181,60 @@ class HunterKitTest {
             .swaps(held.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(held)), grip));
   }
 
-  @ParameterizedTest(name = "stake {0}, crucifix {1}")
-  @CsvSource({"true, true", "false, false"})
-  @DisplayName("a plain melee kit carries only what it is given")
-  void meleeKitCarriesWhatItIsGiven(final boolean stake, final boolean crucifix) {
-    final HunterKit kit =
-        HunterKit.melee(KNIFE, stake ? Optional.of(STAKE) : Optional.empty(), crucifix);
-    assertEquals(stake ? STAKE : KNIFE, kit.main(HunterKit.Grip.FINISH));
-    assertEquals(crucifix, kit.raisesCrucifix());
-    assertEquals(false, kit.crucifixInHand());
+  @ParameterizedTest(name = "drawn before {0}, {1} blocks, reachable {2}: drawn {3}")
+  @CsvSource({
+    "false, 2.0, true, false",
+    "false, 4.0, true, false",
+    "false, 6.0, true, true",
+    "false, 2.0, false, true",
+    "true, 4.0, true, true",
+    "true, 3.0, true, false",
+    "true, 1.0, true, false",
+    "true, 1.0, false, true"
+  })
+  @DisplayName("a belt weapon is drawn out of reach and put back once the foe is close")
+  void beltWeaponIsDrawnOutOfReach(
+      final boolean wasDrawn, final double distance, final boolean reachable, final boolean drawn) {
+    assertEquals(drawn, belted().drawsAtReach(wasDrawn, distance, reachable));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "FIGHT, nightborn:silver_sword",
+    "REACH, nightborn:silver_chain",
+    "CLOSE, nightborn:silver_sword",
+    "FINISH, nightborn:silver_stake"
+  })
+  @DisplayName("a belted kit holds its belt weapon only at reach")
+  void beltedKitHoldsItsBeltWeaponOnlyAtReach(final HunterKit.Grip grip, final String held) {
+    assertEquals(Identifier.of(held), belted().main(grip));
+  }
+
+  @ParameterizedTest(name = "{0} blocks")
+  @CsvSource({"2.0", "9.0"})
+  @DisplayName("a kit with no belt weapon never draws one")
+  void kitWithoutBeltWeaponNeverDraws(final double distance) {
+    assertEquals(false, faithful().drawsAtReach(true, distance, false));
+    assertEquals(
+        Identifier.of("nightborn", "hunting_knife"), faithful().main(HunterKit.Grip.REACH));
+  }
+
+  private static HunterKit belted() {
+    return new HunterKit(
+        Optional.empty(),
+        Identifier.of("nightborn", "silver_sword"),
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        Optional.of(Identifier.of("nightborn", "silver_stake")),
+        Optional.of(HunterKit.Carry.BELT),
+        Optional.empty(),
+        Optional.empty(),
+        3,
+        0.0,
+        0.0,
+        Optional.empty(),
+        Optional.of(new KitBeltWeapon(Identifier.of("nightborn", "silver_chain"), 5.0, 3.0)));
   }
 
   static Stream<Arguments> table() {
@@ -265,7 +310,8 @@ class HunterKitTest {
             new KitRare(
                 Identifier.of("nightborn", "saw_blade"),
                 0.5F,
-                java.util.List.of(Identifier.of("nightborn", "veteran")))));
+                java.util.List.of(Identifier.of("nightborn", "veteran")))),
+        Optional.empty());
   }
 
   @ParameterizedTest(name = "carried {0}, rank {1}, {2}: {3}")

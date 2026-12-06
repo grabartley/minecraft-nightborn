@@ -41,7 +41,7 @@ class RaidArmsTest {
         .getOrThrow();
   }
 
-  @ParameterizedTest(name = "{0} hunters at {1}%, veteran {2}: {3} in all")
+  @ParameterizedTest(name = "{0} hunters at {1}%, led {2}: {3} in all")
   @CsvSource({
     "3, 100, false, 3",
     "11, 100, true, 12",
@@ -52,24 +52,25 @@ class RaidArmsTest {
     "7, 400, false, 12"
   })
   void scalesWithTheSettingButNeverHoldsMoreThanTwelve(
-      final int hunters, final int percent, final boolean veteran, final int size) {
+      final int hunters, final int percent, final boolean led, final int size) {
     final RaidArms arms =
         new RaidArms(
             id("stage"),
-            veteran ? Optional.of(id("veteran")) : Optional.empty(),
+            led ? Optional.of(new RaidLeader(id("raid_leader"), id("master"))) : Optional.empty(),
             List.of(new RaidArms.Kits(id("a"), hunters)),
             Map.of());
     assertEquals(size, arms.size(percent));
     assertEquals(size - (arms.led(percent) ? 1 : 0), arms.hunterKits(percent).size());
   }
 
-  @ParameterizedTest(name = "{0} hunters, veteran {1}: loads {2}")
+  @ParameterizedTest(name = "{0} hunters, led {1}: loads {2}")
   @CsvSource({"12, false, true", "11, true, true", "12, true, false", "13, false, false"})
-  void rejectsAPartyOfMoreThanTwelve(
-      final int hunters, final boolean veteran, final boolean loads) {
+  void rejectsAPartyOfMoreThanTwelve(final int hunters, final boolean led, final boolean loads) {
     final String json =
         "{\"stage\":\"nightborn:elder\","
-            + (veteran ? "\"veteran\":\"nightborn:veteran\"," : "")
+            + (led
+                ? "\"leader\":{\"kit\":\"nightborn:raid_leader\",\"rank\":\"nightborn:master\"},"
+                : "")
             + "\"kits\":[{\"kit\":\"nightborn:a\",\"count\":"
             + hunters
             + "}]}";
@@ -91,7 +92,7 @@ class RaidArmsTest {
         List.of(expected.split(";")).stream().map(RaidArmsTest::id).toList(), arms.hunterKits(100));
   }
 
-  @ParameterizedTest(name = "{0}: {1} hunters, {2} with silver, {3} with holy water, veteran {4}")
+  @ParameterizedTest(name = "{0}: {1} hunters, {2} with silver, {3} with holy water, led {4}")
   @CsvSource({
     "fledgling, 3, 1, 0, false",
     "adult, 5, 2, 1, false",
@@ -99,16 +100,14 @@ class RaidArmsTest {
     "ancient, 12, 8, 3, true"
   })
   void shipsTheLockedPartyForEachStage(
-      final String stage,
-      final int size,
-      final int slayers,
-      final int holyWater,
-      final boolean veteran)
+      final String stage, final int size, final int slayers, final int holyWater, final boolean led)
       throws IOException {
     final RaidArms arms = shipped(stage);
     assertEquals(id(stage), arms.stage());
     assertEquals(size, arms.size(100));
-    assertEquals(veteran, arms.veteran().isPresent());
+    assertEquals(
+        led ? Optional.of(new RaidLeader(id("raid_leader"), id("master"))) : Optional.empty(),
+        arms.leader());
     int slaying = 0;
     int holy = 0;
     for (final Identifier kitId : arms.hunterKits(100)) {

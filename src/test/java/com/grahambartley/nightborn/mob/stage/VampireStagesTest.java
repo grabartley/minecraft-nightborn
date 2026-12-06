@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.age.AgeGifts;
+import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.mob.ShippedClips;
 import com.grahambartley.nightborn.skill.Skill;
 import com.grahambartley.nightborn.skill.SkillBranch;
@@ -94,13 +96,19 @@ class VampireStagesTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("wild")
-  @DisplayName("the lord's stage is never rolled, outranks every other and is the toughest")
+  @DisplayName(
+      "the lord's stage is never rolled, outranks every other, takes its body from the settings"
+          + " and is the toughest")
   void lordTopsEveryStage(final VampireStage stage) {
     final VampireStage lord = stages().get(Identifier.of("nightborn", "lord"));
+    final NightbornConfig config = NightbornConfig.DEFAULTS;
+    final AgeGifts gifts = AgeGifts.of(stage.rank(), config.age(), config.core().bareHandDamage());
     assertEquals(0, lord.weight());
     assertTrue(lord.rank() > stage.rank());
-    assertTrue(lord.body().health() > stage.body().health());
-    assertTrue(lord.body().damage() > stage.body().damage());
+    assertEquals(0.0, lord.body().health());
+    assertEquals(0.0, lord.body().damage());
+    assertTrue(config.mobs().lordHealth() > gifts.health());
+    assertTrue(config.mobs().lordDamage() > AgeGifts.FIST + gifts.damage());
     assertTrue(lord.skills().count().getMin() > stage.skills().count().getMax());
     assertTrue(lord.combat().thinkTicks() < stage.combat().thinkTicks());
   }

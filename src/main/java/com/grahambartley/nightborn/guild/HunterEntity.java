@@ -11,6 +11,7 @@ import com.grahambartley.nightborn.guild.build.HunterBuildTicker;
 import com.grahambartley.nightborn.guild.build.HunterBuilds;
 import com.grahambartley.nightborn.guild.build.HunterSkills;
 import com.grahambartley.nightborn.guild.party.PartyMember;
+import com.grahambartley.nightborn.guild.raiding.FormerLeaders;
 import com.grahambartley.nightborn.guild.raiding.RaidConduct;
 import com.grahambartley.nightborn.guild.raiding.RaidDoorGoal;
 import com.grahambartley.nightborn.guild.raiding.RaidOrders;
@@ -126,6 +127,7 @@ public class HunterEntity extends PathAwareEntity
   private final CarriedKit carried = new CarriedKit(random);
   private final HunterAnimator animator = new HunterAnimator();
   private final StallWatch stall = new StallWatch();
+  private boolean formerLeader;
   private WanderAroundFarGoal wander;
   private final HunterWares wares = new HunterWares(this);
 
@@ -181,7 +183,7 @@ public class HunterEntity extends PathAwareEntity
         new RetreatGoal(
             this,
             () -> 0,
-            () -> HunterBuilds.build(getRegistryManager()).maimedFleeChance(shownRank()),
+            () -> HunterBuilds.build(getRegistryManager()).maimedFleeChance(shownRank(), heldKit()),
             this::refuge));
     goalSelector.add(1, new CrossbowGoal(this, this::standsOff));
     goalSelector.add(1, new OpenWindowGoal<>(this));
@@ -320,9 +322,12 @@ public class HunterEntity extends PathAwareEntity
       settle();
     }
     SilverLimbs.atCamp(this, this::refuge, CAMP_REACH);
+    if (formerLeader) {
+      formerLeader = false;
+      retrainAsLeader();
+    }
     if (grows()
-        && (building.tick(
-                this, fixedRank(), heldKit(), chosen -> chosen.ifPresent(id -> arm(id.toString())))
+        && (building.tick(this, heldKit(), chosen -> chosen.ifPresent(id -> arm(id.toString())))
             || shownRank().isEmpty())) {
       showRank();
     }
@@ -345,12 +350,27 @@ public class HunterEntity extends PathAwareEntity
   }
 
   public void enlist(final RaidOrders orders, final String wantedKit) {
+    takeUp(wantedKit);
+    serve(orders);
+    orders.place().ifPresent(place -> setPositionTarget(place, RaidConduct.PLACE_REACH));
+  }
+
+  public void takeUp(final String wantedKit) {
     if (!hasPositionTarget()) {
       settle();
     }
     arm(wantedKit);
-    serve(orders);
-    orders.place().ifPresent(place -> setPositionTarget(place, RaidConduct.PLACE_REACH));
+  }
+
+  private void retrainAsLeader() {
+    wear("");
+    FormerLeaders.leader(getRegistryManager())
+        .ifPresent(
+            leader -> {
+              HunterSkills.begin(this, leader.rankOdds(), Optional.of(leader.kit()))
+                  .ifPresent(kit -> arm(kit.toString()));
+              showRank();
+            });
   }
 
   public void rollFrom(final Map<Identifier, Integer> odds) {
@@ -360,10 +380,6 @@ public class HunterEntity extends PathAwareEntity
   @Override
   public boolean grows() {
     return true;
-  }
-
-  protected Optional<Identifier> fixedRank() {
-    return Optional.empty();
   }
 
   @Override
@@ -580,6 +596,7 @@ public class HunterEntity extends PathAwareEntity
           .ifSuccess(orders -> nbt.put(RAID_KEY, orders));
     }
     wares.write(nbt, getRegistryManager().getOps(NbtOps.INSTANCE));
+    FormerLeaders.keep(nbt, formerLeader);
   }
 
   @Override
@@ -599,6 +616,7 @@ public class HunterEntity extends PathAwareEntity
       RaidOrders.CODEC.parse(NbtOps.INSTANCE, nbt.get(RAID_KEY)).result().ifPresent(this::serve);
     }
     wares.read(nbt, getRegistryManager().getOps(NbtOps.INSTANCE));
+    formerLeader = FormerLeaders.former(nbt);
     if (!getWorld().isClient()) {
       BodyBases.restore(this, this::refitBody);
     }

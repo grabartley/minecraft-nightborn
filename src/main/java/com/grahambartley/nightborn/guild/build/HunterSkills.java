@@ -36,15 +36,13 @@ public final class HunterSkills {
   public static Optional<Identifier> begin(
       final LivingEntity mob,
       final Map<Identifier, Integer> odds,
-      final Optional<Identifier> fixedRank,
       final Optional<Identifier> wantedKit) {
     final DynamicRegistryManager registries = mob.getRegistryManager();
     final HunterBuild build = HunterBuilds.build(registries);
     final RankLadder ladder = RankLadder.of(registries);
     final Map<Identifier, HunterKit> kits = GuildData.kits(registries);
     final Random random = mob.getRandom();
-    final int rank =
-        RankRoll.choose(ladder, fixedRank, odds, build.rankWeights(), random.nextDouble());
+    final int rank = RankRoll.choose(ladder, odds, build.rankWeights(), random.nextDouble());
     final int points =
         RankRoll.points(settings().rankNeeds(), rank, build.topRankSpread(), random.nextDouble());
     final List<Identifier> paths =
@@ -76,7 +74,8 @@ public final class HunterSkills {
         firstPath,
         master,
         master
-            ? HunterBuilds.build(registries).masterKit(kits.keySet(), mob.getRandom().nextDouble())
+            ? HunterBuilds.build(registries)
+                .masterKit(kits.keySet(), wantedKit, mob.getRandom().nextDouble())
             : Optional.empty());
   }
 

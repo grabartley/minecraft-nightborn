@@ -20,7 +20,8 @@ public record HunterKit(
     int holyWater,
     double meleeWithin,
     double rangedBeyond,
-    Optional<KitRare> rareMainHand) {
+    Optional<KitRare> rareMainHand,
+    Optional<KitBeltWeapon> beltWeapon) {
 
   public static final Identifier HAND_CROSSBOW = Identifier.of(Nightborn.MOD_ID, "hand_crossbow");
 
@@ -49,6 +50,7 @@ public record HunterKit(
   public enum Grip {
     FIGHT,
     CLOSE,
+    REACH,
     FINISH
   }
 
@@ -81,7 +83,10 @@ public record HunterKit(
                           .forGetter(HunterKit::rangedBeyond),
                       KitRare.CODEC
                           .optionalFieldOf("rare_main_hand")
-                          .forGetter(HunterKit::rareMainHand))
+                          .forGetter(HunterKit::rareMainHand),
+                      KitBeltWeapon.CODEC
+                          .optionalFieldOf("belt_weapon")
+                          .forGetter(HunterKit::beltWeapon))
                   .apply(instance, HunterKit::new));
 
   public HunterKit(
@@ -110,24 +115,8 @@ public record HunterKit(
         holyWater,
         meleeWithin,
         rangedBeyond,
+        Optional.empty(),
         Optional.empty());
-  }
-
-  public static HunterKit melee(
-      final Identifier weapon, final Optional<Identifier> stake, final boolean crucifix) {
-    return new HunterKit(
-        Optional.empty(),
-        weapon,
-        Optional.empty(),
-        Optional.empty(),
-        0,
-        stake,
-        crucifix ? Optional.of(Carry.BELT) : Optional.empty(),
-        Optional.empty(),
-        Optional.empty(),
-        0,
-        0.0,
-        0.0);
   }
 
   public boolean pouch() {
@@ -158,6 +147,11 @@ public record HunterKit(
     return grip == Grip.FIGHT ? rare.orElse(mainHand) : main(grip);
   }
 
+  public boolean drawsAtReach(
+      final boolean wasDrawn, final double distance, final boolean reachable) {
+    return beltWeapon.filter(weapon -> weapon.drawn(wasDrawn, distance, reachable)).isPresent();
+  }
+
   public boolean swaps(
       final Optional<Identifier> held, final Grip grip, final Optional<Identifier> rare) {
     return held.filter(item -> !item.equals(main(grip, rare))).isPresent();
@@ -167,6 +161,7 @@ public record HunterKit(
     return switch (grip) {
       case FIGHT -> mainHand;
       case CLOSE -> offHand.orElse(mainHand);
+      case REACH -> beltWeapon.map(KitBeltWeapon::item).orElse(mainHand);
       case FINISH -> stake.orElse(mainHand);
     };
   }

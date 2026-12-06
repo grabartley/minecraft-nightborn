@@ -16,7 +16,8 @@ public record BossFightPlan(
     float changeRange,
     FightClips clips,
     List<String> summonerLines,
-    Optional<ArenaWall> wall) {
+    Optional<ArenaWall> wall,
+    boolean feudExempt) {
 
   public static final Codec<BossFightPlan> CODEC =
       RecordCodecBuilder.create(
@@ -46,7 +47,10 @@ public record BossFightPlan(
                           .listOf()
                           .optionalFieldOf("summoner_lines", List.of())
                           .forGetter(BossFightPlan::summonerLines),
-                      ArenaWall.CODEC.optionalFieldOf("wall").forGetter(BossFightPlan::wall))
+                      ArenaWall.CODEC.optionalFieldOf("wall").forGetter(BossFightPlan::wall),
+                      Codec.BOOL
+                          .optionalFieldOf("feud_exempt", false)
+                          .forGetter(BossFightPlan::feudExempt))
                   .apply(instance, BossFightPlan::new));
 
   public BossFightPlan {

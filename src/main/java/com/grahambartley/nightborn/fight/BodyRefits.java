@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.fight;
 
 import com.grahambartley.nightborn.age.AgeBody;
 import com.grahambartley.nightborn.config.NightbornConfig;
+import com.grahambartley.nightborn.guild.GuildMasterEntity;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.stage.VampireStaging;
@@ -39,6 +40,8 @@ public final class BodyRefits {
           VampireStaging.refit(vampire, world.getRegistryManager(), vampire.stageId());
         } else if (entity instanceof HunterEntity hunter) {
           hunter.refitBody();
+        } else if (entity instanceof GuildMasterEntity master) {
+          RankBody.apply(master, config.skills());
         }
       }
     }
