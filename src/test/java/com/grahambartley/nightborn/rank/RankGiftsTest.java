@@ -39,7 +39,7 @@ class RankGiftsTest {
   }
 
   @ParameterizedTest(name = "rank {0} -> {1} health, {2} damage")
-  @CsvSource({"0, 22, 0.0", "1, 26, 1.0", "2, 30, 2.0", "3, 34, 3.0"})
+  @CsvSource({"0, 22, 0.0", "1, 26, 1.0", "2, 30, 2.0", "3, 35, 3.0"})
   @DisplayName("the shipped settings give each rank its health and damage against vampires")
   void shipped(final int rank, final double health, final float damage) {
     final RankGifts gifts = RankGifts.of(rank, NightbornConfig.DEFAULTS.skills());

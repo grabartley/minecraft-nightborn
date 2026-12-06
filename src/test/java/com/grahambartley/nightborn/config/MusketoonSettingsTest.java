@@ -24,10 +24,10 @@ class MusketoonSettingsTest {
   }
 
   @Test
-  @DisplayName("the defaults are the issue's numbers")
+  @DisplayName("the defaults are the tuned numbers")
   void defaults() {
     assertEquals(
-        new MusketoonSettings(8, 2, 4, 8, 12, 8, 14, 4, 150, 30, 60, 10, 8, 10, 240, 6, 4, 6),
+        new MusketoonSettings(10, 2, 5, 8, 15, 6, 14, 4, 150, 30, 60, 10, 8, 10, 240, 6, 4, 6),
         NightbornConfig.DEFAULTS.musketoon());
   }
 
@@ -65,7 +65,7 @@ class MusketoonSettingsTest {
   }
 
   @ParameterizedTest(name = "crowded {0}: cone {1}, kick {2}")
-  @CsvSource({"false, 8, 0.3", "true, 14, 0.6"})
+  @CsvSource({"false, 6, 0.3", "true, 14, 0.6"})
   @DisplayName("a full other hand widens the cone and doubles the kick")
   void crowded(final boolean crowded, final int cone, final double kick) {
     final MusketoonSettings settings = NightbornConfig.DEFAULTS.musketoon();

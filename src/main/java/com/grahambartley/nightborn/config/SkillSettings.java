@@ -52,7 +52,7 @@ public record SkillSettings(
   public static final IntSetting HUNTER_HEALTH =
       new IntSetting(SECTION, "hunterHealth", 22, 1, 400, c -> c.skills().hunterHealth());
   public static final IntSetting RANK_HEALTH_PERCENT =
-      new IntSetting(SECTION, "rankHealthPercent", 16, 0, 100, c -> c.skills().rankHealthPercent());
+      new IntSetting(SECTION, "rankHealthPercent", 17, 0, 100, c -> c.skills().rankHealthPercent());
   public static final IntSetting RANK_DAMAGE_TENTHS =
       new IntSetting(SECTION, "rankDamageTenths", 10, 0, 100, c -> c.skills().rankDamageTenths());
 

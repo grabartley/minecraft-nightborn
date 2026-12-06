@@ -53,8 +53,8 @@ public class BoarSpearGameTest implements FabricGameTest {
   static final int START = 5;
   static final int CHANGE_TICKS = 6;
   static final int REST_TICKS = 80;
-  static final int STAGGER_TICKS = 40;
-  static final float BRACE_DAMAGE = 6.0F;
+  static final int STAGGER_TICKS = 50;
+  static final float BRACE_DAMAGE = 7.0F;
   static final float VAMPIRE_DAMAGE = 2.0F;
   static final BlockPos HOLDER = new BlockPos(3, 2, 2);
   static final BlockPos IN_FRONT = new BlockPos(3, 2, 4);
@@ -175,8 +175,8 @@ public class BoarSpearGameTest implements FabricGameTest {
           reapply(player, held[0]);
           context.assertEquals(
               player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
-              6.0,
-              "the long form deals 6");
+              5.0,
+              "the long form deals 5");
           context.assertTrue(
               Math.abs(player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 20.0 / 22)
                   < 1.0E-6,
@@ -220,7 +220,8 @@ public class BoarSpearGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = START + STAGGER_TICKS + 5)
-  public void aLeapFromTheFrontIsStoppedHurtAndStaggeredForTwoSeconds(final TestContext context) {
+  public void aLeapFromTheFrontIsStoppedHurtAndStaggeredForTwoAndAHalfSeconds(
+      final TestContext context) {
     final ServerPlayerEntity player = braced(context);
     final VampireEntity vampire = charger(context, IN_FRONT, player);
     context.runAtTick(
@@ -234,11 +235,12 @@ public class BoarSpearGameTest implements FabricGameTest {
     context.runAtTick(
         START + STAGGER_TICKS - 1,
         () ->
-            context.assertTrue(Holds.staggered(vampire), "still staggered just before 2 seconds"));
+            context.assertTrue(
+                Holds.staggered(vampire), "still staggered just before 2.5 seconds"));
     context.runAtTick(
         START + STAGGER_TICKS + 1,
         () -> {
-          context.assertFalse(Holds.staggered(vampire), "the stagger ends after 2 seconds");
+          context.assertFalse(Holds.staggered(vampire), "the stagger ends after 2.5 seconds");
           context.complete();
         });
   }

@@ -41,7 +41,7 @@ public class HunterBuildGameTest implements FabricGameTest {
   static final int START = 5;
   static final Identifier REBUKE = Identifier.of(Nightborn.MOD_ID, "faithful/rebuke");
   static final int REBUKE_TELL = 10;
-  static final int LONGEST_THINK = 100;
+  static final int LONGEST_THINK = 120;
   static final Identifier BIND_WOUNDS = Identifier.of(Nightborn.MOD_ID, "hunter/bind_wounds");
   static final int BIND_TELL = 12;
   static final Identifier INITIATE = Identifier.of(Nightborn.MOD_ID, "initiate");

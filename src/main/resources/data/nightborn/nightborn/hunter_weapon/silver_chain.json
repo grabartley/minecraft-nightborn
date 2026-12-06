@@ -7,14 +7,14 @@
       "hit": "nightborn:item.silver_chain.lash"
     },
     "short": {
-      "damage": 4,
+      "damage": 5,
       "vampire_damage": 2,
       "attack_ticks": 16,
       "reach": 1.5,
       "sweep": false,
       "window_multiplier": 3,
       "change_strike": {
-        "damage": 5,
+        "damage": 6,
         "reach": 1.5
       }
     },

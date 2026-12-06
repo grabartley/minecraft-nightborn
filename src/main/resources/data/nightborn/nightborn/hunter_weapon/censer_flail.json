@@ -7,26 +7,26 @@
       "hit": "nightborn:item.censer_flail.strike"
     },
     "short": {
-      "damage": 5,
-      "vampire_damage": 2,
-      "attack_ticks": 14,
+      "damage": 6,
+      "vampire_damage": 2.5,
+      "attack_ticks": 12,
       "reach": 0,
       "sweep": false,
       "window_multiplier": 3,
       "change_strike": {
-        "damage": 6,
+        "damage": 7,
         "reach": 0
       }
     },
     "long": {
-      "damage": 6,
-      "vampire_damage": 2,
-      "attack_ticks": 24,
+      "damage": 7,
+      "vampire_damage": 2.5,
+      "attack_ticks": 18,
       "reach": 2,
       "sweep": true,
       "window_multiplier": 3,
       "change_strike": {
-        "damage": 7,
+        "damage": 8,
         "reach": 2
       }
     }

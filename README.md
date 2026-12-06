@@ -59,7 +59,8 @@ your coffin by day. Then hold it against any member who challenges you for it.
 </p>
 
 - **Folklore works.** Stakes, silver, garlic, crucifixes and holy water all do what the old stories say. Coat a blade,
-string up garlic, and load a crossbow with stake, silver or holy water bolts.
+string up garlic, and load a crossbow with stake, silver or holy water bolts. Hunters of the higher ranks carry rarer
+arms: a saw-blade, a boar spear that stops a leaping vampire, a silver chain, a smoking censer and a musketoon.
 - **Find the one among you.** A hand mirror shows no vampire, and garlic or a raised crucifix makes one flinch.
 - **Join the guild.** Stake a vampire to prove yourself, then kneel before a Guild Master to be knighted with a silver
 sword and handed a hunter's journal. Rise from Initiate to Hunter, Veteran and Master. The guild's own hunters hold

@@ -64,8 +64,8 @@ public class SilverChainGameTest implements FabricGameTest {
           hold(player, TrickForm.SHORT);
           context.assertEquals(
               player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
-              4.0,
-              "the coiled chain deals 4");
+              5.0,
+              "the coiled chain deals 5");
           context.assertTrue(
               Math.abs(player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 20.0 / 16)
                   < 1.0E-6,

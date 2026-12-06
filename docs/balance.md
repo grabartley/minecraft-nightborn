@@ -10,11 +10,11 @@ The balance scenario fights vampires against hunters and reports who wins and ho
 
 This starts a dedicated server on a fresh flat world in `build/balance`, fights every matchup in sprint mode, writes the results and stops.
 
-No balance run may take longer than 5 minutes. The main server starts more servers, one for each processor by default, each on its own world in `build/balance/shard-N`. Every matchup's rounds are split evenly between them, so each server fights the same mix. Each server splits its share of a matchup into arenas of at most 3 rounds, and fights its night scenes and then its noon scene as before. When every server is done, the main server reads their results and writes one report. A full run of 50 rounds a matchup, 2,750 rounds, takes about 4.5 minutes on a 10-core machine. Fights grew longer with the hand crossbow, the pistol and the NPC brains, and 60 rounds a matchup no longer fits in 5 minutes there. 50 rounds only just fits, finishing 3 to 20 seconds inside the limit. When a full run at 50 rounds stops at its limit, drop to 40 rounds a matchup and change this number.
+No balance run may take longer than 5 minutes. The main server starts more servers, one for each processor by default, each on its own world in `build/balance/shard-N`. Every matchup's rounds are split evenly between them, so each server fights the same mix. Each server splits its share of a matchup into arenas of at most 3 rounds, and fights its night scenes and then its noon scene as before. When every server is done, the main server reads their results and writes one report. A full run of 40 rounds a matchup, 2,280 rounds, takes about 4 minutes on a 10-core machine. Fights grew longer with the hand crossbow, the pistol, the NPC brains, the rare weapons and the elite fights, and 50 rounds a matchup no longer fits in 5 minutes there: it stopped at its limit with 255 of 285 rounds done on the main server. When a full run at 40 rounds stops at its limit, drop to 30 rounds a matchup and change this number.
 
-- `-PbalanceRounds=50` sets the rounds per matchup. The default is 20.
+- `-PbalanceRounds=40` sets the rounds per matchup. The default is 20.
 - `-PbalanceMatchups=adult-hunter-3,player-adult-hunter-1` runs only those matchups.
-- `-PbalanceSkill=70` sets the player-like fighter's skill, from 0 to 100. The default is 70.
+- `-PbalanceSkill=50` sets the player-like fighter's skill, from 0 to 100. The default is 50, the value closest to the played duels (see Played Duels).
 - `-PbalanceMinutes=5` sets the most minutes a run may take. The default is 5, the most any run may take.
 - `-PbalanceShards=10` sets how many servers share the run. The default is one for each processor.
 
@@ -135,6 +135,31 @@ A row passes inside its band. Every row is reported, pass or fail. "Same-tier du
 | Vampire health at spawn against hunter health | 2 to 3 times |
 | Vampire leaves and returns in a duel | 2 or more |
 
-A split by kit, path or bloodline with fewer than 30 rounds is shown but marked as too few to judge. Judge a balance step on a full run of 50 rounds a matchup. At that size a split by kit or path has too few rounds, so its row shows "too few" and does not pass until the matchup is rerun on its own with more rounds.
+A split by kit, path or bloodline with fewer than 30 rounds is shown but marked as too few to judge. Judge a balance step on a full run of 40 rounds a matchup. At that size a split by kit or path has too few rounds, so its row shows "too few" and does not pass until the matchup is rerun on its own with more rounds.
 
-Each win share in the pass table also shows its 95% range, the Wilson score interval for the rounds it was decided over, and whether the verdict is settled. A verdict is settled when the whole range falls on one side of it: all of it inside the band, or all of it outside. At 50 rounds the range of a share near 50% is about 14 points either side, wider than most bands, so a share that lands inside its band is rarely settled by a full run. A share far outside its band is settled. Before a balance step is called done, rerun each row that passes without being settled on its own with `-PbalanceMatchups` and more rounds, still inside 5 minutes. The four same-tier duels at 600 rounds each take about 2 minutes, and 600 rounds narrows a share's range to about 4 points either side.
+Each win share in the pass table also shows its 95% range, the Wilson score interval for the rounds it was decided over, and whether the verdict is settled. A verdict is settled when the whole range falls on one side of it: all of it inside the band, or all of it outside. At 40 rounds the range of a share near 50% is about 15 points either side, wider than most bands, so a share that lands inside its band is rarely settled by a full run. A share far outside its band is settled. Before a balance step is called done, rerun each row that passes without being settled on its own with `-PbalanceMatchups` and more rounds, still inside 5 minutes. The four same-tier duels at 600 rounds each take about 2 minutes, and 600 rounds narrows a share's range to about 4 points either side.
+
+## Played Duels
+
+The final tuning pass played the duels with two real clients on a local dedicated server, three fights a matchup, to check the simulation against real play. Each client walked at its foe, aimed, attacked on a full cooldown, fired its hand crossbow at a wind-up and pressed each power key when the power was ready, at skill 70, the simulation's default at the time. A vampire fought bare-handed. A hunter held a hunting knife, a loaded hand crossbow in the off hand, a crucifix and a stake. Each bought the core first, then two bloodlines or paths, cheapest first.
+
+| Matchup | Played, vampire wins | Played seconds | Simulated vampire share | Simulated seconds |
+|---|---|---|---|---|
+| Vampire player and hunter player, fledgling and Initiate | 2 of 3 | 27.7 | 59%, NPC duel | 55.6 |
+| Vampire player and hunter player, adult and Hunter | 3 of 3 | 19.9 | 59%, NPC duel | 56.5 |
+| Vampire player and hunter player, elder and Veteran | 2 of 3 | 21.9 | 62%, NPC duel | 52.4 |
+| Vampire player and hunter player, ancient and Master | 2 of 3 | 18.6 | 62%, NPC duel | 52.0 |
+| Vampire player and hunter mob, fledgling and Initiate | 0 of 3 | 38.1 | 34% | 43.4 |
+| Vampire player and hunter mob, adult and Hunter | 0 of 3 | 36.1 | 44% | 44.2 |
+| Vampire player and hunter mob, elder and Veteran | 2 of 3 | 35.7 | 51% | 44.9 |
+| Vampire player and hunter mob, ancient and Master | 2 of 3 | 33.2 | 53% | 34.3 |
+| Vampire mob and hunter player, fledgling and Initiate | 3 of 3 | 32.5 | 85% | 32.5 |
+| Vampire mob and hunter player, adult and Hunter | 2 of 3 | 33.7 | 74% | 33.2 |
+| Vampire mob and hunter player, elder and Veteran | 0 of 3 | 38.2 | 46% | 36.1 |
+| Vampire mob and hunter player, ancient and Master | 1 of 3 | 43.1 | 48% | 36.4 |
+
+The simulated shares are from 150 rounds a matchup at skill 50, and the NPC duels from 600 rounds. The simulation has no fight between two player-like fighters, so the player duels sit beside the NPC duel of the same tier.
+
+Two players of the same tier end a duel in about 20 seconds, much sooner than two NPCs, because a player attacks every time its cooldown is full while an NPC waits, dodges and backs off. In full iron armour the same duels take 46 to 64 seconds.
+
+`skill` is 50. Over the four tiers a vampire player beat hunter mobs 4 times in 12 and a hunter player beat vampire mobs 6 times in 12. At skill 70 the simulation gave 55% and 52%, at 50 it gives 46% and 37%, and at 90 64% and 64%, so 50 is the closest, 13 points from each. No value comes within 10 points of both, since the skill moves both rows the same way and the played results moved in opposite directions.

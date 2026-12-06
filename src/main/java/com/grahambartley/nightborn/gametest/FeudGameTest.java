@@ -225,7 +225,7 @@ public class FeudGameTest implements FabricGameTest {
     context.runAtTick(
         12,
         () -> {
-          context.assertEquals(lord.getMaxHealth(), 195.0F, "the lord has 195 health");
+          context.assertEquals(lord.getMaxHealth(), 243.0F, "the lord has 243 health");
           context.assertEquals(
               (float) lord.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
               14.0F,

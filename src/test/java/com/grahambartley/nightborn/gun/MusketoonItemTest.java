@@ -60,8 +60,8 @@ class MusketoonItemTest {
             .with(MusketoonSettings.FOULED_SHOTS, 5);
     final GunProfile profile = ((MusketoonItem) GunItems.MUSKETOON).profile(config);
     assertEquals(3, profile.damage());
-    assertEquals(4, profile.trueBlocks());
-    assertEquals(12, profile.spentBlocks());
+    assertEquals(5, profile.trueBlocks());
+    assertEquals(15, profile.spentBlocks());
     assertEquals(0, profile.staggerTicks());
     assertEquals(200, profile.reloadTicks());
     assertEquals(12, profile.shotsPerPowder());

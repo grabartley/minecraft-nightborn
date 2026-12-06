@@ -117,7 +117,7 @@ class MobSettingsTest {
   }
 
   @ParameterizedTest(name = "{0} defaults to {1}")
-  @CsvSource({"lordHealth, 195", "lordDamage, 14", "guildMasterHealth, 50"})
+  @CsvSource({"lordHealth, 243", "lordDamage, 14", "guildMasterHealth, 50"})
   @DisplayName("the lord and the Guild Master default to the bodies the fights were built on")
   void eliteDefaults(final String key, final int value) {
     assertEquals(
