@@ -47,6 +47,8 @@ public final class PassRule {
   static final Band LONE_DUEL = Band.between(0.55, 0.65, Unit.SHARE);
   static final Band TIER_SPREAD = Band.between(0.0, 0.10, Unit.SHARE);
   static final Band THREES = Band.between(0.45, 0.55, Unit.SHARE);
+  static final Band LORD_RAID = Band.between(0.45, 0.55, Unit.SHARE);
+  static final Band LORD_SECONDS = Band.between(60.0, 120.0, Unit.SECONDS);
   static final Band FIVES = Band.between(0.35, 0.45, Unit.SHARE);
   static final Band PREPARED = Band.between(0.30, 0.40, Unit.SHARE);
   static final Band HOUSE = Band.between(0.60, 0.70, Unit.SHARE);
@@ -169,7 +171,9 @@ public final class PassRule {
         POWERS,
         row -> row.castsPerRound(Side.HUNTERS));
     final List<MatchupRow> players =
-        rows.stream().filter(row -> row.matchup().playerSide().isPresent()).toList();
+        rows.stream()
+            .filter(row -> row.matchup().playerSide().isPresent() && row.matchup().sameTier())
+            .toList();
     shares(
         checks,
         "Player-like fighter against an NPC of its tier, share",
@@ -180,6 +184,24 @@ public final class PassRule {
         checks,
         "Player-like fighter against an NPC of its tier, seconds",
         players,
+        DUEL_SECONDS,
+        MatchupRow::averageSeconds);
+    shares(
+        checks,
+        "A lord against a raid leader and three Masters",
+        rows.stream().filter(row -> row.matchup().lordAgainstARaid()).toList(),
+        LORD_RAID,
+        row -> row.share(Side.VAMPIRES));
+    each(
+        checks,
+        "A lord against a player-like Master, seconds",
+        rows.stream().filter(row -> row.matchup().lordAgainstAPlayer()).toList(),
+        LORD_SECONDS,
+        MatchupRow::averageSeconds);
+    each(
+        checks,
+        "Two player-like fighters of the same tier, seconds",
+        rows.stream().filter(row -> row.matchup().playerDuel()).toList(),
         DUEL_SECONDS,
         MatchupRow::averageSeconds);
     each(

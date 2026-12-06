@@ -19,7 +19,11 @@ class StageBodyTest {
         "{\"health\": -0.9} | true",
         "{\"health\": -1.0} | false",
         "{\"damage\": 30.0} | true",
-        "{\"damage\": 30.1} | false"
+        "{\"damage\": 30.1} | false",
+        "{\"sweeps\": true, \"beset\": 0.18} | true",
+        "{\"beset\": 5.0} | true",
+        "{\"beset\": 5.1} | false",
+        "{\"beset\": -0.1} | false"
       })
   @DisplayName("each part of a stage's body scales between -0.9 and 30 times the base")
   void bounds(final String json, final boolean loads) {
@@ -36,5 +40,33 @@ class StageBodyTest {
     assertEquals(
         StageBody.SAME,
         StageBody.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow());
+  }
+
+  @ParameterizedTest(name = "beset {0}, {1} foes on it: a blow lands at {2}")
+  @CsvSource({
+    "0.18, 1, 1.0",
+    "0.18, 0, 1.0",
+    "0.18, 2, 0.847458",
+    "0.18, 4, 0.649351",
+    "0.5, 3, 0.5",
+    "0.0, 4, 1.0"
+  })
+  @DisplayName("each foe on it after the first cuts what a blow lands on a body that stands beset")
+  void besetScale(final double beset, final int foes, final float scale) {
+    assertEquals(scale, new StageBody(0.0, 0.0, 0.0, false, beset).besetScale(foes), 0.0001F);
+  }
+
+  @ParameterizedTest(name = "{0}: sweeps {1}")
+  @CsvSource(
+      delimiter = '|',
+      value = {"{} | false", "{\"sweeps\": true} | true", "{\"sweeps\": false} | false"})
+  @DisplayName("only a body that says so sweeps every foe in reach with a blow")
+  void sweeps(final String json, final boolean sweeps) {
+    assertEquals(
+        sweeps,
+        StageBody.CODEC
+            .parse(JsonOps.INSTANCE, JsonParser.parseString(json))
+            .getOrThrow()
+            .sweeps());
   }
 }

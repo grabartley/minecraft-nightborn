@@ -78,7 +78,11 @@ class PassRuleTest {
         "adult-hunter-1;6;10;Winner's health left after a same-tier duel;yes",
         "adult-hunter-1;6;10;Powers used in a duel, vampires;no",
         "adult-hunter-1;6;10;Powers used in a duel, hunters;yes",
-        "adult-hunter-1;6;10;Hunter damage inside a window;no"
+        "adult-hunter-1;6;10;Hunter damage inside a window;no",
+        "vampire_lord-raid_leader+3_master-1;5;10;A lord against a raid leader and three Masters;yes",
+        "vampire_lord-raid_leader+3_master-1;0;10;A lord against a raid leader and three Masters;no",
+        "player-adult-player-hunter-1;5;10;Two player-like fighters of the same tier, seconds;yes",
+        "vampire_lord-player-master-1;5;10;A lord against a player-like Master, seconds;no"
       })
   void bands(
       final String key,
@@ -145,5 +149,20 @@ class PassRuleTest {
             .map(PassRule.Check::verdict)
             .findFirst()
             .orElse("none"));
+  }
+
+  @ParameterizedTest(name = "{0} has no row of: {1}")
+  @CsvSource(
+      delimiter = ';',
+      value = {
+        "vampire_lord-player-master-1;Player-like fighter against an NPC of its tier, share",
+        "vampire_lord-player-master-1;Player-like fighter against an NPC of its tier, seconds",
+        "player-adult-player-hunter-1;Player-like fighter against an NPC of its tier, share",
+        "adult-hunter-1;A lord against a raid leader and three Masters"
+      })
+  void leftOut(final String key, final String measure) {
+    final Matchup matchup = Matchup.chosen(key).get(0);
+    final MatchupRow row = MatchupRow.of(matchup, rounds(key, 5, 10));
+    assertEquals(Optional.empty(), check(PassRule.checks(List.of(row), List.of()), measure, key));
   }
 }

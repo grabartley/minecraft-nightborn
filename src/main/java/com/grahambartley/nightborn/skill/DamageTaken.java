@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.batform.WingedForm;
 import com.grahambartley.nightborn.faction.FeudScale;
 import com.grahambartley.nightborn.gear.WindowBlows;
 import com.grahambartley.nightborn.mind.BloodTithe;
+import com.grahambartley.nightborn.mob.combat.BesetBlows;
 import com.grahambartley.nightborn.occult.MistForm;
 import com.grahambartley.nightborn.seeker.MarkedBlows;
 import com.grahambartley.nightborn.slayer.SlayerBlows;
@@ -27,7 +28,8 @@ public final class DamageTaken {
     if (incoming <= 0.0F) {
       return BloodTithe.share(entity, incoming);
     }
-    final float amount = FeudScale.scale(entity, source, incoming);
+    final float amount =
+        BesetBlows.scale(entity, source, FeudScale.scale(entity, source, incoming));
     final float raised =
         MarkedBlows.scale(
             entity,

@@ -16,6 +16,7 @@ import com.grahambartley.nightborn.mob.combat.CombatMoves;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.mob.combat.PowerCasting;
+import com.grahambartley.nightborn.mob.combat.SweepBlows;
 import com.grahambartley.nightborn.mob.home.HomeLife;
 import com.grahambartley.nightborn.mob.home.HouseholdTie;
 import com.grahambartley.nightborn.mob.home.MobBlood;
@@ -256,9 +257,8 @@ public class VampireEntity extends HostileEntity
 
   @Override
   public boolean tryAttack(final Entity target) {
-    return Headless.on(this)
-        ? super.tryAttack(target)
-        : hunt.attack(this, target, () -> super.tryAttack(target));
+    final SweepBlows sweep = new SweepBlows(this, target, super::tryAttack);
+    return Headless.on(this) ? sweep.strike() : hunt.attack(this, target, sweep::strike);
   }
 
   @Override

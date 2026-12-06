@@ -68,6 +68,14 @@ public record Matchup(Roster vampires, Roster hunters, int size, Scene scene) {
               1,
               Scene.OPEN));
     }
+    for (int tier = 0; tier < Tier.STAGES.size(); tier++) {
+      all.add(
+          new Matchup(
+              Roster.player(Kind.VAMPIRE, Tier.stage(tier)),
+              Roster.player(Kind.HUNTER, Tier.rank(tier)),
+              1,
+              Scene.OPEN));
+    }
     return List.copyOf(all);
   }
 
@@ -100,7 +108,22 @@ public record Matchup(Roster vampires, Roster hunters, int size, Scene scene) {
     return !vampires.playerLike() && !hunters.playerLike();
   }
 
+  public boolean lordAgainstARaid() {
+    return vampires.kind() == Kind.VAMPIRE_LORD && hunters.led();
+  }
+
+  public boolean lordAgainstAPlayer() {
+    return vampires.kind() == Kind.VAMPIRE_LORD && hunters.playerLike();
+  }
+
+  public boolean playerDuel() {
+    return vampires.playerLike() && hunters.playerLike();
+  }
+
   public Optional<Side> playerSide() {
+    if (playerDuel()) {
+      return Optional.empty();
+    }
     if (vampires.playerLike()) {
       return Optional.of(Side.VAMPIRES);
     }

@@ -24,7 +24,7 @@
   "threat_memory_ticks": 100,
   "threat_near_player": 12,
   "think_ticks": {
-    "nightborn:initiate": 132,
+    "nightborn:initiate": 140,
     "nightborn:hunter": 59,
     "nightborn:veteran": 58,
     "nightborn:master": 39
