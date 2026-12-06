@@ -27,10 +27,10 @@ class BloodSettingsTest {
   @CsvSource({
     "restingDrainSeconds, 300",
     "healBlood, 8",
-    "fastHealBlood, 15",
+    "fastHealBlood, 9",
     "healTicks, 60",
-    "fastHealTicks, 20",
-    "healPauseSeconds, 3",
+    "fastHealTicks, 12",
+    "healPauseSeconds, 2",
     "actionDrainPercent, 25"
   })
   @DisplayName("balance settings keep the default the PRD states")

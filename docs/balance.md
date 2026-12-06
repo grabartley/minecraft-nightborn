@@ -158,7 +158,7 @@ The final tuning pass played the duels with two real clients on a local dedicate
 | Vampire mob and hunter player, elder and Veteran | 0 of 3 | 38.2 | 46% | 36.1 |
 | Vampire mob and hunter player, ancient and Master | 1 of 3 | 43.1 | 48% | 36.4 |
 
-The simulated shares are from 150 rounds a matchup at skill 50, and the NPC duels from 600 rounds. The simulation has no fight between two player-like fighters, so the player duels sit beside the NPC duel of the same tier.
+Every number in this section was measured on the defaults of that pass: vampire health from 60, a feud scale of 33% and 20%, and healing at one health a second from 15 blood. The defaults have moved since (AGE-4, FACT-8, FEED-2), and the duels have not been played again on them. The simulated shares are from 150 rounds a matchup at skill 50, and the NPC duels from 600 rounds. The simulation has no fight between two player-like fighters, so the player duels sit beside the NPC duel of the same tier.
 
 Two players of the same tier end a duel in about 20 seconds, much sooner than two NPCs, because a player attacks every time its cooldown is full while an NPC waits, dodges and backs off. In full iron armour the same duels take 46 to 64 seconds.
 

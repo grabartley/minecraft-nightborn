@@ -163,7 +163,7 @@ public class VampireStageGameTest implements FabricGameTest {
             vampire,
             MobFighting.Engagement.FIGHTING,
             () -> vampire.stage().combat().mind(() -> Disposition.EVEN),
-            vampire.stage().combat().bloodFloor());
+            vampire.bloodFloor());
     final Think think = vampire.mobFighting().lastThink().orElseThrow();
     context.assertEquals(think.intent(), Intent.FIGHT, "a vampire with a target is fighting");
     context.assertEquals(
@@ -202,11 +202,7 @@ public class VampireStageGameTest implements FabricGameTest {
         () ->
             vampire
                 .mobFighting()
-                .tick(
-                    vampire,
-                    MobFighting.Engagement.FIGHTING,
-                    () -> mind,
-                    vampire.stage().combat().bloodFloor()));
+                .tick(vampire, MobFighting.Engagement.FIGHTING, () -> mind, vampire.bloodFloor()));
     context.runAtTick(
         3 + thinkTicks,
         () -> {
@@ -214,11 +210,7 @@ public class VampireStageGameTest implements FabricGameTest {
           villager.refreshPositionAndAngles(away.x, away.y, away.z, 0.0F, 0.0F);
           vampire
               .mobFighting()
-              .tick(
-                  vampire,
-                  MobFighting.Engagement.FIGHTING,
-                  () -> mind,
-                  vampire.stage().combat().bloodFloor());
+              .tick(vampire, MobFighting.Engagement.FIGHTING, () -> mind, vampire.bloodFloor());
           final Think think = vampire.mobFighting().lastThink().orElseThrow();
           context.assertEquals(
               think.chosen().map(scored -> scored.option().id()).orElse(null),
@@ -253,7 +245,7 @@ public class VampireStageGameTest implements FabricGameTest {
     final VillagerEntity prey = context.spawnEntity(EntityType.VILLAGER, new BlockPos(7, 2, 4));
     prey.setAiDisabled(true);
     final Mind mind = vampire.stage().combat().mind(() -> Disposition.EVEN);
-    final int floor = vampire.stage().combat().bloodFloor();
+    final int floor = vampire.bloodFloor();
     final BatFlightGoal flight = new BatFlightGoal(vampire);
     final AtomicBoolean flown = new AtomicBoolean();
     context.runAtTick(

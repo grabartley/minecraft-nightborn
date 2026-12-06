@@ -68,13 +68,13 @@ public record BloodSettings(
   public static final IntSetting HEAL_BLOOD =
       new IntSetting(SECTION, "healBlood", 8, 1, 200, c -> c.blood().healBlood());
   public static final IntSetting FAST_HEAL_BLOOD =
-      new IntSetting(SECTION, "fastHealBlood", 15, 1, 200, c -> c.blood().fastHealBlood());
+      new IntSetting(SECTION, "fastHealBlood", 9, 1, 200, c -> c.blood().fastHealBlood());
   public static final IntSetting HEAL_TICKS =
       new IntSetting(SECTION, "healTicks", 60, 1, 1200, c -> c.blood().healTicks());
   public static final IntSetting FAST_HEAL_TICKS =
-      new IntSetting(SECTION, "fastHealTicks", 20, 1, 1200, c -> c.blood().fastHealTicks());
+      new IntSetting(SECTION, "fastHealTicks", 12, 1, 1200, c -> c.blood().fastHealTicks());
   public static final IntSetting HEAL_PAUSE_SECONDS =
-      new IntSetting(SECTION, "healPauseSeconds", 3, 0, 60, c -> c.blood().healPauseSeconds());
+      new IntSetting(SECTION, "healPauseSeconds", 2, 0, 60, c -> c.blood().healPauseSeconds());
   public static final IntSetting ACTION_DRAIN_PERCENT =
       new IntSetting(
           SECTION, "actionDrainPercent", 25, 0, 100, c -> c.blood().actionDrainPercent());

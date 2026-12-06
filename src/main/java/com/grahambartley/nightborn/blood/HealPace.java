@@ -9,6 +9,10 @@ public enum HealPace {
 
   public record Paces(int healBlood, int fastHealBlood, int healTicks, int fastHealTicks) {
 
+    public int fastFrom() {
+      return Math.max(fastHealBlood, healBlood);
+    }
+
     public static Paces of(final BloodSettings settings) {
       return new Paces(
           settings.healBlood(),
@@ -19,7 +23,7 @@ public enum HealPace {
   }
 
   public static HealPace of(final int blood, final Paces paces) {
-    if (blood >= Math.max(paces.fastHealBlood(), paces.healBlood())) {
+    if (blood >= paces.fastFrom()) {
       return FAST;
     }
     return blood >= paces.healBlood() ? NORMAL : NONE;

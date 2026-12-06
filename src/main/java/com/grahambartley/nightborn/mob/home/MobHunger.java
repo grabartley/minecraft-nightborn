@@ -15,6 +15,10 @@ public final class MobHunger {
     return lowest + Math.floorMod(roll, BloodAttachment.FULL - lowest + 1);
   }
 
+  public static int kept(final int stageFloor, final int fastHealBlood) {
+    return Math.max(stageFloor, fastHealBlood);
+  }
+
   public static int hungryBlood(final int threshold, final int roll) {
     if (threshold <= 0) {
       return startingBlood(threshold, roll);

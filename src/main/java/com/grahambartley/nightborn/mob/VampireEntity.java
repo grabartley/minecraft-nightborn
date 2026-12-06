@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.mob;
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.batform.BatShape;
 import com.grahambartley.nightborn.batform.BatShifter;
+import com.grahambartley.nightborn.blood.HealPace;
 import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.core.VampireCore;
@@ -18,6 +19,7 @@ import com.grahambartley.nightborn.mob.combat.PowerCasting;
 import com.grahambartley.nightborn.mob.home.HomeLife;
 import com.grahambartley.nightborn.mob.home.HouseholdTie;
 import com.grahambartley.nightborn.mob.home.MobBlood;
+import com.grahambartley.nightborn.mob.home.MobHunger;
 import com.grahambartley.nightborn.mob.home.NightRoutine;
 import com.grahambartley.nightborn.mob.household.HouseholdBonds;
 import com.grahambartley.nightborn.mob.household.HouseholdLife;
@@ -316,7 +318,13 @@ public class VampireEntity extends HostileEntity
     if (engagement == MobFighting.Engagement.FIGHTING) {
       HouseholdPresence.lead(this);
     }
-    fighting.tick(this, engagement, this::mind, stage().combat().bloodFloor());
+    fighting.tick(this, engagement, this::mind, bloodFloor());
+  }
+
+  public int bloodFloor() {
+    return MobHunger.kept(
+        stage().combat().bloodFloor(),
+        HealPace.Paces.of(ServerConfigService.current().blood()).fastFrom());
   }
 
   private Mind mind() {

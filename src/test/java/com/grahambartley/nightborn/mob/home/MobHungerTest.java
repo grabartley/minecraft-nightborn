@@ -48,4 +48,12 @@ class MobHungerTest {
   void hungryBlood(final int threshold, final int roll, final int blood) {
     assertEquals(blood, MobHunger.hungryBlood(threshold, roll));
   }
+
+  @ParameterizedTest(name = "stage floor {0}, heals quickly on {1}: keeps {2}")
+  @CsvSource({"0, 9, 9", "6, 9, 9", "9, 9, 9", "12, 9, 12", "4, 1, 4", "0, 0, 0"})
+  @DisplayName(
+      "a vampire mob keeps back the blood it heals quickly on, or its stage's floor if more")
+  void kept(final int stageFloor, final int fastHealBlood, final int kept) {
+    assertEquals(kept, MobHunger.kept(stageFloor, fastHealBlood));
+  }
 }

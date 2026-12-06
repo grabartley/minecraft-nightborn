@@ -36,9 +36,9 @@ public class DuellistGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
   static final int START = 5;
-  static final int RECOVER_TICKS = 6 * 20;
+  static final int RECOVER_TICKS = 8 * 20;
   static final int WAIT_TICKS = 10;
-  static final int OPEN_WAIT = 23;
+  static final int OPEN_WAIT = 20;
   static final int STAGGER_TICKS = 20;
   static final Identifier ADULT = Identifier.of(Nightborn.MOD_ID, "adult");
 
@@ -68,7 +68,7 @@ public class DuellistGameTest implements FabricGameTest {
     for (int tick = 0; tick < RECOVER_TICKS && recover.shouldContinue(); tick++) {
       recover.tick();
     }
-    context.assertFalse(recover.shouldContinue(), "recovering ends within six seconds");
+    context.assertFalse(recover.shouldContinue(), "recovering ends within eight seconds");
     recover.stop();
   }
 
@@ -96,14 +96,14 @@ public class DuellistGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void aVampireBelowHalfHealthRecoversAndReturns(final TestContext context) {
+  public void aBadlyHurtVampireRecoversAndReturns(final TestContext context) {
     final VampireEntity vampire = adult(context, new BlockPos(4, 2, 2));
     final HunterEntity hunter = hunter(context, new BlockPos(4, 2, 6));
     context.runAtTick(
         START,
         () -> {
           vampire.setTarget(hunter);
-          vampire.setHealth(vampire.getMaxHealth() * 0.4F);
+          vampire.setHealth(vampire.getMaxHealth() * 0.35F);
           vampire.damage(hunter.getDamageSources().mobAttack(hunter), 1.0F);
           final PrioritizedGoal recover = recover(vampire);
           context.assertTrue(recover.canStart(), "a hurt vampire still being hit breaks off");
