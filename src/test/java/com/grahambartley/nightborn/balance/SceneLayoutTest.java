@@ -90,7 +90,13 @@ class SceneLayoutTest {
   @CsvSource({"OPEN, false", "PREPARED, false", "SUNLIGHT, false", "HOUSE, true"})
   void sentTo(final Scene scene, final boolean sent) {
     assertEquals(
-        sent ? Optional.of(new SceneLayout.Home(-5, 1, 5)) : Optional.empty(),
+        sent ? Optional.of(SceneLayout.home(Scene.HOUSE)) : Optional.empty(),
         SceneLayout.sentTo(scene));
+  }
+
+  @ParameterizedTest(name = "a chase of {0} with rounds {1} apart looks {2} blocks")
+  @CsvSource({"16, 64, 16", "32, 64, 32", "64, 64, 32", "256, 64, 32", "64, 200, 64"})
+  void chase(final int configured, final int spacing, final int want) {
+    assertEquals(want, SceneLayout.chase(configured, spacing));
   }
 }

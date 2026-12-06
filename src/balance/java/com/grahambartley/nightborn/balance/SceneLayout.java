@@ -115,6 +115,10 @@ public final class SceneLayout {
     return scene == Scene.HOUSE ? Optional.of(home(scene)) : Optional.empty();
   }
 
+  public static int chase(final int configured, final int spacing) {
+    return Math.min(configured, spacing / 2);
+  }
+
   private static Spot row(final int index, final int size, final int centre, final int z) {
     return new Spot(centre + 0.5 + (index - (size - 1) / 2.0) * 2.0, z + 0.5);
   }

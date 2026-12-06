@@ -55,7 +55,9 @@ public final class RaidConduct {
 
   public static void pursue(
       final PathAwareEntity raider, final Optional<BlockPos> place, final int chase) {
-    pursue(raider, place, chase, Optional::empty);
+    if (due(raider)) {
+      pursue(raider, place, chase, Optional::empty);
+    }
   }
 
   private static void pursue(
@@ -63,9 +65,6 @@ public final class RaidConduct {
       final Optional<BlockPos> place,
       final int chase,
       final Supplier<Optional<LivingEntity>> otherwise) {
-    if (!due(raider)) {
-      return;
-    }
     final Optional<LivingEntity> foe = foe(raider, chase).or(otherwise);
     if (foe.isPresent()) {
       raider.setPositionTarget(foe.get().getBlockPos(), QUARRY_REACH);

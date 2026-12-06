@@ -27,7 +27,6 @@ import net.minecraft.util.math.Vec3d;
 final class Arena {
 
   static final int SPACING = 64;
-  static final int RAID_CHASE_MOST = SPACING / 2;
   static final int FLOOR_Y = -61;
 
   private final ServerWorld world;
@@ -246,7 +245,7 @@ final class Arena {
   private void raid(final SceneLayout.Home place) {
     final Optional<BlockPos> at = Optional.of(origin.add(place.x(), place.y(), place.z()));
     final int chase =
-        Math.min(ServerConfigService.current().parties().raidChase(), RAID_CHASE_MOST);
+        SceneLayout.chase(ServerConfigService.current().parties().raidChase(), SPACING);
     fighters.getOrDefault(Side.HUNTERS, List.of()).stream()
         .filter(HunterEntity.class::isInstance)
         .map(HunterEntity.class::cast)
