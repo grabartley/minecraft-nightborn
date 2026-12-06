@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.skill;
 
+import com.grahambartley.nightborn.mob.combat.BesetBlows;
 import com.grahambartley.nightborn.accessory.WornDamage;
 import com.grahambartley.nightborn.accessory.WornStrikes;
 import com.grahambartley.nightborn.batform.WingedForm;
@@ -27,7 +28,7 @@ public final class DamageTaken {
     if (incoming <= 0.0F) {
       return BloodTithe.share(entity, incoming);
     }
-    final float amount = FeudScale.scale(entity, source, incoming);
+    final float amount = BesetBlows.scale(entity, FeudScale.scale(entity, source, incoming));
     final float raised =
         MarkedBlows.scale(
             entity,

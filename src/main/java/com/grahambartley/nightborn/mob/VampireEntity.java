@@ -11,6 +11,7 @@ import com.grahambartley.nightborn.decor.SeatEntity;
 import com.grahambartley.nightborn.dismember.Headless;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.house.MemberLife;
+import com.grahambartley.nightborn.mob.brain.GroupViews;
 import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.combat.CombatMoves;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
@@ -256,9 +257,17 @@ public class VampireEntity extends HostileEntity
 
   @Override
   public boolean tryAttack(final Entity target) {
-    return Headless.on(this)
-        ? super.tryAttack(target)
-        : hunt.attack(this, target, () -> super.tryAttack(target));
+    final boolean landed =
+        Headless.on(this)
+            ? super.tryAttack(target)
+            : hunt.attack(this, target, () -> super.tryAttack(target));
+    if (landed && stage().body().sweeps()) {
+      GroupViews.foes(this).stream()
+          .filter(foe -> foe != target && foe.isAlive() && isInAttackRange(foe))
+          .toList()
+          .forEach(super::tryAttack);
+    }
+    return landed;
   }
 
   @Override
