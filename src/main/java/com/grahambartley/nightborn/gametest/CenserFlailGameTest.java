@@ -22,6 +22,7 @@ import com.grahambartley.nightborn.trick.TrickItems;
 import com.grahambartley.nightborn.trick.TrickStamp;
 import com.grahambartley.nightborn.ward.BurningHands;
 import com.grahambartley.nightborn.ward.CrucifixRaising;
+import com.grahambartley.nightborn.ward.Wards;
 import com.grahambartley.nightborn.weakened.Weakened;
 import com.grahambartley.nightborn.weakened.WeakenedPowers;
 import java.util.List;
@@ -46,6 +47,7 @@ import net.minecraft.util.ClickType;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
 
 public class CenserFlailGameTest implements FabricGameTest {
 
@@ -89,6 +91,7 @@ public class CenserFlailGameTest implements FabricGameTest {
 
   private static ServerPlayerEntity faithful(final TestContext context, final Vec3d at) {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    player.changeGameMode(GameMode.SURVIVAL);
     final Vec3d spot = context.getAbsolute(at);
     player.refreshPositionAndAngles(spot.x, spot.y, spot.z, 0.0F, 0.0F);
     player.setHeadYaw(0.0F);
@@ -196,7 +199,7 @@ public class CenserFlailGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = START + FORMED + 10)
+  @GameTest(templateName = ARENA, tickLimit = START + FORMED + Wards.SCAN_TICKS + 10)
   public void smokeAndARaisedCrucifixStopAVampiresPowers(final TestContext context) {
     final ServerPlayerEntity holder = faithful(context, new Vec3d(2.5, 2.0, 1.5));
     final VampireEntity vampire = vampire(context, new BlockPos(2, 2, 3));
@@ -213,7 +216,7 @@ public class CenserFlailGameTest implements FabricGameTest {
               "the hunter raises its crucifix");
         });
     context.runAtTick(
-        START + FORMED,
+        START + FORMED + Wards.SCAN_TICKS,
         () -> {
           context.assertEquals(
               Weakened.sources(vampire).strength(CenserSmokeEntity.WEAKENED_SOURCE),
@@ -328,6 +331,7 @@ public class CenserFlailGameTest implements FabricGameTest {
   @GameTest(templateName = ARENA, tickLimit = START + 5)
   public void charcoalDroppedOnASpentCenserRefillsItOnce(final TestContext context) {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    player.changeGameMode(GameMode.SURVIVAL);
     context.runAtTick(
         START,
         () -> {
