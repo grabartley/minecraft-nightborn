@@ -33,7 +33,7 @@
 					"parent": "spear",
 					"pivot": [
 						0,
-						8,
+						-8.5,
 						0
 					],
 					"cubes": [
