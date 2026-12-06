@@ -8,7 +8,6 @@ import com.grahambartley.nightborn.guild.party.TentBlocks;
 import com.grahambartley.nightborn.guild.party.TentPaths;
 import com.grahambartley.nightborn.guild.raiding.RaidingFeatures;
 import com.grahambartley.nightborn.guild.rite.RiteFeatures;
-import com.grahambartley.nightborn.guild.veteran.VeteranFeatures;
 
 public final class GuildFeatures {
 
@@ -27,7 +26,6 @@ public final class GuildFeatures {
     ContractTracker.register();
     RiteFeatures.register();
     GuildWheel.register();
-    VeteranFeatures.register();
     RaidingFeatures.register();
     HunterBuilds.register();
   }

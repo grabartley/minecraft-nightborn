@@ -11,13 +11,15 @@ public record HunterWeapon(
     float vampireDamage,
     Optional<TrickForms> trick,
     Optional<BleedRule> bleed,
+    Optional<SmokeRule> smoke,
     Optional<RareDrop> drop) {
 
   public static final double MOST_MULTIPLIER = 10.0;
   public static final float MOST_DAMAGE = 40.0F;
 
   public static final HunterWeapon PLAIN =
-      new HunterWeapon(1.0, 0.0F, Optional.empty(), Optional.empty(), Optional.empty());
+      new HunterWeapon(
+          1.0, 0.0F, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 
   public static final Codec<HunterWeapon> CODEC =
       RecordCodecBuilder.create(
@@ -32,11 +34,18 @@ public record HunterWeapon(
                           .forGetter(HunterWeapon::vampireDamage),
                       TrickForms.CODEC.optionalFieldOf("forms").forGetter(HunterWeapon::trick),
                       BleedRule.CODEC.optionalFieldOf("bleed").forGetter(HunterWeapon::bleed),
+                      SmokeRule.CODEC.optionalFieldOf("smoke").forGetter(HunterWeapon::smoke),
                       RareDrop.CODEC.optionalFieldOf("drop").forGetter(HunterWeapon::drop))
                   .apply(instance, HunterWeapon::new));
 
   public HunterWeapon(final double windowMultiplier, final float vampireDamage) {
-    this(windowMultiplier, vampireDamage, Optional.empty(), Optional.empty(), Optional.empty());
+    this(
+        windowMultiplier,
+        vampireDamage,
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty());
   }
 
   public HunterWeapon in(final TrickForm form) {
@@ -45,7 +54,7 @@ public record HunterWeapon(
         .map(
             stats ->
                 new HunterWeapon(
-                    stats.windowMultiplier(), stats.vampireDamage(), trick, bleed, drop))
+                    stats.windowMultiplier(), stats.vampireDamage(), trick, bleed, smoke, drop))
         .orElse(this);
   }
 

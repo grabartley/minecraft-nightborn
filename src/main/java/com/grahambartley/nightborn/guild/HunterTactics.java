@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.ammo.CrossbowAmmo;
+import com.grahambartley.nightborn.censer.CenserComponents;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.HandLimits;
 import com.grahambartley.nightborn.dismember.HandRules;
@@ -94,6 +95,8 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
 
   private ItemStack weapon(final HunterKit kit, final HunterKit.Grip wanted) {
     final ItemStack weapon = stack(Optional.of(kit.main(wanted, hunter.carriedRare())));
+    CenserComponents.fullCharge(hunter.getRegistryManager(), weapon)
+        .ifPresent(full -> weapon.set(CenserComponents.INCENSE, hunter.belt().incense(full)));
     if (wanted == HunterKit.Grip.FIGHT && kit.ranged() && hunter.belt().bolts() > 0) {
       kit.bolt()
           .ifPresent(
@@ -128,8 +131,8 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   }
 
   private ItemStack resting(final HunterKit kit) {
-    if (hunter.belt().carriesPistol()) {
-      return gunSidearm.stack(hunter, kit, silverRaid());
+    if (hunter.belt().carriesGun()) {
+      return gunSidearm.resting(hunter, kit, silverRaid());
     }
     final Optional<Identifier> off = kit.off(grip, hunter.crucifix(), hunter.carriedRare());
     return off.filter(HunterKit.HAND_CROSSBOW::equals).isPresent()
@@ -299,10 +302,15 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
                 hunter.belt().holyWater() > 0,
                 kit.raisesCrucifix()
                     && hunter.crucifix().isPresent()
-                    && !hunter.belt().carriesPistol(),
+                    && !hunter.belt().carriesGun(),
                 kit.handCrossbow().map(carried -> Sidearm.ready(hunter)),
                 hunter.belt().carriesPistol()
-                    ? Optional.of(GunSidearm.ready(hunter))
+                    ? Optional.of(GunSidearm.ready(hunter, hunter.getOffHandStack()))
+                    : Optional.empty(),
+                hunter.belt().carriesMusketoon()
+                    ? Optional.of(
+                        GunSidearm.ready(hunter, hunter.belt().gun())
+                            && MusketoonAim.clear(hunter, target))
                     : Optional.empty(),
                 moment,
                 ServerConfigService.current().wards().crucifixRange()));
@@ -341,8 +349,25 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     }
     if (HunterSupport.PISTOL_ACTION.equals(action)) {
       if (hunter.getTarget() == null
-          || !GunSidearm.ready(hunter)
+          || !GunSidearm.ready(hunter, hunter.getOffHandStack())
           || !timer.begin(GunSidearm.aim(hunter.getOffHandStack(), hunter.getMainArm()))) {
+        return false;
+      }
+      lowering.stop();
+      hunter.show(timer.action());
+      return true;
+    }
+    if (HunterSupport.MUSKETOON_ACTION.equals(action)) {
+      final ItemStack gun = hunter.belt().gun();
+      if (hunter.getTarget() == null
+          || !hunter.belt().carriesMusketoon()
+          || !GunSidearm.ready(hunter, gun)
+          || !MusketoonAim.clear(hunter, hunter.getTarget())
+          || timer.busy()) {
+        return false;
+      }
+      hold(gun);
+      if (!timer.begin(GunSidearm.aim(gun, hunter.getMainArm()))) {
         return false;
       }
       lowering.stop();
@@ -387,7 +412,9 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
   private void release(final HunterKit kit, final LivingEntity target) {
     if (timer.action() == GunSidearm.aim(hunter.getOffHandStack(), hunter.getMainArm())) {
       timer.cancel();
-      GunSidearm.fire(hunter, target, mind.get().sharpness().blur());
+      if (!hunter.belt().carriesMusketoon() || MusketoonAim.clear(hunter, target)) {
+        GunSidearm.fire(hunter, target, mind.get().sharpness().blur());
+      }
       return;
     }
     if (timer.action() == HunterAction.CROSSBOW_SHOT) {

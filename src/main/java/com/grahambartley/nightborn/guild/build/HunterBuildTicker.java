@@ -17,12 +17,11 @@ public final class HunterBuildTicker {
 
   public boolean tick(
       final LivingEntity mob,
-      final Optional<Identifier> fixedRank,
       final Optional<Identifier> kit,
       final Consumer<Optional<Identifier>> chosenKit) {
     final boolean begun = !HunterSkills.built(mob);
     if (begun) {
-      chosenKit.accept(HunterSkills.begin(mob, odds, fixedRank, kit));
+      chosenKit.accept(HunterSkills.begin(mob, odds, kit));
       SilverLimbs.atMuster(mob, HunterSkills.rank(mob));
     }
     return HunterSkills.trickle(mob, kit) || begun;

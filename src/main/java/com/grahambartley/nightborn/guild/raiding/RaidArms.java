@@ -12,7 +12,7 @@ import net.minecraft.util.Identifier;
 
 public record RaidArms(
     Identifier stage,
-    Optional<Identifier> veteran,
+    Optional<RaidLeader> leader,
     List<RaidArms.Kits> kits,
     Map<Identifier, Integer> rankWeights) {
 
@@ -35,7 +35,7 @@ public record RaidArms(
                   instance
                       .group(
                           Identifier.CODEC.fieldOf("stage").forGetter(RaidArms::stage),
-                          Identifier.CODEC.optionalFieldOf("veteran").forGetter(RaidArms::veteran),
+                          RaidLeader.CODEC.optionalFieldOf("leader").forGetter(RaidArms::leader),
                           Kits.CODEC.listOf().fieldOf("kits").forGetter(RaidArms::kits),
                           Codec.unboundedMap(
                                   Identifier.CODEC, Codec.intRange(0, Weighted.MAX_WEIGHT))
@@ -46,7 +46,7 @@ public record RaidArms(
 
   static DataResult<RaidArms> fits(final RaidArms arms) {
     final int total =
-        arms.kits().stream().mapToInt(Kits::count).sum() + (arms.veteran().isPresent() ? 1 : 0);
+        arms.kits().stream().mapToInt(Kits::count).sum() + (arms.leader().isPresent() ? 1 : 0);
     return total <= MOST
         ? DataResult.success(arms)
         : DataResult.error(() -> "A raiding party holds at most " + MOST + ", got " + total);
@@ -58,7 +58,7 @@ public record RaidArms(
   }
 
   public boolean led(final int percent) {
-    return veteran.isPresent() && percent > 0;
+    return leader.isPresent() && percent > 0;
   }
 
   public List<Identifier> hunterKits(final int percent) {

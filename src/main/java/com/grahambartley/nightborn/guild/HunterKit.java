@@ -17,11 +17,13 @@ public record HunterKit(
     Optional<Identifier> stake,
     Optional<Carry> crucifix,
     Optional<Carry> handCrossbow,
-    Optional<KitPistol> pistol,
+    Optional<KitGun> pistol,
     int holyWater,
     double meleeWithin,
     double rangedBeyond,
-    List<KitRare> rareWeapons) {
+    List<KitRare> rareWeapons,
+    Optional<KitBeltWeapon> beltWeapon,
+    Optional<KitGun> musketoon) {
 
   public static final Identifier HAND_CROSSBOW = Identifier.of(Nightborn.MOD_ID, "hand_crossbow");
 
@@ -50,6 +52,7 @@ public record HunterKit(
   public enum Grip {
     FIGHT,
     CLOSE,
+    REACH,
     FINISH
   }
 
@@ -70,7 +73,7 @@ public record HunterKit(
                       Carry.CODEC
                           .optionalFieldOf("hand_crossbow")
                           .forGetter(HunterKit::handCrossbow),
-                      KitPistol.CODEC.optionalFieldOf("pistol").forGetter(HunterKit::pistol),
+                      KitGun.CODEC.optionalFieldOf("pistol").forGetter(HunterKit::pistol),
                       Codec.intRange(0, MOST_HOLY_WATER)
                           .optionalFieldOf("holy_water", 0)
                           .forGetter(HunterKit::holyWater),
@@ -83,7 +86,11 @@ public record HunterKit(
                       KitRare.CODEC
                           .listOf()
                           .optionalFieldOf("rare_weapons", List.of())
-                          .forGetter(HunterKit::rareWeapons))
+                          .forGetter(HunterKit::rareWeapons),
+                      KitBeltWeapon.CODEC
+                          .optionalFieldOf("belt_weapon")
+                          .forGetter(HunterKit::beltWeapon),
+                      KitGun.CODEC.optionalFieldOf("musketoon").forGetter(HunterKit::musketoon))
                   .apply(instance, HunterKit::new));
 
   public HunterKit(
@@ -95,7 +102,7 @@ public record HunterKit(
       final Optional<Identifier> stake,
       final Optional<Carry> crucifix,
       final Optional<Carry> handCrossbow,
-      final Optional<KitPistol> pistol,
+      final Optional<KitGun> pistol,
       final int holyWater,
       final double meleeWithin,
       final double rangedBeyond) {
@@ -112,24 +119,13 @@ public record HunterKit(
         holyWater,
         meleeWithin,
         rangedBeyond,
-        List.of());
+        List.of(),
+        Optional.empty(),
+        Optional.empty());
   }
 
-  public static HunterKit melee(
-      final Identifier weapon, final Optional<Identifier> stake, final boolean crucifix) {
-    return new HunterKit(
-        Optional.empty(),
-        weapon,
-        Optional.empty(),
-        Optional.empty(),
-        0,
-        stake,
-        crucifix ? Optional.of(Carry.BELT) : Optional.empty(),
-        Optional.empty(),
-        Optional.empty(),
-        0,
-        0.0,
-        0.0);
+  public Optional<KitGun> gun(final boolean musketoonCarried) {
+    return musketoonCarried ? musketoon : pistol;
   }
 
   public boolean pouch() {
@@ -175,6 +171,11 @@ public record HunterKit(
         .orElse(plain);
   }
 
+  public boolean drawsAtReach(
+      final boolean wasDrawn, final double distance, final boolean reachable) {
+    return beltWeapon.filter(weapon -> weapon.drawn(wasDrawn, distance, reachable)).isPresent();
+  }
+
   public boolean swaps(
       final Optional<Identifier> held, final Grip grip, final Optional<KitRare> rare) {
     return held.filter(item -> !item.equals(main(grip, rare))).isPresent();
@@ -184,6 +185,7 @@ public record HunterKit(
     return switch (grip) {
       case FIGHT -> mainHand;
       case CLOSE -> offHand.orElse(mainHand);
+      case REACH -> beltWeapon.map(KitBeltWeapon::item).orElse(mainHand);
       case FINISH -> stake.orElse(mainHand);
     };
   }

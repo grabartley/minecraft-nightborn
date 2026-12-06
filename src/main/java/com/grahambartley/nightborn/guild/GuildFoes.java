@@ -7,7 +7,6 @@ import com.grahambartley.nightborn.mob.combat.FightBack;
 import com.grahambartley.nightborn.vampire.Vampires;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 
 public final class GuildFoes {
@@ -26,21 +25,12 @@ public final class GuildFoes {
       final T fighter, final LivingEntity target) {
     return fighter.foeOf(target)
         || BossTargets.keeperFoe(target, boss -> fights(fighter, boss))
-        || threatens(target)
+        || GuildThreats.of(fighter, target).any()
         || FightBack.guildAnswers(
             target == fighter.getAttacker() || target == fighter.getTarget(), member(target));
   }
 
-  public static boolean threatens(final LivingEntity target) {
-    return target instanceof MobEntity mob
-        && GuildDefenceGoal.defends(
-            mob instanceof Monster,
-            mob.getType().isIn(GuildDefenceGoal.LEFT_ALONE),
-            member(mob.getTarget()),
-            mob instanceof GuildFighter);
-  }
-
-  private static boolean member(final LivingEntity entity) {
+  static boolean member(final LivingEntity entity) {
     return member(entity instanceof GuildFighter, Hunters.isHunter(entity));
   }
 

@@ -164,7 +164,8 @@ public class EldestEntity extends BossVampireEntity implements ArenaFighter, Bla
     return fight;
   }
 
-  private Optional<BossFightPlan> plan() {
+  @Override
+  public Optional<BossFightPlan> plan() {
     return BossFights.fight(getWorld().getRegistryManager(), FIGHT);
   }
 

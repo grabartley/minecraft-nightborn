@@ -48,6 +48,10 @@ public final class Pounces {
             now + PounceArc.flightTicks(caster.distanceTo(target)) + SLACK_TICKS));
   }
 
+  public static boolean pouncing(final Entity caster) {
+    return POUNCES.containsKey(caster.getUuid());
+  }
+
   public static void stop(final Entity caster) {
     POUNCES.remove(caster.getUuid());
   }

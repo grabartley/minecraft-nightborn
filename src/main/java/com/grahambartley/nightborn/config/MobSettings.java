@@ -14,7 +14,10 @@ public record MobSettings(
     int vampireFeedingRange,
     int vampireChaseRange,
     int vampireHomeRadius,
-    int vampireAlertRange) {
+    int vampireAlertRange,
+    int lordHealth,
+    int lordDamage,
+    int guildMasterHealth) {
 
   static final String SECTION = "mobs";
 
@@ -59,6 +62,13 @@ public record MobSettings(
   public static final IntSetting VAMPIRE_ALERT_RANGE =
       new IntSetting(SECTION, "vampireAlertRange", 24, 4, 64, c -> c.mobs().vampireAlertRange());
 
+  public static final IntSetting LORD_HEALTH =
+      new IntSetting(SECTION, "lordHealth", 195, 20, 2000, c -> c.mobs().lordHealth());
+  public static final IntSetting LORD_DAMAGE =
+      new IntSetting(SECTION, "lordDamage", 14, 1, 200, c -> c.mobs().lordDamage());
+  public static final IntSetting GUILD_MASTER_HEALTH =
+      new IntSetting(SECTION, "guildMasterHealth", 50, 10, 1000, c -> c.mobs().guildMasterHealth());
+
   public static final List<Setting<?>> SETTINGS =
       List.of(
           VAMPIRE_BAT_SPAWN_CHANCE,
@@ -72,7 +82,10 @@ public record MobSettings(
           VAMPIRE_FEEDING_RANGE,
           VAMPIRE_CHASE_RANGE,
           VAMPIRE_HOME_RADIUS,
-          VAMPIRE_ALERT_RANGE);
+          VAMPIRE_ALERT_RANGE,
+          LORD_HEALTH,
+          LORD_DAMAGE,
+          GUILD_MASTER_HEALTH);
 
   public MobSettings {
     vampireBatSpawnChance = VAMPIRE_BAT_SPAWN_CHANCE.clamp(vampireBatSpawnChance);
@@ -87,6 +100,9 @@ public record MobSettings(
     vampireChaseRange = VAMPIRE_CHASE_RANGE.clamp(vampireChaseRange);
     vampireHomeRadius = VAMPIRE_HOME_RADIUS.clamp(vampireHomeRadius);
     vampireAlertRange = VAMPIRE_ALERT_RANGE.clamp(vampireAlertRange);
+    lordHealth = LORD_HEALTH.clamp(lordHealth);
+    lordDamage = LORD_DAMAGE.clamp(lordDamage);
+    guildMasterHealth = GUILD_MASTER_HEALTH.clamp(guildMasterHealth);
   }
 
   static MobSettings from(final SettingValues values) {
@@ -102,6 +118,9 @@ public record MobSettings(
         values.get(VAMPIRE_FEEDING_RANGE),
         values.get(VAMPIRE_CHASE_RANGE),
         values.get(VAMPIRE_HOME_RADIUS),
-        values.get(VAMPIRE_ALERT_RANGE));
+        values.get(VAMPIRE_ALERT_RANGE),
+        values.get(LORD_HEALTH),
+        values.get(LORD_DAMAGE),
+        values.get(GUILD_MASTER_HEALTH));
   }
 }

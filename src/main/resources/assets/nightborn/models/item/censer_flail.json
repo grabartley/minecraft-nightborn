@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "nightborn:item/censer_flail"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "nightborn:trick_lit": 1
+      },
+      "model": "nightborn:item/censer_flail_lit"
+    },
+    {
+      "predicate": {
+        "nightborn:trick_long": 1
+      },
+      "model": "nightborn:item/censer_flail_long"
+    },
+    {
+      "predicate": {
+        "nightborn:trick_long": 1,
+        "nightborn:trick_lit": 1
+      },
+      "model": "nightborn:item/censer_flail_long_lit"
+    }
+  ]
+}

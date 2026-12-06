@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.gear.HunterWeapons;
 import com.grahambartley.nightborn.gear.RareDrop;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.LivingEntity;
@@ -24,11 +25,9 @@ public final class KitRareDrops {
   }
 
   private static void drop(final LivingEntity entity, final GuildFighter fighter) {
-    fighter
-        .carriedRare()
-        .map(KitRare::item)
-        .flatMap(GuildData::item)
-        .ifPresent(
+    Stream.concat(fighter.carriedRare().map(KitRare::item).stream(), fighter.carriedGun().stream())
+        .flatMap(id -> GuildData.item(id).stream())
+        .forEach(
             item -> {
               final ItemStack weapon = new ItemStack(item);
               HunterWeapons.of(entity.getRegistryManager(), weapon)

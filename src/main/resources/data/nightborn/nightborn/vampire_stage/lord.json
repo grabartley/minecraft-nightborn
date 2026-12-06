@@ -1,7 +1,7 @@
 {
   "rank": 4,
   "weight": 0,
-  "body": { "health": 7.0, "speed": 0.25, "damage": 9.0 },
+  "body": { "speed": 0.25 },
   "skills": {
     "count": { "type": "minecraft:uniform", "min_inclusive": 9, "max_inclusive": 11 },
     "weights": {

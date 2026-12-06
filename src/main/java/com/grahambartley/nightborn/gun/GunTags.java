@@ -10,6 +10,7 @@ public final class GunTags {
 
   public static final TagKey<Item> GUNS = tag("guns");
   public static final TagKey<Item> PISTOL_ROUNDS = tag("pistol_rounds");
+  public static final TagKey<Item> MUSKETOON_ROUNDS = tag("musketoon_rounds");
 
   private GunTags() {}
 

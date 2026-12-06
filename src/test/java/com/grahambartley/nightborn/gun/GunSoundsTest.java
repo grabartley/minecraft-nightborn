@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import com.grahambartley.nightborn.sound.NightbornSounds;
 import net.minecraft.sound.SoundEvent;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -33,12 +34,21 @@ class GunSoundsTest {
         sound);
   }
 
-  @org.junit.jupiter.api.Test
+  @Test
   @DisplayName("the shot carries to 48 blocks, and the interrupt is the shared stagger sound")
   void shotAndInterrupt() {
     assertSame(NightbornSounds.PISTOL_SHOT, PistolItem.SOUNDS.shot());
     org.junit.jupiter.api.Assertions.assertEquals(
         48.0F, PistolItem.SOUNDS.shot().getDistanceToTravel(1.0F));
     assertSame(NightbornSounds.HAND_CROSSBOW_INTERRUPT, PistolItem.SOUNDS.interrupt());
+  }
+
+  @Test
+  @DisplayName("the musketoon's report carries further than the pistol's, to 64 blocks")
+  void musketoonCarriesFurther() {
+    assertSame(NightbornSounds.MUSKETOON_SHOT, MusketoonItem.SOUNDS.shot());
+    org.junit.jupiter.api.Assertions.assertEquals(
+        64.0F, MusketoonItem.SOUNDS.shot().getDistanceToTravel(1.0F));
+    assertSame(NightbornSounds.GUN_POWDER, MusketoonItem.SOUNDS.powder());
   }
 }

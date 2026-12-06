@@ -3,5 +3,16 @@
   "main_hand": "nightborn:hunting_knife",
   "crucifix": "off_hand",
   "holy_water": 3,
-  "stake": "nightborn:wooden_stake"
+  "stake": "nightborn:wooden_stake",
+  "rare_weapons": [
+    {
+      "item": "nightborn:censer_flail",
+      "chance": 0.5,
+      "ranks": [
+        "nightborn:veteran",
+        "nightborn:master"
+      ],
+      "refills": 2
+    }
+  ]
 }

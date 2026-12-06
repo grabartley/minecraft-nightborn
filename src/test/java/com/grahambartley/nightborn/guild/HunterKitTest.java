@@ -182,15 +182,61 @@ class HunterKitTest {
             .swaps(held.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(held)), grip));
   }
 
-  @ParameterizedTest(name = "stake {0}, crucifix {1}")
-  @CsvSource({"true, true", "false, false"})
-  @DisplayName("a plain melee kit carries only what it is given")
-  void meleeKitCarriesWhatItIsGiven(final boolean stake, final boolean crucifix) {
-    final HunterKit kit =
-        HunterKit.melee(KNIFE, stake ? Optional.of(STAKE) : Optional.empty(), crucifix);
-    assertEquals(stake ? STAKE : KNIFE, kit.main(HunterKit.Grip.FINISH));
-    assertEquals(crucifix, kit.raisesCrucifix());
-    assertEquals(false, kit.crucifixInHand());
+  @ParameterizedTest(name = "drawn before {0}, {1} blocks, reachable {2}: drawn {3}")
+  @CsvSource({
+    "false, 2.0, true, false",
+    "false, 4.0, true, false",
+    "false, 6.0, true, true",
+    "false, 2.0, false, true",
+    "true, 4.0, true, true",
+    "true, 3.0, true, false",
+    "true, 1.0, true, false",
+    "true, 1.0, false, true"
+  })
+  @DisplayName("a belt weapon is drawn out of reach and put back once the foe is close")
+  void beltWeaponIsDrawnOutOfReach(
+      final boolean wasDrawn, final double distance, final boolean reachable, final boolean drawn) {
+    assertEquals(drawn, belted().drawsAtReach(wasDrawn, distance, reachable));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "FIGHT, nightborn:silver_sword",
+    "REACH, nightborn:silver_chain",
+    "CLOSE, nightborn:silver_sword",
+    "FINISH, nightborn:silver_stake"
+  })
+  @DisplayName("a belted kit holds its belt weapon only at reach")
+  void beltedKitHoldsItsBeltWeaponOnlyAtReach(final HunterKit.Grip grip, final String held) {
+    assertEquals(Identifier.of(held), belted().main(grip));
+  }
+
+  @ParameterizedTest(name = "{0} blocks")
+  @CsvSource({"2.0", "9.0"})
+  @DisplayName("a kit with no belt weapon never draws one")
+  void kitWithoutBeltWeaponNeverDraws(final double distance) {
+    assertEquals(false, faithful().drawsAtReach(true, distance, false));
+    assertEquals(
+        Identifier.of("nightborn", "hunting_knife"), faithful().main(HunterKit.Grip.REACH));
+  }
+
+  private static HunterKit belted() {
+    return new HunterKit(
+        Optional.empty(),
+        Identifier.of("nightborn", "silver_sword"),
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        Optional.of(Identifier.of("nightborn", "silver_stake")),
+        Optional.of(HunterKit.Carry.BELT),
+        Optional.empty(),
+        Optional.empty(),
+        3,
+        0.0,
+        0.0,
+        List.of(),
+        Optional.of(new KitBeltWeapon(Identifier.of("nightborn", "silver_chain"), 5.0, 3.0)),
+        Optional.empty());
   }
 
   static Stream<Arguments> table() {
@@ -223,6 +269,29 @@ class HunterKitTest {
     assertEquals(handCrossbow, kit.handCrossbow().map(HunterKit.Carry::asString).orElse(""), name);
     assertEquals(holyWater, kit.holyWater(), name);
     assertEquals(bolts, kit.bolts(), name);
+  }
+
+  @ParameterizedTest(name = "musketoon {0}: {1}, {2} rounds of {3}, raid {4}")
+  @CsvSource({
+    "true, nightborn:musketoon, 4, nightborn:iron_shot, nightborn:silver_shot, 0.25",
+    "false, nightborn:wheellock_pistol, 6, nightborn:iron_ball, nightborn:silver_ball, 0.3333"
+  })
+  @DisplayName(
+      "a Master carries a musketoon one time in four, or else its pistol, with its own rounds")
+  void masterGuns(
+      final boolean musketoon,
+      final String item,
+      final int rounds,
+      final String round,
+      final String raidRound,
+      final float chance)
+      throws IOException {
+    final KitGun gun = shipped().get(id("master")).gun(musketoon).orElseThrow();
+    assertEquals(Identifier.of(item), gun.item());
+    assertEquals(rounds, gun.rounds());
+    assertEquals(Identifier.of(round), gun.roundFor(false));
+    assertEquals(Identifier.of(raidRound), gun.roundFor(true));
+    assertEquals(chance, gun.chance());
   }
 
   @ParameterizedTest(name = "{0}")
@@ -266,7 +335,9 @@ class HunterKitTest {
         0.0,
         List.of(
             new KitRare(Identifier.of("nightborn", "saw_blade"), 0.5F, List.of(VETERAN)),
-            new KitRare(Identifier.of("nightborn", "boar_spear"), 0.25F, List.of(VETERAN))));
+            new KitRare(Identifier.of("nightborn", "boar_spear"), 0.25F, List.of(VETERAN))),
+        Optional.empty(),
+        Optional.empty());
   }
 
   private static HunterKit seeker() {
@@ -288,7 +359,10 @@ class HunterKitTest {
                 Identifier.of("nightborn", "boar_spear"),
                 0.25F,
                 List.of(VETERAN),
-                Optional.of(KNIFE))));
+                Optional.of(KNIFE),
+                0)),
+        Optional.empty(),
+        Optional.empty());
   }
 
   @ParameterizedTest(name = "carried {0}, rank {1}, {2}: {3}")

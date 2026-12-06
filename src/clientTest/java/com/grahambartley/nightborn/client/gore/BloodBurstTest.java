@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.client.state.GoreLevel;
 import com.grahambartley.nightborn.gore.Gore;
 import net.minecraft.client.option.ParticlesMode;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -84,5 +85,18 @@ class BloodBurstTest {
   void stakedSmokeFollowsSettings(
       final GoreLevel gore, final ParticlesMode particles, final int smoke) {
     assertEquals(smoke, BloodBurst.of(gore, particles, Gore.STAKED).smoke());
+  }
+
+  @Test
+  @DisplayName(
+      "scattered shot sprays more blood, faster and wider than a ball, and leaves it on the floor")
+  void scatterOutsprays() {
+    final BloodBurst ball = BloodBurst.of(GoreLevel.FULL, ParticlesMode.ALL, Gore.SHOT);
+    final BloodBurst shot = BloodBurst.of(GoreLevel.FULL, ParticlesMode.ALL, Gore.SCATTER);
+    assertEquals(true, shot.drops() > ball.drops());
+    assertEquals(true, shot.speed() > ball.speed());
+    assertEquals(true, shot.spread() > ball.spread());
+    assertEquals(1, shot.pools());
+    assertEquals(0, ball.pools());
   }
 }

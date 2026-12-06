@@ -199,6 +199,7 @@ public class GrandInquisitorEntity extends HunterEntity
     return leaving;
   }
 
+  @Override
   public Optional<BossFightPlan> plan() {
     return BossFights.fight(getWorld().getRegistryManager(), FIGHT);
   }

@@ -5,6 +5,7 @@ public final class CloseQuarters {
   static final double REACH_RISE = 2.0;
 
   private boolean close;
+  private boolean reach;
 
   public HunterKit.Grip grip(
       final HunterKit kit,
@@ -21,10 +22,14 @@ public final class CloseQuarters {
             distance,
             kit.meleeWithin(),
             kit.rangedBeyond());
+    reach = kit.drawsAtReach(reach, distance, reachable);
     if (finishing) {
       return HunterKit.Grip.FINISH;
     }
-    return close ? HunterKit.Grip.CLOSE : HunterKit.Grip.FIGHT;
+    if (close) {
+      return HunterKit.Grip.CLOSE;
+    }
+    return reach ? HunterKit.Grip.REACH : HunterKit.Grip.FIGHT;
   }
 
   public boolean close() {

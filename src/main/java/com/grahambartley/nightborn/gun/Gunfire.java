@@ -4,10 +4,10 @@ import com.grahambartley.nightborn.config.GunSettings;
 import com.grahambartley.nightborn.enchant.EnchantedValues;
 import com.grahambartley.nightborn.gear.ShotEvents;
 import com.grahambartley.nightborn.raid.HouseNoise;
-import com.grahambartley.nightborn.raid.NoiseAct;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.sound.NightbornSounds;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
@@ -25,9 +25,6 @@ public final class Gunfire {
     FIRED
   }
 
-  static final int SMOKE_PUFFS = 8;
-  static final int FLASH_SPARKS = 6;
-
   private Gunfire() {}
 
   public static Outcome fire(
@@ -44,7 +41,7 @@ public final class Gunfire {
     final GunSettings settings = ServerConfigService.current().guns();
     final GunProfile profile = GunItem.profile(gun).orElseThrow();
     final double misfire =
-        fouling(gun, settings)
+        fouling(gun, profile)
             .misfireChance(
                 state.fouling() + 1,
                 settings.gunMisfireStart(),
@@ -67,34 +64,22 @@ public final class Gunfire {
       GunCues.shown(shooter, hand, GunCues.MISFIRE);
       return Outcome.MISFIRE;
     }
-    final BallEntity ball = new BallEntity(world, shooter, state.round(), gun);
-    final float spread = Math.max(aimSpread, spread(shooter, gun, profile));
-    if (target == null) {
-      ball.setVelocity(
-          shooter, shooter.getPitch(), shooter.getYaw(), 0.0F, BallFlight.SPEED, spread);
-    } else {
-      ball.setVelocity(
-          target.getX() - ball.getX(),
-          target.getBodyY(0.5) - ball.getY(),
-          target.getZ() - ball.getZ(),
-          BallFlight.SPEED,
-          spread);
-    }
-    world.spawnEntity(ball);
+    final ProjectileEntity shot =
+        ((GunItem) gun.getItem()).discharge(world, shooter, hand, gun, state, aimSpread, target);
     GunComponents.set(gun, state.fired());
     gun.damage(1, shooter, LivingEntity.getSlotForHand(hand));
     report(world, shooter, muzzle, profile);
-    HouseNoise.make(shooter, NoiseAct.SHOT);
+    HouseNoise.make(shooter, profile.report().noise());
     GunCues.shown(shooter, hand, GunCues.SHOT);
-    ShotEvents.SHOT.invoker().shot(shooter, ball, gun.getItem());
+    ShotEvents.SHOT.invoker().shot(shooter, shot, gun.getItem());
     return Outcome.FIRED;
   }
 
-  public static Fouling fouling(final ItemStack gun, final GunSettings settings) {
+  public static Fouling fouling(final ItemStack gun, final GunProfile profile) {
     return Fouling.of(
-        settings.gunCleanShots(),
-        settings.gunFouledShots(),
-        settings.gunChokedShots(),
+        profile.fouling().cleanShots(),
+        profile.fouling().fouledShots(),
+        profile.fouling().chokedShots(),
         Math.round(EnchantedValues.apply(gun, EnchantedValues.CLEAN_BORE, 0.0F)));
   }
 
@@ -106,7 +91,7 @@ public final class Gunfire {
         Math.round(EnchantedValues.apply(gun, EnchantedValues.STEADY_HAND, 0.0F)));
   }
 
-  private static Vec3d muzzle(final LivingEntity shooter, final Hand hand) {
+  static Vec3d muzzle(final LivingEntity shooter, final Hand hand) {
     return shooter
         .getEyePos()
         .add(
@@ -121,6 +106,7 @@ public final class Gunfire {
       final LivingEntity shooter,
       final Vec3d muzzle,
       final GunProfile profile) {
+    final GunReport report = profile.report();
     world.playSound(
         null,
         muzzle.x,
@@ -130,21 +116,38 @@ public final class Gunfire {
         SoundCategory.PLAYERS,
         1.0F,
         NightbornSounds.variedPitch(shooter.getRandom()));
+    final double width = report.flashWidth();
     world.spawnParticles(ParticleTypes.FLASH, muzzle.x, muzzle.y, muzzle.z, 1, 0.0, 0.0, 0.0, 0.0);
     world.spawnParticles(
-        ParticleTypes.LAVA, muzzle.x, muzzle.y, muzzle.z, FLASH_SPARKS, 0.05, 0.05, 0.05, 0.0);
+        ParticleTypes.LAVA,
+        muzzle.x,
+        muzzle.y,
+        muzzle.z,
+        report.flashSparks(),
+        width,
+        width,
+        width,
+        0.0);
     world.spawnParticles(
         ParticleTypes.LARGE_SMOKE,
         muzzle.x,
         muzzle.y,
         muzzle.z,
-        SMOKE_PUFFS,
-        0.15,
-        0.1,
-        0.15,
+        report.smokePuffs(),
+        width * 3.0,
+        width * 2.0,
+        width * 3.0,
         0.01);
     world.spawnParticles(
-        ParticleTypes.POOF, muzzle.x, muzzle.y, muzzle.z, SMOKE_PUFFS, 0.1, 0.1, 0.1, 0.02);
+        ParticleTypes.POOF,
+        muzzle.x,
+        muzzle.y,
+        muzzle.z,
+        report.smokePuffs(),
+        width * 2.0,
+        width * 2.0,
+        width * 2.0,
+        0.02);
     MuzzleFlashBlock.flash(world, BlockPos.ofFloored(muzzle));
   }
 }

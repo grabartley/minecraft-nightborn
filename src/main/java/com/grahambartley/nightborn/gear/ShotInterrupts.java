@@ -22,7 +22,12 @@ import net.minecraft.sound.SoundEvent;
 
 public final class ShotInterrupts {
 
-  public record Kind(Item weapon, int staggerTicks, SoundEvent sound) {}
+  public record Kind(Item weapon, int staggerTicks, SoundEvent sound) {
+
+    public boolean staggers() {
+      return staggerTicks > 0;
+    }
+  }
 
   private ShotInterrupts() {}
 
@@ -59,7 +64,9 @@ public final class ShotInterrupts {
   private static void struck(
       final LivingEntity victim, final DamageSource source, final boolean blocked) {
     final Optional<Kind> kind =
-        source.getSource() == null ? Optional.empty() : kind(source.getSource());
+        source.getSource() == null
+            ? Optional.empty()
+            : kind(source.getSource()).filter(Kind::staggers);
     if (!(source.getAttacker() instanceof LivingEntity shooter)
         || !HandShot.interrupts(
             blocked, kind.isPresent(), Vampires.isVampire(victim), WindUps.windingUp(victim))

@@ -44,13 +44,12 @@ class BodyRuleTest {
     "hunter, true, false, 1.0, WEAPON, false, false",
     "guild_master, true, true, 0.5, WEAPON, false, false",
     "vampire_lord, true, true, 0.5, ALL, true, true",
-    "veteran_hunter, true, true, 0.5, ALL, false, true",
     "eldest, false, false, 1.0, MARKED, false, false",
     "grand_inquisitor, false, false, 1.0, MARKED, false, false"
   })
   @DisplayName(
       "the great bosses keep their bodies, leaders are maimed only staggered and half as often,"
-          + " an armless vampire still bites, and the lords and veterans stand when maimed")
+          + " an armless vampire still bites, and a lord stands when maimed")
   void shipped(
       final String id,
       final boolean maimable,

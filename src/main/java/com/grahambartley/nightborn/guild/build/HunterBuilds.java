@@ -2,8 +2,8 @@ package com.grahambartley.nightborn.guild.build;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.guild.GuildData;
+import com.grahambartley.nightborn.guild.raiding.RaidArms;
 import com.grahambartley.nightborn.guild.raiding.RaidingData;
-import com.grahambartley.nightborn.guild.veteran.VeteranData;
 import com.grahambartley.nightborn.mob.stage.SkillPicks;
 import com.grahambartley.nightborn.rank.RankData;
 import com.grahambartley.nightborn.skill.SkillTree;
@@ -11,7 +11,6 @@ import com.grahambartley.nightborn.skill.Skills;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -37,6 +36,7 @@ public final class HunterBuilds {
 
   private static void check(final DynamicRegistryManager registries) {
     final Set<Identifier> ranks = RankData.ranks(registries).keySet();
+    final Set<Identifier> kits = GuildData.kits(registries).keySet();
     final List<String> problems =
         new ArrayList<>(
             HunterBuildCheck.problems(
@@ -48,30 +48,26 @@ public final class HunterBuilds {
                         SkillTree.HUNTER)
                     .keySet(),
                 Set.copyOf(PathPick.paths(Skills.allBranches(registries), SkillTree.HUNTER)),
-                GuildData.kits(registries).keySet()));
+                kits));
+    final Set<Identifier> masterKits = build(registries).masterKits().keySet();
     registries
         .getOptional(RaidingData.ARMS)
         .ifPresent(
             arms ->
                 arms.getIds()
                     .forEach(
-                        id ->
-                            problems.addAll(
-                                HunterBuildCheck.unknownRanks(
-                                    id.toString(), arms.get(id).rankWeights().keySet(), ranks))));
-    registries
-        .getOptional(VeteranData.VETERAN)
-        .ifPresent(
-            veterans ->
-                veterans
-                    .getIds()
-                    .forEach(
-                        id ->
-                            problems.addAll(
-                                HunterBuildCheck.unknownRanks(
-                                    id.toString(),
-                                    veterans.get(id).rank().stream().collect(Collectors.toSet()),
-                                    ranks))));
+                        id -> {
+                          final RaidArms raid = arms.get(id);
+                          problems.addAll(
+                              HunterBuildCheck.unknownRanks(
+                                  id.toString(), raid.rankWeights().keySet(), ranks));
+                          raid.leader()
+                              .ifPresent(
+                                  leader ->
+                                      problems.addAll(
+                                          HunterBuildCheck.leaderProblems(
+                                              id.toString(), leader, ranks, kits, masterKits)));
+                        }));
     problems.forEach(problem -> Nightborn.LOGGER.error("Bad hunter build data: {}", problem));
   }
 

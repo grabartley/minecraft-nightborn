@@ -213,11 +213,12 @@ final class Arena {
     final List<LivingEntity> team = new ArrayList<>();
     final Scene scene = matchup.scene();
     final SceneLayout.Home home = SceneLayout.home(scene);
-    for (int i = 0; i < matchup.size(); i++) {
+    final int size = roster.size(matchup.size());
+    for (int i = 0; i < size; i++) {
       final SceneLayout.Spot spot =
           side == Side.VAMPIRES
-              ? SceneLayout.vampireSpot(scene, i, matchup.size())
-              : SceneLayout.hunterSpot(scene, i, matchup.size());
+              ? SceneLayout.vampireSpot(scene, i, size)
+              : SceneLayout.hunterSpot(scene, i, size);
       final float yaw = side == Side.VAMPIRES ? SceneLayout.vampireYaw() : SceneLayout.hunterYaw();
       final Vec3d at = new Vec3d(origin.getX() + spot.x(), FLOOR_Y + 1, origin.getZ() + spot.z());
       final LivingEntity fighter;
@@ -226,7 +227,7 @@ final class Arena {
         pilots.add(new PlayerPilot(player, skill));
         fighter = player;
       } else {
-        final MobEntity mob = Fighters.spawn(world, roster, at, yaw);
+        final MobEntity mob = Fighters.spawn(world, roster.at(i), at, yaw);
         if (mob instanceof VampireEntity vampire) {
           vampire.settleAt(origin.add(home.x(), home.y(), home.z()));
         }

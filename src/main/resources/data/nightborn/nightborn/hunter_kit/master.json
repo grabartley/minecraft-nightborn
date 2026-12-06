@@ -9,5 +9,12 @@
     "rounds": 6,
     "round": "nightborn:iron_ball",
     "raid_round": "nightborn:silver_ball"
+  },
+  "musketoon": {
+    "item": "nightborn:musketoon",
+    "chance": 0.25,
+    "rounds": 4,
+    "round": "nightborn:iron_shot",
+    "raid_round": "nightborn:silver_shot"
   }
 }

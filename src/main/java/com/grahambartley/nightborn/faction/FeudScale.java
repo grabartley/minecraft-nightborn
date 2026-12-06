@@ -1,11 +1,15 @@
 package com.grahambartley.nightborn.faction;
 
+import com.grahambartley.nightborn.boss.ArenaFighter;
+import com.grahambartley.nightborn.boss.BossFightPlan;
 import com.grahambartley.nightborn.config.CombatSettings;
 import com.grahambartley.nightborn.gear.Staking;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+import org.jetbrains.annotations.Nullable;
 
 public final class FeudScale {
 
@@ -24,6 +28,14 @@ public final class FeudScale {
     return WHOLE;
   }
 
+  public static int percent(
+      final Feud.Side attacker,
+      final Feud.Side victim,
+      final CombatSettings settings,
+      final boolean exempt) {
+    return exempt ? WHOLE : percent(attacker, victim, settings);
+  }
+
   public static float scaled(final float amount, final int percent) {
     return amount * percent / WHOLE;
   }
@@ -38,6 +50,12 @@ public final class FeudScale {
         percent(
             Feud.sideOrOwner(source.getAttacker()),
             Feud.side(victim),
-            ServerConfigService.current().combat()));
+            ServerConfigService.current().combat(),
+            exempt(source.getAttacker()) || exempt(victim)));
+  }
+
+  static boolean exempt(@Nullable final Entity entity) {
+    return entity instanceof ArenaFighter fighter
+        && fighter.plan().map(BossFightPlan::feudExempt).orElse(false);
   }
 }

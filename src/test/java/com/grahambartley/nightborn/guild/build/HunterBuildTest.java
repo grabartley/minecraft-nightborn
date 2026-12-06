@@ -136,7 +136,9 @@ class HunterBuildTest {
             Map.of(id("plain"), 1, id("silver"), 3),
             Map.of(),
             List.of(),
-            HunterDuelling.PLAIN);
+            HunterDuelling.PLAIN,
+            Map.of(),
+            HunterDefence.PLAIN);
     final Set<Identifier> known =
         Arrays.stream(carried.split(";")).map(HunterBuildFixtures::id).collect(Collectors.toSet());
     assertEquals(
@@ -169,14 +171,15 @@ class HunterBuildTest {
   @CsvSource(
       delimiter = '|',
       value = {
-        "{\"rank_weights\":{},\"open_wait_ticks\":{},\"open_within\":6,\"open_distance\":4,\"reload_beyond\":5,\"finish_give_up_hits\":2} | true",
+        "{\"rank_weights\":{},\"open_wait_ticks\":{},\"open_within\":6,\"open_distance\":4,\"reload_beyond\":5,\"finish_give_up_hits\":2,\"threat_memory_ticks\":100,\"threat_near_player\":12} | true",
         "{\"rank_weights\":{}} | false",
-        "{\"rank_weights\":{},\"think_ticks\":{\"nightborn:master\":0},\"open_wait_ticks\":{},\"open_within\":6,\"open_distance\":4,\"reload_beyond\":5,\"finish_give_up_hits\":2} | false",
-        "{\"rank_weights\":{},\"trickle_ticks\":0,\"open_wait_ticks\":{},\"open_within\":6,\"open_distance\":4,\"reload_beyond\":5,\"finish_give_up_hits\":2} | false",
-        "{\"rank_weights\":{\"nightborn:master\":1001},\"open_wait_ticks\":{},\"open_within\":6,\"open_distance\":4,\"reload_beyond\":5,\"finish_give_up_hits\":2} | false",
+        "{\"rank_weights\":{},\"open_wait_ticks\":{},\"open_within\":6,\"open_distance\":4,\"reload_beyond\":5,\"finish_give_up_hits\":2} | false",
+        "{\"rank_weights\":{},\"think_ticks\":{\"nightborn:master\":0},\"open_wait_ticks\":{},\"open_within\":6,\"open_distance\":4,\"reload_beyond\":5,\"finish_give_up_hits\":2,\"threat_memory_ticks\":100,\"threat_near_player\":12} | false",
+        "{\"rank_weights\":{},\"trickle_ticks\":0,\"open_wait_ticks\":{},\"open_within\":6,\"open_distance\":4,\"reload_beyond\":5,\"finish_give_up_hits\":2,\"threat_memory_ticks\":100,\"threat_near_player\":12} | false",
+        "{\"rank_weights\":{\"nightborn:master\":1001},\"open_wait_ticks\":{},\"open_within\":6,\"open_distance\":4,\"reload_beyond\":5,\"finish_give_up_hits\":2,\"threat_memory_ticks\":100,\"threat_near_player\":12} | false",
         "{} | false"
       })
-  @DisplayName("the build reads only inside its bounds and with its duelling numbers")
+  @DisplayName("the build reads only inside its bounds and with its duelling and defence numbers")
   void readsInsideItsBounds(final String json, final boolean reads) {
     assertEquals(
         reads, HunterBuild.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).isSuccess());
@@ -254,6 +257,63 @@ class HunterBuildTest {
   void maimedFleeChance(final String rank, final int chance) {
     assertEquals(
         chance,
-        SHIPPED.maimedFleeChance(rank.equals("none") ? Optional.empty() : Optional.of(id(rank))));
+        SHIPPED.maimedFleeChance(
+            rank.equals("none") ? Optional.empty() : Optional.of(id(rank)), Optional.empty()));
+  }
+
+  @ParameterizedTest(name = "a {0} with kit {1} flees a lost limb {2} times in 100")
+  @CsvSource({
+    "master, raid_leader, 0",
+    "master, master, 60",
+    "veteran, slayer, 70",
+    "initiate, raid_leader, 0"
+  })
+  @DisplayName("a raid leader never flees a lost limb, whatever its rank")
+  void raidLeaderNeverFlees(final String rank, final String kit, final int chance) {
+    assertEquals(chance, SHIPPED.maimedFleeChance(Optional.of(id(rank)), Optional.of(id(kit))));
+  }
+
+  @ParameterizedTest(
+      name = "a {0} with kit {1} thinks every {2} ticks, blur {3}, reads tactics {4}")
+  @CsvSource({
+    "master, raid_leader, 20, 0.0, true",
+    "master, master, 30, 0.0, false",
+    "hunter, raid_leader, 20, 0.0, true",
+    "hunter, slayer, 70, 0.25, false"
+  })
+  @DisplayName("a raid leader has the sharpest mind of any hunter, set by its kit")
+  void raidLeaderThinksSharpest(
+      final String rank,
+      final String kit,
+      final int thinkTicks,
+      final float blur,
+      final boolean tactics) {
+    final Mind mind = SHIPPED.mind(Optional.of(id(rank)), Optional.of(id(kit)));
+    assertEquals(thinkTicks, mind.thinkTicks());
+    assertEquals(blur, mind.sharpness().blur(), 0.0001F);
+    assertEquals(tactics, mind.sharpness().reads().contains(Sharpness.Reads.TACTICS));
+  }
+
+  @ParameterizedTest(name = "carried {0}, sent with {1}, roll {2}: {3}")
+  @CsvSource({
+    "'master,raid_leader', raid_leader, 0.0, raid_leader",
+    "'master,raid_leader', raid_leader, 0.99, raid_leader",
+    "'master,raid_leader', none, 0.99, master",
+    "'master,raid_leader', slayer, 0.5, master",
+    "master, raid_leader, 0.5, master"
+  })
+  @DisplayName(
+      "a Master sent with a Master's kit keeps it, and otherwise rolls one, never a kit weighted"
+          + " at nothing")
+  void masterKeepsTheMasterKitItWasSentWith(
+      final String carried, final String sent, final double roll, final String kit) {
+    assertEquals(
+        Optional.of(id(kit)),
+        SHIPPED.masterKit(
+            Arrays.stream(carried.split(","))
+                .map(HunterBuildFixtures::id)
+                .collect(Collectors.toSet()),
+            sent.equals("none") ? Optional.empty() : Optional.of(id(sent)),
+            roll));
   }
 }

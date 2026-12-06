@@ -2,6 +2,8 @@ package com.grahambartley.nightborn.guild;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.util.Identifier;
@@ -22,7 +24,8 @@ class KitRareTest {
           Identifier.of("nightborn", "boar_spear"),
           0.25F,
           List.of(Identifier.of("nightborn", "veteran"), Identifier.of("nightborn", "master")),
-          Optional.of(Identifier.of("nightborn", "hunting_knife")));
+          Optional.of(Identifier.of("nightborn", "hunting_knife")),
+          0);
 
   @ParameterizedTest(name = "roll {0}: {1}")
   @CsvSource({"0.0, 0", "0.49, 0", "0.5, 1", "0.74, 1", "0.75, -1", "0.99, -1"})
@@ -54,5 +57,17 @@ class KitRareTest {
         wields,
         SAW.wields(
             rank.isEmpty() ? Optional.empty() : Optional.of(Identifier.of("nightborn", rank))));
+  }
+
+  @ParameterizedTest(name = "{0}: {1} refills")
+  @CsvSource({
+    "'{\"item\":\"nightborn:saw_blade\",\"chance\":0.5,\"ranks\":[]}', 0",
+    "'{\"item\":\"nightborn:censer_flail\",\"chance\":0.5,\"ranks\":[],\"refills\":2}', 2"
+  })
+  @DisplayName("a rare weapon carries the spare fuel its kit names, and none when it names none")
+  void refills(final String json, final int refills) {
+    assertEquals(
+        refills,
+        KitRare.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow().refills());
   }
 }

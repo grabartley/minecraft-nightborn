@@ -1,0 +1,52 @@
+{
+  "uses": [
+    {
+      "intent": "fight",
+      "considerations": [
+        {
+          "fact": "foes_in_radius",
+          "low": 2,
+          "high": 64,
+          "radius": 5
+        },
+        {
+          "fact": "target_in_sight",
+          "low": 1,
+          "high": 1
+        },
+        {
+          "fact": "target_distance",
+          "high": 8
+        }
+      ],
+      "weight": 3.0,
+      "needs": [
+        "arm"
+      ]
+    },
+    {
+      "intent": "fight",
+      "considerations": [
+        {
+          "fact": "target_airborne",
+          "low": 1,
+          "high": 1
+        },
+        {
+          "fact": "target_in_sight",
+          "low": 1,
+          "high": 1
+        },
+        {
+          "fact": "target_distance",
+          "high": 4
+        }
+      ],
+      "weight": 3.0,
+      "needs": [
+        "arm"
+      ]
+    }
+  ],
+  "opens_window": false
+}

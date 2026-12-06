@@ -25,6 +25,15 @@ public final class NightbornSounds {
       register("item.wheellock_pistol.prime_fouled");
   public static final SoundEvent PISTOL_SEAT_FOULED = register("item.wheellock_pistol.seat_fouled");
   public static final SoundEvent PISTOL_RAM_FOULED = register("item.wheellock_pistol.ram_fouled");
+  public static final float MUSKETOON_SHOT_BLOCKS = 64.0F;
+  public static final SoundEvent MUSKETOON_SHOT =
+      register("item.musketoon.shot", MUSKETOON_SHOT_BLOCKS);
+  public static final SoundEvent MUSKETOON_PRIME = register("item.musketoon.prime");
+  public static final SoundEvent MUSKETOON_SEAT = register("item.musketoon.seat");
+  public static final SoundEvent MUSKETOON_RAM = register("item.musketoon.ram");
+  public static final SoundEvent MUSKETOON_PRIME_FOULED = register("item.musketoon.prime_fouled");
+  public static final SoundEvent MUSKETOON_SEAT_FOULED = register("item.musketoon.seat_fouled");
+  public static final SoundEvent MUSKETOON_RAM_FOULED = register("item.musketoon.ram_fouled");
   public static final SoundEvent GUN_MISFIRE = register("item.gun.misfire");
   public static final SoundEvent GUN_CLICK = register("item.gun.click");
   public static final SoundEvent GUN_POWDER = register("item.gun.powder");
@@ -54,6 +63,11 @@ public final class NightbornSounds {
   public static final SoundEvent BOAR_SPEAR_CLOSE = register("item.boar_spear.close");
   public static final SoundEvent BOAR_SPEAR_THRUST = register("item.boar_spear.thrust");
   public static final SoundEvent BOAR_SPEAR_STOP = register("item.boar_spear.stop");
+  public static final SoundEvent CENSER_FLAIL_LET_OUT = register("item.censer_flail.let_out");
+  public static final SoundEvent CENSER_FLAIL_DRAW_IN = register("item.censer_flail.draw_in");
+  public static final SoundEvent CENSER_FLAIL_STRIKE = register("item.censer_flail.strike");
+  public static final SoundEvent CENSER_FLAIL_HISS = register("item.censer_flail.hiss");
+  public static final SoundEvent CENSER_FLAIL_KINDLE = register("item.censer_flail.kindle");
   public static final SoundEvent CRUCIFIX_RAISE = register("item.crucifix.raise");
   public static final SoundEvent CRUCIFIX_LOWER = register("item.crucifix.lower");
 

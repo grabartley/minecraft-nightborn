@@ -36,4 +36,18 @@ class FeudScaleTest {
   void scaled(final float amount, final int percent, final float scaled) {
     assertEquals(scaled, FeudScale.scaled(amount, percent), 0.0001F);
   }
+
+  @ParameterizedTest(name = "{0} on {1}, exempt {2} -> {3}%")
+  @CsvSource({
+    "HUNTERS, VAMPIRES, true, 100",
+    "VAMPIRES, HUNTERS, true, 100",
+    "HUNTERS, VAMPIRES, false, 33",
+    "VAMPIRES, HUNTERS, false, 20",
+    "NONE, VAMPIRES, true, 100"
+  })
+  @DisplayName("a blow that a feud-exempt boss gives or takes is never scaled")
+  void exemptBlowsAreWhole(
+      final Feud.Side attacker, final Feud.Side victim, final boolean exempt, final int percent) {
+    assertEquals(percent, FeudScale.percent(attacker, victim, DEFAULTS, exempt));
+  }
 }

@@ -19,6 +19,16 @@ public final class GunEntities {
               .trackingTickInterval(20)
               .build("ball"));
 
+  public static final EntityType<ShotEntity> SHOT =
+      Registry.register(
+          Registries.ENTITY_TYPE,
+          Identifier.of(Nightborn.MOD_ID, "shot"),
+          EntityType.Builder.<ShotEntity>create(ShotEntity::new, SpawnGroup.MISC)
+              .dimensions(0.1F, 0.1F)
+              .maxTrackingRange(4)
+              .trackingTickInterval(20)
+              .build("shot"));
+
   private GunEntities() {}
 
   public static void register() {}

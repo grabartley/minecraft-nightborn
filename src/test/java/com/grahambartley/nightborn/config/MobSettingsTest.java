@@ -27,7 +27,7 @@ class MobSettingsTest {
   @DisplayName("the constructor clamps every chance to a percentage")
   void clamps(final int given, final int kept) {
     final MobSettings settings =
-        new MobSettings(given, given, 30, 15, 8, 14, 60, given, 64, 40, 16, 24);
+        new MobSettings(given, given, 30, 15, 8, 14, 60, given, 64, 40, 16, 24, 195, 14, 50);
     assertEquals(kept, settings.vampireBatSpawnChance());
     assertEquals(kept, settings.batEscortChance());
     assertEquals(kept, settings.vampireOutingChance());
@@ -38,7 +38,7 @@ class MobSettingsTest {
   @DisplayName("the constructor clamps the levitation timings, and 0 is allowed")
   void clampsLevitation(final int given, final int kept) {
     final MobSettings settings =
-        new MobSettings(100, 40, given, given, 8, 14, 60, 50, 64, 40, 16, 24);
+        new MobSettings(100, 40, given, given, 8, 14, 60, 50, 64, 40, 16, 24, 195, 14, 50);
     assertEquals(kept, settings.vampireLevitateSeconds());
     assertEquals(kept, settings.vampireLandSeconds());
   }
@@ -49,7 +49,8 @@ class MobSettingsTest {
   void clampsHiss(final int given, final int kept) {
     assertEquals(
         kept,
-        new MobSettings(100, 40, 30, 15, given, 14, 60, 50, 64, 40, 16, 24).vampireHissSeconds());
+        new MobSettings(100, 40, 30, 15, given, 14, 60, 50, 64, 40, 16, 24, 195, 14, 50)
+            .vampireHissSeconds());
   }
 
   @ParameterizedTest(name = "threshold {0} is kept as {1}")
@@ -58,7 +59,7 @@ class MobSettingsTest {
   void clampsHungerThreshold(final int given, final int kept) {
     assertEquals(
         kept,
-        new MobSettings(100, 40, 30, 15, 8, given, 60, 50, 64, 40, 16, 24)
+        new MobSettings(100, 40, 30, 15, 8, given, 60, 50, 64, 40, 16, 24, 195, 14, 50)
             .vampireHungerThreshold());
   }
 
@@ -68,7 +69,7 @@ class MobSettingsTest {
   void clampsBloodDrain(final int given, final int kept) {
     assertEquals(
         kept,
-        new MobSettings(100, 40, 30, 15, 8, 14, given, 50, 64, 40, 16, 24)
+        new MobSettings(100, 40, 30, 15, 8, 14, given, 50, 64, 40, 16, 24, 195, 14, 50)
             .vampireBloodDrainSeconds());
   }
 
@@ -77,7 +78,7 @@ class MobSettingsTest {
   @DisplayName("the feeding and chase ranges reach past a structure but not across the world")
   void clampsRanges(final int given, final int kept) {
     final MobSettings settings =
-        new MobSettings(100, 40, 30, 15, 8, 14, 60, 50, given, given, 16, 24);
+        new MobSettings(100, 40, 30, 15, 8, 14, 60, 50, given, given, 16, 24, 195, 14, 50);
     assertEquals(kept, settings.vampireFeedingRange());
     assertEquals(kept, settings.vampireChaseRange());
   }
@@ -88,7 +89,8 @@ class MobSettingsTest {
   void clampsHomeRadius(final int given, final int kept) {
     assertEquals(
         kept,
-        new MobSettings(100, 40, 30, 15, 8, 14, 60, 50, 64, 40, given, 24).vampireHomeRadius());
+        new MobSettings(100, 40, 30, 15, 8, 14, 60, 50, 64, 40, given, 24, 195, 14, 50)
+            .vampireHomeRadius());
   }
 
   @ParameterizedTest(name = "{0} blocks is kept as {1}")
@@ -97,6 +99,33 @@ class MobSettingsTest {
   void clampsAlertRange(final int given, final int kept) {
     assertEquals(
         kept,
-        new MobSettings(100, 40, 30, 15, 8, 14, 60, 50, 64, 40, 16, given).vampireAlertRange());
+        new MobSettings(100, 40, 30, 15, 8, 14, 60, 50, 64, 40, 16, given, 195, 14, 50)
+            .vampireAlertRange());
+  }
+
+  @ParameterizedTest(
+      name = "{0} is kept as lord health {1}, lord blow {2}, Guild Master health {3}")
+  @CsvSource({"0, 20, 1, 10", "14, 20, 14, 14", "195, 195, 195, 195", "5000, 2000, 200, 1000"})
+  @DisplayName("the elite bodies are clamped to sane bounds")
+  void clampsEliteBodies(
+      final int given, final int lordHealth, final int lordDamage, final int masterHealth) {
+    final MobSettings settings =
+        new MobSettings(100, 40, 30, 15, 8, 14, 60, 50, 64, 40, 16, 24, given, given, given);
+    assertEquals(lordHealth, settings.lordHealth());
+    assertEquals(lordDamage, settings.lordDamage());
+    assertEquals(masterHealth, settings.guildMasterHealth());
+  }
+
+  @ParameterizedTest(name = "{0} defaults to {1}")
+  @CsvSource({"lordHealth, 195", "lordDamage, 14", "guildMasterHealth, 50"})
+  @DisplayName("the lord and the Guild Master default to the bodies the fights were built on")
+  void eliteDefaults(final String key, final int value) {
+    assertEquals(
+        value,
+        MobSettings.SETTINGS.stream()
+            .filter(setting -> setting.key().equals(key))
+            .findFirst()
+            .orElseThrow()
+            .defaultValue());
   }
 }

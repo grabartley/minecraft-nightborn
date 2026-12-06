@@ -35,7 +35,16 @@ public class BallEntity extends PersistentProjectileEntity implements FlyingItem
 
   BallEntity(
       final World world, final LivingEntity shooter, final ItemStack round, final ItemStack gun) {
-    super(GunEntities.BALL, shooter, world, round.copyWithCount(1), gun);
+    this(GunEntities.BALL, world, shooter, round, gun);
+  }
+
+  protected BallEntity(
+      final EntityType<? extends BallEntity> type,
+      final World world,
+      final LivingEntity shooter,
+      final ItemStack round,
+      final ItemStack gun) {
+    super(type, shooter, world, round.copyWithCount(1), gun);
     origin = getPos();
     pickupType = PickupPermission.DISALLOWED;
     dataTracker.set(SHOWN, round.copyWithCount(1));
@@ -92,15 +101,15 @@ public class BallEntity extends PersistentProjectileEntity implements FlyingItem
       discard();
       return;
     }
-    final GunProfile gun = profile.get();
-    setDamage(
-        BallFlight.perSpeed(
-            BallFlight.damage(travelled, gun.damage(), gun.trueBlocks(), gun.spentBlocks()),
-            getVelocity().length()));
+    setDamage(BallFlight.perSpeed(blowDamage(travelled, profile.get()), getVelocity().length()));
     super.onEntityHit(hit);
     if (!isRemoved() && !getWorld().isClient() && getPierceLevel() <= 0) {
       discard();
     }
+  }
+
+  protected double blowDamage(final double travelled, final GunProfile gun) {
+    return BallFlight.damage(travelled, gun.damage(), gun.trueBlocks(), gun.spentBlocks());
   }
 
   @Override

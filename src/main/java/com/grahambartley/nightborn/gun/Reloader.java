@@ -40,7 +40,7 @@ public final class Reloader {
     return Reload.stepTicks(
         EnchantmentHelper.getCrossbowChargeTime(
             gun, holder, Reload.seconds(GunItem.profile(gun).orElseThrow().reloadTicks())),
-        Gunfire.fouling(gun, settings)
+        Gunfire.fouling(gun, GunItem.profile(gun).orElseThrow())
             .reloadStretch(GunComponents.state(gun).fouling(), settings.gunFouledReloadPercent()));
   }
 
@@ -110,7 +110,8 @@ public final class Reloader {
       final LivingEntity holder, final Reload.Step step, final ItemStack gun) {
     final GunSettings settings = ServerConfigService.current().guns();
     final boolean fouled =
-        Gunfire.fouling(gun, settings).stage(GunComponents.state(gun).fouling())
+        Gunfire.fouling(gun, GunItem.profile(gun).orElseThrow())
+                .stage(GunComponents.state(gun).fouling())
             != Fouling.Stage.CLEAN;
     final SoundEvent sound = GunItem.profile(gun).orElseThrow().sounds().step(step, fouled);
     holder

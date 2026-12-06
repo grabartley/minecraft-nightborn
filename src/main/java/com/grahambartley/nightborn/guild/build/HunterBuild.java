@@ -6,7 +6,9 @@ import com.grahambartley.nightborn.mob.brain.Sharpness;
 import com.grahambartley.nightborn.mob.combat.MaimedFlight;
 import com.grahambartley.nightborn.mob.look.Weighted;
 import com.grahambartley.nightborn.skill.SkillPurchase;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +33,9 @@ public record HunterBuild(
     Map<Identifier, Integer> masterKits,
     Map<Identifier, Integer> maimedFleeChance,
     List<Identifier> masterPaths,
-    HunterDuelling duelling) {
+    HunterDuelling duelling,
+    Map<Identifier, KitMind> kitMinds,
+    HunterDefence defence) {
 
   public static final int MOST_THINK_TICKS = 400;
   public static final int MOST_SPREAD = 100;
@@ -57,9 +61,20 @@ public record HunterBuild(
           Map.of(),
           Map.of(),
           List.of(),
-          HunterDuelling.PLAIN);
+          HunterDuelling.PLAIN,
+          Map.of(),
+          HunterDefence.PLAIN);
 
   private static final Codec<Integer> WEIGHT = Codec.intRange(0, Weighted.MAX_WEIGHT);
+
+  private static final MapCodec<Pair<HunterDuelling, Pair<Map<Identifier, KitMind>, HunterDefence>>>
+      DUELLING_MINDS_AND_DEFENCE =
+          Codec.mapPair(
+              HunterDuelling.MAP_CODEC,
+              Codec.mapPair(
+                  Codec.unboundedMap(Identifier.CODEC, KitMind.CODEC)
+                      .optionalFieldOf("kit_minds", Map.of()),
+                  HunterDefence.MAP_CODEC));
 
   public static final Codec<HunterBuild> CODEC =
       RecordCodecBuilder.create(
@@ -109,8 +124,47 @@ public record HunterBuild(
                           .listOf(0, SkillPurchase.LINE_LIMIT)
                           .optionalFieldOf("master_paths", List.of())
                           .forGetter(HunterBuild::masterPaths),
-                      HunterDuelling.MAP_CODEC.forGetter(HunterBuild::duelling))
-                  .apply(instance, HunterBuild::new));
+                      DUELLING_MINDS_AND_DEFENCE.forGetter(
+                          build ->
+                              Pair.of(
+                                  build.duelling(), Pair.of(build.kitMinds(), build.defence()))))
+                  .apply(
+                      instance,
+                      (rankWeights,
+                          thinkTicks,
+                          sharpness,
+                          topRankSpread,
+                          coreWeight,
+                          pathWeight,
+                          kitLeanings,
+                          crucifixes,
+                          kitDispositions,
+                          trickleExperience,
+                          trickleTicks,
+                          stakeExperience,
+                          masterKits,
+                          maimedFleeChance,
+                          masterPaths,
+                          duellingMindsAndDefence) ->
+                          new HunterBuild(
+                              rankWeights,
+                              thinkTicks,
+                              sharpness,
+                              topRankSpread,
+                              coreWeight,
+                              pathWeight,
+                              kitLeanings,
+                              crucifixes,
+                              kitDispositions,
+                              trickleExperience,
+                              trickleTicks,
+                              stakeExperience,
+                              masterKits,
+                              maimedFleeChance,
+                              masterPaths,
+                              duellingMindsAndDefence.getFirst(),
+                              duellingMindsAndDefence.getSecond().getFirst(),
+                              duellingMindsAndDefence.getSecond().getSecond())));
 
   public HunterBuild {
     rankWeights = Map.copyOf(rankWeights);
@@ -122,22 +176,33 @@ public record HunterBuild(
     masterKits = Map.copyOf(masterKits);
     maimedFleeChance = Map.copyOf(maimedFleeChance);
     masterPaths = List.copyOf(masterPaths);
+    kitMinds = Map.copyOf(kitMinds);
   }
 
   public List<Map<Identifier, Integer>> masterLeanings() {
     return masterPaths.stream().map(path -> Map.of(path, 1)).toList();
   }
 
-  public int maimedFleeChance(final Optional<Identifier> rank) {
-    return rank.map(id -> maimedFleeChance.getOrDefault(id, MaimedFlight.PLAIN_FLEE_CHANCE))
-        .orElse(MaimedFlight.PLAIN_FLEE_CHANCE);
+  public int maimedFleeChance(final Optional<Identifier> rank, final Optional<Identifier> kit) {
+    final int ranked =
+        rank.map(id -> maimedFleeChance.getOrDefault(id, MaimedFlight.PLAIN_FLEE_CHANCE))
+            .orElse(MaimedFlight.PLAIN_FLEE_CHANCE);
+    return kitMind(kit).map(mind -> mind.fleeChance(ranked)).orElse(ranked);
   }
 
   public Mind mind(final Optional<Identifier> rank, final Optional<Identifier> kit) {
-    return new Mind(
-        rank.map(id -> thinkTicks.getOrDefault(id, PLAIN_THINK_TICKS)).orElse(PLAIN_THINK_TICKS),
-        rank.map(id -> sharpness.getOrDefault(id, Sharpness.KEEN)).orElse(Sharpness.KEEN),
-        kit.map(id -> kitDispositions.getOrDefault(id, Disposition.EVEN)).orElse(Disposition.EVEN));
+    final Mind ranked =
+        new Mind(
+            rank.map(id -> thinkTicks.getOrDefault(id, PLAIN_THINK_TICKS))
+                .orElse(PLAIN_THINK_TICKS),
+            rank.map(id -> sharpness.getOrDefault(id, Sharpness.KEEN)).orElse(Sharpness.KEEN),
+            kit.map(id -> kitDispositions.getOrDefault(id, Disposition.EVEN))
+                .orElse(Disposition.EVEN));
+    return kitMind(kit).map(mind -> mind.over(ranked)).orElse(ranked);
+  }
+
+  private Optional<KitMind> kitMind(final Optional<Identifier> kit) {
+    return kit.map(kitMinds::get);
   }
 
   public int weight(final Optional<Identifier> kit, final Identifier skill, final boolean path) {
@@ -151,6 +216,17 @@ public record HunterBuild(
   }
 
   public Optional<Identifier> masterKit(final Set<Identifier> carried, final double roll) {
+    return masterKit(carried, Optional.empty(), roll);
+  }
+
+  public Optional<Identifier> masterKit(
+      final Set<Identifier> carried, final Optional<Identifier> wanted, final double roll) {
+    final Optional<Identifier> sent =
+        wanted.filter(masterKits::containsKey).filter(carried::contains);
+    return sent.isPresent() ? sent : rolledMasterKit(carried, roll);
+  }
+
+  private Optional<Identifier> rolledMasterKit(final Set<Identifier> carried, final double roll) {
     return Weighted.pick(
             new TreeMap<>(masterKits)
                 .entrySet().stream().filter(entry -> carried.contains(entry.getKey())).toList(),

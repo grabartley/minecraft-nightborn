@@ -16,6 +16,8 @@ public final class EnchantGuard {
       TagKey.of(RegistryKeys.ITEM, Identifier.of(Nightborn.MOD_ID, "never_sweeps"));
   public static final TagKey<Item> SINGLE_SHOT =
       TagKey.of(RegistryKeys.ITEM, Identifier.of(Nightborn.MOD_ID, "single_shot"));
+  public static final TagKey<Item> NEVER_PIERCES =
+      TagKey.of(RegistryKeys.ITEM, Identifier.of(Nightborn.MOD_ID, "never_pierces"));
   public static final TagKey<Item> TRICK_WEAPONS =
       TagKey.of(RegistryKeys.ITEM, Identifier.of(Nightborn.MOD_ID, "trick_weapons"));
   public static final TagKey<Enchantment> NEVER_ON_TRICK_WEAPONS =
@@ -32,6 +34,8 @@ public final class EnchantGuard {
                         target.isIn(NEVER_SWEEPS))
                     || refusesMultishot(
                         enchantment.matchesKey(Enchantments.MULTISHOT), target.isIn(SINGLE_SHOT))
+                    || refusesPiercing(
+                        enchantment.matchesKey(Enchantments.PIERCING), target.isIn(NEVER_PIERCES))
                     || refusesOnTrick(
                         enchantment.isIn(NEVER_ON_TRICK_WEAPONS), target.isIn(TRICK_WEAPONS))
                 ? TriState.FALSE
@@ -44,6 +48,10 @@ public final class EnchantGuard {
 
   static boolean refusesOnTrick(final boolean refused, final boolean trick) {
     return refused && trick;
+  }
+
+  static boolean refusesPiercing(final boolean piercing, final boolean neverPierces) {
+    return piercing && neverPierces;
   }
 
   static boolean refusesMultishot(final boolean multishot, final boolean singleShot) {

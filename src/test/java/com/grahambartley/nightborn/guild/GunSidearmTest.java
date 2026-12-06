@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import com.grahambartley.nightborn.gun.GunItems;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -89,7 +90,7 @@ class GunSidearmTest {
             Optional.empty(),
             Optional.empty(),
             Optional.of(
-                new KitPistol(
+                new KitGun(
                     Identifier.of("nightborn", "wheellock_pistol"),
                     0.3333F,
                     6,
@@ -100,7 +101,7 @@ class GunSidearmTest {
             0,
             0.0,
             0.0);
-    assertEquals(Optional.of(Identifier.of(round)), GunSidearm.round(kit, silverRaid));
+    assertEquals(Optional.of(Identifier.of(round)), GunSidearm.round(kit, false, silverRaid));
   }
 
   @ParameterizedTest(name = "silver raid {0}")
@@ -121,6 +122,60 @@ class GunSidearmTest {
             0,
             0.0,
             0.0);
-    assertEquals(Optional.empty(), GunSidearm.round(kit, silverRaid));
+    assertEquals(Optional.empty(), GunSidearm.round(kit, false, silverRaid));
+    assertEquals(Optional.empty(), GunSidearm.round(kit, true, silverRaid));
+  }
+
+  @ParameterizedTest(name = "musketoon {0}, silver raid {1}: {2}")
+  @CsvSource({
+    "true, true, nightborn:silver_shot",
+    "true, false, nightborn:iron_shot",
+    "false, true, nightborn:silver_ball",
+    "false, false, nightborn:iron_ball"
+  })
+  @DisplayName("a hunter loads the rounds of the gun its belt carries")
+  void roundOfTheCarriedGun(final boolean musketoon, final boolean silverRaid, final String round) {
+    final HunterKit kit =
+        new HunterKit(
+            Optional.empty(),
+            Identifier.of("nightborn", "silver_sword"),
+            Optional.empty(),
+            Optional.empty(),
+            0,
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.of(
+                new KitGun(
+                    Identifier.of("nightborn", "wheellock_pistol"),
+                    0.3333F,
+                    6,
+                    Identifier.of("nightborn", "iron_ball"),
+                    Optional.of(Identifier.of("nightborn", "silver_ball")))),
+            0,
+            0.0,
+            0.0,
+            List.of(),
+            Optional.empty(),
+            Optional.of(
+                new KitGun(
+                    Identifier.of("nightborn", "musketoon"),
+                    0.25F,
+                    4,
+                    Identifier.of("nightborn", "iron_shot"),
+                    Optional.of(Identifier.of("nightborn", "silver_shot")))));
+    assertEquals(Optional.of(Identifier.of(round)), GunSidearm.round(kit, musketoon, silverRaid));
+  }
+
+  @ParameterizedTest(name = "musketoon {0}, loaded {1}: slung {2}")
+  @CsvSource({
+    "true, true, true",
+    "true, false, false",
+    "false, true, false",
+    "false, false, false"
+  })
+  @DisplayName("only a loaded musketoon rides on the back; an empty one is held to reload")
+  void slung(final boolean musketoon, final boolean loaded, final boolean slung) {
+    assertEquals(slung, GunSidearm.slung(musketoon, loaded));
   }
 }

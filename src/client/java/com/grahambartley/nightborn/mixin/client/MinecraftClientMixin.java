@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.mixin.client;
 
 import com.grahambartley.nightborn.blood.PreySense;
 import com.grahambartley.nightborn.client.boss.BossArenaView;
+import com.grahambartley.nightborn.client.censer.CenserAirSwing;
 import com.grahambartley.nightborn.client.gear.CastAttack;
 import com.grahambartley.nightborn.client.gear.FireOffHandKey;
 import com.grahambartley.nightborn.client.sight.RevealView;
@@ -16,6 +17,8 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.sound.MusicSound;
+import net.minecraft.util.hit.HitResult;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,6 +33,10 @@ abstract class MinecraftClientMixin {
 
   @Shadow public ClientPlayerEntity player;
 
+  @Shadow @Nullable public HitResult crosshairTarget;
+
+  @Shadow protected int attackCooldown;
+
   @Inject(method = "hasOutline", at = @At("HEAD"), cancellable = true)
   private void nightborn$sensePrey(
       final Entity entity, final CallbackInfoReturnable<Boolean> info) {
@@ -43,6 +50,13 @@ abstract class MinecraftClientMixin {
     }
     if (RevealView.colour(entity).isPresent()) {
       info.setReturnValue(true);
+    }
+  }
+
+  @Inject(method = "doAttack", at = @At("HEAD"))
+  private void nightborn$swingTheCenserAtAir(final CallbackInfoReturnable<Boolean> info) {
+    if (player != null && attackCooldown <= 0) {
+      CenserAirSwing.swing(player, crosshairTarget);
     }
   }
 

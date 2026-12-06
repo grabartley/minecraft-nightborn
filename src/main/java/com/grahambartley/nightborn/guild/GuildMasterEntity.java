@@ -1,6 +1,8 @@
 package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.boss.UntouchableBossGoal;
+import com.grahambartley.nightborn.config.MobSettings;
+import com.grahambartley.nightborn.fight.FixedBody;
 import com.grahambartley.nightborn.fight.StrikeReach;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.guild.build.HunterBuilds;
@@ -17,18 +19,21 @@ import com.grahambartley.nightborn.name.MobNaming;
 import com.grahambartley.nightborn.name.NameBearer;
 import com.grahambartley.nightborn.rank.GuildRanks;
 import com.grahambartley.nightborn.rank.RankBearer;
+import com.grahambartley.nightborn.rank.RankBody;
 import com.grahambartley.nightborn.rank.RankLadder;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerShow;
 import com.grahambartley.nightborn.skill.SkillHolder;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.speech.Speech;
+import com.grahambartley.nightborn.vampire.BodyBases;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.wheel.CommandWheel;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.stream.Stream;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -84,7 +89,8 @@ public class GuildMasterEntity extends MerchantEntity
         RankBearer,
         KitWielder,
         PowerShow,
-        RangedAttackMob {
+        RangedAttackMob,
+        FixedBody {
 
   static final Identifier REFUSE = Speech.lines("guild_master/refuse");
   static final Identifier NOTHING = Speech.lines("guild_master/nothing");
@@ -322,6 +328,11 @@ public class GuildMasterEntity extends MerchantEntity
   @Override
   public Optional<Identifier> crucifix() {
     return HunterBuilds.build(getRegistryManager()).crucifix(shownRank());
+  }
+
+  @Override
+  public OptionalDouble fixedHealth(final MobSettings settings) {
+    return OptionalDouble.of(settings.guildMasterHealth());
   }
 
   @Override
@@ -610,6 +621,9 @@ public class GuildMasterEntity extends MerchantEntity
             ? HunterParty.CODEC.parse(NbtOps.INSTANCE, nbt.get(PARTY_KEY)).result().orElse(null)
             : null;
     lowerCrucifix();
+    if (!getWorld().isClient()) {
+      BodyBases.restore(this, () -> RankBody.apply(this, ServerConfigService.current().skills()));
+    }
   }
 
   @Override

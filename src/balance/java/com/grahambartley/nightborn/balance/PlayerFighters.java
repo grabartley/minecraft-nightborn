@@ -5,7 +5,7 @@ import com.grahambartley.nightborn.gear.HandCrossbowItem;
 import com.grahambartley.nightborn.guild.GuildData;
 import com.grahambartley.nightborn.guild.HunterKit;
 import com.grahambartley.nightborn.guild.KitChoice;
-import com.grahambartley.nightborn.guild.KitPistol;
+import com.grahambartley.nightborn.guild.KitGun;
 import com.grahambartley.nightborn.gun.GunComponents;
 import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.gun.GunProfile;
@@ -142,17 +142,18 @@ public final class PlayerFighters {
           HandCrossbowItem.loadedWith(new ItemStack(GearItems.HAND_CROSSBOW), bolt.copy()));
       player.getInventory().insertStack(bolt.copyWithCount(kit.bolts() - 1));
     }
-    kit.pistol()
-        .filter(pistol -> pistol.carried(player.getRandom().nextFloat()))
-        .ifPresent(pistol -> carryPistol(player, pistol));
+    kit.musketoon()
+        .filter(musketoon -> musketoon.carried(player.getRandom().nextFloat()))
+        .or(() -> kit.pistol().filter(pistol -> pistol.carried(player.getRandom().nextFloat())))
+        .ifPresent(gun -> carryGun(player, gun));
     if (player instanceof BalancePlayer fighter) {
       fighter.carry(kit);
     }
   }
 
-  private static void carryPistol(final ServerPlayerEntity player, final KitPistol pistol) {
-    final ItemStack round = new ItemStack(Registries.ITEM.get(pistol.round()));
-    final ItemStack gun = new ItemStack(Registries.ITEM.get(pistol.item()));
+  private static void carryGun(final ServerPlayerEntity player, final KitGun carried) {
+    final ItemStack round = new ItemStack(Registries.ITEM.get(carried.round()));
+    final ItemStack gun = new ItemStack(Registries.ITEM.get(carried.item()));
     GunComponents.set(
         gun,
         GunState.EMPTY
@@ -161,7 +162,7 @@ public final class PlayerFighters {
             .seated(round)
             .rammed());
     player.setStackInHand(Hand.OFF_HAND, gun);
-    player.getInventory().insertStack(round.copyWithCount(pistol.rounds() - 1));
+    player.getInventory().insertStack(round.copyWithCount(carried.rounds() - 1));
   }
 
   public static void grip(final BalancePlayer player, final boolean finishing) {

@@ -27,11 +27,7 @@ class HunterDataCheckTest {
           Identifier.of("nightborn", "woman"),
           new HunterLook(HunterRig.FEMALE, STAKE, 1),
           Identifier.of("nightborn", "master"),
-          new HunterLook(HunterRig.GUILD_MASTER, STAKE, 1),
-          Identifier.of("nightborn", "veteran_man"),
-          new HunterLook(HunterRig.VETERAN_MALE, STAKE, 1),
-          Identifier.of("nightborn", "veteran_woman"),
-          new HunterLook(HunterRig.VETERAN_FEMALE, STAKE, 1));
+          new HunterLook(HunterRig.GUILD_MASTER, STAKE, 1));
 
   private static final Identifier CRUCIFIX = Identifier.of("nightborn", "crucifix");
   private static final Identifier KNIFE = Identifier.of("nightborn", "knife");
@@ -82,8 +78,6 @@ class HunterDataCheckTest {
                 "there is no male hunter look",
                 "there is no female hunter look",
                 "there is no guild_master hunter look",
-                "there is no veteran_male hunter look",
-                "there is no veteran_female hunter look",
                 "there are no hunter kits",
                 "no kit follows the path nightborn:slayer")),
         Arguments.of(
@@ -146,7 +140,9 @@ class HunterDataCheckTest {
                         new KitRare(
                             Identifier.of("nightborn", "no_such_blade"),
                             0.5F,
-                            List.of(Identifier.of("nightborn", "veteran")))))),
+                            List.of(Identifier.of("nightborn", "veteran")))),
+                    Optional.empty(),
+                    Optional.empty())),
             List.of(),
             List.of("nightborn:kit uses nightborn:no_such_blade, which is not an item")),
         Arguments.of(
@@ -169,7 +165,9 @@ class HunterDataCheckTest {
                     0.0,
                     List.of(
                         new KitRare(KNIFE, 0.75F, List.of(Identifier.of("nightborn", "veteran"))),
-                        new KitRare(KNIFE, 0.5F, List.of(Identifier.of("nightborn", "veteran")))))),
+                        new KitRare(KNIFE, 0.5F, List.of(Identifier.of("nightborn", "veteran")))),
+                    Optional.empty(),
+                    Optional.empty())),
             List.of(),
             List.of("nightborn:kit gives its rare weapons chances that add up to more than one")),
         Arguments.of(
@@ -269,7 +267,7 @@ class HunterDataCheckTest {
                     Optional.of(HunterKit.Carry.BELT),
                     Optional.empty(),
                     Optional.of(
-                        new KitPistol(
+                        new KitGun(
                             Identifier.of("nightborn", "wheellock_pistol"),
                             0.5F,
                             6,
@@ -297,7 +295,7 @@ class HunterDataCheckTest {
                     Optional.of(HunterKit.Carry.BELT),
                     Optional.of(HunterKit.Carry.OFF_HAND),
                     Optional.of(
-                        new KitPistol(
+                        new KitGun(
                             Identifier.of("nightborn", "wheellock_pistol"),
                             0.5F,
                             6,
@@ -307,7 +305,7 @@ class HunterDataCheckTest {
                     0.0,
                     0.0)),
             List.of(),
-            List.of("nightborn:kit carries a pistol for an off hand it already fills")),
+            List.of("nightborn:kit carries a gun for an off hand it already fills")),
         Arguments.of(
             "a pistol that is not a gun",
             EVERY_RIG,
@@ -322,12 +320,43 @@ class HunterDataCheckTest {
                     Optional.of(STAKE),
                     Optional.of(HunterKit.Carry.BELT),
                     Optional.empty(),
-                    Optional.of(new KitPistol(KNIFE, 0.5F, 6, BOLT, Optional.empty())),
+                    Optional.of(new KitGun(KNIFE, 0.5F, 6, BOLT, Optional.empty())),
                     0,
                     0.0,
                     0.0)),
             List.of(),
-            List.of("nightborn:kit carries " + KNIFE + " as its pistol, which is not a gun")));
+            List.of("nightborn:kit carries " + KNIFE + " as a gun, which is not a gun")),
+        Arguments.of(
+            "a musketoon that is not a gun, loading rounds that are not items",
+            EVERY_RIG,
+            Map.of(
+                KIT,
+                new HunterKit(
+                    Optional.of(SLAYER),
+                    KNIFE,
+                    Optional.empty(),
+                    Optional.empty(),
+                    0,
+                    Optional.of(STAKE),
+                    Optional.of(HunterKit.Carry.BELT),
+                    Optional.empty(),
+                    Optional.empty(),
+                    0,
+                    0.0,
+                    0.0,
+                    List.of(),
+                    Optional.empty(),
+                    Optional.of(
+                        new KitGun(
+                            KNIFE,
+                            0.25F,
+                            4,
+                            Identifier.of("nightborn", "lead_shot"),
+                            Optional.empty())))),
+            List.of(),
+            List.of(
+                "nightborn:kit uses nightborn:lead_shot, which is not an item",
+                "nightborn:kit carries " + KNIFE + " as a gun, which is not a gun")));
   }
 
   @ParameterizedTest(name = "{0}")
