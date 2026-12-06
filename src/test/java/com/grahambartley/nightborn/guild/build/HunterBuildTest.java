@@ -136,7 +136,8 @@ class HunterBuildTest {
             Map.of(id("plain"), 1, id("silver"), 3),
             Map.of(),
             List.of(),
-            HunterDuelling.PLAIN);
+            HunterDuelling.PLAIN,
+            Map.of());
     final Set<Identifier> known =
         Arrays.stream(carried.split(";")).map(HunterBuildFixtures::id).collect(Collectors.toSet());
     assertEquals(

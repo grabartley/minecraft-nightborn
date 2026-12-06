@@ -29,7 +29,8 @@ class GuildFighterTest {
         0,
         0.0,
         0.0,
-        rare ? Optional.of(KitRareTest.SAW) : Optional.empty());
+        rare ? Optional.of(KitRareTest.SAW) : Optional.empty(),
+        Optional.empty());
   }
 
   private static KitBelt belt(final HunterKit kit, final float rareRoll) {

@@ -31,13 +31,8 @@ public final class FixedBodies {
         });
   }
 
-  public static OptionalDouble healthModifier(
-      final LivingEntity entity, final MobSettings settings) {
-    return entity instanceof FixedBody body
-        ? modifier(
-            body.fixedHealth(settings),
-            Modifiers.defaultBase(entity, EntityAttributes.GENERIC_MAX_HEALTH))
-        : OptionalDouble.empty();
+  public static boolean fixed(final LivingEntity entity) {
+    return entity instanceof FixedBody;
   }
 
   static OptionalDouble modifier(final OptionalDouble fixed, final double base) {

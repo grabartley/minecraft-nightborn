@@ -77,4 +77,13 @@ class FormerLeadersTest {
   private static RaidArms arms(final String stage, final Optional<RaidLeader> leader) {
     return new RaidArms(Identifier.of(stage), leader, List.of(), Map.of());
   }
+
+  @ParameterizedTest(name = "pending {0}: still former after a save {0}")
+  @CsvSource({"true", "false"})
+  @DisplayName("a hunter saved before it is rebuilt is still rebuilt when it next loads")
+  void keepsAPendingConversionThroughASave(final boolean pending) {
+    final NbtCompound saved = new NbtCompound();
+    FormerLeaders.keep(saved, pending);
+    assertEquals(pending, FormerLeaders.former(saved));
+  }
 }

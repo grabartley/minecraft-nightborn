@@ -115,37 +115,7 @@ public record HunterKit(
         holyWater,
         meleeWithin,
         rangedBeyond,
-        Optional.empty());
-  }
-
-  public HunterKit(
-      final Optional<Identifier> path,
-      final Identifier mainHand,
-      final Optional<Identifier> offHand,
-      final Optional<Identifier> bolt,
-      final int bolts,
-      final Optional<Identifier> stake,
-      final Optional<Carry> crucifix,
-      final Optional<Carry> handCrossbow,
-      final Optional<KitPistol> pistol,
-      final int holyWater,
-      final double meleeWithin,
-      final double rangedBeyond,
-      final Optional<KitRare> rareMainHand) {
-    this(
-        path,
-        mainHand,
-        offHand,
-        bolt,
-        bolts,
-        stake,
-        crucifix,
-        handCrossbow,
-        pistol,
-        holyWater,
-        meleeWithin,
-        rangedBeyond,
-        rareMainHand,
+        Optional.empty(),
         Optional.empty());
   }
 

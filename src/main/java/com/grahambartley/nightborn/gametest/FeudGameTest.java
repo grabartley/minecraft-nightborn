@@ -213,13 +213,19 @@ public class FeudGameTest implements FabricGameTest {
     final GuildMasterEntity master =
         context.spawnEntity(GuildMobs.GUILD_MASTER, new BlockPos(6, 2, 4));
     master.setAiDisabled(true);
-    final float[] before = new float[3];
     context.runAtTick(
         10,
         () -> {
-          before[0] = lord.getMaxHealth();
-          before[1] = (float) lord.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE);
-          before[2] = master.getMaxHealth();
+          SkillAttachment.set(lord, SkillTree.VAMPIRE, TreeProgress.EMPTY);
+          SkillAttributes.apply(lord);
+          SkillAttachment.set(master, SkillTree.HUNTER, TreeProgress.EMPTY);
+          SkillAttributes.apply(master);
+          context.assertEquals(lord.getMaxHealth(), 195.0F, "the lord has 195 health");
+          context.assertEquals(
+              (float) lord.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
+              14.0F,
+              "the lord strikes for 14");
+          context.assertEquals(master.getMaxHealth(), 50.0F, "the Guild Master has 50 health");
           ServerConfigService.update(
               context.getWorld().getServer(),
               ServerConfigService.current()
@@ -230,14 +236,12 @@ public class FeudGameTest implements FabricGameTest {
     context.runAtTick(
         25,
         () -> {
-          context.assertEquals(
-              lord.getMaxHealth(), before[0] - 45.0F, "the lord follows its health");
+          context.assertEquals(lord.getMaxHealth(), 150.0F, "the lord follows its health");
           context.assertEquals(
               (float) lord.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
-              before[1] - 4.0F,
+              10.0F,
               "the lord's blow follows its damage");
-          context.assertEquals(
-              master.getMaxHealth(), before[2] - 10.0F, "the Guild Master follows its health");
+          context.assertEquals(master.getMaxHealth(), 40.0F, "the Guild Master follows its health");
           context.complete();
         });
   }

@@ -171,43 +171,6 @@ public record HunterBuild(
     kitMinds = Map.copyOf(kitMinds);
   }
 
-  public HunterBuild(
-      final Map<Identifier, Integer> rankWeights,
-      final Map<Identifier, Integer> thinkTicks,
-      final Map<Identifier, Sharpness> sharpness,
-      final int topRankSpread,
-      final int coreWeight,
-      final int pathWeight,
-      final Map<Identifier, Map<Identifier, Integer>> kitLeanings,
-      final Map<Identifier, Identifier> crucifixes,
-      final Map<Identifier, Disposition> kitDispositions,
-      final int trickleExperience,
-      final int trickleTicks,
-      final int stakeExperience,
-      final Map<Identifier, Integer> masterKits,
-      final Map<Identifier, Integer> maimedFleeChance,
-      final List<Identifier> masterPaths,
-      final HunterDuelling duelling) {
-    this(
-        rankWeights,
-        thinkTicks,
-        sharpness,
-        topRankSpread,
-        coreWeight,
-        pathWeight,
-        kitLeanings,
-        crucifixes,
-        kitDispositions,
-        trickleExperience,
-        trickleTicks,
-        stakeExperience,
-        masterKits,
-        maimedFleeChance,
-        masterPaths,
-        duelling,
-        Map.of());
-  }
-
   public List<Map<Identifier, Integer>> masterLeanings() {
     return masterPaths.stream().map(path -> Map.of(path, 1)).toList();
   }

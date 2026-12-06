@@ -310,7 +310,8 @@ class HunterKitTest {
             new KitRare(
                 Identifier.of("nightborn", "saw_blade"),
                 0.5F,
-                java.util.List.of(Identifier.of("nightborn", "veteran")))));
+                java.util.List.of(Identifier.of("nightborn", "veteran")))),
+        Optional.empty());
   }
 
   @ParameterizedTest(name = "carried {0}, rank {1}, {2}: {3}")

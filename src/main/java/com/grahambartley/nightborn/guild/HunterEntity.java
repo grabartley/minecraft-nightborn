@@ -596,6 +596,7 @@ public class HunterEntity extends PathAwareEntity
           .ifSuccess(orders -> nbt.put(RAID_KEY, orders));
     }
     wares.write(nbt, getRegistryManager().getOps(NbtOps.INSTANCE));
+    FormerLeaders.keep(nbt, formerLeader);
   }
 
   @Override

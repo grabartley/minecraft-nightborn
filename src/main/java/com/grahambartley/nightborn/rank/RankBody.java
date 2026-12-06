@@ -21,6 +21,11 @@ public final class RankBody {
   private RankBody() {}
 
   public static void apply(final LivingEntity hunter, final SkillSettings settings) {
+    if (FixedBodies.fixed(hunter)) {
+      Modifiers.remove(hunter, EntityAttributes.GENERIC_MAX_HEALTH, HEALTH);
+      FixedBodies.apply(hunter, ServerConfigService.current().mobs());
+      return;
+    }
     HealthShare.across(
         hunter,
         () ->
@@ -28,14 +33,10 @@ public final class RankBody {
                 hunter,
                 EntityAttributes.GENERIC_MAX_HEALTH,
                 HEALTH,
-                FixedBodies.healthModifier(hunter, ServerConfigService.current().mobs())
-                    .orElseGet(
-                        () ->
-                            RankGifts.of(GuildRanks.of(hunter), settings)
-                                .healthModifier(
-                                    Modifiers.defaultBase(
-                                        hunter, EntityAttributes.GENERIC_MAX_HEALTH),
-                                    Vampires.isVampire(hunter))),
+                RankGifts.of(GuildRanks.of(hunter), settings)
+                    .healthModifier(
+                        Modifiers.defaultBase(hunter, EntityAttributes.GENERIC_MAX_HEALTH),
+                        Vampires.isVampire(hunter)),
                 Operation.ADD_VALUE));
   }
 

@@ -140,7 +140,8 @@ class HunterDataCheckTest {
                         new KitRare(
                             Identifier.of("nightborn", "no_such_blade"),
                             0.5F,
-                            List.of(Identifier.of("nightborn", "veteran")))))),
+                            List.of(Identifier.of("nightborn", "veteran")))),
+                    Optional.empty())),
             List.of(),
             List.of("nightborn:kit uses nightborn:no_such_blade, which is not an item")),
         Arguments.of(

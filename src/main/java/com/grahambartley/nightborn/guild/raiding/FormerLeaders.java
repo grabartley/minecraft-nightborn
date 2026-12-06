@@ -27,6 +27,12 @@ public final class FormerLeaders {
     return saved.contains(FORMER_KEY);
   }
 
+  public static void keep(final NbtCompound saved, final boolean former) {
+    if (former) {
+      saved.putBoolean(FORMER_KEY, true);
+    }
+  }
+
   public static Optional<RaidLeader> leader(final DynamicRegistryManager registries) {
     return registries
         .getOptional(RaidingData.ARMS)
