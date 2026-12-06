@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.guild;
 
 import com.grahambartley.nightborn.ammo.CrossbowAmmo;
+import com.grahambartley.nightborn.censer.CenserComponents;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.HandLimits;
 import com.grahambartley.nightborn.dismember.HandRules;
@@ -94,6 +95,8 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
 
   private ItemStack weapon(final HunterKit kit, final HunterKit.Grip wanted) {
     final ItemStack weapon = stack(Optional.of(kit.main(wanted, hunter.carriedRare())));
+    CenserComponents.fullCharge(hunter.getRegistryManager(), weapon)
+        .ifPresent(full -> weapon.set(CenserComponents.INCENSE, hunter.belt().incense(full)));
     if (wanted == HunterKit.Grip.FIGHT && kit.ranged() && hunter.belt().bolts() > 0) {
       kit.bolt()
           .ifPresent(

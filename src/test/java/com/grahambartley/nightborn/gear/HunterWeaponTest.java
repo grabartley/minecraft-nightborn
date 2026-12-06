@@ -121,4 +121,29 @@ class HunterWeaponTest {
     assertEquals(bonus, weapon.vampireDamage());
     assertEquals(true, weapon.bleed().isEmpty());
   }
+
+  @ParameterizedTest(name = "{0} {1}: +{2}")
+  @CsvSource({
+    "censer_flail, SHORT, 2.0",
+    "censer_flail, LONG, 2.0",
+    "silver_censer_flail, SHORT, 3.0",
+    "silver_censer_flail, LONG, 3.0",
+    "ashen_silver_censer_flail, SHORT, 4.0",
+    "ashen_silver_censer_flail, LONG, 4.0"
+  })
+  @DisplayName("every censer grade lays the same smoke and burns sixty swings to a charge")
+  void censers(
+      final String item, final com.grahambartley.nightborn.trick.TrickForm form, final float bonus)
+      throws IOException {
+    final HunterWeapon weapon =
+        HunterWeapon.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(Files.readString(WEAPONS.resolve(item + ".json"))))
+            .getOrThrow()
+            .in(form);
+    assertEquals(3.0, weapon.windowMultiplier());
+    assertEquals(bonus, weapon.vampireDamage());
+    assertEquals(new SmokeRule(1.25, 80, 25, 20, 3, 60), weapon.smoke().orElseThrow());
+  }
 }

@@ -2,6 +2,8 @@
   "values": [
     "nightborn:silver_saw_blade",
     "nightborn:ashen_silver_saw_blade",
-    "#nightborn:silver_chains"
+    "#nightborn:silver_chains",
+    "nightborn:silver_censer_flail",
+    "nightborn:ashen_silver_censer_flail"
   ]
 }

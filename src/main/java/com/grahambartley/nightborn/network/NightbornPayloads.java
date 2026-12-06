@@ -34,6 +34,7 @@ public final class NightbornPayloads {
     PayloadTypeRegistry.playC2S().register(StrugglePayload.ID, StrugglePayload.CODEC);
     PayloadTypeRegistry.playC2S().register(ChangeFormPayload.ID, ChangeFormPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(CastPayload.ID, CastPayload.CODEC);
+    PayloadTypeRegistry.playC2S().register(CenserSwingPayload.ID, CenserSwingPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(NameServantPayload.ID, NameServantPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(NameHousePayload.ID, NameHousePayload.CODEC);
     PayloadTypeRegistry.playC2S().register(ChooseWheelPayload.ID, ChooseWheelPayload.CODEC);

@@ -20,6 +20,7 @@ import net.minecraft.util.math.ColorHelper;
 public final class TrickClientFeatures {
 
   static final Identifier LONG_PREDICATE = Identifier.of(Nightborn.MOD_ID, "trick_long");
+  static final Identifier LIT_PREDICATE = Identifier.of(Nightborn.MOD_ID, "trick_lit");
 
   private TrickClientFeatures() {}
 
@@ -42,14 +43,21 @@ public final class TrickClientFeatures {
     return form == TrickForm.LONG ? 1.0F : 0.0F;
   }
 
+  static float lit(final boolean burning) {
+    return burning ? 1.0F : 0.0F;
+  }
+
   private static void weapon(final TrickWeaponItem trick) {
     final Identifier id = Registries.ITEM.getId(trick);
     BuiltinItemRendererRegistry.INSTANCE.register(
-        trick, new HeldGeoItemRenderer<>(() -> new TrickWeaponModel(trick.model())));
+        trick,
+        new HeldGeoItemRenderer<>(() -> new TrickWeaponModel(trick.model())).glowing(trick::lit));
     HeldItemModels.register(trick, id.withPath(path -> "item/" + path + "_in_hand"));
     ModelPredicateProviderRegistry.register(
         trick,
         LONG_PREDICATE,
         (stack, world, entity, seed) -> longForm(TrickComponents.form(stack)));
+    ModelPredicateProviderRegistry.register(
+        trick, LIT_PREDICATE, (stack, world, entity, seed) -> lit(trick.lit(stack)));
   }
 }

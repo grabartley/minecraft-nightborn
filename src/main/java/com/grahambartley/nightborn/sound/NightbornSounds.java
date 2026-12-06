@@ -50,6 +50,11 @@ public final class NightbornSounds {
   public static final SoundEvent SILVER_CHAIN_RUN_OUT = register("item.silver_chain.run_out");
   public static final SoundEvent SILVER_CHAIN_BITE = register("item.silver_chain.bite");
   public static final SoundEvent SILVER_CHAIN_DRAG = register("item.silver_chain.drag");
+  public static final SoundEvent CENSER_FLAIL_LET_OUT = register("item.censer_flail.let_out");
+  public static final SoundEvent CENSER_FLAIL_DRAW_IN = register("item.censer_flail.draw_in");
+  public static final SoundEvent CENSER_FLAIL_STRIKE = register("item.censer_flail.strike");
+  public static final SoundEvent CENSER_FLAIL_HISS = register("item.censer_flail.hiss");
+  public static final SoundEvent CENSER_FLAIL_KINDLE = register("item.censer_flail.kindle");
   public static final SoundEvent CRUCIFIX_RAISE = register("item.crucifix.raise");
   public static final SoundEvent CRUCIFIX_LOWER = register("item.crucifix.lower");
 

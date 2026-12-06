@@ -16,6 +16,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.Identifier;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradedItem;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -132,5 +133,24 @@ class GuildOfferTest {
                     .rank()
                     .ifPresent(
                         id -> assertTrue(ranks.containsKey(id.getPath()), id + " is not a rank")));
+  }
+
+  @ParameterizedTest(name = "{0}: {1} emeralds and {2} silver, {3}")
+  @CsvSource({
+    "censer_flail_pattern, 24, 4, veteran",
+    "censer_flail, 48, 8, master",
+    "saw_blade_pattern, 24, 4, veteran",
+    "saw_blade, 48, 8, master"
+  })
+  @DisplayName(
+      "a rare weapon's pattern goes to a Veteran and the weapon to a Master, one at a time")
+  void rareWeaponTerms(final String name, final int emeralds, final int silver, final String rank)
+      throws IOException {
+    final GuildOffer offer = GuildDataFiles.load("guild_offer", GuildOffer.CODEC).get(name);
+    final TradeOffer trade = offer.toTradeOffer();
+    assertEquals(emeralds, trade.getOriginalFirstBuyItem().getCount());
+    assertEquals(silver, trade.getDisplayedSecondBuyItem().getCount());
+    assertEquals(1, offer.maxUses());
+    assertEquals(Optional.of(Identifier.of("nightborn", rank)), offer.rank());
   }
 }

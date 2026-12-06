@@ -30,7 +30,7 @@ public final class Wards {
   public static final String CRUCIFIX = "crucifix";
   public static final String SHAPE = "crucifix_shape";
 
-  static final int SCAN_TICKS = 10;
+  public static final int SCAN_TICKS = 10;
   static final int TICKS_PER_SECOND = 20;
   static final int LINGER_TICKS = SCAN_TICKS + 5;
 

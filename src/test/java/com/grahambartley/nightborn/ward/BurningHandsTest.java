@@ -4,12 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.censer.CenserComponents;
+import com.grahambartley.nightborn.censer.Incense;
 import com.grahambartley.nightborn.coating.Coat;
 import com.grahambartley.nightborn.coating.Coating;
 import com.grahambartley.nightborn.coating.Coatings;
 import com.grahambartley.nightborn.gun.GunComponents;
 import com.grahambartley.nightborn.gun.GunItems;
 import com.grahambartley.nightborn.gun.GunState;
+import com.grahambartley.nightborn.trick.TrickItems;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -92,5 +95,14 @@ class BurningHandsTest {
       }
     }
     return entries;
+  }
+
+  @ParameterizedTest(name = "{0} swings left: burns {1}")
+  @CsvSource({"60, true", "1, true", "0, false"})
+  @DisplayName("an iron censer burns a vampire's hand only while its incense burns")
+  void censerBurnsWhileLit(final int left, final boolean burns) {
+    final ItemStack censer = new ItemStack(TrickItems.CENSER_FLAIL);
+    censer.set(CenserComponents.INCENSE, new Incense(left, 60));
+    assertEquals(burns, BurningHands.burns(censer));
   }
 }

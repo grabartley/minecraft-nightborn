@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.ward;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.censer.CenserComponents;
 import com.grahambartley.nightborn.coating.Coatings;
 import com.grahambartley.nightborn.gun.GunComponents;
 import com.grahambartley.nightborn.holy.HolyWater;
@@ -28,7 +29,8 @@ public final class BurningHands {
                 stack.isIn(BURNS_VAMPIRE_HANDS),
                 stack.contains(Coatings.COAT),
                 HolyWater.isHolyWater(stack))
-            || burns(GunComponents.state(stack).round()));
+            || burns(GunComponents.state(stack).round())
+            || CenserComponents.burning(stack));
   }
 
   public static boolean burnsHands(final LivingEntity entity) {

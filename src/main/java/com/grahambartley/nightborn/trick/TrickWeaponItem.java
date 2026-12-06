@@ -39,6 +39,10 @@ public class TrickWeaponItem extends ToolItem implements GeoItem {
     return model;
   }
 
+  public boolean lit(final ItemStack stack) {
+    return false;
+  }
+
   @Override
   public void inventoryTick(
       final ItemStack stack,

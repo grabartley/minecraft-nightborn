@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.accessory.WornDigging;
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.batform.BatShape;
 import com.grahambartley.nightborn.blood.BloodDrain;
+import com.grahambartley.nightborn.censer.CenserSwings;
 import com.grahambartley.nightborn.clothing.WornAttributes;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.coffin.RestRules;
@@ -92,6 +93,11 @@ abstract class PlayerEntityMixin {
   private void nightborn$attackBreaksAnOffHandReload(final Entity target, final CallbackInfo ci) {
     HandCrossbowItem.attacking((PlayerEntity) (Object) this, Hand.MAIN_HAND);
     GunItem.attacking((PlayerEntity) (Object) this, Hand.MAIN_HAND);
+  }
+
+  @Inject(method = "attack", at = @At("HEAD"))
+  private void nightborn$censerLaysSmoke(final Entity target, final CallbackInfo ci) {
+    CenserSwings.blow((PlayerEntity) (Object) this, target);
   }
 
   @Inject(method = "attack", at = @At("HEAD"))

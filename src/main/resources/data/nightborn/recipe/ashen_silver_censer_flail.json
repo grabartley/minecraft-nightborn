@@ -1,0 +1,13 @@
+{
+  "type": "nightborn:counted_smithing",
+  "template": [],
+  "base": {
+    "item": "nightborn:silver_censer_flail"
+  },
+  "addition": {
+    "item": "nightborn:eldest_ash"
+  },
+  "result": {
+    "id": "nightborn:ashen_silver_censer_flail"
+  }
+}
