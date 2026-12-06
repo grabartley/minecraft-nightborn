@@ -36,4 +36,11 @@ public interface GuildFighter extends StakeDrawer, Sides {
             belt().carriesRare(),
             this instanceof RankBearer bearer ? bearer.shownRank() : Optional.empty());
   }
+
+  default Optional<Identifier> carriedGun() {
+    final HunterKit kit = carriedKit();
+    return kit == null || !belt().carriesGun()
+        ? Optional.empty()
+        : kit.gun(belt().carriesMusketoon()).map(KitGun::item);
+  }
 }

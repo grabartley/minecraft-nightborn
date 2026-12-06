@@ -14,6 +14,7 @@ public final class HunterSupport {
   public static final Identifier HAND_CROSSBOW_ACTION =
       Identifier.of(Nightborn.MOD_ID, "hand_crossbow");
   public static final Identifier PISTOL_ACTION = Identifier.of(Nightborn.MOD_ID, "pistol");
+  public static final Identifier MUSKETOON_ACTION = Identifier.of(Nightborn.MOD_ID, "musketoon");
   public static final Identifier CHANGE_FORM = Identifier.of(Nightborn.MOD_ID, "change_form");
   public static final Identifier TRICK_CAST = Identifier.of(Nightborn.MOD_ID, "trick_cast");
 
@@ -50,9 +51,10 @@ public final class HunterSupport {
       final boolean crucifix,
       final Optional<Boolean> handCrossbow,
       final Optional<Boolean> pistol,
+      final Optional<Boolean> musketoon,
       final Moment moment,
       final double wardRange) {
-    final List<ActionReadiness> actions = new ArrayList<>(4);
+    final List<ActionReadiness> actions = new ArrayList<>(5);
     if (holyWater) {
       actions.add(
           ActionReadiness.of(
@@ -77,6 +79,10 @@ public final class HunterSupport {
         loaded ->
             actions.add(
                 ActionReadiness.of(PISTOL_ACTION, moment.foe() && !moment.busy() && loaded, 0)));
+    musketoon.ifPresent(
+        clear ->
+            actions.add(
+                ActionReadiness.of(MUSKETOON_ACTION, moment.foe() && !moment.busy() && clear, 0)));
     return actions;
   }
 }

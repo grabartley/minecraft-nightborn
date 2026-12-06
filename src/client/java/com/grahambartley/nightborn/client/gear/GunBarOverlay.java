@@ -1,9 +1,9 @@
 package com.grahambartley.nightborn.client.gear;
 
 import com.grahambartley.nightborn.client.SyncedServerConfig;
-import com.grahambartley.nightborn.config.GunSettings;
 import com.grahambartley.nightborn.gun.GunComponents;
 import com.grahambartley.nightborn.gun.GunItem;
+import com.grahambartley.nightborn.gun.GunProfile;
 import com.grahambartley.nightborn.gun.GunState;
 import com.grahambartley.nightborn.gun.Gunfire;
 import net.minecraft.client.gui.DrawContext;
@@ -24,16 +24,16 @@ public final class GunBarOverlay {
     if (!(stack.getItem() instanceof GunItem gun)) {
       return;
     }
-    final GunSettings settings = SyncedServerConfig.get().guns();
+    final GunProfile profile = gun.profile(SyncedServerConfig.get());
     final GunState state = GunComponents.state(stack);
     context.getMatrices().push();
     context.getMatrices().translate(0.0F, 0.0F, Z);
-    final int marks = GunBars.marks(state.powder(), gun.profile(settings).shotsPerPowder());
+    final int marks = GunBars.marks(state.powder(), profile.shotsPerPowder());
     for (int mark = 0; mark < marks; mark++) {
       final int left = x + 2 + mark * 3;
       context.fill(RenderLayer.getGuiOverlay(), left, y + 15, left + 2, y + 16, POWDER);
     }
-    final int fouled = GunBars.fouledWidth(Gunfire.fouling(stack, settings).share(state.fouling()));
+    final int fouled = GunBars.fouledWidth(Gunfire.fouling(stack, profile).share(state.fouling()));
     if (fouled > 0) {
       context.fill(RenderLayer.getGuiOverlay(), x + 2, y + 11, x + 15, y + 13, BACK);
       context.fill(RenderLayer.getGuiOverlay(), x + 2, y + 11, x + 2 + fouled, y + 12, SOOT);

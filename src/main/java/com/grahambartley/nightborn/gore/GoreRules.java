@@ -37,6 +37,10 @@ public final class GoreRules {
     return onHit(true, vampire, blow);
   }
 
+  public static Gore scattered(final Gore gore, final boolean pellets) {
+    return gore == Gore.SHOT && pellets ? Gore.SCATTER : gore;
+  }
+
   public static float entryShare(final double hitY, final double feetY, final double height) {
     return height <= 0.0 ? Float.NaN : (float) Math.clamp((hitY - feetY) / height, 0.0, 1.0);
   }

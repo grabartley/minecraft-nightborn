@@ -1,0 +1,16 @@
+{
+  "type": "nightborn:counted_smithing",
+  "template": {
+    "item": "nightborn:musketoon_pattern"
+  },
+  "base": {
+    "item": "nightborn:gunlock"
+  },
+  "addition": {
+    "item": "nightborn:musketoon_barrel"
+  },
+  "addition_count": 1,
+  "result": {
+    "id": "nightborn:musketoon"
+  }
+}

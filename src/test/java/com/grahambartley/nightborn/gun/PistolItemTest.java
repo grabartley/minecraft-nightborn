@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import com.grahambartley.nightborn.config.GunSettings;
+import com.grahambartley.nightborn.config.NightbornConfig;
 import java.util.stream.Stream;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -36,27 +37,29 @@ class PistolItemTest {
   @Test
   @DisplayName("the pistol's profile reads the pistol settings, its rounds and its clips")
   void profile() {
-    final GunProfile profile =
-        ((PistolItem) GunItems.WHEELLOCK_PISTOL)
-            .profile(
-                new GunSettings(
-                    11, 17, 33, 170, 41, 21, 2, 7, 12, 22, 10, 8, 6, 33, 10, 10, true, 60));
+    final NightbornConfig config =
+        NightbornConfig.DEFAULTS
+            .with(GunSettings.PISTOL_DAMAGE, 11)
+            .with(GunSettings.PISTOL_RELOAD_TICKS, 170)
+            .with(GunSettings.GUN_CLEAN_SHOTS, 12);
     assertEquals(
         new GunProfile(
             11,
-            17,
-            33,
-            41,
+            16,
+            32,
+            40,
             170,
-            21,
-            2,
-            7,
-            12,
-            22,
+            20,
+            1,
+            6,
+            10,
+            20,
+            new Fouling(12, 8, 6),
             GunTags.PISTOL_ROUNDS,
             "pistol",
-            PistolItem.SOUNDS),
-        profile);
+            PistolItem.SOUNDS,
+            PistolItem.REPORT),
+        ((PistolItem) GunItems.WHEELLOCK_PISTOL).profile(config));
     assertEquals(200, PistolItem.DURABILITY);
   }
 }

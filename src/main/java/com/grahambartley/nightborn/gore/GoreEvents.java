@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.blood.BloodQuality;
 import com.grahambartley.nightborn.fight.Blow;
 import com.grahambartley.nightborn.fight.BlowReading;
 import com.grahambartley.nightborn.gun.BallEntity;
+import com.grahambartley.nightborn.gun.ShotEntity;
 import com.grahambartley.nightborn.network.GorePayload;
 import com.grahambartley.nightborn.network.TrackingSends;
 import com.grahambartley.nightborn.vampire.Vampires;
@@ -72,7 +73,8 @@ public final class GoreEvents {
 
   private static void send(
       final LivingEntity entity, final DamageSource source, final Optional<Gore> gore) {
-    gore.ifPresent(
-        kind -> spray(entity, kind, sprayYaw(entity, source), entryShare(entity, source)));
+    gore.map(kind -> GoreRules.scattered(kind, source.getSource() instanceof ShotEntity))
+        .ifPresent(
+            kind -> spray(entity, kind, sprayYaw(entity, source), entryShare(entity, source)));
   }
 }

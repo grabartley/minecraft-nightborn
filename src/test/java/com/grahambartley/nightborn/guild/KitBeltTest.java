@@ -139,7 +139,7 @@ class KitBeltTest {
         Optional.of(HunterKit.Carry.OFF_HAND),
         Optional.empty(),
         Optional.of(
-            new KitPistol(
+            new KitGun(
                 Identifier.of("nightborn", "wheellock_pistol"),
                 chance,
                 rounds,
@@ -164,7 +164,7 @@ class KitBeltTest {
     belt.fill(pistolKit(chance, 6), roll);
     assertEquals(carried, belt.carriesPistol());
     assertEquals(rounds, belt.rounds());
-    assertEquals(true, belt.pistol().isEmpty());
+    assertEquals(true, belt.gun().isEmpty());
   }
 
   @ParameterizedTest(name = "{0} rounds, {1} taken: {2} left")
@@ -199,7 +199,7 @@ class KitBeltTest {
     GunComponents.set(
         gun, new GunState(17, new ItemStack(GunItems.SILVER_BALL), GunState.STEPS, 3, 2));
     if (carried) {
-      saved.holdPistol(gun);
+      saved.holdGun(gun);
     }
     final NbtCompound nbt = new NbtCompound();
     saved.write(nbt, NbtOps.INSTANCE);
@@ -208,8 +208,79 @@ class KitBeltTest {
     assertEquals(carriedAfter, read.carriesPistol());
     assertEquals(leftAfter, read.rounds());
     assertEquals(
-        carriedAfter ? GunComponents.state(gun) : GunState.EMPTY,
-        GunComponents.state(read.pistol()));
+        carriedAfter ? GunComponents.state(gun) : GunState.EMPTY, GunComponents.state(read.gun()));
+  }
+
+  private static HunterKit gunsKit() {
+    return new HunterKit(
+        Optional.empty(),
+        Identifier.of("nightborn", "silver_sword"),
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        Optional.empty(),
+        Optional.of(HunterKit.Carry.OFF_HAND),
+        Optional.empty(),
+        Optional.of(
+            new KitGun(
+                Identifier.of("nightborn", "wheellock_pistol"),
+                0.3333F,
+                6,
+                Identifier.of("nightborn", "iron_ball"),
+                Optional.empty())),
+        0,
+        0.0,
+        0.0,
+        Optional.empty(),
+        Optional.empty(),
+        Optional.of(
+            new KitGun(
+                Identifier.of("nightborn", "musketoon"),
+                0.25F,
+                4,
+                Identifier.of("nightborn", "iron_shot"),
+                Optional.empty())));
+  }
+
+  @ParameterizedTest(
+      name = "pistol roll {0}, musketoon roll {1}: pistol {2}, musketoon {3}, {4} rounds")
+  @CsvSource({
+    "0.1, 0.1, false, true, 4",
+    "0.9, 0.1, false, true, 4",
+    "0.1, 0.9, true, false, 6",
+    "0.9, 0.9, false, false, 0"
+  })
+  @DisplayName("a musketoon takes the place of the pistol, and the belt carries its rounds")
+  void musketoonOnTheRoll(
+      final float pistolRoll,
+      final float musketoonRoll,
+      final boolean pistol,
+      final boolean musketoon,
+      final int rounds) {
+    final KitBelt belt = new KitBelt();
+    belt.fill(gunsKit(), pistolRoll, 1.0F, musketoonRoll);
+    assertEquals(pistol, belt.carriesPistol());
+    assertEquals(musketoon, belt.carriesMusketoon());
+    assertEquals(pistol || musketoon, belt.carriesGun());
+    assertEquals(rounds, belt.rounds());
+  }
+
+  @ParameterizedTest(name = "musketoon {0}")
+  @CsvSource({"true", "false"})
+  @DisplayName("a saved belt remembers which gun it carries")
+  void gunSurvivesASave(final boolean musketoon) {
+    final KitBelt saved = new KitBelt();
+    saved.fill(gunsKit(), musketoon ? 0.9F : 0.1F, 1.0F, musketoon ? 0.1F : 0.9F);
+    final ItemStack gun = new ItemStack(musketoon ? GunItems.MUSKETOON : GunItems.WHEELLOCK_PISTOL);
+    saved.holdGun(gun);
+    final NbtCompound nbt = new NbtCompound();
+    saved.write(nbt, NbtOps.INSTANCE);
+    final KitBelt read = new KitBelt();
+    read.read(nbt, gunsKit(), NbtOps.INSTANCE);
+    assertEquals(musketoon, read.carriesMusketoon());
+    assertEquals(!musketoon, read.carriesPistol());
+    assertEquals(gun.getItem(), read.gun().getItem());
+    assertEquals(musketoon ? 4 : 6, read.rounds());
   }
 
   private static HunterKit rareKit(final float chance) {
@@ -239,7 +310,7 @@ class KitBeltTest {
   @DisplayName("the rare weapon is carried on its roll and survives a save")
   void rareOnTheRoll(final float chance, final float roll, final boolean carried) {
     final KitBelt belt = new KitBelt();
-    belt.fill(rareKit(chance), 1.0F, roll);
+    belt.fill(rareKit(chance), 1.0F, roll, 1.0F);
     assertEquals(carried, belt.carriesRare());
     final net.minecraft.nbt.NbtCompound nbt = new net.minecraft.nbt.NbtCompound();
     belt.write(nbt, net.minecraft.nbt.NbtOps.INSTANCE);
@@ -283,7 +354,7 @@ class KitBeltTest {
   void refillsFromTheBelt(
       final int refills, final int burnouts, final boolean lastRefilled, final int left) {
     final KitBelt belt = new KitBelt();
-    belt.fill(censerKit(refills), 1.0F, 0.0F);
+    belt.fill(censerKit(refills), 1.0F, 0.0F, 1.0F);
     assertEquals(new Incense(60, 60), belt.incense(60));
     boolean refilled = false;
     for (int burnout = 0; burnout < burnouts; burnout++) {
@@ -299,7 +370,7 @@ class KitBeltTest {
   @DisplayName("the incense left and the spare charcoal survive a save, so nothing is made or lost")
   void incenseSurvivesASave(final int swingsLeft, final int refills) {
     final KitBelt belt = new KitBelt();
-    belt.fill(censerKit(2), 1.0F, 0.0F);
+    belt.fill(censerKit(2), 1.0F, 0.0F, 1.0F);
     for (int used = 2; used > refills; used--) {
       belt.burned(new Incense(0, 60));
     }

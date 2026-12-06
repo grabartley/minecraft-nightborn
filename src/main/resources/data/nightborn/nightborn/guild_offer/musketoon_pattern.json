@@ -1,0 +1,17 @@
+{
+  "order": 78,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 32
+  },
+  "also_wants": {
+    "id": "nightborn:silver_ingot",
+    "count": 6
+  },
+  "gives": {
+    "id": "nightborn:musketoon_pattern",
+    "count": 1
+  },
+  "max_uses": 1,
+  "rank": "nightborn:master"
+}

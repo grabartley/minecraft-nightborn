@@ -364,7 +364,7 @@ public class CenserFlailGameTest implements FabricGameTest {
         START,
         () -> {
           hunter.arm("nightborn:faithful");
-          hunter.belt().fill(hunter.carriedKit(), 1.0F, 0.0F);
+          hunter.belt().fill(hunter.carriedKit(), 1.0F, 0.0F, 1.0F);
           context.assertEquals(hunter.belt().refills(), 2, "the kit carries 2 charcoal");
           hold(hunter, TrickItems.CENSER_FLAIL, TrickForm.LONG, 1);
           hunter.tryAttack(vampire);

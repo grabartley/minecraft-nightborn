@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -33,7 +34,10 @@ public final class CarriedSupply implements GunSupply {
   public Optional<ItemStack> takeRound(final Predicate<ItemStack> fits) {
     final Optional<ItemStack> taken = take(fits);
     if (taken.isEmpty() && player.isInCreativeMode()) {
-      return Optional.of(new ItemStack(GunItems.IRON_BALL));
+      return Stream.of(GunItems.IRON_BALL, GunItems.IRON_SHOT)
+          .map(ItemStack::new)
+          .filter(fits)
+          .findFirst();
     }
     return taken;
   }

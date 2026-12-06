@@ -269,6 +269,29 @@ class HunterKitTest {
     assertEquals(bolts, kit.bolts(), name);
   }
 
+  @ParameterizedTest(name = "musketoon {0}: {1}, {2} rounds of {3}, raid {4}")
+  @CsvSource({
+    "true, nightborn:musketoon, 4, nightborn:iron_shot, nightborn:silver_shot, 0.25",
+    "false, nightborn:wheellock_pistol, 6, nightborn:iron_ball, nightborn:silver_ball, 0.3333"
+  })
+  @DisplayName(
+      "a Master carries a musketoon one time in four, or else its pistol, with its own rounds")
+  void masterGuns(
+      final boolean musketoon,
+      final String item,
+      final int rounds,
+      final String round,
+      final String raidRound,
+      final float chance)
+      throws IOException {
+    final KitGun gun = shipped().get(id("master")).gun(musketoon).orElseThrow();
+    assertEquals(Identifier.of(item), gun.item());
+    assertEquals(rounds, gun.rounds());
+    assertEquals(Identifier.of(round), gun.roundFor(false));
+    assertEquals(Identifier.of(raidRound), gun.roundFor(true));
+    assertEquals(chance, gun.chance());
+  }
+
   @ParameterizedTest(name = "{0}")
   @MethodSource("shippedKits")
   @DisplayName("every shipped kit keeps a stake to finish and never fights with it")

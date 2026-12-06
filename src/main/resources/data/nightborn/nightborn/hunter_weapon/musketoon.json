@@ -1,0 +1,9 @@
+{
+  "drop": {
+    "chance": 0.08,
+    "least_durability": 0.1,
+    "most_durability": 0.4,
+    "pattern": "nightborn:musketoon_pattern",
+    "pattern_chance": 0.1
+  }
+}

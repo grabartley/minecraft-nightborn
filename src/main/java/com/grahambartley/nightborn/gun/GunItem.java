@@ -1,6 +1,6 @@
 package com.grahambartley.nightborn.gun;
 
-import com.grahambartley.nightborn.config.GunSettings;
+import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -19,6 +19,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class GunItem extends RangedWeaponItem {
 
@@ -29,11 +30,11 @@ public abstract class GunItem extends RangedWeaponItem {
     super(settings);
   }
 
-  public abstract GunProfile profile(GunSettings settings);
+  public abstract GunProfile profile(NightbornConfig config);
 
   public static Optional<GunProfile> profile(final ItemStack stack) {
     return stack.getItem() instanceof GunItem gun
-        ? Optional.of(gun.profile(ServerConfigService.current().guns()))
+        ? Optional.of(gun.profile(ServerConfigService.current()))
         : Optional.empty();
   }
 
@@ -53,13 +54,13 @@ public abstract class GunItem extends RangedWeaponItem {
 
   @Override
   public Predicate<ItemStack> getProjectiles() {
-    final GunProfile profile = profile(ServerConfigService.current().guns());
+    final GunProfile profile = profile(ServerConfigService.current());
     return stack -> stack.isIn(profile.rounds());
   }
 
   @Override
   public int getRange() {
-    return profile(ServerConfigService.current().guns()).trueBlocks();
+    return profile(ServerConfigService.current()).trueBlocks();
   }
 
   @Override
@@ -111,7 +112,7 @@ public abstract class GunItem extends RangedWeaponItem {
     }
     Drowning.soak(stack, holder.isSubmergedInWater());
     if (holder.getMainHandStack() == stack || holder.getOffHandStack() == stack) {
-      Unsteadiness.watch(holder, profile(ServerConfigService.current().guns()));
+      Unsteadiness.watch(holder, profile(ServerConfigService.current()));
     }
   }
 
@@ -127,6 +128,32 @@ public abstract class GunItem extends RangedWeaponItem {
       return false;
     }
     return Powder.fill(player, stack, cursor);
+  }
+
+  protected ProjectileEntity discharge(
+      final ServerWorld world,
+      final LivingEntity shooter,
+      final Hand hand,
+      final ItemStack gun,
+      final GunState state,
+      final float aimSpread,
+      @Nullable final LivingEntity target) {
+    final BallEntity ball = new BallEntity(world, shooter, state.round(), gun);
+    final float spread =
+        Math.max(aimSpread, Gunfire.spread(shooter, gun, profile(ServerConfigService.current())));
+    if (target == null) {
+      ball.setVelocity(
+          shooter, shooter.getPitch(), shooter.getYaw(), 0.0F, BallFlight.SPEED, spread);
+    } else {
+      ball.setVelocity(
+          target.getX() - ball.getX(),
+          target.getBodyY(0.5) - ball.getY(),
+          target.getZ() - ball.getZ(),
+          BallFlight.SPEED,
+          spread);
+    }
+    world.spawnEntity(ball);
+    return ball;
   }
 
   @Override
