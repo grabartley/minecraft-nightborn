@@ -94,7 +94,7 @@ class HandTagsTest {
   @CsvSource({
     "nightborn:hunting_knife, nightborn:boar_spear, nightborn:hunting_knife, nightborn:boar_spear",
     "nightborn:hunting_knife, '', '', nightborn:hunting_knife",
-    "'', nightborn:saw_blade, '', nightborn:saw_blade"
+    "'', nightborn:saw_blade, '', nightborn:silver_sword"
   })
   @DisplayName("the close hand is what the fighter draws up close, with its rare weapon in place")
   void closeHand(

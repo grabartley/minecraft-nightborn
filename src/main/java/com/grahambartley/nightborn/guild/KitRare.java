@@ -37,11 +37,19 @@ public record KitRare(
     return NONE;
   }
 
-  public boolean wields(final Optional<Identifier> rank) {
-    return rank.filter(ranks::contains).isPresent();
+  public static boolean fits(final List<KitRare> rares) {
+    double total = 0.0;
+    for (final KitRare rare : rares) {
+      total += rare.chance();
+    }
+    return total <= 1.0 + 1.0E-6;
   }
 
-  public Identifier replaces(final Identifier mainHand) {
-    return inPlaceOf.orElse(mainHand);
+  KitRare withChance(final float chance) {
+    return new KitRare(item, chance, ranks, inPlaceOf);
+  }
+
+  public boolean wields(final Optional<Identifier> rank) {
+    return rank.filter(ranks::contains).isPresent();
   }
 }

@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.eldest.EldestSpoils;
+import com.grahambartley.nightborn.faction.FeudScale;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.guild.GuildData;
 import com.grahambartley.nightborn.guild.GuildMobs;
@@ -24,6 +25,8 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -51,6 +54,7 @@ public class BoarSpearGameTest implements FabricGameTest {
   static final int CHANGE_TICKS = 6;
   static final int REST_TICKS = 80;
   static final float BRACE_DAMAGE = 6.0F;
+  static final float VAMPIRE_DAMAGE = 2.0F;
   static final BlockPos HOLDER = new BlockPos(3, 2, 2);
   static final BlockPos IN_FRONT = new BlockPos(3, 2, 4);
   static final BlockPos BEHIND = new BlockPos(3, 2, 0);
@@ -97,11 +101,34 @@ public class BoarSpearGameTest implements FabricGameTest {
     vampire.setVelocity(velocity);
   }
 
-  private static void assertStopped(
-      final TestContext context, final VampireEntity vampire, final float before) {
+  private static float expected(final LivingEntity holder, final VampireEntity vampire) {
+    final DamageSource source =
+        holder instanceof PlayerEntity player
+            ? holder.getDamageSources().playerAttack(player)
+            : holder.getDamageSources().mobAttack(holder);
+    return FeudScale.scale(vampire, source, BRACE_DAMAGE + VAMPIRE_DAMAGE);
+  }
+
+  private static void assertHurt(
+      final TestContext context,
+      final LivingEntity holder,
+      final VampireEntity vampire,
+      final float before) {
+    final float expected = expected(holder, vampire);
     context.assertTrue(
-        before - vampire.getHealth() >= BRACE_DAMAGE,
-        "the spear deals at least 6, took " + (before - vampire.getHealth()));
+        Math.abs(before - vampire.getHealth() - expected) < 0.01F,
+        "the spear deals 6 and 2 more to a vampire, "
+            + expected
+            + " after the feud scale, took "
+            + (before - vampire.getHealth()));
+  }
+
+  private static void assertStopped(
+      final TestContext context,
+      final LivingEntity holder,
+      final VampireEntity vampire,
+      final float before) {
+    assertHurt(context, holder, vampire, before);
     context.assertTrue(Holds.staggered(vampire), "the vampire is staggered");
     context.assertTrue(vampire.getVelocity().horizontalLength() < 1.0E-6, "the charge stops");
     context.assertFalse(Charges.charging(vampire, 10), "the charge is spent");
@@ -201,7 +228,7 @@ public class BoarSpearGameTest implements FabricGameTest {
           final float before = vampire.getHealth();
           charge(vampire, new Vec3d(0.0, 0.4, -1.2));
           Braces.tick(player);
-          assertStopped(context, vampire, before);
+          assertStopped(context, player, vampire, before);
           context.complete();
         });
   }
@@ -216,7 +243,7 @@ public class BoarSpearGameTest implements FabricGameTest {
           final float before = vampire.getHealth();
           charge(vampire, new Vec3d(0.0, 0.0, -1.6));
           Braces.tick(player);
-          assertStopped(context, vampire, before);
+          assertStopped(context, player, vampire, before);
           context.complete();
         });
   }
@@ -236,8 +263,7 @@ public class BoarSpearGameTest implements FabricGameTest {
     context.runAtTick(
         START + 3,
         () -> {
-          context.assertTrue(
-              before[0] - vampire.getHealth() >= BRACE_DAMAGE, "the spear takes the pounce");
+          assertHurt(context, player, vampire, before[0]);
           context.assertTrue(Holds.staggered(vampire), "the pouncer is staggered");
           context.assertFalse(Holds.pinned(player), "the holder is not pinned");
           context.complete();
@@ -335,9 +361,7 @@ public class BoarSpearGameTest implements FabricGameTest {
     context.runAtTick(
         START + CHANGE_TICKS + 4,
         () -> {
-          context.assertTrue(
-              before[0] - vampire.getHealth() >= BRACE_DAMAGE,
-              "the hunter's own brace takes the leap");
+          assertHurt(context, hunter, vampire, before[0]);
           context.assertTrue(Holds.staggered(vampire), "the leaper is staggered");
           context.complete();
         });

@@ -293,4 +293,33 @@ class KitBeltTest {
     read.read(nbt, rareKit(0.5F, 0.25F), NbtOps.INSTANCE);
     assertEquals(0, read.rare());
   }
+
+  @ParameterizedTest(name = "rolled {0}: reads back {1} from the reordered kit")
+  @CsvSource({"0.1, 1", "0.6, 0", "0.9, -1"})
+  @DisplayName("a saved rare weapon is found by its item even when the kit lists it elsewhere")
+  void savedRareFollowsItsItem(final float roll, final int readBack) {
+    final HunterKit kit = rareKit(0.5F, 0.25F);
+    final KitBelt belt = new KitBelt();
+    belt.fill(kit, 1.0F, roll);
+    final NbtCompound nbt = new NbtCompound();
+    belt.write(nbt, NbtOps.INSTANCE);
+    final HunterKit reordered =
+        new HunterKit(
+            kit.path(),
+            kit.mainHand(),
+            kit.offHand(),
+            kit.bolt(),
+            kit.bolts(),
+            kit.stake(),
+            kit.crucifix(),
+            kit.handCrossbow(),
+            kit.pistol(),
+            kit.holyWater(),
+            kit.meleeWithin(),
+            kit.rangedBeyond(),
+            List.of(kit.rareWeapons().get(1), kit.rareWeapons().get(0)));
+    final KitBelt read = new KitBelt();
+    read.read(nbt, reordered, NbtOps.INSTANCE);
+    assertEquals(readBack, read.rare());
+  }
 }

@@ -11,11 +11,7 @@ import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -25,6 +21,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 
 public final class Braces {
+
+  static final int STOP_WEAR = 1;
 
   private static final Map<LivingEntity, Long> LAST_STOP = new WeakHashMap<>();
 
@@ -113,18 +111,7 @@ public final class Braces {
     vampire.setVelocity(Vec3d.ZERO);
     vampire.velocityModified = true;
     final ItemStack spear = holder.getMainHandStack();
-    final DamageSource source =
-        holder instanceof PlayerEntity player
-            ? holder.getDamageSources().playerAttack(player)
-            : holder.getDamageSources().mobAttack(holder);
-    final float damage = EnchantmentHelper.getDamage(world, spear, vampire, source, brace.damage());
-    final boolean[] landed = {false};
-    TrickBlows.following(
-        holder, TrickBlows.Kind.STRIKE, () -> landed[0] = vampire.damage(source, damage));
-    if (landed[0]) {
-      EnchantmentHelper.onTargetDamaged(world, vampire, source);
-      spear.damage(1, holder, EquipmentSlot.MAINHAND);
-    }
+    TrickHits.strike(world, holder, vampire, spear, brace.damage(), STOP_WEAR);
     Holds.open(holder, vampire, brace.staggerTicks());
     holder.swingHand(Hand.MAIN_HAND, true);
     TrickComponents.stats(spear)

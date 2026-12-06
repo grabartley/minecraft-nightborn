@@ -13,6 +13,7 @@ public final class KitBelt {
   static final String ROUNDS_KEY = "BeltRounds";
   static final String PISTOL_KEY = "BeltPistol";
   static final String RARE_KEY = "BeltRare";
+  static final String RARE_ITEM_KEY = "BeltRareItem";
 
   private int holyWater;
   private int bolts;
@@ -20,6 +21,8 @@ public final class KitBelt {
   private int rounds;
   private boolean pistolCarried;
   private int rare = KitRare.NONE;
+  private int kitRares;
+  private String rareItem = "";
   private ItemStack pistol = ItemStack.EMPTY;
 
   public void fill(final HunterKit kit, final float pistolRoll) {
@@ -28,6 +31,7 @@ public final class KitBelt {
 
   public void fill(final HunterKit kit, final float pistolRoll, final float rareRoll) {
     rare = KitRare.pick(kit.rareWeapons(), rareRoll);
+    remember(kit);
     holyWater = kit.holyWater();
     bolts = kit.pouch() ? kit.bolts() : 0;
     loaded = false;
@@ -111,12 +115,28 @@ public final class KitBelt {
     return saved >= 0 && saved < kit.rareWeapons().size() ? saved : KitRare.NONE;
   }
 
+  static int rare(final String saved, final HunterKit kit) {
+    for (int index = 0; index < kit.rareWeapons().size(); index++) {
+      if (kit.rareWeapons().get(index).item().toString().equals(saved)) {
+        return index;
+      }
+    }
+    return KitRare.NONE;
+  }
+
+  private void remember(final HunterKit kit) {
+    kitRares = kit.rareWeapons().size();
+    rareItem = rare >= 0 && rare < kitRares ? kit.rareWeapons().get(rare).item().toString() : "";
+  }
+
   public void write(final NbtCompound nbt, final DynamicOps<NbtElement> ops) {
     nbt.putInt(HOLY_WATER_KEY, holyWater);
     nbt.putInt(BOLTS_KEY, bolts);
     nbt.putBoolean(LOADED_KEY, loaded);
     nbt.putInt(ROUNDS_KEY, rounds);
-    nbt.putInt(RARE_KEY, rare + 1);
+    if (rare >= 0 && rare < kitRares) {
+      nbt.putString(RARE_ITEM_KEY, rareItem);
+    }
     if (pistolCarried) {
       ItemStack.OPTIONAL_CODEC
           .encodeStart(ops, pistol)
@@ -130,7 +150,11 @@ public final class KitBelt {
       bolts = Math.min(nbt.getInt(BOLTS_KEY), kit.pouch() ? kit.bolts() : 0);
       loaded = nbt.getBoolean(LOADED_KEY) && kit.handCrossbow().isPresent();
       pistolCarried = nbt.contains(PISTOL_KEY) && kit.pistol().isPresent();
-      rare = KitBelt.rare(nbt.getInt(RARE_KEY) - 1, kit);
+      rare =
+          nbt.contains(RARE_ITEM_KEY)
+              ? KitBelt.rare(nbt.getString(RARE_ITEM_KEY), kit)
+              : KitBelt.rare(nbt.getBoolean(RARE_KEY) ? 0 : KitRare.NONE, kit);
+      remember(kit);
       rounds =
           pistolCarried ? Math.min(nbt.getInt(ROUNDS_KEY), kit.pistol().orElseThrow().rounds()) : 0;
       pistol =

@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.trick;
 
 import com.grahambartley.nightborn.faith.RebukeArc;
+import com.grahambartley.nightborn.slayer.GuardState;
 
 public final class BraceRules {
 
@@ -15,9 +16,8 @@ public final class BraceRules {
       final double lookZ,
       final double toX,
       final double toZ) {
-    return charging
-        && aims
-        && distance <= brace.reach()
+    return aims
+        && GuardState.meets(distance, brace.reach(), charging)
         && RebukeArc.inFront(lookX, lookZ, toX, toZ, brace.arc());
   }
 

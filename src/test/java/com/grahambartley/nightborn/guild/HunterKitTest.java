@@ -299,10 +299,12 @@ class HunterKitTest {
     "-1, veteran, FIGHT, nightborn:hunting_knife",
     "2, veteran, FIGHT, nightborn:hunting_knife",
     "0, veteran, FINISH, nightborn:wooden_stake",
-    "1, veteran, CLOSE, nightborn:boar_spear"
+    "1, veteran, CLOSE, nightborn:hunting_knife",
+    "0, veteran, CLOSE, nightborn:hunting_knife"
   })
   @DisplayName(
-      "a Veteran who rolled a rare weapon fights with it and still finishes with the stake")
+      "a Veteran who rolled a rare weapon fights with it, closes with the knife and finishes with"
+          + " the stake")
   void rareMainHand(
       final int carried, final String rank, final HunterKit.Grip grip, final String expected) {
     final HunterKit kit = slayer();

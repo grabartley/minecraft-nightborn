@@ -160,11 +160,16 @@ public record HunterKit(
 
   public Identifier main(final Grip grip, final Optional<KitRare> rare) {
     final Identifier plain = main(grip);
-    return grip == Grip.FINISH ? plain : instead(plain, rare);
+    if (grip == Grip.FINISH) {
+      return plain;
+    }
+    return rare.filter(carried -> carried.inPlaceOf().isEmpty()).isPresent()
+        ? grip == Grip.FIGHT ? rare.get().item() : plain
+        : instead(plain, rare);
   }
 
   private Identifier instead(final Identifier plain, final Optional<KitRare> rare) {
-    return rare.filter(carried -> carried.replaces(mainHand).equals(plain))
+    return rare.filter(carried -> carried.inPlaceOf().filter(plain::equals).isPresent())
         .map(KitRare::item)
         .orElse(plain);
   }

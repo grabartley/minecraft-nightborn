@@ -31,15 +31,19 @@ class KitRareTest {
     assertEquals(picked, KitRare.pick(List.of(SAW, SPEAR), roll));
   }
 
-  @ParameterizedTest(name = "{0}: {1}")
-  @CsvSource({
-    "nightborn:hunting_knife, nightborn:hunting_knife, nightborn:hunting_knife",
-    "minecraft:crossbow, nightborn:hunting_knife, minecraft:crossbow"
-  })
-  @DisplayName("a rare weapon stands in for the item it names, else the kit's main hand")
-  void replaces(final String mainHand, final String spear, final String saw) {
-    assertEquals(Identifier.of(spear), SPEAR.replaces(Identifier.of(mainHand)));
-    assertEquals(Identifier.of(saw), SAW.replaces(Identifier.of(mainHand)));
+  @ParameterizedTest(name = "chances {0}: {1}")
+  @CsvSource({"'0.5 0.25', true", "'0.75 0.25', true", "'0.75 0.5', false", "'1.5', false"})
+  @DisplayName("a kit's rare weapon chances add up to at most one")
+  void chancesFit(final String chances, final boolean fits) {
+    assertEquals(
+        fits,
+        KitRare.fits(
+            java.util.Arrays.stream(chances.split(" "))
+                .map(
+                    chance ->
+                        new KitRare(Identifier.of("nightborn", "saw_blade"), 0.0F, List.of())
+                            .withChance(Float.parseFloat(chance)))
+                .toList()));
   }
 
   @ParameterizedTest(name = "{0}: {1}")

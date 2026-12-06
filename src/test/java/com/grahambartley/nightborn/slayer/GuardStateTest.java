@@ -22,5 +22,6 @@ class GuardStateTest {
   @DisplayName("a guard meets only a charge that comes within its reach")
   void meets(final double distance, final boolean charging, final boolean meets) {
     assertEquals(meets, new GuardState(110L, RIPOSTE).meets(distance, charging));
+    assertEquals(meets, GuardState.meets(distance, 2.5, charging));
   }
 }
