@@ -234,7 +234,8 @@ class HunterKitTest {
         0.0,
         0.0,
         Optional.empty(),
-        Optional.of(new KitBeltWeapon(Identifier.of("nightborn", "silver_chain"), 5.0, 3.0)));
+        Optional.of(new KitBeltWeapon(Identifier.of("nightborn", "silver_chain"), 5.0, 3.0)),
+        Optional.empty());
   }
 
   static Stream<Arguments> table() {
@@ -267,6 +268,29 @@ class HunterKitTest {
     assertEquals(handCrossbow, kit.handCrossbow().map(HunterKit.Carry::asString).orElse(""), name);
     assertEquals(holyWater, kit.holyWater(), name);
     assertEquals(bolts, kit.bolts(), name);
+  }
+
+  @ParameterizedTest(name = "musketoon {0}: {1}, {2} rounds of {3}, raid {4}")
+  @CsvSource({
+    "true, nightborn:musketoon, 4, nightborn:iron_shot, nightborn:silver_shot, 0.25",
+    "false, nightborn:wheellock_pistol, 6, nightborn:iron_ball, nightborn:silver_ball, 0.3333"
+  })
+  @DisplayName(
+      "a Master carries a musketoon one time in four, or else its pistol, with its own rounds")
+  void masterGuns(
+      final boolean musketoon,
+      final String item,
+      final int rounds,
+      final String round,
+      final String raidRound,
+      final float chance)
+      throws IOException {
+    final KitGun gun = shipped().get(id("master")).gun(musketoon).orElseThrow();
+    assertEquals(Identifier.of(item), gun.item());
+    assertEquals(rounds, gun.rounds());
+    assertEquals(Identifier.of(round), gun.roundFor(false));
+    assertEquals(Identifier.of(raidRound), gun.roundFor(true));
+    assertEquals(chance, gun.chance());
   }
 
   @ParameterizedTest(name = "{0}")
@@ -311,6 +335,7 @@ class HunterKitTest {
                 Identifier.of("nightborn", "saw_blade"),
                 0.5F,
                 java.util.List.of(Identifier.of("nightborn", "veteran")))),
+        Optional.empty(),
         Optional.empty());
   }
 

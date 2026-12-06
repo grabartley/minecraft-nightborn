@@ -30,12 +30,13 @@ class GuildFighterTest {
         0.0,
         0.0,
         rare ? Optional.of(KitRareTest.SAW) : Optional.empty(),
+        Optional.empty(),
         Optional.empty());
   }
 
   private static KitBelt belt(final HunterKit kit, final float rareRoll) {
     final KitBelt belt = new KitBelt();
-    belt.fill(kit, 1.0F, rareRoll);
+    belt.fill(kit, 1.0F, rareRoll, 1.0F);
     return belt;
   }
 
@@ -65,6 +66,48 @@ class GuildFighterTest {
     final HunterKit kit = kit(true);
     assertEquals(Optional.empty(), new Fighter(kit, belt(kit, 0.0F)).carriedRare());
     assertEquals(Optional.empty(), new Fighter(null, new KitBelt()).carriedRare());
+  }
+
+  private static final Identifier PISTOL = Identifier.of("nightborn", "wheellock_pistol");
+  private static final Identifier MUSKETOON = Identifier.of("nightborn", "musketoon");
+
+  private static HunterKit gunKit() {
+    return new HunterKit(
+        Optional.empty(),
+        Identifier.of("nightborn", "silver_sword"),
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.of(
+            new KitGun(PISTOL, 0.5F, 6, Identifier.of("nightborn", "iron_ball"), Optional.empty())),
+        0,
+        0.0,
+        0.0,
+        Optional.empty(),
+        Optional.empty(),
+        Optional.of(
+            new KitGun(
+                MUSKETOON, 0.5F, 4, Identifier.of("nightborn", "iron_shot"), Optional.empty())));
+  }
+
+  @ParameterizedTest(name = "pistol roll {0}, musketoon roll {1}: {2}")
+  @CsvSource({
+    "0.9, 0.1, nightborn:musketoon",
+    "0.1, 0.9, nightborn:wheellock_pistol",
+    "0.1, 0.1, nightborn:musketoon",
+    "0.9, 0.9, ''"
+  })
+  @DisplayName("a fighter carries only the gun its belt rolled")
+  void carriedGun(final float pistolRoll, final float musketoonRoll, final String expected) {
+    final KitBelt belt = new KitBelt();
+    belt.fill(gunKit(), pistolRoll, 1.0F, musketoonRoll);
+    assertEquals(
+        expected.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(expected)),
+        new Fighter(gunKit(), belt).carriedGun());
+    assertEquals(Optional.empty(), new Fighter(null, belt).carriedGun());
   }
 
   private static class Fighter implements GuildFighter {

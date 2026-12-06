@@ -44,6 +44,7 @@ public record BloodBurst(
       case STAKED -> new BloodBurst(32, 0.6, 0.24, 0.1, true, 1, 12, look);
       case SEVER -> new BloodBurst(40, 0.75, 0.26, 0.09, false, 1, 0, look);
       case SHOT -> new BloodBurst(12, 0.6, 0.2, 0.04, false, 0, 0, look);
+      case SCATTER -> new BloodBurst(36, 0.55, 0.42, 0.08, false, 1, 0, look);
     };
   }
 }

@@ -25,7 +25,12 @@ class GunItemsTest {
         Arguments.of("silver_ball", GunItems.SILVER_BALL, 64, 0),
         Arguments.of("gunlock", GunItems.GUNLOCK, 64, 0),
         Arguments.of("pistol_barrel", GunItems.PISTOL_BARREL, 64, 0),
-        Arguments.of("cleaning_kit", GunItems.CLEANING_KIT, 1, 32));
+        Arguments.of("cleaning_kit", GunItems.CLEANING_KIT, 1, 32),
+        Arguments.of("musketoon", GunItems.MUSKETOON, 1, 160),
+        Arguments.of("iron_shot", GunItems.IRON_SHOT, 64, 0),
+        Arguments.of("silver_shot", GunItems.SILVER_SHOT, 64, 0),
+        Arguments.of("musketoon_barrel", GunItems.MUSKETOON_BARREL, 64, 0),
+        Arguments.of("musketoon_pattern", GunItems.MUSKETOON_PATTERN, 64, 0));
   }
 
   @ParameterizedTest(name = "{0}")

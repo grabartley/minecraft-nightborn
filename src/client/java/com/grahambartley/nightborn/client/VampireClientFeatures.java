@@ -8,10 +8,10 @@ import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.client.anim.RigClipWatch;
 import com.grahambartley.nightborn.client.censer.CenserClientFeatures;
 import com.grahambartley.nightborn.client.gear.FireOffHandKey;
+import com.grahambartley.nightborn.client.gear.GunModel;
 import com.grahambartley.nightborn.client.gear.GunTooltip;
 import com.grahambartley.nightborn.client.gear.HandCrossbowModel;
 import com.grahambartley.nightborn.client.gear.HuntingKnifeModel;
-import com.grahambartley.nightborn.client.gear.PistolModel;
 import com.grahambartley.nightborn.client.gear.TrickClientFeatures;
 import com.grahambartley.nightborn.client.gore.BloodFx;
 import com.grahambartley.nightborn.client.limb.TakeOffLimbKey;
@@ -29,6 +29,7 @@ import com.grahambartley.nightborn.client.wound.PlayerLimbFeature;
 import com.grahambartley.nightborn.client.wound.PlayerWoundFeature;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
+import com.grahambartley.nightborn.gun.GeoGunItem;
 import com.grahambartley.nightborn.gun.GunItems;
 import com.grahambartley.nightborn.network.ToggleLevitationPayload;
 import com.grahambartley.nightborn.network.ToggleTurningBitePayload;
@@ -42,6 +43,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRe
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.item.ModelPredicateProviderRegistry;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.item.Item;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
@@ -97,11 +99,8 @@ public final class VampireClientFeatures {
         GearItems.HAND_CROSSBOW, new HeldGeoItemRenderer<>(HandCrossbowModel::new));
     HeldItemModels.register(
         GearItems.HAND_CROSSBOW, Identifier.of(Nightborn.MOD_ID, "item/hand_crossbow_in_hand"));
-    BuiltinItemRendererRegistry.INSTANCE.register(
-        GunItems.WHEELLOCK_PISTOL, new HeldGeoItemRenderer<>(PistolModel::new));
-    HeldItemModels.register(
-        GunItems.WHEELLOCK_PISTOL,
-        Identifier.of(Nightborn.MOD_ID, "item/wheellock_pistol_in_hand"));
+    gun(GunItems.WHEELLOCK_PISTOL, "wheellock_pistol");
+    gun(GunItems.MUSKETOON, "musketoon");
     GunTooltip.register();
     TrickClientFeatures.register();
     CenserClientFeatures.register();
@@ -115,5 +114,11 @@ public final class VampireClientFeatures {
     BloodFx.register();
     SmokeFx.register();
     WorldRenderEvents.AFTER_ENTITIES.register(WeakenedSignRenderer::render);
+  }
+
+  private static void gun(final Item gun, final String name) {
+    BuiltinItemRendererRegistry.INSTANCE.register(
+        gun, new HeldGeoItemRenderer<GeoGunItem>(() -> new GunModel(name)));
+    HeldItemModels.register(gun, Identifier.of(Nightborn.MOD_ID, "item/" + name + "_in_hand"));
   }
 }

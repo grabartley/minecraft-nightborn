@@ -172,6 +172,7 @@ public class NightbornClient implements ClientModInitializer {
     EntityRendererRegistry.register(InquisitorMobs.GRAND_INQUISITOR, HunterRenderer::new);
     EntityRendererRegistry.register(AmmoEntities.BOLT, BoltEntityRenderer::new);
     EntityRendererRegistry.register(GunEntities.BALL, FlyingItemEntityRenderer::new);
+    EntityRendererRegistry.register(GunEntities.SHOT, FlyingItemEntityRenderer::new);
     EntityRendererRegistry.register(AmmoEntities.GARLIC_BOMB, FlyingItemEntityRenderer::new);
     AmmoModels.register();
     ClothingRenderProviders.use(item -> new ClothingRenderProvider());

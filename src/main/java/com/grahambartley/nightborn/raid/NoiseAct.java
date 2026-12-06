@@ -10,7 +10,8 @@ public enum NoiseAct implements StringIdentifiable {
   PLACE("place"),
   BLOW("blow"),
   LID("lid"),
-  SHOT("shot");
+  SHOT("shot"),
+  MUSKETOON_SHOT("musketoon_shot");
 
   private final String id;
 

@@ -32,6 +32,18 @@ class EnchantGuardTest {
     assertEquals(refused, EnchantGuard.refusesMultishot(multishot, singleShot));
   }
 
+  @ParameterizedTest(name = "piercing {0}, never pierces {1}: refused {2}")
+  @CsvSource({
+    "true, true, true",
+    "true, false, false",
+    "false, true, false",
+    "false, false, false"
+  })
+  @DisplayName("only Piercing, and only on a gun that throws shot, is refused")
+  void refusesPiercing(final boolean piercing, final boolean neverPierces, final boolean refused) {
+    assertEquals(refused, EnchantGuard.refusesPiercing(piercing, neverPierces));
+  }
+
   @ParameterizedTest(name = "refused {0}, trick {1}: {2}")
   @CsvSource({
     "true, true, true",

@@ -14,6 +14,8 @@ public record GunProfile(
     int shakenSpread,
     int settleTicks,
     int shakenTicks,
+    Fouling fouling,
     TagKey<Item> rounds,
     String clips,
-    GunSounds sounds) {}
+    GunSounds sounds,
+    GunReport report) {}

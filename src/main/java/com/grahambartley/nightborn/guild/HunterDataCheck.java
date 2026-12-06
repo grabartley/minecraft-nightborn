@@ -61,9 +61,9 @@ public final class HunterDataCheck {
             kit.offHand().stream(),
             kit.bolt().stream(),
             kit.stake().stream(),
-            kit.pistol().stream().map(KitPistol::item),
-            kit.pistol().stream().map(KitPistol::round),
-            kit.pistol().flatMap(KitPistol::raidRound).stream(),
+            guns(kit).map(KitGun::item),
+            guns(kit).map(KitGun::round),
+            guns(kit).flatMap(gun -> gun.raidRound().stream()),
             kit.rareMainHand().stream().map(KitRare::item))
         .flatMap(named -> named)
         .filter(items.isItem().negate())
@@ -90,14 +90,14 @@ public final class HunterDataCheck {
     if (kit.handCrossbowInHand() && (kit.crucifixInHand() || kit.offHand().isPresent())) {
       problems.add(id + " holds its hand crossbow and something else in its off hand");
     }
-    kit.pistol()
-        .map(KitPistol::item)
+    guns(kit)
+        .map(KitGun::item)
         .filter(items.isItem())
         .filter(items.isGun().negate())
-        .ifPresent(
-            item -> problems.add(id + " carries " + item + " as its pistol, which is not a gun"));
-    if (kit.pistol().isPresent() && (kit.handCrossbowInHand() || kit.offHand().isPresent())) {
-      problems.add(id + " carries a pistol for an off hand it already fills");
+        .forEach(item -> problems.add(id + " carries " + item + " as a gun, which is not a gun"));
+    if (guns(kit).findAny().isPresent()
+        && (kit.handCrossbowInHand() || kit.offHand().isPresent())) {
+      problems.add(id + " carries a gun for an off hand it already fills");
     }
     if (kit.crucifixInHand() && kit.offHand().isPresent()) {
       problems.add(id + " holds both its crucifix and " + kit.offHand().get() + " in its off hand");
@@ -105,5 +105,9 @@ public final class HunterDataCheck {
     if (kit.bolt().isPresent() && kit.meleeWithin() > kit.rangedBeyond()) {
       problems.add(id + " closes in further out than it stands off");
     }
+  }
+
+  private static Stream<KitGun> guns(final HunterKit kit) {
+    return Stream.concat(kit.pistol().stream(), kit.musketoon().stream());
   }
 }

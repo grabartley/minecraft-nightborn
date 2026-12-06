@@ -108,4 +108,17 @@ class GoreRulesTest {
   void noDirection(final double dx, final double dz) {
     assertEquals(Float.NaN, GoreRules.sprayYaw(dx, dz));
   }
+
+  @ParameterizedTest(name = "{0}, pellets {1}: {2}")
+  @CsvSource({
+    "SHOT, true, SCATTER",
+    "SHOT, false, SHOT",
+    "SILVER, true, SILVER",
+    "BITE, false, BITE",
+    "STAKED, true, STAKED"
+  })
+  @DisplayName("a shot of pellets scatters its blood, every other kind is left alone")
+  void scattered(final Gore gore, final boolean pellets, final Gore expected) {
+    assertEquals(expected, GoreRules.scattered(gore, pellets));
+  }
 }

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import com.grahambartley.nightborn.guild.HunterKit;
-import com.grahambartley.nightborn.guild.KitPistol;
+import com.grahambartley.nightborn.guild.KitGun;
 import com.grahambartley.nightborn.gun.GunItems;
 import java.util.Optional;
 import net.minecraft.item.ItemStack;
@@ -34,7 +34,7 @@ class HandTagsTest {
         crucifixInHand ? Optional.of(HunterKit.Carry.OFF_HAND) : Optional.of(HunterKit.Carry.BELT),
         handCrossbow ? Optional.of(HunterKit.Carry.OFF_HAND) : Optional.empty(),
         Optional.of(
-            new KitPistol(
+            new KitGun(
                 Identifier.of("nightborn", "wheellock_pistol"),
                 0.3333F,
                 6,
@@ -76,26 +76,29 @@ class HandTagsTest {
             rare.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(rare))));
   }
 
-  @ParameterizedTest(
-      name = "pistol {0}, hand crossbow {1}, crucifix in hand {2}, off hand {3}: {4}")
+  @ParameterizedTest(name = "gun {0}, hand crossbow {1}, crucifix in hand {2}, off hand {3}: {4}")
   @CsvSource({
-    "true, false, true, '', nightborn:wheellock_pistol",
-    "true, true, false, '', nightborn:wheellock_pistol",
-    "false, true, false, '', nightborn:hand_crossbow",
-    "false, false, true, '', nightborn:silver_crucifix",
-    "false, false, false, nightborn:hunting_knife, nightborn:hunting_knife",
-    "false, false, false, '', ''"
+    "nightborn:wheellock_pistol, false, true, '', nightborn:wheellock_pistol",
+    "nightborn:wheellock_pistol, true, false, '', nightborn:wheellock_pistol",
+    "nightborn:musketoon, false, true, '', nightborn:musketoon",
+    "'', true, false, '', nightborn:hand_crossbow",
+    "'', false, true, '', nightborn:silver_crucifix",
+    "'', false, false, nightborn:hunting_knife, nightborn:hunting_knife",
+    "'', false, false, '', ''"
   })
   @DisplayName(
-      "the off hand is the pistol, else the hand crossbow, else the crucifix held up, else the kit's")
+      "the off hand is the carried gun, else the hand crossbow, else the crucifix held up, else the kit's")
   void offHand(
-      final boolean pistol,
+      final String gun,
       final boolean handCrossbow,
       final boolean crucifixInHand,
       final String offHand,
       final String expected) {
     assertEquals(
         expected.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(expected)),
-        HandTags.offHand(kit(offHand, handCrossbow, crucifixInHand), pistol, SILVER_CRUCIFIX));
+        HandTags.offHand(
+            kit(offHand, handCrossbow, crucifixInHand),
+            gun.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(gun)),
+            SILVER_CRUCIFIX));
   }
 }

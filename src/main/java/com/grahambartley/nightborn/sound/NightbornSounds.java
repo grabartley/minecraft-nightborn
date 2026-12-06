@@ -25,6 +25,15 @@ public final class NightbornSounds {
       register("item.wheellock_pistol.prime_fouled");
   public static final SoundEvent PISTOL_SEAT_FOULED = register("item.wheellock_pistol.seat_fouled");
   public static final SoundEvent PISTOL_RAM_FOULED = register("item.wheellock_pistol.ram_fouled");
+  public static final float MUSKETOON_SHOT_BLOCKS = 64.0F;
+  public static final SoundEvent MUSKETOON_SHOT =
+      register("item.musketoon.shot", MUSKETOON_SHOT_BLOCKS);
+  public static final SoundEvent MUSKETOON_PRIME = register("item.musketoon.prime");
+  public static final SoundEvent MUSKETOON_SEAT = register("item.musketoon.seat");
+  public static final SoundEvent MUSKETOON_RAM = register("item.musketoon.ram");
+  public static final SoundEvent MUSKETOON_PRIME_FOULED = register("item.musketoon.prime_fouled");
+  public static final SoundEvent MUSKETOON_SEAT_FOULED = register("item.musketoon.seat_fouled");
+  public static final SoundEvent MUSKETOON_RAM_FOULED = register("item.musketoon.ram_fouled");
   public static final SoundEvent GUN_MISFIRE = register("item.gun.misfire");
   public static final SoundEvent GUN_CLICK = register("item.gun.click");
   public static final SoundEvent GUN_POWDER = register("item.gun.powder");

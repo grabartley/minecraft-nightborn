@@ -101,7 +101,8 @@ class CloseQuartersTest {
           0.0,
           0.0,
           Optional.empty(),
-          Optional.of(new KitBeltWeapon(Identifier.of("nightborn", "silver_chain"), 5.0, 3.0)));
+          Optional.of(new KitBeltWeapon(Identifier.of("nightborn", "silver_chain"), 5.0, 3.0)),
+          Optional.empty());
 
   @ParameterizedTest(name = "steps {0}")
   @CsvSource({

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class KitPistolTest {
+class KitGunTest {
 
   private static final Identifier IRON = Identifier.of("nightborn", "iron_ball");
   private static final Identifier SILVER = Identifier.of("nightborn", "silver_ball");
@@ -25,11 +25,11 @@ class KitPistolTest {
     "0.0, 0.0, false",
     "1.0, 0.999, true"
   })
-  @DisplayName("a kit carries its pistol on a roll under its chance")
+  @DisplayName("a kit carries its gun on a roll under its chance")
   void carried(final float chance, final float roll, final boolean carried) {
     assertEquals(
         carried,
-        new KitPistol(
+        new KitGun(
                 Identifier.of("nightborn", "wheellock_pistol"), chance, 6, IRON, Optional.empty())
             .carried(roll));
   }
@@ -43,8 +43,8 @@ class KitPistolTest {
   })
   @DisplayName("a raid led by a veteran loads its raid round, every other fight its plain one")
   void roundFor(final boolean raidRound, final boolean silverRaid, final String round) {
-    final KitPistol pistol =
-        new KitPistol(
+    final KitGun pistol =
+        new KitGun(
             Identifier.of("nightborn", "wheellock_pistol"),
             0.5F,
             6,
@@ -70,25 +70,24 @@ class KitPistolTest {
   void reads(final String json, final boolean valid) {
     assertEquals(
         valid,
-        KitPistol.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).result().isPresent());
+        KitGun.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).result().isPresent());
   }
 
   @ParameterizedTest(name = "{0} rounds")
   @CsvSource({"1", "6", "64"})
   @DisplayName("a kit pistol saves and loads unchanged")
   void roundTrips(final int rounds) {
-    final KitPistol pistol =
-        new KitPistol(
+    final KitGun pistol =
+        new KitGun(
             Identifier.of("nightborn", "wheellock_pistol"),
             0.25F,
             rounds,
             IRON,
             Optional.of(SILVER));
-    final KitPistol back =
-        KitPistol.CODEC
+    final KitGun back =
+        KitGun.CODEC
             .parse(
-                JsonOps.INSTANCE,
-                KitPistol.CODEC.encodeStart(JsonOps.INSTANCE, pistol).getOrThrow())
+                JsonOps.INSTANCE, KitGun.CODEC.encodeStart(JsonOps.INSTANCE, pistol).getOrThrow())
             .getOrThrow();
     assertEquals(pistol, back);
     assertTrue(back.raidRound().isPresent());

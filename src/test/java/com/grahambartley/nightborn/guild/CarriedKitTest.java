@@ -108,4 +108,38 @@ class CarriedKitTest {
     assertEquals(carried, loaded.idString());
     assertEquals(carried.isEmpty() ? 0 : 2, loaded.belt().holyWater());
   }
+
+  @ParameterizedTest(name = "musketoon chance {0}: carried {1}")
+  @CsvSource({"1.0, true", "0.0, false"})
+  @DisplayName("a carried kit rolls its musketoon when it takes up the kit")
+  void rollsTheMusketoon(final float chance, final boolean carried) {
+    final Identifier master = Identifier.of("nightborn", "master");
+    final HunterKit kit =
+        new HunterKit(
+            Optional.empty(),
+            Identifier.of("nightborn", "silver_sword"),
+            Optional.empty(),
+            Optional.empty(),
+            0,
+            Optional.of(Identifier.of("nightborn", "silver_stake")),
+            Optional.of(HunterKit.Carry.OFF_HAND),
+            Optional.empty(),
+            Optional.empty(),
+            3,
+            0.0,
+            0.0,
+            Optional.empty(),
+            Optional.empty(),
+            Optional.of(
+                new KitGun(
+                    Identifier.of("nightborn", "musketoon"),
+                    chance,
+                    4,
+                    Identifier.of("nightborn", "iron_shot"),
+                    Optional.empty())));
+    final CarriedKit carriedKit = new CarriedKit(Random.create(0L));
+    carriedKit.arm(Map.of(master, kit), master.toString());
+    assertEquals(carried, carriedKit.belt().carriesMusketoon());
+    assertEquals(carried ? 4 : 0, carriedKit.belt().rounds());
+  }
 }

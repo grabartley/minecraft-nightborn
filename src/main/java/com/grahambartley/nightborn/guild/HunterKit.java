@@ -16,12 +16,13 @@ public record HunterKit(
     Optional<Identifier> stake,
     Optional<Carry> crucifix,
     Optional<Carry> handCrossbow,
-    Optional<KitPistol> pistol,
+    Optional<KitGun> pistol,
     int holyWater,
     double meleeWithin,
     double rangedBeyond,
     Optional<KitRare> rareMainHand,
-    Optional<KitBeltWeapon> beltWeapon) {
+    Optional<KitBeltWeapon> beltWeapon,
+    Optional<KitGun> musketoon) {
 
   public static final Identifier HAND_CROSSBOW = Identifier.of(Nightborn.MOD_ID, "hand_crossbow");
 
@@ -71,7 +72,7 @@ public record HunterKit(
                       Carry.CODEC
                           .optionalFieldOf("hand_crossbow")
                           .forGetter(HunterKit::handCrossbow),
-                      KitPistol.CODEC.optionalFieldOf("pistol").forGetter(HunterKit::pistol),
+                      KitGun.CODEC.optionalFieldOf("pistol").forGetter(HunterKit::pistol),
                       Codec.intRange(0, MOST_HOLY_WATER)
                           .optionalFieldOf("holy_water", 0)
                           .forGetter(HunterKit::holyWater),
@@ -86,7 +87,8 @@ public record HunterKit(
                           .forGetter(HunterKit::rareMainHand),
                       KitBeltWeapon.CODEC
                           .optionalFieldOf("belt_weapon")
-                          .forGetter(HunterKit::beltWeapon))
+                          .forGetter(HunterKit::beltWeapon),
+                      KitGun.CODEC.optionalFieldOf("musketoon").forGetter(HunterKit::musketoon))
                   .apply(instance, HunterKit::new));
 
   public HunterKit(
@@ -98,7 +100,7 @@ public record HunterKit(
       final Optional<Identifier> stake,
       final Optional<Carry> crucifix,
       final Optional<Carry> handCrossbow,
-      final Optional<KitPistol> pistol,
+      final Optional<KitGun> pistol,
       final int holyWater,
       final double meleeWithin,
       final double rangedBeyond) {
@@ -116,7 +118,12 @@ public record HunterKit(
         meleeWithin,
         rangedBeyond,
         Optional.empty(),
+        Optional.empty(),
         Optional.empty());
+  }
+
+  public Optional<KitGun> gun(final boolean musketoonCarried) {
+    return musketoonCarried ? musketoon : pistol;
   }
 
   public boolean pouch() {

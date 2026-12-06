@@ -48,8 +48,13 @@ public final class GunSidearm {
         || GunCues.RAM.equals(action);
   }
 
-  static Optional<Identifier> round(final HunterKit kit, final boolean silverRaid) {
-    return kit.pistol().map(pistol -> pistol.roundFor(silverRaid));
+  static Optional<Identifier> round(
+      final HunterKit kit, final boolean musketoon, final boolean silverRaid) {
+    return kit.gun(musketoon).map(gun -> gun.roundFor(silverRaid));
+  }
+
+  static boolean slung(final boolean musketoon, final boolean loaded) {
+    return musketoon && loaded;
   }
 
   private static ItemStack charged(
@@ -69,26 +74,32 @@ public final class GunSidearm {
   }
 
   static GunSupply supply(final KitBelt belt, final HunterKit kit, final boolean silverRaid) {
-    return new BeltGunSupply(belt, round(kit, silverRaid));
+    return new BeltGunSupply(belt, round(kit, belt.carriesMusketoon(), silverRaid));
   }
 
   <T extends MobEntity & GuildFighter> ItemStack stack(
       final T hunter, final HunterKit kit, final boolean silverRaid) {
     final KitBelt belt = hunter.belt();
-    if (!belt.carriesPistol()) {
+    if (!belt.carriesGun()) {
       return ItemStack.EMPTY;
     }
-    if (belt.pistol().isEmpty()) {
-      kit.pistol()
+    if (belt.gun().isEmpty()) {
+      kit.gun(belt.carriesMusketoon())
           .flatMap(carried -> GuildData.item(carried.item()))
           .map(ItemStack::new)
-          .ifPresent(pistol -> belt.holdPistol(charged(pistol, belt, kit, silverRaid)));
+          .ifPresent(gun -> belt.holdGun(charged(gun, belt, kit, silverRaid)));
     }
-    return belt.pistol();
+    return belt.gun();
   }
 
-  static boolean ready(final LivingEntity hunter) {
-    return GunItem.loaded(hunter.getOffHandStack()) && !GunItem.reloading(hunter);
+  <T extends MobEntity & GuildFighter> ItemStack resting(
+      final T hunter, final HunterKit kit, final boolean silverRaid) {
+    final ItemStack gun = stack(hunter, kit, silverRaid);
+    return slung(hunter.belt().carriesMusketoon(), GunItem.loaded(gun)) ? ItemStack.EMPTY : gun;
+  }
+
+  static boolean ready(final LivingEntity hunter, final ItemStack gun) {
+    return GunItem.loaded(gun) && !GunItem.reloading(hunter);
   }
 
   void gunwork(final String clip, final String action) {
@@ -131,7 +142,7 @@ public final class GunSidearm {
   public static <T extends MobEntity & GuildFighter> boolean fire(
       final T hunter, final LivingEntity target, final float blur) {
     final ItemStack held = hunter.getOffHandStack();
-    return ready(hunter)
+    return ready(hunter, held)
         && hunter.getWorld() instanceof ServerWorld world
         && Gunfire.fire(world, hunter, Hand.OFF_HAND, held, HandShot.spread(blur), target)
             != Gunfire.Outcome.NOT_LOADED;
