@@ -61,7 +61,7 @@ public record GearSettings(
       new IntSetting(
           SECTION,
           "handCrossbowStaggerTicks",
-          30,
+          80,
           0,
           200,
           c -> c.gear().handCrossbowStaggerTicks());
