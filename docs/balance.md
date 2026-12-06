@@ -134,6 +134,8 @@ A row passes inside its band. Every row is reported, pass or fail. "Same-tier du
 | Powers used in a duel | 3 or more for each side |
 | Player-like fighter against an NPC of its tier | 40% to 60%, in 30 to 60 seconds |
 | Two player-like fighters of the same tier | 30 to 60 seconds |
+| A lord against a raid leader and three Masters | lord wins 45% to 55% |
+| A lord against a player-like Master | 60 to 120 seconds |
 | Vampire health at spawn against hunter health | 2 to 3 times |
 | Vampire leaves and returns in a duel | 2 or more |
 

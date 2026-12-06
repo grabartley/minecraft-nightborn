@@ -101,4 +101,18 @@ class MatchupTest {
   void playerDuel(final String key, final boolean want) {
     assertEquals(want, Matchup.chosen(key).get(0).playerDuel());
   }
+
+  @ParameterizedTest(name = "{0}: a lord against a raid {1}, against a player {2}")
+  @CsvSource({
+    "vampire_lord-raid_leader+3_master-1, true, false",
+    "vampire_lord-player-master-1, false, true",
+    "vampire_lord-guild_master-1, false, false",
+    "ancient-raid_leader-1, false, false",
+    "ancient-player-master-1, false, false"
+  })
+  void lordRows(final String key, final boolean raid, final boolean player) {
+    final Matchup matchup = Matchup.chosen(key).get(0);
+    assertEquals(raid, matchup.lordAgainstARaid());
+    assertEquals(player, matchup.lordAgainstAPlayer());
+  }
 }

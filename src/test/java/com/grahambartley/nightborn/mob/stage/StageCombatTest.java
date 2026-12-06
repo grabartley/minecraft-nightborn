@@ -288,15 +288,15 @@ class StageCombatTest {
 
   @ParameterizedTest(name = "{0}: nearer by {1}, spacing {2}, recover below {3}, recovers {4}")
   @CsvSource({
-    "fledgling, 2, 1, 40, true",
-    "adult, 2, 1, 40, true",
-    "elder, 2, 1, 40, true",
-    "ancient, 2, 1, 40, true",
+    "fledgling, 9, 1, 40, true",
+    "adult, 4, 1, 40, true",
+    "elder, 10, 1, 40, true",
+    "ancient, 12, 1, 40, true",
     "lord, 2, 0, 0, false",
     "eldest, 0, 0, 0, false"
   })
   @DisplayName(
-      "every player stage turns to a foe two blocks nearer, keeps a block from its housemates and"
+      "every player stage turns to a foe its own distance nearer, keeps a block from its housemates and"
           + " breaks off to recover under 40% of its health, while the lord only turns"
           + " and the Eldest keeps its own fight")
   void duelling(

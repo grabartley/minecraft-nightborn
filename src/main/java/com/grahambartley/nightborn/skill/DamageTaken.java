@@ -1,12 +1,12 @@
 package com.grahambartley.nightborn.skill;
 
-import com.grahambartley.nightborn.mob.combat.BesetBlows;
 import com.grahambartley.nightborn.accessory.WornDamage;
 import com.grahambartley.nightborn.accessory.WornStrikes;
 import com.grahambartley.nightborn.batform.WingedForm;
 import com.grahambartley.nightborn.faction.FeudScale;
 import com.grahambartley.nightborn.gear.WindowBlows;
 import com.grahambartley.nightborn.mind.BloodTithe;
+import com.grahambartley.nightborn.mob.combat.BesetBlows;
 import com.grahambartley.nightborn.occult.MistForm;
 import com.grahambartley.nightborn.seeker.MarkedBlows;
 import com.grahambartley.nightborn.slayer.SlayerBlows;

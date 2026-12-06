@@ -78,7 +78,10 @@ class PassRuleTest {
         "adult-hunter-1;6;10;Winner's health left after a same-tier duel;yes",
         "adult-hunter-1;6;10;Powers used in a duel, vampires;no",
         "adult-hunter-1;6;10;Powers used in a duel, hunters;yes",
-        "adult-hunter-1;6;10;Hunter damage inside a window;no"
+        "adult-hunter-1;6;10;Hunter damage inside a window;no",
+        "vampire_lord-raid_leader+3_master-1;5;10;A lord against a raid leader and three Masters;yes",
+        "vampire_lord-raid_leader+3_master-1;0;10;A lord against a raid leader and three Masters;no",
+        "player-adult-player-hunter-1;5;10;Two player-like fighters of the same tier, seconds;yes"
       })
   void bands(
       final String key,

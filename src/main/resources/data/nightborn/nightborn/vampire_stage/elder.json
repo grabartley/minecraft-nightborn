@@ -19,7 +19,7 @@
     "retreat_health": 35,
     "maimed_flee_chance": 70,
     "ward_stand_off": 2,
-    "nearer_by": 2,
+    "nearer_by": 10,
     "spacing": 1,
     "recover_below": 40,
     "recover_gain": 15,

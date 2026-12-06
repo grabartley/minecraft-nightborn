@@ -108,6 +108,14 @@ public record Matchup(Roster vampires, Roster hunters, int size, Scene scene) {
     return !vampires.playerLike() && !hunters.playerLike();
   }
 
+  public boolean lordAgainstARaid() {
+    return vampires.kind() == Kind.VAMPIRE_LORD && hunters.led();
+  }
+
+  public boolean lordAgainstAPlayer() {
+    return vampires.kind() == Kind.VAMPIRE_LORD && hunters.playerLike();
+  }
+
   public boolean playerDuel() {
     return vampires.playerLike() && hunters.playerLike();
   }
