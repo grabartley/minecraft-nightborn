@@ -1,8 +1,11 @@
 package com.grahambartley.nightborn.balance;
 
 import com.grahambartley.nightborn.downed.Downed;
+import com.grahambartley.nightborn.guild.HunterEntity;
+import com.grahambartley.nightborn.guild.raiding.RaidConduct;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.moment.Moments;
+import com.grahambartley.nightborn.server.ServerConfigService;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -113,6 +116,7 @@ final class Arena {
       return;
     }
     ticks++;
+    SceneLayout.sentTo(matchup.scene()).ifPresent(this::raid);
     watch.sample(fighters, this::targetOf, ticks);
     final int vampiresStanding = standing(Side.VAMPIRES);
     fallenTicks = RoundRule.fallenTicks(fallenTicks, vampiresStanding);
@@ -236,6 +240,17 @@ final class Arena {
       team.add(fighter);
     }
     return team;
+  }
+
+  private void raid(final SceneLayout.Home place) {
+    final Optional<BlockPos> at = Optional.of(origin.add(place.x(), place.y(), place.z()));
+    final int chase =
+        SceneLayout.chase(ServerConfigService.current().parties().raidChase(), SPACING);
+    fighters.getOrDefault(Side.HUNTERS, List.of()).stream()
+        .filter(HunterEntity.class::isInstance)
+        .map(HunterEntity.class::cast)
+        .filter(this::present)
+        .forEach(hunter -> RaidConduct.pursue(hunter, at, chase));
   }
 
   private List<LivingEntity> foesOf(final LivingEntity fighter) {

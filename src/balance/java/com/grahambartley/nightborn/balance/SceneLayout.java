@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.balance;
 
 import java.util.List;
+import java.util.Optional;
 
 public final class SceneLayout {
 
@@ -39,8 +40,11 @@ public final class SceneLayout {
     if (y == 0) {
       return Cell.FLOOR;
     }
-    if (Math.abs(x) > WALL || z > WALL || z < -WALL) {
+    if (Math.abs(x) > WALL || z > WALL) {
       return Cell.AIR;
+    }
+    if (z < -WALL) {
+      return scene == Scene.HOUSE && (z == MIN_Z || Math.abs(x) == WALL) ? Cell.WALL : Cell.AIR;
     }
     final boolean outer = Math.abs(x) == WALL || Math.abs(z) == WALL;
     return scene == Scene.HOUSE ? house(x, y, z, outer) : arena(scene, y, z, outer);
@@ -105,6 +109,14 @@ public final class SceneLayout {
 
   public static Home home(final Scene scene) {
     return scene == Scene.HOUSE ? HOUSE_HOME : new Home(0, 1, 0);
+  }
+
+  public static Optional<Home> sentTo(final Scene scene) {
+    return scene == Scene.HOUSE ? Optional.of(home(scene)) : Optional.empty();
+  }
+
+  public static int chase(final int configured, final int spacing) {
+    return Math.min(configured, spacing / 2);
   }
 
   private static Spot row(final int index, final int size, final int centre, final int z) {
