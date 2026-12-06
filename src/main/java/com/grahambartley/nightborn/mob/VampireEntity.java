@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.mob;
 
+import com.grahambartley.nightborn.blood.HealPace;
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.batform.BatShape;
 import com.grahambartley.nightborn.batform.BatShifter;
@@ -317,12 +318,13 @@ public class VampireEntity extends HostileEntity
     if (engagement == MobFighting.Engagement.FIGHTING) {
       HouseholdPresence.lead(this);
     }
-    fighting.tick(
-        this,
-        engagement,
-        this::mind,
-        MobHunger.kept(
-            stage().combat().bloodFloor(), ServerConfigService.current().blood().fastHealBlood()));
+    fighting.tick(this, engagement, this::mind, bloodFloor());
+  }
+
+  public int bloodFloor() {
+    return MobHunger.kept(
+        stage().combat().bloodFloor(),
+        HealPace.Paces.of(ServerConfigService.current().blood()).fastFrom());
   }
 
   private Mind mind() {

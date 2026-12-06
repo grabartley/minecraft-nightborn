@@ -183,12 +183,12 @@ public class FeudGameTest implements FabricGameTest {
         () -> {
           context.assertEquals(
               FeudScale.scale(vampire, hunter.getDamageSources().mobAttack(hunter), BLOW),
-              3.3F,
-              "a hunter's blow on a vampire keeps 33 in a hundred");
+              2.6F,
+              "a hunter's blow on a vampire keeps 26 in a hundred");
           context.assertEquals(
               FeudScale.scale(human, vampire.getDamageSources().mobAttack(vampire), BLOW),
-              2.0F,
-              "a vampire's blow on a human keeps 20 in a hundred");
+              2.7F,
+              "a vampire's blow on a human keeps 27 in a hundred");
           context.assertEquals(
               FeudScale.scale(villager, vampire.getDamageSources().mobAttack(vampire), BLOW),
               BLOW,

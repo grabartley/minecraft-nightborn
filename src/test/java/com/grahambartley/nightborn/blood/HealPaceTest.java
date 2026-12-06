@@ -49,4 +49,11 @@ class HealPaceTest {
   void ticks(final HealPace pace, final double speed, final int ticks) {
     assertEquals(ticks, pace.ticks(DEFAULTS, speed));
   }
+
+  @ParameterizedTest(name = "heal at {0}, fast at {1}: the fast pace starts at {2}")
+  @CsvSource({"8, 9, 9", "8, 15, 15", "10, 5, 10", "9, 9, 9"})
+  @DisplayName("the fast pace never starts below the blood a vampire needs to heal at all")
+  void fastFrom(final int heal, final int fast, final int from) {
+    assertEquals(from, new HealPace.Paces(heal, fast, 60, 12).fastFrom());
+  }
 }

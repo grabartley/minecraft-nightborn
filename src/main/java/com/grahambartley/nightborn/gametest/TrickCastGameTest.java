@@ -65,6 +65,7 @@ public class TrickCastGameTest implements FabricGameTest {
         () -> {
           chain[0] = loose(hunter);
           hunter.setTarget(vampire);
+          BloodAttachment.set(vampire, 0);
           health[0] = vampire.getHealth();
           context.assertTrue(TrickCasts.start(hunter), "the hunter winds up a cast");
         });

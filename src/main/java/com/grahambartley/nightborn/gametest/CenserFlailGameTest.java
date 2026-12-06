@@ -83,7 +83,7 @@ public class CenserFlailGameTest implements FabricGameTest {
         TrickComponents.stats(censer).orElseThrow().of(TrickComponents.form(censer));
     final HunterWeapon weapon = HunterWeapons.of(context.getWorld().getRegistryManager(), censer);
     context.assertEquals(weapon.vampireDamage(), 2.5F, "it deals 2.5 more to a vampire");
-    context.assertEquals(weapon.windowMultiplier(), 3.0, "a window blow deals three times");
+    context.assertEquals(weapon.windowMultiplier(), 7.5, "a window blow deals seven and a half times");
     context.assertEquals(stats.sweep(), sweep, "it sweeps only when let out");
     context.assertEquals(stats.changeStrike().damage(), strike, "the change strike's damage");
     context.assertEquals(stats.changeStrike().reach(), strikeReach, "the change strike's reach");

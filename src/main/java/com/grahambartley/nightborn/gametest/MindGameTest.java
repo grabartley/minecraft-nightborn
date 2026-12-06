@@ -338,7 +338,7 @@ public class MindGameTest implements FabricGameTest {
             vampire,
             MobFighting.Engagement.FIGHTING,
             () -> vampire.stage().combat().mind(() -> Disposition.EVEN),
-            vampire.stage().combat().bloodFloor());
+            vampire.bloodFloor());
     return vampire
         .mobFighting()
         .lastThink()
