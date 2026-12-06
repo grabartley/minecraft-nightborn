@@ -1,9 +1,0 @@
-{
-  "kind": "silver_chain",
-  "clip": "silver_chain",
-  "sound": "minecraft:item.armor.equip_chain",
-  "windup_ticks": 20,
-  "cooldown_ticks": 300,
-  "reach": 12.0,
-  "effect_ticks": 60
-}

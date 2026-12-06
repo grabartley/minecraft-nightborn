@@ -4,13 +4,20 @@ import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.age.Ageing;
 import com.grahambartley.nightborn.blood.BloodAttachment;
 import com.grahambartley.nightborn.config.AgeSettings;
+import com.grahambartley.nightborn.config.CombatSettings;
+import com.grahambartley.nightborn.config.MobSettings;
 import com.grahambartley.nightborn.config.SkillSettings;
 import com.grahambartley.nightborn.faction.FeudScale;
 import com.grahambartley.nightborn.gear.GearItems;
+import com.grahambartley.nightborn.guild.GuildMasterEntity;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
+import com.grahambartley.nightborn.inquisitor.GrandInquisitorEntity;
+import com.grahambartley.nightborn.inquisitor.InquisitorMobs;
+import com.grahambartley.nightborn.mob.EldestEntity;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
+import com.grahambartley.nightborn.mob.VampireLordEntity;
 import com.grahambartley.nightborn.rank.RankBody;
 import com.grahambartley.nightborn.rank.Ranking;
 import com.grahambartley.nightborn.server.ServerConfigService;
@@ -48,7 +55,16 @@ public class FeudGameTest implements FabricGameTest {
         world.getServer(),
         ServerConfigService.current()
             .with(AgeSettings.VAMPIRE_HEALTH, AgeSettings.VAMPIRE_HEALTH.defaultValue())
-            .with(SkillSettings.HUNTER_HEALTH, SkillSettings.HUNTER_HEALTH.defaultValue()));
+            .with(SkillSettings.HUNTER_HEALTH, SkillSettings.HUNTER_HEALTH.defaultValue())
+            .with(
+                CombatSettings.FEUD_DAMAGE_TO_VAMPIRES,
+                CombatSettings.FEUD_DAMAGE_TO_VAMPIRES.defaultValue())
+            .with(
+                CombatSettings.FEUD_DAMAGE_TO_HUNTERS,
+                CombatSettings.FEUD_DAMAGE_TO_HUNTERS.defaultValue())
+            .with(MobSettings.LORD_HEALTH, MobSettings.LORD_HEALTH.defaultValue())
+            .with(MobSettings.LORD_DAMAGE, MobSettings.LORD_DAMAGE.defaultValue())
+            .with(MobSettings.GUILD_MASTER_HEALTH, MobSettings.GUILD_MASTER_HEALTH.defaultValue()));
   }
 
   @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
@@ -185,6 +201,94 @@ public class FeudGameTest implements FabricGameTest {
           villager.damage(vampire.getDamageSources().mobAttack(vampire), 4.0F);
           context.assertEquals(before - villager.getHealth(), 4.0F, "and lands whole");
           TestPlayers.finish(context, human);
+        });
+  }
+
+  @GameTest(templateName = ARENA, batchId = SETTINGS, tickLimit = 40)
+  public void theLordAndTheGuildMasterTakeTheirBodiesFromTheSettings(final TestContext context) {
+    final VampireLordEntity lord =
+        context.spawnEntity(NightbornMobs.VAMPIRE_LORD, new BlockPos(2, 2, 4));
+    lord.setAiDisabled(true);
+    lord.becomeStage(VampireLordEntity.STAGE);
+    final GuildMasterEntity master =
+        context.spawnEntity(GuildMobs.GUILD_MASTER, new BlockPos(6, 2, 4));
+    master.setAiDisabled(true);
+    final float[] before = new float[3];
+    context.runAtTick(
+        10,
+        () -> {
+          before[0] = lord.getMaxHealth();
+          before[1] = (float) lord.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+          before[2] = master.getMaxHealth();
+          ServerConfigService.update(
+              context.getWorld().getServer(),
+              ServerConfigService.current()
+                  .with(MobSettings.LORD_HEALTH, 150)
+                  .with(MobSettings.LORD_DAMAGE, 10)
+                  .with(MobSettings.GUILD_MASTER_HEALTH, 40));
+        });
+    context.runAtTick(
+        25,
+        () -> {
+          context.assertEquals(
+              lord.getMaxHealth(), before[0] - 45.0F, "the lord follows its health");
+          context.assertEquals(
+              (float) lord.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
+              before[1] - 4.0F,
+              "the lord's blow follows its damage");
+          context.assertEquals(
+              master.getMaxHealth(), before[2] - 10.0F, "the Guild Master follows its health");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = ARENA, batchId = SETTINGS, tickLimit = 20)
+  public void theEldestAndTheGrandInquisitorGiveAndTakeWholeBlowsAtAnyFeudSetting(
+      final TestContext context) {
+    final EldestEntity eldest = context.spawnEntity(NightbornMobs.ELDEST, new BlockPos(2, 2, 2));
+    eldest.setAiDisabled(true);
+    final GrandInquisitorEntity inquisitor =
+        context.spawnEntity(InquisitorMobs.GRAND_INQUISITOR, new BlockPos(6, 2, 2));
+    inquisitor.setAiDisabled(true);
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(2, 2, 6));
+    hunter.setAiDisabled(true);
+    final VampireEntity vampire = staged(context, new BlockPos(6, 2, 6), "adult");
+    final float[][] blows = new float[2][];
+    final int[] feud = {20, 100};
+    for (int setting = 0; setting < feud.length; setting++) {
+      final int index = setting;
+      context.runAtTick(
+          1 + setting * 5L,
+          () -> {
+            ServerConfigService.update(
+                context.getWorld().getServer(),
+                ServerConfigService.current()
+                    .with(CombatSettings.FEUD_DAMAGE_TO_VAMPIRES, feud[index])
+                    .with(CombatSettings.FEUD_DAMAGE_TO_HUNTERS, feud[index]));
+            blows[index] =
+                new float[] {
+                  FeudScale.scale(eldest, hunter.getDamageSources().mobAttack(hunter), BLOW),
+                  FeudScale.scale(hunter, eldest.getDamageSources().mobAttack(eldest), BLOW),
+                  FeudScale.scale(inquisitor, vampire.getDamageSources().mobAttack(vampire), BLOW),
+                  FeudScale.scale(
+                      vampire, inquisitor.getDamageSources().mobAttack(inquisitor), BLOW)
+                };
+          });
+    }
+    context.runAtTick(
+        12,
+        () -> {
+          final String[] names = {
+            "a blow on the Eldest",
+            "a blow from the Eldest",
+            "a blow on the Grand Inquisitor",
+            "a blow from the Grand Inquisitor"
+          };
+          for (int blow = 0; blow < names.length; blow++) {
+            context.assertEquals(blows[0][blow], BLOW, names[blow] + " is whole at 20");
+            context.assertEquals(blows[1][blow], BLOW, names[blow] + " is whole at 100");
+          }
+          context.complete();
         });
   }
 

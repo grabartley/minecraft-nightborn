@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.guild.build;
 
+import com.grahambartley.nightborn.guild.raiding.RaidLeader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -36,10 +37,26 @@ public final class HunterBuildCheck {
       problems.add("no Guild Master kit has a weight above zero, so Guild Masters fight unarmed");
     }
     unknown(build.masterKits().keySet(), kits, "master kits name", "kit", problems);
+    unknown(build.kitMinds().keySet(), kits, "kit minds name", "kit", problems);
     new TreeMap<>(build.kitLeanings())
         .forEach(
             (kit, leanings) ->
                 unknown(leanings.keySet(), skills, kit + " leans toward", "skill", problems));
+    return problems;
+  }
+
+  public static List<String> leaderProblems(
+      final String owner,
+      final RaidLeader leader,
+      final Set<Identifier> ranks,
+      final Set<Identifier> kits,
+      final Set<Identifier> masterKits) {
+    final List<String> problems = new ArrayList<>();
+    unknown(Set.of(leader.rank()), ranks, owner + " leader names rank", "rank", problems);
+    unknown(Set.of(leader.kit()), kits, owner + " leader names kit", "kit", problems);
+    if (kits.contains(leader.kit()) && !masterKits.contains(leader.kit())) {
+      problems.add(owner + " leader carries " + leader.kit() + ", which a Master never takes up");
+    }
     return problems;
   }
 

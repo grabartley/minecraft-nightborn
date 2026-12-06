@@ -95,4 +95,35 @@ class BossFightPlanTest {
             .getOrThrow();
     assertEquals(said.isEmpty() ? Optional.empty() : Optional.of(said), plan.summonerLine(roll));
   }
+
+  @ParameterizedTest(name = "{0}: exempt {1}")
+  @CsvSource(
+      delimiter = '|',
+      value = {"'' | false", ",\"feud_exempt\":true | true", ",\"feud_exempt\":false | false"})
+  @DisplayName("a fight stands outside the feud scale only when its data says so")
+  void feudExempt(final String extra, final boolean exempt) {
+    final BossFightPlan plan =
+        BossFightPlan.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(
+                    TWO_PHASES.substring(0, TWO_PHASES.length() - 1) + extra + "}"))
+            .getOrThrow();
+    assertEquals(exempt, plan.feudExempt());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"eldest", "grand_inquisitor"})
+  @DisplayName("both scripted bosses stand outside the feud scale")
+  void shippedBossesAreExempt(final String boss) throws java.io.IOException {
+    final java.nio.file.Path file =
+        java.nio.file.Path.of(
+            "src/main/resources/data/nightborn/nightborn/boss_fight", boss + ".json");
+    assertEquals(
+        true,
+        BossFightPlan.CODEC
+            .parse(JsonOps.INSTANCE, JsonParser.parseString(java.nio.file.Files.readString(file)))
+            .getOrThrow()
+            .feudExempt());
+  }
 }

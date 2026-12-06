@@ -13,21 +13,23 @@ class MatchupTest {
     "0, fledgling-initiate-1",
     "2, fledgling-initiate-5",
     "11, ancient-master-5",
-    "12, vampire_lord-veteran_hunter-1",
-    "13, vampire_lord-guild_master-1",
-    "14, mixed-mixed-5",
-    "15, fledgling-initiate-1-prepared",
-    "23, fledgling-initiate-1-house",
-    "38, ancient-master-3-sunlight",
-    "39, fledgling-hunter-1",
-    "45, ancient-initiate-1",
-    "46, fledgling-master-1",
-    "47, player-fledgling-initiate-1",
-    "48, fledgling-player-initiate-1",
-    "54, ancient-player-master-1"
+    "12, vampire_lord-guild_master-1",
+    "13, vampire_lord-raid_leader+3_master-1",
+    "14, vampire_lord-player-master-1",
+    "15, ancient-raid_leader-1",
+    "16, mixed-mixed-5",
+    "17, fledgling-initiate-1-prepared",
+    "25, fledgling-initiate-1-house",
+    "40, ancient-master-3-sunlight",
+    "41, fledgling-hunter-1",
+    "47, ancient-initiate-1",
+    "48, fledgling-master-1",
+    "49, player-fledgling-initiate-1",
+    "50, fledgling-player-initiate-1",
+    "56, ancient-player-master-1"
   })
   void rows(final int index, final String key) {
-    assertEquals(55, Matchup.ALL.size());
+    assertEquals(57, Matchup.ALL.size());
     assertEquals(key, Matchup.ALL.get(index).key());
   }
 
@@ -38,7 +40,10 @@ class MatchupTest {
     "fledgling-master-1, -3, false, true, ''",
     "player-elder-veteran-1, 0, true, false, VAMPIRES",
     "elder-player-veteran-1, 0, true, false, HUNTERS",
-    "vampire_lord-guild_master-1, 99, false, false, ''"
+    "vampire_lord-guild_master-1, 99, false, false, ''",
+    "vampire_lord-raid_leader+3_master-1, 99, false, false, ''",
+    "vampire_lord-player-master-1, 99, false, false, HUNTERS",
+    "ancient-raid_leader-1, 99, false, false, ''"
   })
   void classes(
       final String key,
@@ -69,7 +74,7 @@ class MatchupTest {
   @CsvSource(
       delimiter = ';',
       value = {
-        "'';55",
+        "'';57",
         "adult-hunter-3;adult-hunter-3",
         "mixed-mixed-5,elder-veteran-1;elder-veteran-1,mixed-mixed-5",
         "no-such-row;''"

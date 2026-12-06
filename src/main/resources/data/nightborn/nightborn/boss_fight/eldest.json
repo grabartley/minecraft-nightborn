@@ -1,4 +1,5 @@
 {
+  "feud_exempt": true,
   "phases": [
     {
       "name": "court",

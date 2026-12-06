@@ -1,0 +1,17 @@
+{
+  "main_hand": "nightborn:silver_sword",
+  "crucifix": "belt",
+  "holy_water": 3,
+  "stake": "nightborn:silver_stake",
+  "pistol": {
+    "item": "nightborn:wheellock_pistol",
+    "chance": 1.0,
+    "rounds": 6,
+    "round": "nightborn:silver_ball"
+  },
+  "belt_weapon": {
+    "item": "nightborn:silver_chain",
+    "draw_beyond": 5.0,
+    "sheathe_within": 3.0
+  }
+}

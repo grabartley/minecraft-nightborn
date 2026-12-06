@@ -22,6 +22,9 @@ public record Matchup(Roster vampires, Roster hunters, int size, Scene scene) {
           new int[] {3, 0},
           new int[] {0, 3});
 
+  static final int ANCIENT = 3;
+  static final int MASTER = 3;
+
   public static final List<Matchup> ALL = all();
 
   private static List<Matchup> all() {
@@ -31,8 +34,15 @@ public record Matchup(Roster vampires, Roster hunters, int size, Scene scene) {
         all.add(pair(tier, tier, size, Scene.OPEN));
       }
     }
-    all.add(new Matchup(Roster.of(Kind.VAMPIRE_LORD), Roster.of(Kind.VETERAN_HUNTER), 1));
     all.add(new Matchup(Roster.of(Kind.VAMPIRE_LORD), Roster.of(Kind.GUILD_MASTER), 1));
+    all.add(
+        new Matchup(
+            Roster.of(Kind.VAMPIRE_LORD), Roster.ledBy(Kind.HUNTER, Tier.rank(MASTER), 4), 1));
+    all.add(
+        new Matchup(
+            Roster.of(Kind.VAMPIRE_LORD), Roster.player(Kind.HUNTER, Tier.rank(MASTER)), 1));
+    all.add(
+        new Matchup(Roster.of(Kind.VAMPIRE, Tier.stage(ANCIENT)), Roster.of(Kind.RAID_LEADER), 1));
     all.add(new Matchup(Roster.of(Kind.VAMPIRE), Roster.of(Kind.HUNTER), 5));
     for (final Scene scene : List.of(Scene.PREPARED, Scene.HOUSE, Scene.SUNLIGHT)) {
       for (int tier = 0; tier < Tier.STAGES.size(); tier++) {

@@ -69,7 +69,10 @@ Night scenes run first, then the server turns to noon for the sunlight scene.
 | Fledgling against Hunter and Master, adult against Initiate and Veteran, elder against Hunter and Master, ancient against Veteran and Initiate | | 1 | Open ground |
 | A player-like vampire of each stage | The rank of the same tier | 1 | Open ground |
 | Each stage | A player-like hunter of the same tier | 1 | Open ground |
-| Vampire lord | Veteran hunter, Guild Master | 1 | Open ground |
+| Vampire lord | Guild Master | 1 | Open ground |
+| Vampire lord | A raid leader and three Masters | 1 against 4 | Open ground |
+| Vampire lord | A player-like hunter of Master rank | 1 | Open ground |
+| Ancient | A raid leader | 1 | Open ground |
 | Mixed stages | Mixed ranks, in natural spawn proportions | 5 | Open ground |
 
 ## How Each Side Fights

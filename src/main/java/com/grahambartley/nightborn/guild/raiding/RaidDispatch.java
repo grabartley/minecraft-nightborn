@@ -9,7 +9,6 @@ import com.grahambartley.nightborn.core.SurfaceSpots;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.guild.party.HunterPartySpawner;
-import com.grahambartley.nightborn.guild.veteran.VeteranHunterEntity;
 import com.grahambartley.nightborn.house.HousePlace;
 import com.grahambartley.nightborn.house.Houses;
 import com.grahambartley.nightborn.hunt.HuntRecord;
@@ -23,7 +22,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -136,23 +134,22 @@ public final class RaidDispatch {
             quarry.getUuid(),
             DaySkip.nextDusk(now),
             house.map(GlobalPos::pos),
-            arms.veteran().isPresent());
+            arms.leader().isPresent());
     final List<UUID> members = new ArrayList<>();
     final int percent = ServerConfigService.current().parties().raidPartyPercent();
-    arms.veteran()
-        .filter(id -> arms.led(percent))
+    arms.leader()
+        .filter(leader -> arms.led(percent))
         .ifPresent(
-            id -> {
-              final VeteranHunterEntity veteran =
-                  place(world, GuildMobs.VETERAN_HUNTER, spot, random);
-              if (veteran != null) {
-                veteran.serveAs(id);
-                veteran.enlist(orders, "");
-                members.add(veteran.getUuid());
+            leader -> {
+              final HunterEntity hunter = place(world, spot, random);
+              if (hunter != null) {
+                hunter.enlist(orders, leader.kit().toString());
+                hunter.rollFrom(leader.rankOdds());
+                members.add(hunter.getUuid());
               }
             });
     for (final var kit : arms.hunterKits(percent)) {
-      final HunterEntity hunter = place(world, GuildMobs.HUNTER, spot, random);
+      final HunterEntity hunter = place(world, spot, random);
       if (hunter != null) {
         hunter.enlist(orders, kit.toString());
         hunter.rollFrom(arms.rankWeights());
@@ -172,8 +169,8 @@ public final class RaidDispatch {
     return Optional.of(raid);
   }
 
-  private static <T extends HunterEntity> T place(
-      final ServerWorld world, final EntityType<T> type, final BlockPos spot, final Random random) {
+  private static HunterEntity place(
+      final ServerWorld world, final BlockPos spot, final Random random) {
     final BlockPos at =
         SurfaceSpots.at(
                 world,
@@ -182,7 +179,7 @@ public final class RaidDispatch {
                     0,
                     random.nextBetween(-HunterPartySpawner.SPREAD, HunterPartySpawner.SPREAD)))
             .orElse(spot);
-    final T mob = type.create(world);
+    final HunterEntity mob = GuildMobs.HUNTER.create(world);
     if (mob == null) {
       return null;
     }
