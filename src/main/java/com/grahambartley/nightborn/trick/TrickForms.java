@@ -12,7 +12,8 @@ public record TrickForms(
     FormStats longForm,
     String clips,
     TrickSounds sounds,
-    Optional<TrickCast> cast) {
+    Optional<TrickCast> cast,
+    Optional<TrickBrace> brace) {
 
   public static final Codec<TrickForms> CODEC =
       RecordCodecBuilder.create(
@@ -23,7 +24,8 @@ public record TrickForms(
                       FormStats.CODEC.fieldOf("long").forGetter(TrickForms::longForm),
                       Codec.STRING.fieldOf("clips").forGetter(TrickForms::clips),
                       TrickSounds.CODEC.fieldOf("sounds").forGetter(TrickForms::sounds),
-                      TrickCast.CODEC.optionalFieldOf("cast").forGetter(TrickForms::cast))
+                      TrickCast.CODEC.optionalFieldOf("cast").forGetter(TrickForms::cast),
+                      TrickBrace.CODEC.optionalFieldOf("brace").forGetter(TrickForms::brace))
                   .apply(instance, TrickForms::new));
 
   public static final PacketCodec<ByteBuf, TrickForms> PACKET_CODEC = PacketCodecs.codec(CODEC);
@@ -33,11 +35,24 @@ public record TrickForms(
       final FormStats longForm,
       final String clips,
       final TrickSounds sounds) {
-    this(shortForm, longForm, clips, sounds, Optional.empty());
+    this(shortForm, longForm, clips, sounds, Optional.empty(), Optional.empty());
+  }
+
+  public TrickForms(
+      final FormStats shortForm,
+      final FormStats longForm,
+      final String clips,
+      final TrickSounds sounds,
+      final Optional<TrickCast> cast) {
+    this(shortForm, longForm, clips, sounds, cast, Optional.empty());
   }
 
   public boolean casts(final TrickForm form) {
     return form == TrickForm.LONG && cast.isPresent();
+  }
+
+  public Optional<TrickBrace> braces(final TrickForm form) {
+    return form == TrickForm.LONG ? brace : Optional.empty();
   }
 
   public FormStats of(final TrickForm form) {

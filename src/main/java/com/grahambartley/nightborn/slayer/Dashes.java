@@ -111,7 +111,8 @@ public final class Dashes {
         && (!(vampire instanceof MobEntity mob) || mob.isInAttackRange(hunter));
   }
 
-  static boolean aims(final LivingEntity vampire, final LivingEntity hunter, final double range) {
+  public static boolean aims(
+      final LivingEntity vampire, final LivingEntity hunter, final double range) {
     return vampire instanceof MobEntity mob
         ? mob.getTarget() == hunter
         : PowerSight.looked(vampire, range) == hunter;

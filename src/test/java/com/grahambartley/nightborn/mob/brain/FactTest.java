@@ -296,7 +296,12 @@ class FactTest {
   }
 
   @ParameterizedTest(name = "{0}: {1}")
-  @CsvSource({"TRICK_LONG_FORM, 1.0", "TARGET_PAST_SHORT_REACH, 1.0", "TARGET_IN_LONG_REACH, 1.0"})
+  @CsvSource({
+    "TRICK_LONG_FORM, 1.0",
+    "TRICK_BRACES, 1.0",
+    "TARGET_PAST_SHORT_REACH, 1.0",
+    "TARGET_IN_LONG_REACH, 1.0"
+  })
   @DisplayName("the trick weapon facts read the hunter's own reach")
   void readsTheTrickWeapon(final Fact fact, final double value) {
     final Situation.Self self =
@@ -311,7 +316,7 @@ class FactTest {
             Situation.Body.WHOLE,
             false,
             false,
-            new TrickReach(true, true, 3.0, 4.5, 4.0));
+            new TrickReach(true, true, 3.0, 4.5, 4.0, true));
     assertEquals(value, fact.read(new Situation(Intent.FIGHT, self, null)));
   }
 
@@ -320,6 +325,7 @@ class FactTest {
       value = Fact.class,
       names = {
         "TRICK_LONG_FORM",
+        "TRICK_BRACES",
         "TARGET_PAST_SHORT_REACH",
         "TARGET_IN_LONG_REACH",
         "FOES_IN_LONG_REACH"

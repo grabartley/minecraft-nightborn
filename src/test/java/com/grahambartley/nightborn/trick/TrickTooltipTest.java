@@ -86,4 +86,32 @@ class TrickTooltipTest {
             "tooltip.nightborn.trick.change"),
         lines.stream().map(TrickTooltipTest::key).toList());
   }
+
+  @ParameterizedTest(name = "braced {0}")
+  @CsvSource({"true", "false"})
+  @DisplayName("a braced long form shows the brace's reach and stagger before its change strike")
+  void braceLine(final boolean braced) {
+    final TrickForms spear =
+        new TrickForms(
+            new FormStats(4.0F, 2.0F, 14, 1.0, false, 3.0, new ChangeStrike(5.0F, 1.0)),
+            new FormStats(6.0F, 2.0F, 22, 2.5, false, 3.0, new ChangeStrike(7.0F, 2.5)),
+            "boar_spear",
+            new TrickSounds(SOUND, SOUND, Optional.empty()),
+            Optional.empty(),
+            braced
+                ? Optional.of(new TrickBrace(0.6, 0.9, 90.0F, 2.5, 10, 6.0F, 40, 80, SOUND))
+                : Optional.empty());
+    final List<String> keys =
+        TrickTooltip.lines(spear, TrickForm.LONG).stream().map(TrickTooltipTest::key).toList();
+    assertEquals(
+        braced ? 1 : 0, keys.stream().filter("tooltip.nightborn.trick.brace"::equals).count());
+    if (braced) {
+      assertEquals(
+          "tooltip.nightborn.trick.change_strike",
+          keys.get(keys.indexOf("tooltip.nightborn.trick.brace") + 1));
+      assertEquals(
+          "tooltip.nightborn.trick.long",
+          keys.get(keys.indexOf("tooltip.nightborn.trick.brace") - 4));
+    }
+  }
 }

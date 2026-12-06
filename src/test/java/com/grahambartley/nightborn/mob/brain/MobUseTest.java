@@ -309,4 +309,58 @@ class MobUseTest {
             null);
     assertEquals(change, action.uses().stream().anyMatch(use -> use.score(situation) > 0.0));
   }
+
+  @ParameterizedTest(name = "braces {0}, long {1}, vampire {2} at {3}: change {4}")
+  @CsvSource({
+    "true, false, true, 8.0, true",
+    "true, false, false, 8.0, false",
+    "false, false, true, 8.0, false",
+    "true, true, true, 8.0, false",
+    "true, false, true, 4.5, true",
+    "true, true, true, 2.0, true"
+  })
+  @DisplayName(
+      "the shipped change_form sets a brace against a vampire beyond the long reach, and only"
+          + " for a weapon that braces")
+  void shippedChangeFormBraces(
+      final boolean braces,
+      final boolean longForm,
+      final boolean vampire,
+      final double target,
+      final boolean change)
+      throws IOException {
+    final MobAction action =
+        MobAction.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(
+                    Files.readString(
+                        Path.of(
+                            "src/main/resources/data/nightborn/nightborn/mob_action/change_form.json"))))
+            .getOrThrow();
+    final Situation.Self self =
+        new Situation.Self(
+            1.0F,
+            0,
+            false,
+            false,
+            false,
+            false,
+            false,
+            Situation.Body.WHOLE,
+            false,
+            false,
+            new TrickReach(true, longForm, 4.0, 5.5, target, braces));
+    final Situation situation =
+        new Situation(
+            Intent.FIGHT,
+            self,
+            new Situation.Target(
+                target, true, 1.0F, false, false, false, false, vampire, false, true, false, false,
+                false, false, false),
+            Situation.Place.UNKNOWN,
+            Situation.Group.of(List.of(), List.of(target)),
+            null);
+    assertEquals(change, action.uses().stream().anyMatch(use -> use.score(situation) > 0.0));
+  }
 }

@@ -1,9 +1,27 @@
 package com.grahambartley.nightborn.mob.brain;
 
 public record TrickReach(
-    boolean carried, boolean longForm, double shortReach, double longReach, double targetDistance) {
+    boolean carried,
+    boolean longForm,
+    double shortReach,
+    double longReach,
+    double targetDistance,
+    boolean braces) {
 
-  public static final TrickReach NONE = new TrickReach(false, false, 0.0, 0.0, Double.NaN);
+  public static final TrickReach NONE = new TrickReach(false, false, 0.0, 0.0, Double.NaN, false);
+
+  public TrickReach(
+      final boolean carried,
+      final boolean longForm,
+      final double shortReach,
+      final double longReach,
+      final double targetDistance) {
+    this(carried, longForm, shortReach, longReach, targetDistance, false);
+  }
+
+  double bracesFlag() {
+    return carried ? flag(braces) : Double.NaN;
+  }
 
   double longFormFlag() {
     return carried ? flag(longForm) : Double.NaN;

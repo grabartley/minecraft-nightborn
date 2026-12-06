@@ -31,6 +31,7 @@
       "com.grahambartley.nightborn.gametest.FeudGameTest",
       "com.grahambartley.nightborn.gametest.HandCrossbowGameTest",
       "com.grahambartley.nightborn.gametest.TrickWeaponGameTest",
+      "com.grahambartley.nightborn.gametest.BoarSpearGameTest",
       "com.grahambartley.nightborn.gametest.TrickCastGameTest",
       "com.grahambartley.nightborn.gametest.SilverChainGameTest",
       "com.grahambartley.nightborn.gametest.GunGameTest",

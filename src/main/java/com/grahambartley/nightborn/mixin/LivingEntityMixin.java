@@ -30,6 +30,7 @@ import com.grahambartley.nightborn.skill.DamageTaken;
 import com.grahambartley.nightborn.skill.Mending;
 import com.grahambartley.nightborn.skill.PowerTicks;
 import com.grahambartley.nightborn.sun.ParasolShade;
+import com.grahambartley.nightborn.trick.Braces;
 import com.grahambartley.nightborn.vampire.Gloom;
 import com.grahambartley.nightborn.vampire.VampireTicker;
 import com.grahambartley.nightborn.vampire.Vampires;
@@ -130,7 +131,8 @@ abstract class LivingEntityMixin {
 
   @ModifyVariable(method = "setSprinting", at = @At("HEAD"), argsOnly = true)
   private boolean nightborn$noSprintOnOneLeg(final boolean sprinting) {
-    return sprinting && !LimbPenalties.sprintBarred((LivingEntity) (Object) this);
+    final LivingEntity self = (LivingEntity) (Object) this;
+    return sprinting && !LimbPenalties.sprintBarred(self) && !Braces.braced(self);
   }
 
   @Inject(method = "getAttackDistanceScalingFactor", at = @At("RETURN"), cancellable = true)

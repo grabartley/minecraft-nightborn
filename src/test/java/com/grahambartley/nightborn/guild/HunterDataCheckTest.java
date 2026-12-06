@@ -142,7 +142,7 @@ class HunterDataCheckTest {
                     0,
                     0.0,
                     0.0,
-                    Optional.of(
+                    List.of(
                         new KitRare(
                             Identifier.of("nightborn", "no_such_blade"),
                             0.5F,

@@ -62,6 +62,33 @@
       "needs": [
         "arm"
       ]
+    },
+    {
+      "intent": "fight",
+      "considerations": [
+        {
+          "fact": "trick_braces",
+          "low": 1,
+          "high": 1
+        },
+        {
+          "fact": "trick_long_form",
+          "high": 0
+        },
+        {
+          "fact": "target_vampire",
+          "low": 1,
+          "high": 1
+        },
+        {
+          "fact": "target_in_long_reach",
+          "high": 0
+        }
+      ],
+      "weight": 2.5,
+      "needs": [
+        "arm"
+      ]
     }
   ]
 }

@@ -21,7 +21,10 @@ class TrickWeaponItemTest {
         Arguments.of(TrickItems.SILVER_SAW_BLADE, "saw_blade", 180),
         Arguments.of(TrickItems.ASHEN_SILVER_SAW_BLADE, "saw_blade", 500),
         Arguments.of(TrickItems.SILVER_CHAIN, "silver_chain", 180),
-        Arguments.of(TrickItems.ASHEN_SILVER_CHAIN, "silver_chain", 500));
+        Arguments.of(TrickItems.ASHEN_SILVER_CHAIN, "silver_chain", 500),
+        Arguments.of(TrickItems.BOAR_SPEAR, "boar_spear", 250),
+        Arguments.of(TrickItems.SILVER_BOAR_SPEAR, "boar_spear", 180),
+        Arguments.of(TrickItems.ASHEN_SILVER_BOAR_SPEAR, "boar_spear", 500));
   }
 
   @ParameterizedTest(name = "{0}: {1}, {2} durability")

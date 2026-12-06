@@ -1,0 +1,45 @@
+{
+  "forms": {
+    "clips": "boar_spear",
+    "sounds": {
+      "open": "nightborn:item.boar_spear.open",
+      "close": "nightborn:item.boar_spear.close",
+      "hit": "nightborn:item.boar_spear.thrust"
+    },
+    "short": {
+      "damage": 4,
+      "vampire_damage": 3,
+      "attack_ticks": 14,
+      "reach": 1,
+      "sweep": false,
+      "window_multiplier": 3,
+      "change_strike": {
+        "damage": 5,
+        "reach": 1
+      }
+    },
+    "long": {
+      "damage": 6,
+      "vampire_damage": 3,
+      "attack_ticks": 22,
+      "reach": 2.5,
+      "sweep": false,
+      "window_multiplier": 3,
+      "change_strike": {
+        "damage": 7,
+        "reach": 2.5
+      }
+    },
+    "brace": {
+      "brace_speed": 0.6,
+      "brace_jump": 0.9,
+      "brace_arc": 90,
+      "brace_reach": 2.5,
+      "brace_charge_ticks": 10,
+      "brace_damage": 6,
+      "brace_stagger_ticks": 40,
+      "brace_rest_ticks": 80,
+      "brace_sound": "nightborn:item.boar_spear.stop"
+    }
+  }
+}

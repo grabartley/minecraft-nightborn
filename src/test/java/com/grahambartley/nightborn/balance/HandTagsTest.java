@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import com.grahambartley.nightborn.guild.HunterKit;
 import com.grahambartley.nightborn.guild.KitPistol;
+import com.grahambartley.nightborn.guild.KitRare;
 import com.grahambartley.nightborn.gun.GunItems;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -65,15 +67,41 @@ class HandTagsTest {
     assertEquals("wheellock pistol", HandTags.name(new ItemStack(GunItems.WHEELLOCK_PISTOL)));
   }
 
-  @ParameterizedTest(name = "rare {0}: {1}")
-  @CsvSource({"nightborn:saw_blade, nightborn:saw_blade", "'', nightborn:silver_sword"})
-  @DisplayName("the main hand is the rare weapon the fighter carries, else the kit's own")
-  void mainHand(final String rare, final String expected) {
+  private static Optional<KitRare> rare(final String item, final String inPlaceOf) {
+    return item.isEmpty()
+        ? Optional.empty()
+        : Optional.of(
+            new KitRare(
+                Identifier.of(item),
+                0.25F,
+                List.of(),
+                inPlaceOf.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(inPlaceOf))));
+  }
+
+  @ParameterizedTest(name = "rare {0} in place of {1}: {2}")
+  @CsvSource({
+    "nightborn:saw_blade, '', nightborn:saw_blade",
+    "'', '', nightborn:silver_sword",
+    "nightborn:boar_spear, nightborn:hunting_knife, nightborn:silver_sword"
+  })
+  @DisplayName("the main hand is the rare weapon the fighter carries in its place, else the kit's")
+  void mainHand(final String rare, final String inPlaceOf, final String expected) {
+    assertEquals(
+        Identifier.of(expected), HandTags.mainHand(kit("", false, false), rare(rare, inPlaceOf)));
+  }
+
+  @ParameterizedTest(name = "off hand {0}, rare {1} in place of {2}: {3}")
+  @CsvSource({
+    "nightborn:hunting_knife, nightborn:boar_spear, nightborn:hunting_knife, nightborn:boar_spear",
+    "nightborn:hunting_knife, '', '', nightborn:hunting_knife",
+    "'', nightborn:saw_blade, '', nightborn:saw_blade"
+  })
+  @DisplayName("the close hand is what the fighter draws up close, with its rare weapon in place")
+  void closeHand(
+      final String offHand, final String rare, final String inPlaceOf, final String expected) {
     assertEquals(
         Identifier.of(expected),
-        HandTags.mainHand(
-            kit("", false, false),
-            rare.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(rare))));
+        HandTags.closeHand(kit(offHand, false, false), rare(rare, inPlaceOf)));
   }
 
   @ParameterizedTest(
@@ -96,6 +124,23 @@ class HandTagsTest {
       final String expected) {
     assertEquals(
         expected.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(expected)),
-        HandTags.offHand(kit(offHand, handCrossbow, crucifixInHand), pistol, SILVER_CRUCIFIX));
+        HandTags.offHand(
+            kit(offHand, handCrossbow, crucifixInHand), pistol, SILVER_CRUCIFIX, Optional.empty()));
+  }
+
+  @ParameterizedTest(name = "rare {0} in place of {1}: {2}")
+  @CsvSource({
+    "nightborn:boar_spear, nightborn:hunting_knife, nightborn:boar_spear",
+    "nightborn:saw_blade, '', nightborn:hunting_knife"
+  })
+  @DisplayName("a rare weapon carried in place of the off-hand item shows in the off hand")
+  void offHandRare(final String rare, final String inPlaceOf, final String expected) {
+    assertEquals(
+        Optional.of(Identifier.of(expected)),
+        HandTags.offHand(
+            kit("nightborn:hunting_knife", false, false),
+            false,
+            SILVER_CRUCIFIX,
+            rare(rare, inPlaceOf)));
   }
 }

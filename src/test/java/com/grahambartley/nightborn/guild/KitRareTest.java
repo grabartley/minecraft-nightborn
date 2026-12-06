@@ -17,11 +17,29 @@ class KitRareTest {
           0.5F,
           List.of(Identifier.of("nightborn", "veteran"), Identifier.of("nightborn", "master")));
 
+  static final KitRare SPEAR =
+      new KitRare(
+          Identifier.of("nightborn", "boar_spear"),
+          0.25F,
+          List.of(Identifier.of("nightborn", "veteran"), Identifier.of("nightborn", "master")),
+          Optional.of(Identifier.of("nightborn", "hunting_knife")));
+
   @ParameterizedTest(name = "roll {0}: {1}")
-  @CsvSource({"0.0, true", "0.49, true", "0.5, false", "0.9, false"})
-  @DisplayName("half of all carriers roll the rare weapon")
-  void carried(final float roll, final boolean carried) {
-    assertEquals(carried, SAW.carried(roll));
+  @CsvSource({"0.0, 0", "0.49, 0", "0.5, 1", "0.74, 1", "0.75, -1", "0.99, -1"})
+  @DisplayName("one roll picks among the rare weapons by their chances, in order")
+  void pick(final float roll, final int picked) {
+    assertEquals(picked, KitRare.pick(List.of(SAW, SPEAR), roll));
+  }
+
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource({
+    "nightborn:hunting_knife, nightborn:hunting_knife, nightborn:hunting_knife",
+    "minecraft:crossbow, nightborn:hunting_knife, minecraft:crossbow"
+  })
+  @DisplayName("a rare weapon stands in for the item it names, else the kit's main hand")
+  void replaces(final String mainHand, final String spear, final String saw) {
+    assertEquals(Identifier.of(spear), SPEAR.replaces(Identifier.of(mainHand)));
+    assertEquals(Identifier.of(saw), SAW.replaces(Identifier.of(mainHand)));
   }
 
   @ParameterizedTest(name = "{0}: {1}")

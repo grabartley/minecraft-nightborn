@@ -44,6 +44,7 @@ public final class TrickReaches {
         form == TrickForm.LONG,
         base + forms.shortForm().reach(),
         forms.cast().map(TrickCast::reach).orElse(base + forms.longForm().reach()),
-        distance);
+        distance,
+        forms.brace().isPresent());
   }
 }

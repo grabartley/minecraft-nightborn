@@ -19,7 +19,7 @@ public final class KitBelt {
   private boolean loaded;
   private int rounds;
   private boolean pistolCarried;
-  private boolean rareCarried;
+  private int rare = KitRare.NONE;
   private ItemStack pistol = ItemStack.EMPTY;
 
   public void fill(final HunterKit kit, final float pistolRoll) {
@@ -27,7 +27,7 @@ public final class KitBelt {
   }
 
   public void fill(final HunterKit kit, final float pistolRoll, final float rareRoll) {
-    rareCarried = kit.rareMainHand().filter(rare -> rare.carried(rareRoll)).isPresent();
+    rare = KitRare.pick(kit.rareWeapons(), rareRoll);
     holyWater = kit.holyWater();
     bolts = kit.pouch() ? kit.bolts() : 0;
     loaded = false;
@@ -67,8 +67,8 @@ public final class KitBelt {
     return rounds;
   }
 
-  public boolean carriesRare() {
-    return rareCarried;
+  public int rare() {
+    return rare;
   }
 
   public boolean carriesPistol() {
@@ -107,12 +107,16 @@ public final class KitBelt {
     return true;
   }
 
+  static int rare(final int saved, final HunterKit kit) {
+    return saved >= 0 && saved < kit.rareWeapons().size() ? saved : KitRare.NONE;
+  }
+
   public void write(final NbtCompound nbt, final DynamicOps<NbtElement> ops) {
     nbt.putInt(HOLY_WATER_KEY, holyWater);
     nbt.putInt(BOLTS_KEY, bolts);
     nbt.putBoolean(LOADED_KEY, loaded);
     nbt.putInt(ROUNDS_KEY, rounds);
-    nbt.putBoolean(RARE_KEY, rareCarried);
+    nbt.putInt(RARE_KEY, rare + 1);
     if (pistolCarried) {
       ItemStack.OPTIONAL_CODEC
           .encodeStart(ops, pistol)
@@ -126,7 +130,7 @@ public final class KitBelt {
       bolts = Math.min(nbt.getInt(BOLTS_KEY), kit.pouch() ? kit.bolts() : 0);
       loaded = nbt.getBoolean(LOADED_KEY) && kit.handCrossbow().isPresent();
       pistolCarried = nbt.contains(PISTOL_KEY) && kit.pistol().isPresent();
-      rareCarried = nbt.getBoolean(RARE_KEY) && kit.rareMainHand().isPresent();
+      rare = KitBelt.rare(nbt.getInt(RARE_KEY) - 1, kit);
       rounds =
           pistolCarried ? Math.min(nbt.getInt(ROUNDS_KEY), kit.pistol().orElseThrow().rounds()) : 0;
       pistol =

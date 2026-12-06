@@ -7,6 +7,7 @@ import com.grahambartley.nightborn.occult.MistForm;
 import com.grahambartley.nightborn.slayer.Dashes;
 import com.grahambartley.nightborn.slayer.Guards;
 import com.grahambartley.nightborn.trap.Grounding;
+import com.grahambartley.nightborn.trick.Braces;
 import net.minecraft.entity.LivingEntity;
 
 public final class PowerTicks {
@@ -21,6 +22,7 @@ public final class PowerTicks {
     BloodTithe.tick(entity);
     Kindling.tick(entity);
     Guards.tick(entity);
+    Braces.tick(entity);
     Dashes.tick(entity);
   }
 }

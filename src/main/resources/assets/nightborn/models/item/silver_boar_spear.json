@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "nightborn:item/silver_boar_spear"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "nightborn:trick_long": 1
+      },
+      "model": "nightborn:item/silver_boar_spear_long"
+    }
+  ]
+}

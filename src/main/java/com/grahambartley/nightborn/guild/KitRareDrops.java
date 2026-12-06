@@ -26,6 +26,7 @@ public final class KitRareDrops {
   private static void drop(final LivingEntity entity, final GuildFighter fighter) {
     fighter
         .carriedRare()
+        .map(KitRare::item)
         .flatMap(GuildData::item)
         .ifPresent(
             item -> {

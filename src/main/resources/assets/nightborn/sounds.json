@@ -1448,5 +1448,45 @@
         "pitch": 0.7
       }
     ]
+  },
+  "item.boar_spear.open": {
+    "subtitle": "subtitles.nightborn.item.boar_spear.open",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_end",
+        "type": "event"
+      }
+    ]
+  },
+  "item.boar_spear.close": {
+    "subtitle": "subtitles.nightborn.item.boar_spear.close",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_start",
+        "type": "event"
+      }
+    ]
+  },
+  "item.boar_spear.thrust": {
+    "subtitle": "subtitles.nightborn.item.boar_spear.thrust",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "item.boar_spear.stop": {
+    "subtitle": "subtitles.nightborn.item.boar_spear.stop",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.hit_ground",
+        "type": "event"
+      },
+      {
+        "name": "minecraft:entity.zombie.attack_wooden_door",
+        "type": "event"
+      }
+    ]
   }
 }

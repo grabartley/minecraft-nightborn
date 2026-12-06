@@ -6,12 +6,14 @@ import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import com.grahambartley.nightborn.gun.GunComponents;
 import com.grahambartley.nightborn.gun.GunItems;
 import com.grahambartley.nightborn.gun.GunState;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -211,7 +213,7 @@ class KitBeltTest {
         GunComponents.state(read.pistol()));
   }
 
-  private static HunterKit rareKit(final float chance) {
+  private static HunterKit rareKit(final float first, final float second) {
     return new HunterKit(
         Optional.of(Identifier.of("nightborn", "slayer")),
         Identifier.of("nightborn", "hunting_knife"),
@@ -225,24 +227,70 @@ class KitBeltTest {
         0,
         0.0,
         0.0,
-        Optional.of(
+        List.of(
             new KitRare(
                 Identifier.of("nightborn", "saw_blade"),
-                chance,
-                java.util.List.of(Identifier.of("nightborn", "veteran")))));
+                first,
+                List.of(Identifier.of("nightborn", "veteran"))),
+            new KitRare(
+                Identifier.of("nightborn", "boar_spear"),
+                second,
+                List.of(Identifier.of("nightborn", "veteran")))));
   }
 
-  @ParameterizedTest(name = "chance {0}, roll {1}: carried {2}")
-  @CsvSource({"0.5, 0.49, true", "0.5, 0.5, false", "0.0, 0.0, false", "1.0, 0.99, true"})
-  @DisplayName("the rare weapon is carried on its roll and survives a save")
-  void rareOnTheRoll(final float chance, final float roll, final boolean carried) {
+  @ParameterizedTest(name = "chances {0} and {1}, roll {2}: rare {3}")
+  @CsvSource({
+    "0.5, 0.25, 0.49, 0",
+    "0.5, 0.25, 0.5, 1",
+    "0.5, 0.25, 0.74, 1",
+    "0.5, 0.25, 0.75, -1",
+    "0.0, 0.0, 0.0, -1",
+    "1.0, 0.0, 0.99, 0"
+  })
+  @DisplayName("the rare weapon rolled is carried and survives a save")
+  void rareOnTheRoll(final float first, final float second, final float roll, final int rare) {
     final KitBelt belt = new KitBelt();
-    belt.fill(rareKit(chance), 1.0F, roll);
-    assertEquals(carried, belt.carriesRare());
-    final net.minecraft.nbt.NbtCompound nbt = new net.minecraft.nbt.NbtCompound();
-    belt.write(nbt, net.minecraft.nbt.NbtOps.INSTANCE);
+    belt.fill(rareKit(first, second), 1.0F, roll);
+    assertEquals(rare, belt.rare());
+    final NbtCompound nbt = new NbtCompound();
+    belt.write(nbt, NbtOps.INSTANCE);
     final KitBelt read = new KitBelt();
-    read.read(nbt, rareKit(chance), net.minecraft.nbt.NbtOps.INSTANCE);
-    assertEquals(carried, read.carriesRare());
+    read.read(nbt, rareKit(first, second), NbtOps.INSTANCE);
+    assertEquals(rare, read.rare());
+  }
+
+  @ParameterizedTest(name = "saved {0}, {1} rares: {2}")
+  @CsvSource({"0, 2, 0", "1, 2, 1", "2, 2, -1", "-1, 2, -1", "1, 1, -1"})
+  @DisplayName("a saved rare weapon the kit no longer has is dropped")
+  void savedRareOutOfRange(final int saved, final int rares, final int kept) {
+    final HunterKit kit = rareKit(0.5F, 0.25F);
+    final HunterKit trimmed =
+        new HunterKit(
+            kit.path(),
+            kit.mainHand(),
+            kit.offHand(),
+            kit.bolt(),
+            kit.bolts(),
+            kit.stake(),
+            kit.crucifix(),
+            kit.handCrossbow(),
+            kit.pistol(),
+            kit.holyWater(),
+            kit.meleeWithin(),
+            kit.rangedBeyond(),
+            kit.rareWeapons().subList(0, rares));
+    assertEquals(kept, KitBelt.rare(saved, trimmed));
+  }
+
+  @Test
+  @DisplayName("a belt saved when only one rare weapon existed reads back as the first")
+  void oldSaveReadsTheFirstRare() {
+    final NbtCompound nbt = new NbtCompound();
+    nbt.putInt(KitBelt.HOLY_WATER_KEY, 0);
+    nbt.putInt(KitBelt.BOLTS_KEY, 0);
+    nbt.putBoolean(KitBelt.RARE_KEY, true);
+    final KitBelt read = new KitBelt();
+    read.read(nbt, rareKit(0.5F, 0.25F), NbtOps.INSTANCE);
+    assertEquals(0, read.rare());
   }
 }

@@ -64,7 +64,8 @@ public final class HunterDataCheck {
             kit.pistol().stream().map(KitPistol::item),
             kit.pistol().stream().map(KitPistol::round),
             kit.pistol().flatMap(KitPistol::raidRound).stream(),
-            kit.rareMainHand().stream().map(KitRare::item))
+            kit.rareWeapons().stream()
+                .flatMap(rare -> Stream.concat(Stream.of(rare.item()), rare.inPlaceOf().stream())))
         .flatMap(named -> named)
         .filter(items.isItem().negate())
         .forEach(item -> problems.add(id + " uses " + item + ", which is not an item"));

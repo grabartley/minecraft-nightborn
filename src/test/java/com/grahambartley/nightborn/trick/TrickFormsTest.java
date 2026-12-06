@@ -92,4 +92,34 @@ class TrickFormsTest {
     assertEquals(false, forms.casts(TrickForm.SHORT));
     assertEquals(false, forms.casts(TrickForm.LONG));
   }
+
+  @ParameterizedTest(name = "{0} {1}")
+  @CsvSource({
+    "boar_spear, SHORT, 4, 2, 14, 1.0, 5, 1.0",
+    "boar_spear, LONG, 6, 2, 22, 2.5, 7, 2.5",
+    "silver_boar_spear, SHORT, 4, 3, 14, 1.0, 5, 1.0",
+    "silver_boar_spear, LONG, 6, 3, 22, 2.5, 7, 2.5",
+    "ashen_silver_boar_spear, SHORT, 4, 4, 14, 1.0, 5, 1.0",
+    "ashen_silver_boar_spear, LONG, 6, 4, 22, 2.5, 7, 2.5"
+  })
+  @DisplayName("every boar spear grade carries the issue's numbers and braces only when long")
+  void shippedSpears(
+      final String item,
+      final TrickForm form,
+      final float damage,
+      final float vampire,
+      final int ticks,
+      final double reach,
+      final float strike,
+      final double strikeReach)
+      throws IOException {
+    final TrickForms forms = shipped(item);
+    assertEquals(
+        new FormStats(
+            damage, vampire, ticks, reach, false, 3.0, new ChangeStrike(strike, strikeReach)),
+        forms.of(form));
+    assertEquals("boar_spear", forms.clips());
+    assertEquals(form == TrickForm.LONG, forms.braces(form).isPresent());
+    assertEquals(false, forms.casts(form));
+  }
 }
