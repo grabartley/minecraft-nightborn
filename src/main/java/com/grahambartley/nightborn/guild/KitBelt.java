@@ -21,7 +21,6 @@ public final class KitBelt {
   private int rounds;
   private boolean pistolCarried;
   private int rare = KitRare.NONE;
-  private int kitRares;
   private String rareItem = "";
   private ItemStack pistol = ItemStack.EMPTY;
 
@@ -111,11 +110,11 @@ public final class KitBelt {
     return true;
   }
 
-  static int rare(final int saved, final HunterKit kit) {
+  static int legacyRare(final int saved, final HunterKit kit) {
     return saved >= 0 && saved < kit.rareWeapons().size() ? saved : KitRare.NONE;
   }
 
-  static int rare(final String saved, final HunterKit kit) {
+  static int rareByItem(final String saved, final HunterKit kit) {
     for (int index = 0; index < kit.rareWeapons().size(); index++) {
       if (kit.rareWeapons().get(index).item().toString().equals(saved)) {
         return index;
@@ -125,8 +124,10 @@ public final class KitBelt {
   }
 
   private void remember(final HunterKit kit) {
-    kitRares = kit.rareWeapons().size();
-    rareItem = rare >= 0 && rare < kitRares ? kit.rareWeapons().get(rare).item().toString() : "";
+    rareItem =
+        rare >= 0 && rare < kit.rareWeapons().size()
+            ? kit.rareWeapons().get(rare).item().toString()
+            : "";
   }
 
   public void write(final NbtCompound nbt, final DynamicOps<NbtElement> ops) {
@@ -134,7 +135,7 @@ public final class KitBelt {
     nbt.putInt(BOLTS_KEY, bolts);
     nbt.putBoolean(LOADED_KEY, loaded);
     nbt.putInt(ROUNDS_KEY, rounds);
-    if (rare >= 0 && rare < kitRares) {
+    if (!rareItem.isEmpty()) {
       nbt.putString(RARE_ITEM_KEY, rareItem);
     }
     if (pistolCarried) {
@@ -152,8 +153,8 @@ public final class KitBelt {
       pistolCarried = nbt.contains(PISTOL_KEY) && kit.pistol().isPresent();
       rare =
           nbt.contains(RARE_ITEM_KEY)
-              ? KitBelt.rare(nbt.getString(RARE_ITEM_KEY), kit)
-              : KitBelt.rare(nbt.getBoolean(RARE_KEY) ? 0 : KitRare.NONE, kit);
+              ? rareByItem(nbt.getString(RARE_ITEM_KEY), kit)
+              : legacyRare(nbt.getBoolean(RARE_KEY) ? 0 : KitRare.NONE, kit);
       remember(kit);
       rounds =
           pistolCarried ? Math.min(nbt.getInt(ROUNDS_KEY), kit.pistol().orElseThrow().rounds()) : 0;

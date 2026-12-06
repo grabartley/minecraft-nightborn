@@ -317,11 +317,13 @@ class MobUseTest {
     "false, false, true, 8.0, false",
     "true, true, true, 8.0, false",
     "true, false, true, 4.5, true",
-    "true, true, true, 2.0, true"
+    "true, true, true, 2.0, false",
+    "true, true, false, 2.0, true",
+    "false, true, true, 2.0, true"
   })
   @DisplayName(
-      "the shipped change_form sets a brace against a vampire beyond the long reach, and only"
-          + " for a weapon that braces")
+      "the shipped change_form sets a brace against a vampire beyond the long reach and keeps it"
+          + " set while a vampire closes, and only for a weapon that braces")
   void shippedChangeFormBraces(
       final boolean braces,
       final boolean longForm,

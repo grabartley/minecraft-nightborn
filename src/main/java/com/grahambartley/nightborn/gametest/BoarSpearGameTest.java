@@ -53,6 +53,7 @@ public class BoarSpearGameTest implements FabricGameTest {
   static final int START = 5;
   static final int CHANGE_TICKS = 6;
   static final int REST_TICKS = 80;
+  static final int STAGGER_TICKS = 40;
   static final float BRACE_DAMAGE = 6.0F;
   static final float VAMPIRE_DAMAGE = 2.0F;
   static final BlockPos HOLDER = new BlockPos(3, 2, 2);
@@ -218,8 +219,8 @@ public class BoarSpearGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void aLeapFromTheFrontIsStoppedHurtAndStaggered(final TestContext context) {
+  @GameTest(templateName = ARENA, tickLimit = START + STAGGER_TICKS + 5)
+  public void aLeapFromTheFrontIsStoppedHurtAndStaggeredForTwoSeconds(final TestContext context) {
     final ServerPlayerEntity player = braced(context);
     final VampireEntity vampire = charger(context, IN_FRONT, player);
     context.runAtTick(
@@ -229,6 +230,15 @@ public class BoarSpearGameTest implements FabricGameTest {
           charge(vampire, new Vec3d(0.0, 0.4, -1.2));
           Braces.tick(player);
           assertStopped(context, player, vampire, before);
+        });
+    context.runAtTick(
+        START + STAGGER_TICKS - 1,
+        () ->
+            context.assertTrue(Holds.staggered(vampire), "still staggered just before 2 seconds"));
+    context.runAtTick(
+        START + STAGGER_TICKS + 1,
+        () -> {
+          context.assertFalse(Holds.staggered(vampire), "the stagger ends after 2 seconds");
           context.complete();
         });
   }

@@ -279,7 +279,7 @@ class KitBeltTest {
             kit.meleeWithin(),
             kit.rangedBeyond(),
             kit.rareWeapons().subList(0, rares));
-    assertEquals(kept, KitBelt.rare(saved, trimmed));
+    assertEquals(kept, KitBelt.legacyRare(saved, trimmed));
   }
 
   @Test
