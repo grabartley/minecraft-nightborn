@@ -6,7 +6,7 @@
   "overrides": [
     {
       "predicate": {
-        "nightborn:incense": 1
+        "nightborn:trick_lit": 1
       },
       "model": "nightborn:item/censer_flail_lit"
     },
@@ -19,7 +19,7 @@
     {
       "predicate": {
         "nightborn:trick_long": 1,
-        "nightborn:incense": 1
+        "nightborn:trick_lit": 1
       },
       "model": "nightborn:item/censer_flail_long_lit"
     }

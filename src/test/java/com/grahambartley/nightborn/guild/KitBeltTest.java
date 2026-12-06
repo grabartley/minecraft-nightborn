@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.guild;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.censer.Incense;
 import com.grahambartley.nightborn.gun.GunComponents;
 import com.grahambartley.nightborn.gun.GunItems;
 import com.grahambartley.nightborn.gun.GunState;
@@ -281,10 +282,10 @@ class KitBeltTest {
       final int refills, final int burnouts, final boolean lastRefilled, final int left) {
     final KitBelt belt = new KitBelt();
     belt.fill(censerKit(refills), 1.0F, 0.0F);
-    assertEquals(new com.grahambartley.nightborn.censer.Incense(60, 60), belt.incense(60));
+    assertEquals(new Incense(60, 60), belt.incense(60));
     boolean refilled = false;
     for (int burnout = 0; burnout < burnouts; burnout++) {
-      refilled = belt.burned(new com.grahambartley.nightborn.censer.Incense(0, 60));
+      refilled = belt.burned(new Incense(0, 60));
     }
     assertEquals(lastRefilled, refilled);
     assertEquals(left, belt.refills());
@@ -298,9 +299,9 @@ class KitBeltTest {
     final KitBelt belt = new KitBelt();
     belt.fill(censerKit(2), 1.0F, 0.0F);
     for (int used = 2; used > refills; used--) {
-      belt.burned(new com.grahambartley.nightborn.censer.Incense(0, 60));
+      belt.burned(new Incense(0, 60));
     }
-    belt.burned(new com.grahambartley.nightborn.censer.Incense(swingsLeft, 60));
+    belt.burned(new Incense(swingsLeft, 60));
     final NbtCompound nbt = new NbtCompound();
     belt.write(nbt, NbtOps.INSTANCE);
     final KitBelt read = new KitBelt();

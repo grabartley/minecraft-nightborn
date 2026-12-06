@@ -1,7 +1,5 @@
 package com.grahambartley.nightborn.censer;
 
-import com.grahambartley.nightborn.gear.HunterWeapons;
-import com.grahambartley.nightborn.gear.SmokeRule;
 import com.grahambartley.nightborn.trick.TrickWeaponItem;
 import java.util.List;
 import net.minecraft.entity.Entity;
@@ -35,9 +33,7 @@ public class CenserFlailItem extends TrickWeaponItem {
       final boolean selected) {
     super.inventoryTick(stack, world, entity, slot, selected);
     if (world instanceof ServerWorld server && !stack.contains(CenserComponents.INCENSE)) {
-      HunterWeapons.of(server.getRegistryManager(), stack)
-          .smoke()
-          .map(SmokeRule::incenseSwings)
+      CenserComponents.fullCharge(server.getRegistryManager(), stack)
           .ifPresent(full -> stack.set(CenserComponents.INCENSE, new Incense(0, full)));
     }
   }
@@ -64,6 +60,11 @@ public class CenserFlailItem extends TrickWeaponItem {
       final TooltipType type) {
     tooltip.add(line(CenserComponents.incense(stack)));
     super.appendTooltip(stack, context, tooltip, type);
+  }
+
+  @Override
+  public boolean lit(final ItemStack stack) {
+    return CenserComponents.burning(stack);
   }
 
   public static Text line(final Incense incense) {

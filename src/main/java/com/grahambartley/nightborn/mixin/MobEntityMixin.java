@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.mixin;
 
+import com.grahambartley.nightborn.censer.CenserSwings;
 import com.grahambartley.nightborn.dismember.BodyRuleData;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.HandRules;
@@ -42,6 +43,7 @@ abstract class MobEntityMixin {
     HandCrossbowItem.attacking((MobEntity) (Object) this, Hand.MAIN_HAND);
     GunItem.attacking((MobEntity) (Object) this, Hand.MAIN_HAND);
     TrickSwings.swing((MobEntity) (Object) this);
+    CenserSwings.blow((MobEntity) (Object) this, target);
   }
 
   @Inject(method = "tickNewAi", at = @At("HEAD"))

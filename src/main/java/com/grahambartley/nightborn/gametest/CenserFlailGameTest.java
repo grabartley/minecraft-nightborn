@@ -3,15 +3,19 @@ package com.grahambartley.nightborn.gametest;
 import com.grahambartley.nightborn.censer.CenserComponents;
 import com.grahambartley.nightborn.censer.CenserEntities;
 import com.grahambartley.nightborn.censer.CenserSmokeEntity;
+import com.grahambartley.nightborn.censer.CenserSwings;
 import com.grahambartley.nightborn.censer.Incense;
 import com.grahambartley.nightborn.censer.IncenseRefill;
 import com.grahambartley.nightborn.eldest.EldestSpoils;
 import com.grahambartley.nightborn.gear.GearItems;
+import com.grahambartley.nightborn.gear.HunterWeapon;
+import com.grahambartley.nightborn.gear.HunterWeapons;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.server.ServerConfigService;
+import com.grahambartley.nightborn.trick.FormStats;
 import com.grahambartley.nightborn.trick.TrickComponents;
 import com.grahambartley.nightborn.trick.TrickForm;
 import com.grahambartley.nightborn.trick.TrickItems;
@@ -25,6 +29,7 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.inventory.StackReference;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -32,9 +37,11 @@ import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.screen.SmithingScreenHandler;
+import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.ClickType;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -63,6 +70,22 @@ public class CenserFlailGameTest implements FabricGameTest {
     return censer;
   }
 
+  private static void numbers(
+      final TestContext context,
+      final ItemStack censer,
+      final boolean sweep,
+      final float strike,
+      final double strikeReach) {
+    final FormStats stats =
+        TrickComponents.stats(censer).orElseThrow().of(TrickComponents.form(censer));
+    final HunterWeapon weapon = HunterWeapons.of(context.getWorld().getRegistryManager(), censer);
+    context.assertEquals(weapon.vampireDamage(), 2.0F, "it deals 2 more to a vampire");
+    context.assertEquals(weapon.windowMultiplier(), 3.0, "a window blow deals three times");
+    context.assertEquals(stats.sweep(), sweep, "it sweeps only when let out");
+    context.assertEquals(stats.changeStrike().damage(), strike, "the change strike's damage");
+    context.assertEquals(stats.changeStrike().reach(), strikeReach, "the change strike's reach");
+  }
+
   private static ServerPlayerEntity faithful(final TestContext context, final Vec3d at) {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
     final Vec3d spot = context.getAbsolute(at);
@@ -75,6 +98,7 @@ public class CenserFlailGameTest implements FabricGameTest {
   private static VampireEntity vampire(final TestContext context, final BlockPos at) {
     final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, at);
     vampire.setAiDisabled(true);
+    vampire.getAttributeInstance(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE).setBaseValue(1.0);
     return vampire;
   }
 
@@ -101,7 +125,8 @@ public class CenserFlailGameTest implements FabricGameTest {
         () -> {
           final double plain =
               player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
-          hold(player, TrickItems.CENSER_FLAIL, TrickForm.SHORT, 0);
+          numbers(
+              context, hold(player, TrickItems.CENSER_FLAIL, TrickForm.SHORT, 0), false, 6.0F, 0.0);
           context.assertEquals(
               player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
               5.0,
@@ -116,7 +141,8 @@ public class CenserFlailGameTest implements FabricGameTest {
                           - plain)
                   < 1.0E-6,
               "held close it reaches no further");
-          hold(player, TrickItems.CENSER_FLAIL, TrickForm.LONG, 0);
+          numbers(
+              context, hold(player, TrickItems.CENSER_FLAIL, TrickForm.LONG, 0), true, 7.0F, 2.0);
           context.assertEquals(
               player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
               6.0,
@@ -145,7 +171,7 @@ public class CenserFlailGameTest implements FabricGameTest {
         START,
         () -> {
           hold(holder, TrickItems.CENSER_FLAIL, TrickForm.LONG, 60);
-          holder.swingHand(Hand.MAIN_HAND);
+          holder.attack(vampire);
           context.assertEquals(
               CenserComponents.incense(holder.getMainHandStack()).left(),
               59,
@@ -179,7 +205,7 @@ public class CenserFlailGameTest implements FabricGameTest {
         START,
         () -> {
           hold(holder, TrickItems.CENSER_FLAIL, TrickForm.LONG, 60);
-          holder.swingHand(Hand.MAIN_HAND);
+          holder.attack(vampire);
           hunter.equipStack(EquipmentSlot.OFFHAND, new ItemStack(GearItems.GOLD_CRUCIFIX));
           context.assertTrue(
               CrucifixRaising.raise(hunter, Hand.OFF_HAND, ServerConfigService.current().wards()),
@@ -204,7 +230,7 @@ public class CenserFlailGameTest implements FabricGameTest {
     final ServerPlayerEntity holder = faithful(context, new Vec3d(2.5, 2.0, 1.5));
     context.runAtTick(START, () -> hold(holder, TrickItems.CENSER_FLAIL, TrickForm.LONG, 60));
     for (int swing = 0; swing < 4; swing++) {
-      context.runAtTick(START + 1 + (long) swing * PACE, () -> holder.swingHand(Hand.MAIN_HAND));
+      context.runAtTick(START + 1 + (long) swing * PACE, () -> CenserSwings.blow(holder, null));
     }
     context.runAtTick(
         START + 2 + PACE * 3,
@@ -230,7 +256,7 @@ public class CenserFlailGameTest implements FabricGameTest {
         START,
         () -> {
           hold(holder, TrickItems.CENSER_FLAIL, TrickForm.LONG, 1);
-          holder.swingHand(Hand.MAIN_HAND);
+          CenserSwings.blow(holder, null);
           context.assertEquals(clouds(context, holder).size(), 1, "the last incense lays a cloud");
           context.assertFalse(
               IncenseRefill.fill(holder, new ItemStack(Items.COAL), charcoal),
@@ -239,7 +265,7 @@ public class CenserFlailGameTest implements FabricGameTest {
     context.runAtTick(
         START + PACE + 1,
         () -> {
-          holder.swingHand(Hand.MAIN_HAND);
+          CenserSwings.blow(holder, null);
           context.assertEquals(
               clouds(context, holder).size(), 1, "with no incense it swings and lays no smoke");
           final ItemStack censer = holder.getMainHandStack();
@@ -265,7 +291,7 @@ public class CenserFlailGameTest implements FabricGameTest {
         () -> {
           hunter.setYaw(0.0F);
           hold(hunter, TrickItems.CENSER_FLAIL, TrickForm.LONG, 60);
-          hunter.swingHand(Hand.MAIN_HAND);
+          hunter.tryAttack(vampire);
           context.assertEquals(clouds(context, hunter).size(), 1, "the hunter's swing lays smoke");
         });
     context.runAtTick(
@@ -277,6 +303,49 @@ public class CenserFlailGameTest implements FabricGameTest {
               "the hunter's smoke weakens the vampire");
           context.assertTrue(
               BurningHands.burns(hunter.getMainHandStack()), "a lit censer burns a vampire's hand");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = START + 5)
+  public void aSwingThatIsNotABlowLaysNoSmoke(final TestContext context) {
+    final ServerPlayerEntity holder = faithful(context, new Vec3d(2.5, 2.0, 1.5));
+    context.runAtTick(
+        START,
+        () -> {
+          hold(holder, TrickItems.CENSER_FLAIL, TrickForm.LONG, 60);
+          holder.swingHand(Hand.MAIN_HAND, true);
+          context.assertEquals(clouds(context, holder).size(), 0, "a power's swing lays no smoke");
+          context.assertEquals(
+              CenserComponents.incense(holder.getMainHandStack()).left(),
+              60,
+              "and burns no incense");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = START + 5)
+  public void charcoalDroppedOnASpentCenserRefillsItOnce(final TestContext context) {
+    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    context.runAtTick(
+        START,
+        () -> {
+          final ItemStack censer = new ItemStack(TrickItems.CENSER_FLAIL);
+          censer.set(CenserComponents.INCENSE, new Incense(0, 60));
+          player.getInventory().setStack(0, censer);
+          final Slot slot = player.playerScreenHandler.getSlot(36);
+          final ItemStack cursor = new ItemStack(Items.CHARCOAL, 2);
+          final StackReference held = StackReference.of(() -> cursor, ignored -> {});
+          context.assertTrue(
+              censer.getItem().onClicked(censer, cursor, slot, ClickType.RIGHT, player, held),
+              "the spent censer takes the charcoal");
+          context.assertEquals(cursor.getCount(), 1, "exactly one charcoal is taken");
+          context.assertEquals(
+              CenserComponents.incense(censer), Incense.full(60), "it is a full charge");
+          context.assertFalse(
+              censer.getItem().onClicked(censer, cursor, slot, ClickType.RIGHT, player, held),
+              "a lit censer takes no more");
+          context.assertEquals(cursor.getCount(), 1, "so no charcoal is lost");
           context.complete();
         });
   }

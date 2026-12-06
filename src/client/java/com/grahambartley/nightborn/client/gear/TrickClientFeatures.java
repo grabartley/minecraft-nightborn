@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.client.gear;
 
 import com.grahambartley.nightborn.Nightborn;
-import com.grahambartley.nightborn.censer.CenserComponents;
 import com.grahambartley.nightborn.render.HeldGeoItemRenderer;
 import com.grahambartley.nightborn.render.HeldItemModels;
 import com.grahambartley.nightborn.trick.PatternItem;
@@ -22,7 +21,7 @@ import net.minecraft.util.math.ColorHelper;
 public final class TrickClientFeatures {
 
   static final Identifier LONG_PREDICATE = Identifier.of(Nightborn.MOD_ID, "trick_long");
-  static final Identifier INCENSE_PREDICATE = Identifier.of(Nightborn.MOD_ID, "incense");
+  static final Identifier LIT_PREDICATE = Identifier.of(Nightborn.MOD_ID, "trick_lit");
 
   private TrickClientFeatures() {}
 
@@ -59,16 +58,13 @@ public final class TrickClientFeatures {
     BuiltinItemRendererRegistry.INSTANCE.register(
         trick,
         new HeldGeoItemRenderer<>(() -> new TrickWeaponModel(trick.model()))
-            .glowing(
-                stack -> CenserComponents.burning(stack) ? Optional.of(glow) : Optional.empty()));
+            .glowing(stack -> trick.lit(stack) ? Optional.of(glow) : Optional.empty()));
     HeldItemModels.register(trick, id.withPath(path -> "item/" + path + "_in_hand"));
     ModelPredicateProviderRegistry.register(
         trick,
         LONG_PREDICATE,
         (stack, world, entity, seed) -> longForm(TrickComponents.form(stack)));
     ModelPredicateProviderRegistry.register(
-        trick,
-        INCENSE_PREDICATE,
-        (stack, world, entity, seed) -> lit(CenserComponents.burning(stack)));
+        trick, LIT_PREDICATE, (stack, world, entity, seed) -> lit(trick.lit(stack)));
   }
 }

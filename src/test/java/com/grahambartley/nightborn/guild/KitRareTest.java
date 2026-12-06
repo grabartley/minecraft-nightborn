@@ -2,6 +2,8 @@ package com.grahambartley.nightborn.guild;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.util.Identifier;
@@ -43,11 +45,6 @@ class KitRareTest {
   void refills(final String json, final int refills) {
     assertEquals(
         refills,
-        KitRare.CODEC
-            .parse(
-                com.mojang.serialization.JsonOps.INSTANCE,
-                com.google.gson.JsonParser.parseString(json))
-            .getOrThrow()
-            .refills());
+        KitRare.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow().refills());
   }
 }

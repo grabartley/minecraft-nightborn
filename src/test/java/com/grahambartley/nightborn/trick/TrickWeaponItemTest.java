@@ -3,6 +3,8 @@ package com.grahambartley.nightborn.trick;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.censer.CenserComponents;
+import com.grahambartley.nightborn.censer.Incense;
 import java.util.stream.Stream;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -10,6 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
@@ -33,5 +36,15 @@ class TrickWeaponItemTest {
   void grade(final Item item, final String model, final int durability) {
     assertEquals(model, ((TrickWeaponItem) item).model());
     assertEquals(durability, new ItemStack(item).getMaxDamage());
+  }
+
+  @ParameterizedTest(name = "{0}, {1} swings left: lit {2}")
+  @CsvSource({"saw_blade, 60, false", "censer_flail, 60, true", "censer_flail, 0, false"})
+  @DisplayName("only a censer with incense left draws lit")
+  void lit(final String weapon, final int left, final boolean lit) {
+    final ItemStack stack =
+        new ItemStack("saw_blade".equals(weapon) ? TrickItems.SAW_BLADE : TrickItems.CENSER_FLAIL);
+    stack.set(CenserComponents.INCENSE, new Incense(left, 60));
+    assertEquals(lit, ((TrickWeaponItem) stack.getItem()).lit(stack));
   }
 }

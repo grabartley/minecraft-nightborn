@@ -4,7 +4,6 @@ import com.grahambartley.nightborn.accessory.FrostWard;
 import com.grahambartley.nightborn.accessory.WornRefill;
 import com.grahambartley.nightborn.age.Ageing;
 import com.grahambartley.nightborn.batform.BatFlightMotion;
-import com.grahambartley.nightborn.censer.CenserSwings;
 import com.grahambartley.nightborn.clothing.Noticing;
 import com.grahambartley.nightborn.coffin.CoffinLayout;
 import com.grahambartley.nightborn.coffin.CoffinRise;
@@ -55,7 +54,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -74,12 +72,6 @@ abstract class LivingEntityMixin {
   @Shadow @Final private static TrackedData<Optional<BlockPos>> SLEEPING_POSITION;
 
   @Shadow protected boolean jumping;
-
-  @Inject(method = "swingHand(Lnet/minecraft/util/Hand;Z)V", at = @At("HEAD"))
-  private void nightborn$censerLaysSmoke(
-      final Hand hand, final boolean fromServerPlayer, final CallbackInfo ci) {
-    CenserSwings.swung((LivingEntity) (Object) this, hand);
-  }
 
   @Inject(method = "tick", at = @At("TAIL"))
   private void nightborn$tickVampire(final CallbackInfo ci) {

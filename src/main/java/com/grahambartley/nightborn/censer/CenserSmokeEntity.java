@@ -7,6 +7,8 @@ import com.grahambartley.nightborn.weakened.Weakened;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityDimensions;
+import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.data.DataTracker;
@@ -58,6 +60,20 @@ public class CenserSmokeEntity extends Entity implements GeoEntity {
     getDataTracker().set(RADIUS, (float) rule.radius());
     getDataTracker().set(FORM_TICKS, formTicks);
     getDataTracker().set(SMOKE_TICKS, rule.ticks());
+    calculateDimensions();
+  }
+
+  @Override
+  public void onTrackedDataSet(final TrackedData<?> data) {
+    super.onTrackedDataSet(data);
+    if (RADIUS.equals(data)) {
+      calculateDimensions();
+    }
+  }
+
+  @Override
+  public EntityDimensions getDimensions(final EntityPose pose) {
+    return EntityDimensions.changing(radius() * 2.0F, radius() * 2.0F);
   }
 
   @Override

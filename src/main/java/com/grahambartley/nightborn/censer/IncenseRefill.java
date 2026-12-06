@@ -1,7 +1,5 @@
 package com.grahambartley.nightborn.censer;
 
-import com.grahambartley.nightborn.gear.HunterWeapons;
-import com.grahambartley.nightborn.gear.SmokeRule;
 import com.grahambartley.nightborn.sound.NightbornSounds;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
@@ -38,8 +36,6 @@ public final class IncenseRefill {
     if (stamped > 0) {
       return Optional.of(stamped);
     }
-    return HunterWeapons.of(player.getRegistryManager(), censer)
-        .smoke()
-        .map(SmokeRule::incenseSwings);
+    return CenserComponents.fullCharge(player.getRegistryManager(), censer);
   }
 }
