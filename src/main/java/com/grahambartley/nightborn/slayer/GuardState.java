@@ -7,6 +7,10 @@ public record GuardState(long until, GuardPower power) {
   }
 
   public boolean meets(final double distance, final boolean charging) {
-    return charging && distance <= power.reach();
+    return meets(distance, power.reach(), charging);
+  }
+
+  public static boolean meets(final double distance, final double reach, final boolean charging) {
+    return charging && distance <= reach;
   }
 }

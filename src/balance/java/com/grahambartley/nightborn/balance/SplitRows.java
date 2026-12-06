@@ -14,7 +14,13 @@ public final class SplitRows {
   public static final String HUNTER_PATHS = "hunter paths ";
   public static final String VAMPIRE_BLOODLINES = "vampire bloodlines ";
   public static final List<String> SPLITS =
-      List.of(HUNTER_KIT, HUNTER_PATHS, VAMPIRE_BLOODLINES, HandTags.MAIN_HAND, HandTags.OFF_HAND);
+      List.of(
+          HUNTER_KIT,
+          HUNTER_PATHS,
+          VAMPIRE_BLOODLINES,
+          HandTags.MAIN_HAND,
+          HandTags.CLOSE_HAND,
+          HandTags.OFF_HAND);
 
   public record Row(
       String matchup,

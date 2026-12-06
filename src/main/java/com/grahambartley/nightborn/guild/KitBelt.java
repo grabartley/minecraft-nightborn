@@ -15,6 +15,7 @@ public final class KitBelt {
   static final String GUN_KEY = "BeltPistol";
   static final String MUSKETOON_KEY = "BeltMusketoon";
   static final String RARE_KEY = "BeltRare";
+  static final String RARE_ITEM_KEY = "BeltRareItem";
   static final String INCENSE_KEY = "BeltIncense";
   static final String REFILLS_KEY = "BeltRefills";
   static final int FRESH = -1;
@@ -25,7 +26,8 @@ public final class KitBelt {
   private int rounds;
   private boolean pistolCarried;
   private boolean musketoonCarried;
-  private boolean rareCarried;
+  private int rare = KitRare.NONE;
+  private String rareItem = "";
   private int incenseLeft = FRESH;
   private int refills;
   private ItemStack gun = ItemStack.EMPTY;
@@ -39,8 +41,9 @@ public final class KitBelt {
       final float pistolRoll,
       final float rareRoll,
       final float musketoonRoll) {
-    rareCarried = kit.rareMainHand().filter(rare -> rare.carried(rareRoll)).isPresent();
-    refills = rareCarried ? kit.rareMainHand().orElseThrow().refills() : 0;
+    rare = KitRare.pick(kit.rareWeapons(), rareRoll);
+    remember(kit);
+    refills = refillsOf(kit);
     incenseLeft = FRESH;
     holyWater = kit.holyWater();
     bolts = kit.pouch() ? kit.bolts() : 0;
@@ -85,8 +88,8 @@ public final class KitBelt {
     return rounds;
   }
 
-  public boolean carriesRare() {
-    return rareCarried;
+  public int rare() {
+    return rare;
   }
 
   public boolean carriesPistol() {
@@ -151,12 +154,38 @@ public final class KitBelt {
     return true;
   }
 
+  static int legacyRare(final int saved, final HunterKit kit) {
+    return saved >= 0 && saved < kit.rareWeapons().size() ? saved : KitRare.NONE;
+  }
+
+  static int rareByItem(final String saved, final HunterKit kit) {
+    for (int index = 0; index < kit.rareWeapons().size(); index++) {
+      if (kit.rareWeapons().get(index).item().toString().equals(saved)) {
+        return index;
+      }
+    }
+    return KitRare.NONE;
+  }
+
+  private int refillsOf(final HunterKit kit) {
+    return rare >= 0 && rare < kit.rareWeapons().size() ? kit.rareWeapons().get(rare).refills() : 0;
+  }
+
+  private void remember(final HunterKit kit) {
+    rareItem =
+        rare >= 0 && rare < kit.rareWeapons().size()
+            ? kit.rareWeapons().get(rare).item().toString()
+            : "";
+  }
+
   public void write(final NbtCompound nbt, final DynamicOps<NbtElement> ops) {
     nbt.putInt(HOLY_WATER_KEY, holyWater);
     nbt.putInt(BOLTS_KEY, bolts);
     nbt.putBoolean(LOADED_KEY, loaded);
     nbt.putInt(ROUNDS_KEY, rounds);
-    nbt.putBoolean(RARE_KEY, rareCarried);
+    if (!rareItem.isEmpty()) {
+      nbt.putString(RARE_ITEM_KEY, rareItem);
+    }
     nbt.putInt(INCENSE_KEY, incenseLeft);
     nbt.putInt(REFILLS_KEY, refills);
     nbt.putBoolean(MUSKETOON_KEY, musketoonCarried);
@@ -173,12 +202,13 @@ public final class KitBelt {
       musketoonCarried =
           nbt.contains(GUN_KEY) && nbt.getBoolean(MUSKETOON_KEY) && kit.musketoon().isPresent();
       pistolCarried = nbt.contains(GUN_KEY) && !musketoonCarried && kit.pistol().isPresent();
-      rareCarried = nbt.getBoolean(RARE_KEY) && kit.rareMainHand().isPresent();
+      rare =
+          nbt.contains(RARE_ITEM_KEY)
+              ? rareByItem(nbt.getString(RARE_ITEM_KEY), kit)
+              : legacyRare(nbt.getBoolean(RARE_KEY) ? 0 : KitRare.NONE, kit);
+      remember(kit);
       incenseLeft = nbt.contains(INCENSE_KEY) ? Math.max(FRESH, nbt.getInt(INCENSE_KEY)) : FRESH;
-      refills =
-          rareCarried
-              ? Math.min(nbt.getInt(REFILLS_KEY), kit.rareMainHand().orElseThrow().refills())
-              : 0;
+      refills = Math.min(nbt.getInt(REFILLS_KEY), refillsOf(kit));
       rounds =
           carriesGun()
               ? Math.min(nbt.getInt(ROUNDS_KEY), kit.gun(musketoonCarried).orElseThrow().rounds())

@@ -91,7 +91,7 @@ Every fighter is sampled every tick.
 | Powers used | Successful casts of each power, a fighter a minute. The mod calls `PowerCastEvents.CAST` from `skill/Powers.cast` and the scenario listens to it |
 | Winner's health left | Average health share of the winning side's standing fighters when the round ends |
 | Damage by source | Damage each side took, summed by damage type id |
-| Hands | Each hunter is tagged `hunter main hand <item>` and `hunter off hand <item>`, from the kit it carries: the off hand is the gun it carries, a musketoon or a pistol, else the hand crossbow, else the crucifix it holds up, else the kit's off-hand item. The win share table lists each tag as it does a kit |
+| Hands | Each hunter is tagged `hunter main hand <item>`, `hunter close hand <item>` and `hunter off hand <item>`, from the kit it carries and the rare weapon it rolled: the close hand is what it holds when a foe comes close, and the off hand is the gun it carries, a musketoon or a pistol, else the hand crossbow, else the crucifix it holds up, else the kit's off-hand item, or the rare weapon that stands in for it. The win share table lists each tag as it does a kit |
 | Ranged weapons | For each ranged weapon, in the four same-tier duels, the shots fired and the shots that interrupted a wind-up, as a count and a share of the shots. The mod calls `ShotEvents.SHOT` when a hand crossbow or a gun fires and `ShotEvents.INTERRUPTED` when its shot staggers a vampire, and the scenario listens to both |
 
 ## The Player-Like Fighter

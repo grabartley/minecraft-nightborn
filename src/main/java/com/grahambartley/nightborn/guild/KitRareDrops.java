@@ -25,7 +25,7 @@ public final class KitRareDrops {
   }
 
   private static void drop(final LivingEntity entity, final GuildFighter fighter) {
-    Stream.concat(fighter.carriedRare().stream(), fighter.carriedGun().stream())
+    Stream.concat(fighter.carriedRare().map(KitRare::item).stream(), fighter.carriedGun().stream())
         .flatMap(id -> GuildData.item(id).stream())
         .forEach(
             item -> {

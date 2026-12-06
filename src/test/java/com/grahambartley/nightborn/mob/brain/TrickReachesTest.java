@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.trick.ChangeStrike;
 import com.grahambartley.nightborn.trick.FormStats;
+import com.grahambartley.nightborn.trick.TrickBrace;
 import com.grahambartley.nightborn.trick.TrickCast;
 import com.grahambartley.nightborn.trick.TrickForm;
 import com.grahambartley.nightborn.trick.TrickForms;
@@ -64,5 +65,22 @@ class TrickReachesTest {
     assertEquals(12.0, reach.longReach());
     assertEquals(pastShort, reach.pastShortReach());
     assertEquals(inLong, reach.inLongReach());
+  }
+
+  @ParameterizedTest(name = "braces {0}")
+  @CsvSource({"true, 1.0", "false, 0.0"})
+  @DisplayName("a hunter knows whether its trick weapon braces, in either form")
+  void braces(final boolean braces, final double flag) {
+    final TrickForms forms =
+        new TrickForms(
+            SAW.shortForm(),
+            SAW.longForm(),
+            "boar_spear",
+            SAW.sounds(),
+            Optional.empty(),
+            braces
+                ? Optional.of(new TrickBrace(0.6, 0.9, 90.0F, 2.5, 10, 6.0F, 40, 80, SOUND))
+                : Optional.empty());
+    assertEquals(flag, TrickReaches.of(forms, TrickForm.SHORT, 3.0, 4.0).bracesFlag());
   }
 }

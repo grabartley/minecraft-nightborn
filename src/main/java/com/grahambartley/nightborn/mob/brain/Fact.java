@@ -59,6 +59,7 @@ public enum Fact {
   IDLE_ALLIES_IN_RADIUS((situation, radius) -> situation.group().idleAlliesWithin(radius)),
   FOES_IN_RADIUS((situation, radius) -> situation.group().foesWithin(radius)),
   TRICK_LONG_FORM(situation -> situation.self().trick().longFormFlag()),
+  TRICK_BRACES(situation -> situation.self().trick().bracesFlag()),
   TARGET_PAST_SHORT_REACH(situation -> situation.self().trick().pastShortReach()),
   TARGET_IN_LONG_REACH(situation -> situation.self().trick().inLongReach()),
   FOES_IN_LONG_REACH(
@@ -89,7 +90,11 @@ public enum Fact {
   public static final Set<Fact> TRICK =
       Collections.unmodifiableSet(
           EnumSet.of(
-              TRICK_LONG_FORM, TARGET_PAST_SHORT_REACH, TARGET_IN_LONG_REACH, FOES_IN_LONG_REACH));
+              TRICK_LONG_FORM,
+              TRICK_BRACES,
+              TARGET_PAST_SHORT_REACH,
+              TARGET_IN_LONG_REACH,
+              FOES_IN_LONG_REACH));
 
   public static final Set<Fact> GROUP = union(union(ALLY, RADIUS), EnumSet.of(FOES_IN_LONG_REACH));
 

@@ -53,6 +53,16 @@ public final class TrickTooltip {
       if (stats.sweep()) {
         lines.add(detail(Text.translatable(KEY + "sweep")));
       }
+      forms
+          .braces(form)
+          .ifPresent(
+              brace ->
+                  lines.add(
+                      detail(
+                          Text.translatable(
+                              KEY + "brace",
+                              number(brace.reach()),
+                              number(brace.staggerTicks() / TICKS_PER_SECOND)))));
       lines.add(
           detail(Text.translatable(KEY + "change_strike", number(stats.changeStrike().damage()))));
     }

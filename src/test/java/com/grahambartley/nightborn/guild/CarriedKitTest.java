@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.guild;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.nbt.NbtCompound;
@@ -128,7 +129,7 @@ class CarriedKitTest {
             3,
             0.0,
             0.0,
-            Optional.empty(),
+            List.of(),
             Optional.empty(),
             Optional.of(
                 new KitGun(

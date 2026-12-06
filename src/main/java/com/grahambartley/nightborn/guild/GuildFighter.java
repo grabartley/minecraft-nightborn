@@ -28,12 +28,12 @@ public interface GuildFighter extends StakeDrawer, Sides {
 
   Finishing finishing();
 
-  default Optional<Identifier> carriedRare() {
+  default Optional<KitRare> carriedRare() {
     final HunterKit kit = carriedKit();
     return kit == null
         ? Optional.empty()
         : kit.rare(
-            belt().carriesRare(),
+            belt().rare(),
             this instanceof RankBearer bearer ? bearer.shownRank() : Optional.empty());
   }
 

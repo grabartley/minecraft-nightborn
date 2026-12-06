@@ -8,6 +8,7 @@ import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -233,7 +234,7 @@ class HunterKitTest {
         3,
         0.0,
         0.0,
-        Optional.empty(),
+        List.of(),
         Optional.of(new KitBeltWeapon(Identifier.of("nightborn", "silver_chain"), 5.0, 3.0)),
         Optional.empty());
   }
@@ -316,10 +317,12 @@ class HunterKitTest {
         .ifPresent(path -> assertEquals(kit.getKey(), path, "kit " + kit.getKey()));
   }
 
+  private static final Identifier VETERAN = Identifier.of("nightborn", "veteran");
+
   private static HunterKit slayer() {
     return new HunterKit(
         Optional.of(Identifier.of("nightborn", "slayer")),
-        Identifier.of("nightborn", "hunting_knife"),
+        KNIFE,
         Optional.empty(),
         Optional.empty(),
         0,
@@ -330,34 +333,96 @@ class HunterKitTest {
         0,
         0.0,
         0.0,
-        Optional.of(
+        List.of(
+            new KitRare(Identifier.of("nightborn", "saw_blade"), 0.5F, List.of(VETERAN)),
+            new KitRare(Identifier.of("nightborn", "boar_spear"), 0.25F, List.of(VETERAN))),
+        Optional.empty(),
+        Optional.empty());
+  }
+
+  private static HunterKit seeker() {
+    return new HunterKit(
+        Optional.of(Identifier.of("nightborn", "seeker")),
+        Identifier.of("minecraft", "crossbow"),
+        Optional.of(KNIFE),
+        Optional.empty(),
+        0,
+        Optional.of(Identifier.of("nightborn", "wooden_stake")),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        4.0,
+        6.0,
+        List.of(
             new KitRare(
-                Identifier.of("nightborn", "saw_blade"),
-                0.5F,
-                java.util.List.of(Identifier.of("nightborn", "veteran")))),
+                Identifier.of("nightborn", "boar_spear"),
+                0.25F,
+                List.of(VETERAN),
+                Optional.of(KNIFE),
+                0)),
         Optional.empty(),
         Optional.empty());
   }
 
   @ParameterizedTest(name = "carried {0}, rank {1}, {2}: {3}")
   @CsvSource({
-    "true, veteran, FIGHT, nightborn:saw_blade",
-    "true, hunter, FIGHT, nightborn:hunting_knife",
-    "false, veteran, FIGHT, nightborn:hunting_knife",
-    "true, veteran, FINISH, nightborn:wooden_stake",
-    "true, veteran, CLOSE, nightborn:hunting_knife"
+    "0, veteran, FIGHT, nightborn:saw_blade",
+    "1, veteran, FIGHT, nightborn:boar_spear",
+    "0, hunter, FIGHT, nightborn:hunting_knife",
+    "-1, veteran, FIGHT, nightborn:hunting_knife",
+    "2, veteran, FIGHT, nightborn:hunting_knife",
+    "0, veteran, FINISH, nightborn:wooden_stake",
+    "1, veteran, CLOSE, nightborn:hunting_knife",
+    "0, veteran, CLOSE, nightborn:hunting_knife"
   })
   @DisplayName(
-      "a Veteran who rolled the rare weapon fights with it and still finishes with the stake")
+      "a Veteran who rolled a rare weapon fights with it, closes with the knife and finishes with"
+          + " the stake")
   void rareMainHand(
-      final boolean carried, final String rank, final HunterKit.Grip grip, final String expected) {
+      final int carried, final String rank, final HunterKit.Grip grip, final String expected) {
     final HunterKit kit = slayer();
-    final Optional<Identifier> rare =
-        kit.rare(carried, Optional.of(Identifier.of("nightborn", rank)));
+    final Optional<KitRare> rare = kit.rare(carried, Optional.of(Identifier.of("nightborn", rank)));
     assertEquals(Identifier.of(expected), kit.main(grip, rare));
     assertEquals(
         false,
         kit.swaps(Optional.of(Identifier.of(expected)), grip, rare),
         "holding what the grip wants needs no swap");
+  }
+
+  @ParameterizedTest(name = "{0}: main {1}, off {2}")
+  @CsvSource({
+    "FIGHT, minecraft:crossbow, nightborn:boar_spear",
+    "CLOSE, nightborn:boar_spear, ''",
+    "FINISH, nightborn:wooden_stake, nightborn:boar_spear"
+  })
+  @DisplayName("a rare weapon carried in place of the knife goes wherever the knife would")
+  void rareInPlaceOfTheKnife(final HunterKit.Grip grip, final String main, final String off) {
+    final HunterKit kit = seeker();
+    final Optional<KitRare> rare = kit.rare(0, Optional.of(VETERAN));
+    assertEquals(Identifier.of(main), kit.main(grip, rare));
+    assertEquals(
+        off.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(off)),
+        kit.off(grip, Optional.empty(), rare));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({
+    "slayer, nightborn:saw_blade 0.5 none, nightborn:boar_spear 0.25 none",
+    "seeker, nightborn:boar_spear 0.25 nightborn:hunting_knife, none"
+  })
+  @DisplayName("the shipped Slayer and Seeker kits carry their rare weapons at their chances")
+  void shippedRares(final String name, final String first, final String second) throws IOException {
+    final List<String> rares =
+        shipped().get(id(name)).rareWeapons().stream()
+            .map(
+                rare ->
+                    rare.item()
+                        + " "
+                        + rare.chance()
+                        + " "
+                        + rare.inPlaceOf().map(Identifier::toString).orElse("none"))
+            .toList();
+    assertEquals(Stream.of(first, second).filter(rare -> !rare.equals("none")).toList(), rares);
   }
 }

@@ -6,12 +6,14 @@
   "bolts": 8,
   "crucifix": "belt",
   "stake": "nightborn:wooden_stake",
-  "rare_main_hand": {
-    "item": "nightborn:silver_chain",
-    "chance": 0.5,
-    "ranks": [
-      "nightborn:veteran",
-      "nightborn:master"
-    ]
-  }
+  "rare_weapons": [
+    {
+      "item": "nightborn:silver_chain",
+      "chance": 0.5,
+      "ranks": [
+        "nightborn:veteran",
+        "nightborn:master"
+      ]
+    }
+  ]
 }

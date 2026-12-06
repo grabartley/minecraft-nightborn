@@ -1,0 +1,13 @@
+{
+  "type": "nightborn:counted_smithing",
+  "template": [],
+  "base": {
+    "item": "nightborn:boar_spear"
+  },
+  "addition": {
+    "item": "nightborn:silver_ingot"
+  },
+  "result": {
+    "id": "nightborn:silver_boar_spear"
+  }
+}

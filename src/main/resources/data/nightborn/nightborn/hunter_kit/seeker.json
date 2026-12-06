@@ -8,5 +8,16 @@
   "melee_within": 4.0,
   "ranged_beyond": 6.0,
   "crucifix": "belt",
-  "stake": "nightborn:wooden_stake"
+  "stake": "nightborn:wooden_stake",
+  "rare_weapons": [
+    {
+      "item": "nightborn:boar_spear",
+      "chance": 0.25,
+      "ranks": [
+        "nightborn:veteran",
+        "nightborn:master"
+      ],
+      "in_place_of": "nightborn:hunting_knife"
+    }
+  ]
 }

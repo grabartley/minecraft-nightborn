@@ -7,12 +7,14 @@ import com.grahambartley.nightborn.censer.Incense;
 import com.grahambartley.nightborn.gun.GunComponents;
 import com.grahambartley.nightborn.gun.GunItems;
 import com.grahambartley.nightborn.gun.GunState;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -231,7 +233,7 @@ class KitBeltTest {
         0,
         0.0,
         0.0,
-        Optional.empty(),
+        List.of(),
         Optional.empty(),
         Optional.of(
             new KitGun(
@@ -283,7 +285,7 @@ class KitBeltTest {
     assertEquals(musketoon ? 4 : 6, read.rounds());
   }
 
-  private static HunterKit rareKit(final float chance) {
+  private static HunterKit rareKit(final float first, final float second) {
     return new HunterKit(
         Optional.of(Identifier.of("nightborn", "slayer")),
         Identifier.of("nightborn", "hunting_knife"),
@@ -297,27 +299,106 @@ class KitBeltTest {
         0,
         0.0,
         0.0,
-        Optional.of(
+        List.of(
             new KitRare(
                 Identifier.of("nightborn", "saw_blade"),
-                chance,
-                java.util.List.of(Identifier.of("nightborn", "veteran")))),
+                first,
+                List.of(Identifier.of("nightborn", "veteran"))),
+            new KitRare(
+                Identifier.of("nightborn", "boar_spear"),
+                second,
+                List.of(Identifier.of("nightborn", "veteran")))),
         Optional.empty(),
         Optional.empty());
   }
 
-  @ParameterizedTest(name = "chance {0}, roll {1}: carried {2}")
-  @CsvSource({"0.5, 0.49, true", "0.5, 0.5, false", "0.0, 0.0, false", "1.0, 0.99, true"})
-  @DisplayName("the rare weapon is carried on its roll and survives a save")
-  void rareOnTheRoll(final float chance, final float roll, final boolean carried) {
+  @ParameterizedTest(name = "chances {0} and {1}, roll {2}: rare {3}")
+  @CsvSource({
+    "0.5, 0.25, 0.49, 0",
+    "0.5, 0.25, 0.5, 1",
+    "0.5, 0.25, 0.74, 1",
+    "0.5, 0.25, 0.75, -1",
+    "0.0, 0.0, 0.0, -1",
+    "1.0, 0.0, 0.99, 0"
+  })
+  @DisplayName("the rare weapon rolled is carried and survives a save")
+  void rareOnTheRoll(final float first, final float second, final float roll, final int rare) {
     final KitBelt belt = new KitBelt();
-    belt.fill(rareKit(chance), 1.0F, roll, 1.0F);
-    assertEquals(carried, belt.carriesRare());
-    final net.minecraft.nbt.NbtCompound nbt = new net.minecraft.nbt.NbtCompound();
-    belt.write(nbt, net.minecraft.nbt.NbtOps.INSTANCE);
+    belt.fill(rareKit(first, second), 1.0F, roll, 1.0F);
+    assertEquals(rare, belt.rare());
+    final NbtCompound nbt = new NbtCompound();
+    belt.write(nbt, NbtOps.INSTANCE);
     final KitBelt read = new KitBelt();
-    read.read(nbt, rareKit(chance), net.minecraft.nbt.NbtOps.INSTANCE);
-    assertEquals(carried, read.carriesRare());
+    read.read(nbt, rareKit(first, second), NbtOps.INSTANCE);
+    assertEquals(rare, read.rare());
+  }
+
+  @ParameterizedTest(name = "saved {0}, {1} rares: {2}")
+  @CsvSource({"0, 2, 0", "1, 2, 1", "2, 2, -1", "-1, 2, -1", "1, 1, -1"})
+  @DisplayName("a saved rare weapon the kit no longer has is dropped")
+  void savedRareOutOfRange(final int saved, final int rares, final int kept) {
+    final HunterKit kit = rareKit(0.5F, 0.25F);
+    final HunterKit trimmed =
+        new HunterKit(
+            kit.path(),
+            kit.mainHand(),
+            kit.offHand(),
+            kit.bolt(),
+            kit.bolts(),
+            kit.stake(),
+            kit.crucifix(),
+            kit.handCrossbow(),
+            kit.pistol(),
+            kit.holyWater(),
+            kit.meleeWithin(),
+            kit.rangedBeyond(),
+            kit.rareWeapons().subList(0, rares),
+            kit.beltWeapon(),
+            kit.musketoon());
+    assertEquals(kept, KitBelt.legacyRare(saved, trimmed));
+  }
+
+  @Test
+  @DisplayName("a belt saved when only one rare weapon existed reads back as the first")
+  void oldSaveReadsTheFirstRare() {
+    final NbtCompound nbt = new NbtCompound();
+    nbt.putInt(KitBelt.HOLY_WATER_KEY, 0);
+    nbt.putInt(KitBelt.BOLTS_KEY, 0);
+    nbt.putBoolean(KitBelt.RARE_KEY, true);
+    final KitBelt read = new KitBelt();
+    read.read(nbt, rareKit(0.5F, 0.25F), NbtOps.INSTANCE);
+    assertEquals(0, read.rare());
+  }
+
+  @ParameterizedTest(name = "rolled {0}: reads back {1} from the reordered kit")
+  @CsvSource({"0.1, 1", "0.6, 0", "0.9, -1"})
+  @DisplayName("a saved rare weapon is found by its item even when the kit lists it elsewhere")
+  void savedRareFollowsItsItem(final float roll, final int readBack) {
+    final HunterKit kit = rareKit(0.5F, 0.25F);
+    final KitBelt belt = new KitBelt();
+    belt.fill(kit, 1.0F, roll, 1.0F);
+    final NbtCompound nbt = new NbtCompound();
+    belt.write(nbt, NbtOps.INSTANCE);
+    final HunterKit reordered =
+        new HunterKit(
+            kit.path(),
+            kit.mainHand(),
+            kit.offHand(),
+            kit.bolt(),
+            kit.bolts(),
+            kit.stake(),
+            kit.crucifix(),
+            kit.handCrossbow(),
+            kit.pistol(),
+            kit.holyWater(),
+            kit.meleeWithin(),
+            kit.rangedBeyond(),
+            List.of(kit.rareWeapons().get(1), kit.rareWeapons().get(0)),
+            kit.beltWeapon(),
+            kit.musketoon());
+    final KitBelt read = new KitBelt();
+    read.read(nbt, reordered, NbtOps.INSTANCE);
+    assertEquals(readBack, read.rare());
   }
 
   private static HunterKit censerKit(final int refills) {
@@ -334,11 +415,12 @@ class KitBeltTest {
         0,
         0.0,
         0.0,
-        Optional.of(
+        List.of(
             new KitRare(
                 Identifier.of("nightborn", "censer_flail"),
                 1.0F,
-                java.util.List.of(Identifier.of("nightborn", "veteran")),
+                List.of(Identifier.of("nightborn", "veteran")),
+                Optional.empty(),
                 refills)),
         Optional.empty(),
         Optional.empty());

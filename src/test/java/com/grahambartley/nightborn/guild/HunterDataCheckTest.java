@@ -136,7 +136,7 @@ class HunterDataCheckTest {
                     0,
                     0.0,
                     0.0,
-                    Optional.of(
+                    List.of(
                         new KitRare(
                             Identifier.of("nightborn", "no_such_blade"),
                             0.5F,
@@ -145,6 +145,31 @@ class HunterDataCheckTest {
                     Optional.empty())),
             List.of(),
             List.of("nightborn:kit uses nightborn:no_such_blade, which is not an item")),
+        Arguments.of(
+            "rare weapon chances that add up to more than one",
+            EVERY_RIG,
+            Map.of(
+                KIT,
+                new HunterKit(
+                    Optional.of(SLAYER),
+                    KNIFE,
+                    Optional.empty(),
+                    Optional.empty(),
+                    0,
+                    Optional.of(STAKE),
+                    Optional.of(HunterKit.Carry.BELT),
+                    Optional.empty(),
+                    Optional.empty(),
+                    0,
+                    0.0,
+                    0.0,
+                    List.of(
+                        new KitRare(KNIFE, 0.75F, List.of(Identifier.of("nightborn", "veteran"))),
+                        new KitRare(KNIFE, 0.5F, List.of(Identifier.of("nightborn", "veteran")))),
+                    Optional.empty(),
+                    Optional.empty())),
+            List.of(),
+            List.of("nightborn:kit gives its rare weapons chances that add up to more than one")),
         Arguments.of(
             "a bolt with none carried",
             EVERY_RIG,
@@ -319,7 +344,7 @@ class HunterDataCheckTest {
                     0,
                     0.0,
                     0.0,
-                    Optional.empty(),
+                    List.of(),
                     Optional.empty(),
                     Optional.of(
                         new KitGun(

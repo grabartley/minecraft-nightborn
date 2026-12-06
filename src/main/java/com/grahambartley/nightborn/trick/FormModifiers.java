@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.trick;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.gear.WeaponStats;
+import java.util.Optional;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -12,10 +13,19 @@ import net.minecraft.util.Identifier;
 public final class FormModifiers {
 
   public static final Identifier REACH_ID = Identifier.of(Nightborn.MOD_ID, "trick_reach");
+  public static final Identifier BRACE_SPEED_ID =
+      Identifier.of(Nightborn.MOD_ID, "trick_brace_speed");
+  public static final Identifier BRACE_JUMP_ID =
+      Identifier.of(Nightborn.MOD_ID, "trick_brace_jump");
 
   private FormModifiers() {}
 
   public static AttributeModifiersComponent of(final FormStats stats) {
+    return of(stats, Optional.empty());
+  }
+
+  public static AttributeModifiersComponent of(
+      final FormStats stats, final Optional<TrickBrace> brace) {
     final AttributeModifiersComponent.Builder builder =
         AttributeModifiersComponent.builder()
             .add(
@@ -39,6 +49,23 @@ public final class FormModifiers {
               REACH_ID, stats.reach(), EntityAttributeModifier.Operation.ADD_VALUE),
           AttributeModifierSlot.MAINHAND);
     }
+    brace.ifPresent(
+        braced ->
+            builder
+                .add(
+                    EntityAttributes.GENERIC_MOVEMENT_SPEED,
+                    new EntityAttributeModifier(
+                        BRACE_SPEED_ID,
+                        braced.speedModifier(),
+                        EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+                    AttributeModifierSlot.MAINHAND)
+                .add(
+                    EntityAttributes.GENERIC_JUMP_STRENGTH,
+                    new EntityAttributeModifier(
+                        BRACE_JUMP_ID,
+                        braced.jumpModifier(),
+                        EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+                    AttributeModifierSlot.MAINHAND));
     return builder.build().withShowInTooltip(false);
   }
 }

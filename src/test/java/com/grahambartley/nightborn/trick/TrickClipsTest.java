@@ -82,6 +82,9 @@ class TrickClipsTest {
           missing.add(TrickClips.cast(forms.clips(), stage, right));
         }
       }
+      if (forms.brace().isPresent()) {
+        missing.add(TrickClips.brace(forms.clips(), right));
+      }
     }
     missing.removeIf(shipped::contains);
     assertTrue(missing.isEmpty(), () -> rig + " lacks " + missing);
@@ -111,5 +114,12 @@ class TrickClipsTest {
     } catch (final IOException e) {
       throw new UncheckedIOException(e);
     }
+  }
+
+  @ParameterizedTest(name = "right arm {0}: {1}")
+  @CsvSource({"true, boar_spear_stop_right", "false, boar_spear_stop_left"})
+  @DisplayName("a stopped charge plays the weapon's stop clip on the holding arm")
+  void brace(final boolean rightArm, final String clip) {
+    assertEquals(clip, TrickClips.brace("boar_spear", rightArm));
   }
 }

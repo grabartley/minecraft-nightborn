@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.balance;
 
 import com.grahambartley.nightborn.guild.GuildFighter;
 import com.grahambartley.nightborn.guild.HunterKit;
+import com.grahambartley.nightborn.guild.KitRare;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -14,6 +15,7 @@ public final class HandTags {
 
   public static final String MAIN_HAND = "hunter main hand ";
   public static final String OFF_HAND = "hunter off hand ";
+  public static final String CLOSE_HAND = "hunter close hand ";
   static final String NONE = "none";
 
   private HandTags() {}
@@ -27,7 +29,10 @@ public final class HandTags {
   }
 
   public static Optional<Identifier> offHand(
-      final HunterKit kit, final Optional<Identifier> gun, final Optional<Identifier> crucifix) {
+      final HunterKit kit,
+      final Optional<Identifier> gun,
+      final Optional<Identifier> crucifix,
+      final Optional<KitRare> rare) {
     if (gun.isPresent()) {
       return gun;
     }
@@ -37,11 +42,15 @@ public final class HandTags {
     if (kit.crucifixInHand()) {
       return crucifix;
     }
-    return kit.offHand();
+    return kit.off(HunterKit.Grip.FIGHT, crucifix, rare);
   }
 
-  public static Identifier mainHand(final HunterKit kit, final Optional<Identifier> rare) {
+  public static Identifier mainHand(final HunterKit kit, final Optional<KitRare> rare) {
     return kit.main(HunterKit.Grip.FIGHT, rare);
+  }
+
+  public static Identifier closeHand(final HunterKit kit, final Optional<KitRare> rare) {
+    return kit.main(HunterKit.Grip.CLOSE, rare);
   }
 
   static List<String> of(final LivingEntity fighter) {
@@ -49,8 +58,9 @@ public final class HandTags {
       final HunterKit kit = guild.carriedKit();
       return List.of(
           MAIN_HAND + name(mainHand(kit, guild.carriedRare())),
+          CLOSE_HAND + name(closeHand(kit, guild.carriedRare())),
           OFF_HAND
-              + offHand(kit, guild.carriedGun(), guild.crucifix())
+              + offHand(kit, guild.carriedGun(), guild.crucifix(), guild.carriedRare())
                   .map(HandTags::name)
                   .orElse(NONE));
     }

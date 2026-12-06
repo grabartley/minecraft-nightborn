@@ -1,18 +1,16 @@
 package com.grahambartley.nightborn.trick;
 
 import java.util.Optional;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 
 final class FormStrike {
+
+  static final int STRIKE_WEAR = 2;
 
   private FormStrike() {}
 
@@ -36,18 +34,6 @@ final class FormStrike {
     if (!ChangeRules.inReach(target.getBoundingBox().squaredMagnitude(holder.getEyePos()), reach)) {
       return;
     }
-    final DamageSource source =
-        holder instanceof PlayerEntity player
-            ? holder.getDamageSources().playerAttack(player)
-            : holder.getDamageSources().mobAttack(holder);
-    final float damage =
-        EnchantmentHelper.getDamage(world, stack, target, source, form.changeStrike().damage());
-    final boolean[] landed = {false};
-    TrickBlows.following(
-        holder, TrickBlows.Kind.STRIKE, () -> landed[0] = target.damage(source, damage));
-    if (landed[0]) {
-      EnchantmentHelper.onTargetDamaged(world, target, source);
-      stack.damage(2, holder, EquipmentSlot.MAINHAND);
-    }
+    TrickHits.strike(world, holder, target, stack, form.changeStrike().damage(), STRIKE_WEAR);
   }
 }

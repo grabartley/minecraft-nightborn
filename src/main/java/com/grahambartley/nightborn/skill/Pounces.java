@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.skill;
 import com.grahambartley.nightborn.hold.HoldKind;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.slayer.Guards;
+import com.grahambartley.nightborn.trick.Braces;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -75,7 +76,7 @@ public final class Pounces {
       hunter.fallDistance = 0.0F;
       if (PounceArc.caught(hunter.distanceTo(prey))) {
         pounces.remove();
-        if (Guards.turns(prey, hunter)) {
+        if (Guards.turns(prey, hunter) || Braces.stops(prey, hunter)) {
           continue;
         }
         Holds.hold(hunter, prey, HoldKind.PIN, pounce.power().pinFor(prey instanceof PlayerEntity));

@@ -51,8 +51,8 @@ public final class TrickStamp {
     if (!forms.equals(stack.get(TrickComponents.STATS))) {
       stack.set(TrickComponents.STATS, forms);
     }
-    final AttributeModifiersComponent stats =
-        FormModifiers.of(forms.of(TrickComponents.form(stack)));
+    final TrickForm form = TrickComponents.form(stack);
+    final AttributeModifiersComponent stats = FormModifiers.of(forms.of(form), forms.braces(form));
     if (!stats.equals(stack.get(DataComponentTypes.ATTRIBUTE_MODIFIERS))) {
       stack.set(DataComponentTypes.ATTRIBUTE_MODIFIERS, stats);
     }

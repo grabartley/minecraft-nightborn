@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import com.grahambartley.nightborn.gun.GunItems;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -154,7 +155,7 @@ class GunSidearmTest {
             0,
             0.0,
             0.0,
-            Optional.empty(),
+            List.of(),
             Optional.empty(),
             Optional.of(
                 new KitGun(

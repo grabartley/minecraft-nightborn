@@ -4,13 +4,15 @@
   "crucifix": "off_hand",
   "holy_water": 3,
   "stake": "nightborn:wooden_stake",
-  "rare_main_hand": {
-    "item": "nightborn:censer_flail",
-    "chance": 0.5,
-    "ranks": [
-      "nightborn:veteran",
-      "nightborn:master"
-    ],
-    "refills": 2
-  }
+  "rare_weapons": [
+    {
+      "item": "nightborn:censer_flail",
+      "chance": 0.5,
+      "ranks": [
+        "nightborn:veteran",
+        "nightborn:master"
+      ],
+      "refills": 2
+    }
+  ]
 }

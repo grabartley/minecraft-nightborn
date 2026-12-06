@@ -36,4 +36,28 @@ class TrickStampTest {
     TrickStamp.stamp(again, SAW);
     assertEquals(saw.getComponents(), again.getComponents(), "a second stamp changes nothing");
   }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(TrickForm.class)
+  @DisplayName("a stamped spear carries the brace's slowing only in the long form")
+  void stampsTheBrace(final TrickForm form) {
+    final TrickForms spear =
+        new TrickForms(
+            SAW.shortForm(),
+            SAW.longForm(),
+            "boar_spear",
+            SAW.sounds(),
+            Optional.empty(),
+            Optional.of(new TrickBrace(0.6, 0.9, 90.0F, 2.5, 10, 6.0F, 40, 80, SOUND)));
+    final ItemStack stack = new ItemStack(TrickItems.BOAR_SPEAR);
+    stack.set(TrickComponents.FORM, form);
+    TrickStamp.stamp(stack, spear);
+    assertEquals(
+        FormModifiers.of(spear.of(form), spear.braces(form)),
+        stack.get(DataComponentTypes.ATTRIBUTE_MODIFIERS));
+    assertEquals(
+        form == TrickForm.LONG,
+        stack.get(DataComponentTypes.ATTRIBUTE_MODIFIERS).modifiers().stream()
+            .anyMatch(entry -> entry.modifier().id().equals(FormModifiers.BRACE_SPEED_ID)));
+  }
 }

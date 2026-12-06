@@ -73,6 +73,7 @@ class SplitRowsTest {
     "'hunter paths '",
     "'vampire bloodlines '",
     "'hunter main hand '",
+    "'hunter close hand '",
     "'hunter off hand '"
   })
   void splitsByEveryTagFamily(final String prefix) {

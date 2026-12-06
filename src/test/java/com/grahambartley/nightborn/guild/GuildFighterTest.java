@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.guild;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.rank.RankBearer;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
@@ -29,7 +30,7 @@ class GuildFighterTest {
         0,
         0.0,
         0.0,
-        rare ? Optional.of(KitRareTest.SAW) : Optional.empty(),
+        rare ? List.of(KitRareTest.SAW) : List.of(),
         Optional.empty(),
         Optional.empty());
   }
@@ -57,7 +58,7 @@ class GuildFighterTest {
         rank.isEmpty() ? Optional.empty() : Optional.of(Identifier.of("nightborn", rank));
     assertEquals(
         expected.isEmpty() ? Optional.empty() : Optional.of(Identifier.of(expected)),
-        new RankedFighter(kit, belt(kit, roll), shown).carriedRare());
+        new RankedFighter(kit, belt(kit, roll), shown).carriedRare().map(KitRare::item));
   }
 
   @Test
@@ -86,7 +87,7 @@ class GuildFighterTest {
         0,
         0.0,
         0.0,
-        Optional.empty(),
+        List.of(),
         Optional.empty(),
         Optional.of(
             new KitGun(

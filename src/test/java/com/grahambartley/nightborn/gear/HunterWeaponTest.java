@@ -3,10 +3,13 @@ package com.grahambartley.nightborn.gear;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonParser;
+import com.grahambartley.nightborn.trick.TrickForm;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
+import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -71,10 +74,7 @@ class HunterWeaponTest {
   })
   @DisplayName("a trick weapon's window multiplier and vampire damage come from its form")
   void formsDecide(
-      final String item,
-      final com.grahambartley.nightborn.trick.TrickForm form,
-      final double multiplier,
-      final float bonus)
+      final String item, final TrickForm form, final double multiplier, final float bonus)
       throws IOException {
     final HunterWeapon weapon =
         HunterWeapon.CODEC
@@ -92,7 +92,7 @@ class HunterWeaponTest {
   @ParameterizedTest(name = "{0}")
   @CsvSource({"SHORT", "LONG"})
   @DisplayName("a plain weapon is the same in either form")
-  void plainIgnoresForm(final com.grahambartley.nightborn.trick.TrickForm form) {
+  void plainIgnoresForm(final TrickForm form) {
     assertEquals(new HunterWeapon(4.0, 2.0F), new HunterWeapon(4.0, 2.0F).in(form));
   }
 
@@ -104,11 +104,7 @@ class HunterWeaponTest {
     "ashen_silver_chain, LONG, 1.0, 3.0"
   })
   @DisplayName("a chain lashes coiled at three times through a window and casts loose at plain")
-  void chains(
-      final String item,
-      final com.grahambartley.nightborn.trick.TrickForm form,
-      final double multiplier,
-      final float bonus)
+  void chains(final String item, final TrickForm form, final double multiplier, final float bonus)
       throws IOException {
     final HunterWeapon weapon =
         HunterWeapon.CODEC
@@ -120,6 +116,45 @@ class HunterWeaponTest {
     assertEquals(multiplier, weapon.windowMultiplier());
     assertEquals(bonus, weapon.vampireDamage());
     assertEquals(true, weapon.bleed().isEmpty());
+  }
+
+  @ParameterizedTest(name = "{0} {1}: x{2}, +{3}")
+  @CsvSource({
+    "boar_spear, SHORT, 3.0, 2.0, true",
+    "boar_spear, LONG, 3.0, 2.0, true",
+    "silver_boar_spear, LONG, 3.0, 3.0, false",
+    "ashen_silver_boar_spear, SHORT, 3.0, 4.0, false"
+  })
+  @DisplayName(
+      "a spear thrusts at three times through a window, never bleeds, and only the iron one drops")
+  void spears(
+      final String item,
+      final TrickForm form,
+      final double multiplier,
+      final float bonus,
+      final boolean drops)
+      throws IOException {
+    final HunterWeapon weapon =
+        HunterWeapon.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(Files.readString(WEAPONS.resolve(item + ".json"))))
+            .getOrThrow()
+            .in(form);
+    assertEquals(multiplier, weapon.windowMultiplier());
+    assertEquals(bonus, weapon.vampireDamage());
+    assertEquals(true, weapon.bleed().isEmpty());
+    assertEquals(
+        drops
+            ? Optional.of(
+                new RareDrop(
+                    0.08F,
+                    0.1F,
+                    0.4F,
+                    Optional.of(Identifier.of("nightborn", "boar_spear_pattern")),
+                    0.1F))
+            : Optional.empty(),
+        weapon.drop());
   }
 
   @ParameterizedTest(name = "{0} {1}: +{2}")

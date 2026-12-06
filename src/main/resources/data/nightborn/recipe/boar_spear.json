@@ -1,0 +1,16 @@
+{
+  "type": "nightborn:counted_smithing",
+  "template": {
+    "item": "nightborn:boar_spear_pattern"
+  },
+  "base": {
+    "item": "minecraft:iron_sword"
+  },
+  "addition": {
+    "item": "minecraft:iron_ingot"
+  },
+  "addition_count": 3,
+  "result": {
+    "id": "nightborn:boar_spear"
+  }
+}

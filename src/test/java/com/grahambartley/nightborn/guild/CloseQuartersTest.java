@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.guild;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
@@ -100,7 +101,7 @@ class CloseQuartersTest {
           3,
           0.0,
           0.0,
-          Optional.empty(),
+          List.of(),
           Optional.of(new KitBeltWeapon(Identifier.of("nightborn", "silver_chain"), 5.0, 3.0)),
           Optional.empty());
 

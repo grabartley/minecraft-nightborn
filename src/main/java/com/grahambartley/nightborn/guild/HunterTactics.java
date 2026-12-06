@@ -134,7 +134,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
     if (hunter.belt().carriesGun()) {
       return gunSidearm.resting(hunter, kit, silverRaid());
     }
-    final Optional<Identifier> off = kit.off(grip, hunter.crucifix());
+    final Optional<Identifier> off = kit.off(grip, hunter.crucifix(), hunter.carriedRare());
     return off.filter(HunterKit.HAND_CROSSBOW::equals).isPresent()
         ? sidearm.stack(hunter, kit.bolt())
         : stack(off);

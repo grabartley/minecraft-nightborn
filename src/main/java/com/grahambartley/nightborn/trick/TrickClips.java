@@ -32,6 +32,10 @@ public final class TrickClips {
     return weapon + "_" + stage.clip() + "_" + side(rightArm);
   }
 
+  public static String brace(final String weapon, final boolean rightArm) {
+    return weapon + "_stop_" + side(rightArm);
+  }
+
   static String side(final boolean rightArm) {
     return rightArm ? "right" : "left";
   }

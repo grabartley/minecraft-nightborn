@@ -64,7 +64,8 @@ public final class HunterDataCheck {
             guns(kit).map(KitGun::item),
             guns(kit).map(KitGun::round),
             guns(kit).flatMap(gun -> gun.raidRound().stream()),
-            kit.rareMainHand().stream().map(KitRare::item))
+            kit.rareWeapons().stream()
+                .flatMap(rare -> Stream.concat(Stream.of(rare.item()), rare.inPlaceOf().stream())))
         .flatMap(named -> named)
         .filter(items.isItem().negate())
         .forEach(item -> problems.add(id + " uses " + item + ", which is not an item"));
@@ -104,6 +105,9 @@ public final class HunterDataCheck {
     }
     if (kit.bolt().isPresent() && kit.meleeWithin() > kit.rangedBeyond()) {
       problems.add(id + " closes in further out than it stands off");
+    }
+    if (!KitRare.fits(kit.rareWeapons())) {
+      problems.add(id + " gives its rare weapons chances that add up to more than one");
     }
   }
 

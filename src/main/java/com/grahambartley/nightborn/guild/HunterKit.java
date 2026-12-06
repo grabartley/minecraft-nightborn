@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.guild;
 import com.grahambartley.nightborn.Nightborn;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
@@ -20,7 +21,7 @@ public record HunterKit(
     int holyWater,
     double meleeWithin,
     double rangedBeyond,
-    Optional<KitRare> rareMainHand,
+    List<KitRare> rareWeapons,
     Optional<KitBeltWeapon> beltWeapon,
     Optional<KitGun> musketoon) {
 
@@ -83,8 +84,9 @@ public record HunterKit(
                           .optionalFieldOf("ranged_beyond", 0.0)
                           .forGetter(HunterKit::rangedBeyond),
                       KitRare.CODEC
-                          .optionalFieldOf("rare_main_hand")
-                          .forGetter(HunterKit::rareMainHand),
+                          .listOf()
+                          .optionalFieldOf("rare_weapons", List.of())
+                          .forGetter(HunterKit::rareWeapons),
                       KitBeltWeapon.CODEC
                           .optionalFieldOf("belt_weapon")
                           .forGetter(HunterKit::beltWeapon),
@@ -117,7 +119,7 @@ public record HunterKit(
         holyWater,
         meleeWithin,
         rangedBeyond,
-        Optional.empty(),
+        List.of(),
         Optional.empty(),
         Optional.empty());
   }
@@ -146,12 +148,27 @@ public record HunterKit(
     return crucifix.filter(place -> place == Carry.OFF_HAND).isPresent();
   }
 
-  public Optional<Identifier> rare(final boolean carried, final Optional<Identifier> rank) {
-    return rareMainHand.filter(rare -> carried && rare.wields(rank)).map(KitRare::item);
+  public Optional<KitRare> rare(final int carried, final Optional<Identifier> rank) {
+    return carried >= 0 && carried < rareWeapons.size()
+        ? Optional.of(rareWeapons.get(carried)).filter(rare -> rare.wields(rank))
+        : Optional.empty();
   }
 
-  public Identifier main(final Grip grip, final Optional<Identifier> rare) {
-    return grip == Grip.FIGHT ? rare.orElse(mainHand) : main(grip);
+  public Identifier main(final Grip grip, final Optional<KitRare> rare) {
+    final Identifier plain = main(grip);
+    if (grip == Grip.FINISH || rare.isEmpty()) {
+      return plain;
+    }
+    if (rare.get().inPlaceOf().isEmpty()) {
+      return grip == Grip.FIGHT ? rare.get().item() : plain;
+    }
+    return instead(plain, rare);
+  }
+
+  private Identifier instead(final Identifier plain, final Optional<KitRare> rare) {
+    return rare.filter(carried -> carried.inPlaceOf().filter(plain::equals).isPresent())
+        .map(KitRare::item)
+        .orElse(plain);
   }
 
   public boolean drawsAtReach(
@@ -160,7 +177,7 @@ public record HunterKit(
   }
 
   public boolean swaps(
-      final Optional<Identifier> held, final Grip grip, final Optional<Identifier> rare) {
+      final Optional<Identifier> held, final Grip grip, final Optional<KitRare> rare) {
     return held.filter(item -> !item.equals(main(grip, rare))).isPresent();
   }
 
@@ -171,6 +188,11 @@ public record HunterKit(
       case REACH -> beltWeapon.map(KitBeltWeapon::item).orElse(mainHand);
       case FINISH -> stake.orElse(mainHand);
     };
+  }
+
+  public Optional<Identifier> off(
+      final Grip grip, final Optional<Identifier> crucifixItem, final Optional<KitRare> rare) {
+    return off(grip, crucifixItem).map(item -> instead(item, rare));
   }
 
   public Optional<Identifier> off(final Grip grip, final Optional<Identifier> crucifixItem) {

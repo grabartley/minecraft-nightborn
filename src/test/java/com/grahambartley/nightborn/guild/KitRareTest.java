@@ -19,11 +19,34 @@ class KitRareTest {
           0.5F,
           List.of(Identifier.of("nightborn", "veteran"), Identifier.of("nightborn", "master")));
 
+  static final KitRare SPEAR =
+      new KitRare(
+          Identifier.of("nightborn", "boar_spear"),
+          0.25F,
+          List.of(Identifier.of("nightborn", "veteran"), Identifier.of("nightborn", "master")),
+          Optional.of(Identifier.of("nightborn", "hunting_knife")),
+          0);
+
   @ParameterizedTest(name = "roll {0}: {1}")
-  @CsvSource({"0.0, true", "0.49, true", "0.5, false", "0.9, false"})
-  @DisplayName("half of all carriers roll the rare weapon")
-  void carried(final float roll, final boolean carried) {
-    assertEquals(carried, SAW.carried(roll));
+  @CsvSource({"0.0, 0", "0.49, 0", "0.5, 1", "0.74, 1", "0.75, -1", "0.99, -1"})
+  @DisplayName("one roll picks among the rare weapons by their chances, in order")
+  void pick(final float roll, final int picked) {
+    assertEquals(picked, KitRare.pick(List.of(SAW, SPEAR), roll));
+  }
+
+  @ParameterizedTest(name = "chances {0}: {1}")
+  @CsvSource({"'0.5 0.25', true", "'0.75 0.25', true", "'0.75 0.5', false", "'1.5', false"})
+  @DisplayName("a kit's rare weapon chances add up to at most one")
+  void chancesFit(final String chances, final boolean fits) {
+    assertEquals(
+        fits,
+        KitRare.fits(
+            java.util.Arrays.stream(chances.split(" "))
+                .map(
+                    chance ->
+                        new KitRare(Identifier.of("nightborn", "saw_blade"), 0.0F, List.of())
+                            .withChance(Float.parseFloat(chance)))
+                .toList()));
   }
 
   @ParameterizedTest(name = "{0}: {1}")
