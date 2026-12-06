@@ -14,7 +14,7 @@ No balance run may take longer than 5 minutes. The main server starts more serve
 
 - `-PbalanceRounds=40` sets the rounds per matchup. The default is 20.
 - `-PbalanceMatchups=adult-hunter-3,player-adult-hunter-1` runs only those matchups.
-- `-PbalanceSkill=50` sets the player-like fighter's skill, from 0 to 100. The default is 50, the value closest to the played duels (see Played Duels).
+- `-PbalanceSkill=50` sets the player-like fighter's skill, from 0 to 100. The default is 50 (see Played Duels).
 - `-PbalanceMinutes=5` sets the most minutes a run may take. The default is 5, the most any run may take.
 - `-PbalanceShards=10` sets how many servers share the run. The default is one for each processor.
 
@@ -145,14 +145,14 @@ Each win share in the pass table also shows its 95% range, the Wilson score inte
 
 ## Played Duels
 
-The duels are played with two real clients on a local dedicated server, three fights a matchup, to check the simulation against real play. Each client walks at its foe, aims, attacks on a full cooldown, fires its hand crossbow at a wind-up and presses each power key when the power is ready, at skill 70. A vampire fights bare-handed. A hunter holds a hunting knife, a loaded hand crossbow in the off hand, a crucifix and a stake. Each buys the core first, then two bloodlines or paths, cheapest first.
+The duels were played with two real clients on a local dedicated server, three fights a matchup, to check the simulation against real play. Each client walked at its foe, aimed, attacked on a full cooldown, fired its hand crossbow at a wind-up and pressed each power key when the power was ready. The clients played at skill 70, the value an earlier played pass used, so the two passes compare. A vampire fought bare-handed. A hunter held a hunting knife, a loaded hand crossbow in the off hand, a crucifix and a stake. Each bought the core first, then two bloodlines or paths, cheapest first.
 
 | Matchup | Played, vampire wins | Played seconds | Simulated vampire share | Simulated seconds |
 |---|---|---|---|---|
-| Vampire player and hunter player, fledgling and Initiate | 1 of 3 | 20.8 | 13% | 22.4 |
-| Vampire player and hunter player, adult and Hunter | 3 of 3 | 16.6 | 49% | 22.5 |
-| Vampire player and hunter player, elder and Veteran | 2 of 3 | 17.1 | 45% | 21.5 |
-| Vampire player and hunter player, ancient and Master | 0 of 3 | 18.6 | 38% | 19.8 |
+| Vampire player and hunter player, fledgling and Initiate | 1 of 3 | 20.8 | 13% | 22 |
+| Vampire player and hunter player, adult and Hunter | 3 of 3 | 16.6 | 49% | 23 |
+| Vampire player and hunter player, elder and Veteran | 2 of 3 | 17.1 | 45% | 22 |
+| Vampire player and hunter player, ancient and Master | 0 of 3 | 18.6 | 38% | 20 |
 | Vampire player and hunter mob, fledgling and Initiate | 1 of 3 | 30.1 | 47% | 31 |
 | Vampire player and hunter mob, adult and Hunter | 0 of 3 | 18.6 | 55% | 34 |
 | Vampire player and hunter mob, elder and Veteran | 1 of 3 | 30.1 | 58% | 35 |
@@ -162,12 +162,12 @@ The duels are played with two real clients on a local dedicated server, three fi
 | Vampire mob and hunter player, elder and Veteran | 0 of 3 | 33.5 | 41% | 34 |
 | Vampire mob and hunter player, ancient and Master | 1 of 3 | 33.8 | 33% | 33 |
 | A lord against a raid leader, two Masters and a Master player | 1 of 3 | 46.1 | 49%, raid of four mobs | 46 |
-| A lord and an ancient player against a raid leader and three Masters | 1 of 3 | 55.5 | not simulated | |
+| A lord and an ancient player against a raid leader and three Masters | 1 of 3 | 55.5 | not simulated | not simulated |
 | Three against three, adult and Hunter, a player on each side | 2 of 3 | 71.9 | 62%, six mobs | 67 |
 
-These fights were played on the current defaults: vampire health from 52, a feud scale of 38% and 26%, and healing from 9 blood (AGE-4, FACT-8, FEED-2). The simulated shares are from 150 rounds a matchup at skill 50. No fight crashed or logged an error, and every fighter started at the health its stage or rank gives.
+These fights were played on the current defaults: vampire health from 52, a feud scale of 38% and 26%, and healing at one health every 0.6 seconds from 9 blood (AGE-4, FACT-8, FEED-2). The simulated shares are from 150 rounds a matchup at skill 50, the simulation's default. The simulated player duels are shorter than the 30 to 60 second band and the three against three is above its 45% to 55% band, as the pass table of a full run reports. No fight crashed or logged an error, and every fighter started at the health its stage or rank gives.
 
-Two players of the same tier end a duel in about 18 seconds, much sooner than two NPCs, because a player attacks every time its cooldown is full while an NPC waits, dodges and backs off. A duel with one player in it takes about 30 seconds. The lord holds a raid for 35 to 54 seconds with a player in it, as the simulation says.
+Two players of the same tier end a duel in about 18 seconds, much sooner than two NPCs, because a player attacks every time its cooldown is full while an NPC waits, dodges and backs off. A duel with one player in it took 19 to 39 seconds, about 30 on average. With a player in the fight the lord held a raid for 35 to 69 seconds, and for 46 seconds on average with a Master player among the raiders, the same as the simulated raid.
 
 In a group fight the played client died first every time, because it walks straight at the nearest foe while its allies hold back, and so meets the whole enemy side alone. Mobs do not favour players: a hunter picks the nearest foe it hunts. A player who stays with its side is not singled out.
 
