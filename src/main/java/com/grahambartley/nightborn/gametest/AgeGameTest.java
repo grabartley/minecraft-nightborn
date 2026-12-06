@@ -28,8 +28,8 @@ public class AgeGameTest implements FabricGameTest {
   static final String NIGHT = "age-night";
   static final int ADULT = 1;
   static final int ELDER = 2;
-  static final float ADULT_HEALTH = 70.0F;
-  static final float ELDER_HEALTH = 81.0F;
+  static final float ADULT_HEALTH = 60.0F;
+  static final float ELDER_HEALTH = 70.0F;
 
   @BeforeBatch(batchId = NIGHT)
   public void freezeAtMidnight(final ServerWorld world) {
@@ -53,7 +53,7 @@ public class AgeGameTest implements FabricGameTest {
           AgeAttachment.set(vampire, new AgeProgress(0, 10, 100, 0));
           AgeDeeds.drained(vampire, villager);
           context.assertEquals(AgeAttachment.get(vampire).rank(), ADULT, "reaches adult");
-          context.assertEquals(vampire.getMaxHealth(), ADULT_HEALTH, "an adult has 70 health");
+          context.assertEquals(vampire.getMaxHealth(), ADULT_HEALTH, "an adult has 60 health");
           context.assertEquals(
               BloodCapacity.of(vampire),
               BloodAttachment.FULL + ServerConfigService.current().age().stageBlood(),
@@ -129,7 +129,7 @@ public class AgeGameTest implements FabricGameTest {
         TestPlayers.READY,
         () -> {
           context.assertTrue(Ageing.setRank(vampire, ELDER), "the stage is set");
-          context.assertEquals(vampire.getMaxHealth(), ELDER_HEALTH, "an elder has 81 health");
+          context.assertEquals(vampire.getMaxHealth(), ELDER_HEALTH, "an elder has 70 health");
           BloodAttachment.set(vampire, 24);
           context.assertEquals(BloodAttachment.get(vampire), 24, "an elder holds 24 blood");
           VampireTransitions.makeHuman(vampire);

@@ -18,6 +18,7 @@ import com.grahambartley.nightborn.mob.combat.PowerCasting;
 import com.grahambartley.nightborn.mob.home.HomeLife;
 import com.grahambartley.nightborn.mob.home.HouseholdTie;
 import com.grahambartley.nightborn.mob.home.MobBlood;
+import com.grahambartley.nightborn.mob.home.MobHunger;
 import com.grahambartley.nightborn.mob.home.NightRoutine;
 import com.grahambartley.nightborn.mob.household.HouseholdBonds;
 import com.grahambartley.nightborn.mob.household.HouseholdLife;
@@ -316,7 +317,12 @@ public class VampireEntity extends HostileEntity
     if (engagement == MobFighting.Engagement.FIGHTING) {
       HouseholdPresence.lead(this);
     }
-    fighting.tick(this, engagement, this::mind, stage().combat().bloodFloor());
+    fighting.tick(
+        this,
+        engagement,
+        this::mind,
+        MobHunger.kept(
+            stage().combat().bloodFloor(), ServerConfigService.current().blood().fastHealBlood()));
   }
 
   private Mind mind() {

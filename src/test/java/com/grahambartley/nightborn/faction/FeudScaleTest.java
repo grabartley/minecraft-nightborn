@@ -14,8 +14,8 @@ class FeudScaleTest {
 
   @ParameterizedTest(name = "{0} on {1} -> {2}%")
   @CsvSource({
-    "HUNTERS, VAMPIRES, 33",
-    "VAMPIRES, HUNTERS, 20",
+    "HUNTERS, VAMPIRES, 38",
+    "VAMPIRES, HUNTERS, 26",
     "VAMPIRES, VAMPIRES, 100",
     "HUNTERS, HUNTERS, 100",
     "VAMPIRES, NONE, 100",
@@ -41,8 +41,8 @@ class FeudScaleTest {
   @CsvSource({
     "HUNTERS, VAMPIRES, true, 100",
     "VAMPIRES, HUNTERS, true, 100",
-    "HUNTERS, VAMPIRES, false, 33",
-    "VAMPIRES, HUNTERS, false, 20",
+    "HUNTERS, VAMPIRES, false, 38",
+    "VAMPIRES, HUNTERS, false, 26",
     "NONE, VAMPIRES, true, 100"
   })
   @DisplayName("a blow that a feud-exempt boss gives or takes is never scaled")

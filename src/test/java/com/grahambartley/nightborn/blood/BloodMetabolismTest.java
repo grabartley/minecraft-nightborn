@@ -85,9 +85,9 @@ class BloodMetabolismTest {
 
   @ParameterizedTest(name = "blood {0}, health {1}, age {2}: heals {3}")
   @CsvSource({
-    "20, 30, 20, true",
-    "15, 30, 40, true",
-    "15, 30, 30, false",
+    "20, 30, 24, true",
+    "9, 30, 36, true",
+    "9, 30, 30, false",
     "14, 30, 60, true",
     "8, 30, 120, true",
     "8, 30, 20, false",
@@ -96,7 +96,7 @@ class BloodMetabolismTest {
     "20, 40, 20, false"
   })
   @DisplayName(
-      "15 blood or more heals one health a second, 8 or more one every 3 seconds, and less"
+      "9 blood or more heals one health every 12 ticks, 8 one every 3 seconds, and less"
           + " never heals")
   void heals(final int blood, final float health, final int age, final boolean heals) {
     final BloodMetabolism.Outcome outcome =
@@ -109,9 +109,9 @@ class BloodMetabolismTest {
   @DisplayName("healing costs no blood and adds no exhaustion")
   void healingIsFree(final float exhaustion) {
     final BloodMetabolism.Outcome healing =
-        BloodMetabolism.tick(state(20, exhaustion, 30.0F, Difficulty.NORMAL, 200), 600, PACES);
+        BloodMetabolism.tick(state(20, exhaustion, 30.0F, Difficulty.NORMAL, 240), 600, PACES);
     final BloodMetabolism.Outcome idle =
-        BloodMetabolism.tick(state(20, exhaustion, 30.0F, Difficulty.NORMAL, 201), 600, PACES);
+        BloodMetabolism.tick(state(20, exhaustion, 30.0F, Difficulty.NORMAL, 241), 600, PACES);
     assertTrue(healing.heals());
     assertEquals(idle.blood(), healing.blood());
     assertEquals(idle.exhaustion(), healing.exhaustion(), 0.0001F);
@@ -144,7 +144,7 @@ class BloodMetabolismTest {
                 Difficulty.NORMAL,
                 mayHeal,
                 BloodMetabolism.GROUNDED,
-                200,
+                240,
                 0.0,
                 false),
             600,
@@ -252,7 +252,7 @@ class BloodMetabolismTest {
   }
 
   @ParameterizedTest(name = "healing speed {0}: a pulse every {1} ticks")
-  @CsvSource({"0.0, 20", "1.0, 10", "3.0, 5", "-1.0, 20"})
+  @CsvSource({"0.0, 12", "1.0, 6", "3.0, 3", "-1.0, 12"})
   @DisplayName("a healing gift brings the healing pulse sooner")
   void healingSpeed(final double speed, final int pulse) {
     assertTrue(

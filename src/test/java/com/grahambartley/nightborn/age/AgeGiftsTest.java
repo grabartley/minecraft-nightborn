@@ -12,11 +12,11 @@ class AgeGiftsTest {
 
   @ParameterizedTest(name = "rank {0} -> {1} health, blow {2}, {3} blood")
   @CsvSource({
-    "-1, 60, 4.0, 0",
-    "0, 60, 4.0, 0",
-    "1, 70, 4.92, 4",
-    "2, 81, 6.05, 8",
-    "3, 94, 7.44, 12"
+    "-1, 52, 4.0, 0",
+    "0, 52, 4.0, 0",
+    "1, 60, 4.92, 4",
+    "2, 70, 6.05, 8",
+    "3, 81, 7.44, 12"
   })
   @DisplayName("each stage grows health by 16% and the bare-hand blow by 23%")
   void gifts(final int rank, final double health, final double blow, final int blood) {

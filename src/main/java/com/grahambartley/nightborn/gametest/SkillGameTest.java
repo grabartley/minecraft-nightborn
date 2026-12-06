@@ -141,10 +141,10 @@ public class SkillGameTest implements FabricGameTest {
         3,
         () -> {
           final float before = vampire.getMaxHealth();
-          context.assertEquals(before, 60.0F, "a fledgling starts with 60 health");
+          context.assertEquals(before, 52.0F, "a fledgling starts with 52 health");
           SkillAttachment.set(vampire, SkillTree.VAMPIRE, TreeProgress.EMPTY.withEarned(1));
           SkillShop.buy(vampire, THICK_BLOOD);
-          context.assertEquals(vampire.getMaxHealth(), 63.0F, "Thick Blood adds a twentieth");
+          context.assertEquals(vampire.getMaxHealth(), 54.6F, "Thick Blood adds a twentieth");
           final ServerPlayerEntity respawned =
               context
                   .getWorld()

@@ -277,9 +277,9 @@ class HunterBuildTest {
       name = "a {0} with kit {1} thinks every {2} ticks, blur {3}, reads tactics {4}")
   @CsvSource({
     "master, raid_leader, 20, 0.0, true",
-    "master, master, 30, 0.0, false",
+    "master, master, 42, 0.0, false",
     "hunter, raid_leader, 20, 0.0, true",
-    "hunter, slayer, 56, 0.25, false"
+    "hunter, slayer, 59, 0.25, false"
   })
   @DisplayName("a raid leader has the sharpest mind of any hunter, set by its kit")
   void raidLeaderThinksSharpest(

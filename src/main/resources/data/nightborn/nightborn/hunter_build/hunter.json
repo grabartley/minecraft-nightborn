@@ -25,9 +25,9 @@
   "threat_near_player": 12,
   "think_ticks": {
     "nightborn:initiate": 120,
-    "nightborn:hunter": 56,
-    "nightborn:veteran": 45,
-    "nightborn:master": 30
+    "nightborn:hunter": 59,
+    "nightborn:veteran": 58,
+    "nightborn:master": 42
   },
   "sharpness": {
     "nightborn:initiate": { "blur": 0.45, "reads": [], "foresight": 0.25 },

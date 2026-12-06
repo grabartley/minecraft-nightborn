@@ -13,7 +13,7 @@ class HealPaceTest {
       HealPace.Paces.of(NightbornConfig.DEFAULTS.blood());
 
   @ParameterizedTest(name = "{0} blood: {1}")
-  @CsvSource({"0, NONE", "7, NONE", "8, NORMAL", "14, NORMAL", "15, FAST", "20, FAST", "60, FAST"})
+  @CsvSource({"0, NONE", "7, NONE", "8, NORMAL", "9, FAST", "15, FAST", "20, FAST", "60, FAST"})
   @DisplayName("the blood a vampire holds, not its share of the bar, sets how fast it heals")
   void paceByBlood(final int blood, final HealPace pace) {
     assertEquals(pace, HealPace.of(blood, DEFAULTS));
@@ -37,11 +37,11 @@ class HealPaceTest {
   @ParameterizedTest(name = "{0} at healing speed {1}: every {2} ticks")
   @CsvSource({
     "NORMAL, 0.0, 60",
-    "FAST, 0.0, 20",
+    "FAST, 0.0, 12",
     "NORMAL, 1.0, 30",
-    "FAST, 1.0, 10",
+    "FAST, 1.0, 6",
     "NORMAL, 0.5, 40",
-    "FAST, 3.0, 5",
+    "FAST, 3.0, 3",
     "NORMAL, -1.0, 60",
     "FAST, 100.0, 1"
   })

@@ -288,16 +288,16 @@ class StageCombatTest {
 
   @ParameterizedTest(name = "{0}: nearer by {1}, spacing {2}, recover below {3}, recovers {4}")
   @CsvSource({
-    "fledgling, 2, 1, 0, true",
-    "adult, 2, 1, 50, true",
-    "elder, 2, 1, 50, true",
-    "ancient, 2, 1, 50, true",
+    "fledgling, 2, 1, 40, true",
+    "adult, 2, 1, 40, true",
+    "elder, 2, 1, 40, true",
+    "ancient, 2, 1, 40, true",
     "lord, 2, 0, 0, false",
     "eldest, 0, 0, 0, false"
   })
   @DisplayName(
       "every player stage turns to a foe two blocks nearer, keeps a block from its housemates and"
-          + " breaks off to recover, a fledgling never for its health, while the lord only turns"
+          + " breaks off to recover under 40% of its health, while the lord only turns"
           + " and the Eldest keeps its own fight")
   void duelling(
       final String stage,
@@ -317,7 +317,7 @@ class StageCombatTest {
     assertEquals(nearerBy, combat.nearerBy());
     assertEquals(spacing, combat.spacing());
     assertEquals(
-        recovers ? new StageRecovery(below, 15, 6, 8, 8, 12, 16) : StageRecovery.NEVER,
+        recovers ? new StageRecovery(below, 15, 8, 4, 8, 12, 16) : StageRecovery.NEVER,
         combat.recovery());
   }
 
