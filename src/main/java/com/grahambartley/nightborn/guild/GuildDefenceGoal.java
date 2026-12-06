@@ -1,20 +1,12 @@
 package com.grahambartley.nightborn.guild;
 
-import com.grahambartley.nightborn.Nightborn;
 import java.util.List;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.util.Identifier;
 
 public class GuildDefenceGoal extends ActiveTargetGoal<MobEntity> {
-
-  public static final TagKey<EntityType<?>> LEFT_ALONE =
-      TagKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(Nightborn.MOD_ID, "guild_leaves_alone"));
 
   private final PathAwareEntity fighter;
   private int lastThreatAge;
@@ -45,7 +37,6 @@ public class GuildDefenceGoal extends ActiveTargetGoal<MobEntity> {
                 getSearchBox(getFollowRange()),
                 candidate -> fighter.isInWalkTargetRange(candidate.getBlockPos()))
             .stream()
-            .filter(candidate -> targetPredicate.test(fighter, candidate))
             .map(
                 candidate ->
                     new Sighted(
@@ -53,6 +44,7 @@ public class GuildDefenceGoal extends ActiveTargetGoal<MobEntity> {
                         GuildThreats.of(fighter, candidate, () -> allies),
                         fighter.squaredDistanceTo(candidate)))
             .filter(sighted -> sighted.kind().any())
+            .filter(sighted -> targetPredicate.test(fighter, sighted.mob()))
             .min(
                 (first, second) ->
                     GuildThreat.order(
@@ -88,6 +80,7 @@ public class GuildDefenceGoal extends ActiveTargetGoal<MobEntity> {
         maxTimeWithoutVisibility,
         fighter.squaredDistanceTo(target) <= reach * reach
             && !fighter.isTeammate(target)
+            && !GuildThreats.spared(target)
             && fighter.isInWalkTargetRange(target.getBlockPos()));
   }
 

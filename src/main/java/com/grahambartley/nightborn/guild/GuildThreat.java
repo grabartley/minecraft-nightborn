@@ -40,6 +40,11 @@ public record GuildThreat(
     return targetsAlly ? Optional.of(Kind.ATTACKING) : Optional.empty();
   }
 
+  public static boolean hostile(
+      final boolean monster, final boolean angerable, final boolean angry) {
+    return monster && (!angerable || angry);
+  }
+
   public Kind kind(final int memoryTicks, final double nearPlayer) {
     return early(player, guild, leftAlone, ownedByAlly, targetsAlly)
         .orElseGet(

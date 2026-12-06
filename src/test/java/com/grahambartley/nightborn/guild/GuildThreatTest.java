@@ -191,4 +191,18 @@ class GuildThreatTest {
                                 Boolean.parseBoolean(parts[2])))
                     .toList()));
   }
+
+  @ParameterizedTest(name = "monster {0}, neutral {1}, angry {2} -> hostile {3}")
+  @CsvSource({
+    "true, false, false, true",
+    "true, true, true, true",
+    "true, true, false, false",
+    "false, false, false, false",
+    "false, true, true, false"
+  })
+  @DisplayName("a neutral monster, such as an enderman, counts as hostile only once it is angry")
+  void hostile(
+      final boolean monster, final boolean angerable, final boolean angry, final boolean hostile) {
+    assertEquals(hostile, GuildThreat.hostile(monster, angerable, angry));
+  }
 }
