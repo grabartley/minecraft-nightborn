@@ -37,26 +37,36 @@ public final class RaidConduct {
             .isPresent()) {
       return false;
     }
-    if (raider.age % EVERY_TICKS != 0 || MindTies.mesmerised(raider)) {
+    if (!due(raider)) {
       return true;
     }
+    final int chase = ServerConfigService.current().parties().raidChase();
     pursue(
         raider,
         orders.place(),
-        () -> server.getPlayerManager().getPlayer(orders.quarry()),
-        ServerConfigService.current().parties().raidChase());
+        chase,
+        () ->
+            orders.place().isPresent()
+                ? Optional.empty()
+                : quarry(raider, server.getPlayerManager().getPlayer(orders.quarry()), chase));
     orders.place().ifPresent(place -> openLids(world, raider.getBlockPos()));
     return true;
   }
 
   public static void pursue(
+      final PathAwareEntity raider, final Optional<BlockPos> place, final int chase) {
+    pursue(raider, place, chase, Optional::empty);
+  }
+
+  private static void pursue(
       final PathAwareEntity raider,
       final Optional<BlockPos> place,
-      final Supplier<ServerPlayerEntity> quarry,
-      final int chase) {
-    final Optional<LivingEntity> foe =
-        foe(raider, chase)
-            .or(() -> place.isPresent() ? Optional.empty() : quarry(raider, quarry.get(), chase));
+      final int chase,
+      final Supplier<Optional<LivingEntity>> otherwise) {
+    if (!due(raider)) {
+      return;
+    }
+    final Optional<LivingEntity> foe = foe(raider, chase).or(otherwise);
     if (foe.isPresent()) {
       raider.setPositionTarget(foe.get().getBlockPos(), QUARRY_REACH);
       if (raider.getTarget() == null) {
@@ -65,6 +75,14 @@ public final class RaidConduct {
     } else {
       place.ifPresent(spot -> raider.setPositionTarget(spot, PLACE_REACH));
     }
+  }
+
+  private static boolean due(final PathAwareEntity raider) {
+    return due(raider.age, MindTies.mesmerised(raider));
+  }
+
+  public static boolean due(final int age, final boolean mesmerised) {
+    return age % EVERY_TICKS == 0 && !mesmerised;
   }
 
   public static boolean chases(

@@ -27,7 +27,7 @@ import net.minecraft.util.math.Vec3d;
 final class Arena {
 
   static final int SPACING = 64;
-  static final int RAID_EVERY_TICKS = 10;
+  static final int RAID_CHASE_MOST = SPACING / 2;
   static final int FLOOR_Y = -61;
 
   private final ServerWorld world;
@@ -117,13 +117,7 @@ final class Arena {
       return;
     }
     ticks++;
-    if (ticks % RAID_EVERY_TICKS == 0) {
-      fighters.getOrDefault(Side.HUNTERS, List.of()).stream()
-          .filter(HunterEntity.class::isInstance)
-          .map(HunterEntity.class::cast)
-          .filter(this::present)
-          .forEach(this::raid);
-    }
+    SceneLayout.sentTo(matchup.scene()).ifPresent(this::raid);
     watch.sample(fighters, this::targetOf, ticks);
     final int vampiresStanding = standing(Side.VAMPIRES);
     fallenTicks = RoundRule.fallenTicks(fallenTicks, vampiresStanding);
@@ -242,9 +236,6 @@ final class Arena {
         if (mob instanceof VampireEntity vampire) {
           vampire.settleAt(origin.add(home.x(), home.y(), home.z()));
         }
-        if (mob instanceof HunterEntity hunter) {
-          raid(hunter);
-        }
         fighter = mob;
       }
       team.add(fighter);
@@ -252,15 +243,15 @@ final class Arena {
     return team;
   }
 
-  private void raid(final HunterEntity hunter) {
-    SceneLayout.sentTo(matchup.scene())
-        .ifPresent(
-            place ->
-                RaidConduct.pursue(
-                    hunter,
-                    Optional.of(origin.add(place.x(), place.y(), place.z())),
-                    () -> null,
-                    ServerConfigService.current().parties().raidChase()));
+  private void raid(final SceneLayout.Home place) {
+    final Optional<BlockPos> at = Optional.of(origin.add(place.x(), place.y(), place.z()));
+    final int chase =
+        Math.min(ServerConfigService.current().parties().raidChase(), RAID_CHASE_MOST);
+    fighters.getOrDefault(Side.HUNTERS, List.of()).stream()
+        .filter(HunterEntity.class::isInstance)
+        .map(HunterEntity.class::cast)
+        .filter(this::present)
+        .forEach(hunter -> RaidConduct.pursue(hunter, at, chase));
   }
 
   private List<LivingEntity> foesOf(final LivingEntity fighter) {

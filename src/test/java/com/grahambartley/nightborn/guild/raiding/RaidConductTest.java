@@ -27,4 +27,19 @@ class RaidConductTest {
       final boolean chases) {
     assertEquals(chases, RaidConduct.chases(sameWorld, alive, spectator, distance, chase));
   }
+
+  @ParameterizedTest(name = "age {0}, mesmerised {1}: looks for a foe {2}")
+  @CsvSource({
+    "0, false, true",
+    "10, false, true",
+    "20, false, true",
+    "5, false, false",
+    "11, false, false",
+    "10, true, false",
+    "0, true, false"
+  })
+  void looksForAFoeEveryHalfSecondUnlessMesmerised(
+      final int age, final boolean mesmerised, final boolean due) {
+    assertEquals(due, RaidConduct.due(age, mesmerised));
+  }
 }
