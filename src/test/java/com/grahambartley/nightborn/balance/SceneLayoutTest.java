@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.nightborn.balance.SceneLayout.Cell;
+import java.util.Optional;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -43,7 +44,13 @@ class SceneLayoutTest {
     "HOUSE, 11, 3, -14, WALL",
     "HOUSE, -11, 6, -12, WALL",
     "HOUSE, 12, 1, -14, AIR",
+    "HOUSE, 11, 1, -17, WALL",
+    "HOUSE, -11, 1, -17, WALL",
+    "HOUSE, 4, 1, -12, AIR",
+    "HOUSE, 5, 2, -12, AIR",
     "OPEN, 0, 3, -17, AIR",
+    "PREPARED, 11, 3, -14, AIR",
+    "PREPARED, 0, 1, -17, AIR",
     "SUNLIGHT, 11, 3, -14, AIR"
   })
   void cell(final Scene scene, final int x, final int y, final int z, final Cell want) {
@@ -82,7 +89,8 @@ class SceneLayoutTest {
   @ParameterizedTest(name = "hunters in {0} are sent to a place: {1}")
   @CsvSource({"OPEN, false", "PREPARED, false", "SUNLIGHT, false", "HOUSE, true"})
   void sentTo(final Scene scene, final boolean sent) {
-    assertEquals(sent, SceneLayout.sentTo(scene).isPresent());
-    SceneLayout.sentTo(scene).ifPresent(place -> assertEquals(SceneLayout.home(scene), place));
+    assertEquals(
+        sent ? Optional.of(new SceneLayout.Home(-5, 1, 5)) : Optional.empty(),
+        SceneLayout.sentTo(scene));
   }
 }

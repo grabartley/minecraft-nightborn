@@ -7,6 +7,7 @@ import com.grahambartley.nightborn.mind.MindTies;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import java.util.Comparator;
 import java.util.Optional;
+import java.util.function.Supplier;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
@@ -39,25 +40,31 @@ public final class RaidConduct {
     if (raider.age % EVERY_TICKS != 0 || MindTies.mesmerised(raider)) {
       return true;
     }
-    final int chase = ServerConfigService.current().parties().raidChase();
+    pursue(
+        raider,
+        orders.place(),
+        () -> server.getPlayerManager().getPlayer(orders.quarry()),
+        ServerConfigService.current().parties().raidChase());
+    orders.place().ifPresent(place -> openLids(world, raider.getBlockPos()));
+    return true;
+  }
+
+  public static void pursue(
+      final PathAwareEntity raider,
+      final Optional<BlockPos> place,
+      final Supplier<ServerPlayerEntity> quarry,
+      final int chase) {
     final Optional<LivingEntity> foe =
         foe(raider, chase)
-            .or(
-                () ->
-                    orders.place().isPresent()
-                        ? Optional.empty()
-                        : quarry(
-                            raider, server.getPlayerManager().getPlayer(orders.quarry()), chase));
+            .or(() -> place.isPresent() ? Optional.empty() : quarry(raider, quarry.get(), chase));
     if (foe.isPresent()) {
       raider.setPositionTarget(foe.get().getBlockPos(), QUARRY_REACH);
       if (raider.getTarget() == null) {
         raider.setTarget(foe.get());
       }
     } else {
-      orders.place().ifPresent(place -> raider.setPositionTarget(place, PLACE_REACH));
+      place.ifPresent(spot -> raider.setPositionTarget(spot, PLACE_REACH));
     }
-    orders.place().ifPresent(place -> openLids(world, raider.getBlockPos()));
-    return true;
   }
 
   public static boolean chases(

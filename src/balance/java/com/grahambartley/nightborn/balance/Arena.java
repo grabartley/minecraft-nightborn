@@ -5,6 +5,7 @@ import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.guild.raiding.RaidConduct;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.moment.Moments;
+import com.grahambartley.nightborn.server.ServerConfigService;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -26,6 +27,7 @@ import net.minecraft.util.math.Vec3d;
 final class Arena {
 
   static final int SPACING = 64;
+  static final int RAID_EVERY_TICKS = 10;
   static final int FLOOR_Y = -61;
 
   private final ServerWorld world;
@@ -115,6 +117,13 @@ final class Arena {
       return;
     }
     ticks++;
+    if (ticks % RAID_EVERY_TICKS == 0) {
+      fighters.getOrDefault(Side.HUNTERS, List.of()).stream()
+          .filter(HunterEntity.class::isInstance)
+          .map(HunterEntity.class::cast)
+          .filter(this::present)
+          .forEach(this::raid);
+    }
     watch.sample(fighters, this::targetOf, ticks);
     final int vampiresStanding = standing(Side.VAMPIRES);
     fallenTicks = RoundRule.fallenTicks(fallenTicks, vampiresStanding);
@@ -234,17 +243,24 @@ final class Arena {
           vampire.settleAt(origin.add(home.x(), home.y(), home.z()));
         }
         if (mob instanceof HunterEntity hunter) {
-          SceneLayout.sentTo(scene)
-              .ifPresent(
-                  place ->
-                      hunter.setPositionTarget(
-                          origin.add(place.x(), place.y(), place.z()), RaidConduct.PLACE_REACH));
+          raid(hunter);
         }
         fighter = mob;
       }
       team.add(fighter);
     }
     return team;
+  }
+
+  private void raid(final HunterEntity hunter) {
+    SceneLayout.sentTo(matchup.scene())
+        .ifPresent(
+            place ->
+                RaidConduct.pursue(
+                    hunter,
+                    Optional.of(origin.add(place.x(), place.y(), place.z())),
+                    () -> null,
+                    ServerConfigService.current().parties().raidChase()));
   }
 
   private List<LivingEntity> foesOf(final LivingEntity fighter) {

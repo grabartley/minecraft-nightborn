@@ -112,7 +112,7 @@ public final class SceneLayout {
   }
 
   public static Optional<Home> sentTo(final Scene scene) {
-    return scene == Scene.HOUSE ? Optional.of(HOUSE_HOME) : Optional.empty();
+    return scene == Scene.HOUSE ? Optional.of(home(scene)) : Optional.empty();
   }
 
   private static Spot row(final int index, final int size, final int centre, final int z) {
