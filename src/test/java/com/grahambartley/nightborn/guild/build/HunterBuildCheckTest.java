@@ -83,7 +83,8 @@ class HunterBuildCheckTest {
             Map.of(),
             List.of(),
             HunterDuelling.PLAIN,
-            Map.of());
+            Map.of(),
+            HunterDefence.PLAIN);
     final List<String> problems =
         HunterBuildCheck.problems(build, RANKS, HUNTER_SKILLS, PATHS, KITS);
     assertEquals(1, problems.size(), problems.toString());
@@ -112,7 +113,8 @@ class HunterBuildCheckTest {
             Map.of(),
             List.of(),
             HunterDuelling.PLAIN,
-            Map.of());
+            Map.of(),
+            HunterDefence.PLAIN);
     assertEquals(
         List.of("no rank has a weight above zero"),
         HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS));
@@ -151,7 +153,8 @@ class HunterBuildCheckTest {
             Map.of(),
             List.of(),
             HunterDuelling.PLAIN,
-            Map.of());
+            Map.of(),
+            HunterDefence.PLAIN);
     assertEquals(
         reported ? 1 : 0,
         HunterBuildCheck.problems(build, RANKS, HUNTER_SKILLS, PATHS, KITS).size());
@@ -194,7 +197,8 @@ class HunterBuildCheckTest {
             Map.of(),
             List.of(),
             HunterDuelling.PLAIN,
-            Map.of());
+            Map.of(),
+            HunterDefence.PLAIN);
     final List<String> problems =
         HunterBuildCheck.problems(build, RANKS, HUNTER_SKILLS, PATHS, KITS);
     assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
@@ -228,7 +232,8 @@ class HunterBuildCheckTest {
             Map.of(),
             List.of(),
             HunterDuelling.PLAIN,
-            Map.of());
+            Map.of(),
+            HunterDefence.PLAIN);
     final List<String> problems = HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS);
     assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
     problems.forEach(line -> assertEquals(true, line.startsWith(problem), line));
@@ -256,7 +261,8 @@ class HunterBuildCheckTest {
             Map.of(),
             List.of(),
             HunterDuelling.PLAIN,
-            Map.of());
+            Map.of(),
+            HunterDefence.PLAIN);
     final List<String> problems = HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS);
     assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
     assertEquals(
@@ -285,7 +291,8 @@ class HunterBuildCheckTest {
             Map.of(),
             Arrays.stream(paths.split(";")).map(HunterBuildFixtures::id).toList(),
             HunterDuelling.PLAIN,
-            Map.of());
+            Map.of(),
+            HunterDefence.PLAIN);
     final List<String> problems = HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS);
     assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
     assertEquals(
@@ -314,7 +321,8 @@ class HunterBuildCheckTest {
             Map.of(),
             List.of(),
             HunterDuelling.PLAIN,
-            Map.of(id(kit), new KitMind(Optional.of(20), Optional.empty(), Optional.of(0))));
+            Map.of(id(kit), new KitMind(Optional.of(20), Optional.empty(), Optional.of(0))),
+            HunterDefence.PLAIN);
     final List<String> problems = HunterBuildCheck.problems(build, RANKS, Set.of(), PATHS, KITS);
     assertEquals(problem.isEmpty() ? 0 : 1, problems.size(), problems.toString());
     problems.forEach(line -> assertEquals(true, line.startsWith(problem), line));

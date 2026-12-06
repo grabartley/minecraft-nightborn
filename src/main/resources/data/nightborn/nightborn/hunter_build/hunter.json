@@ -21,6 +21,8 @@
   "open_distance": 4,
   "reload_beyond": 5,
   "finish_give_up_hits": 2,
+  "threat_memory_ticks": 100,
+  "threat_near_player": 12,
   "think_ticks": {
     "nightborn:initiate": 100,
     "nightborn:hunter": 70,

@@ -29,6 +29,7 @@
     "fabric-gametest": [
       "com.grahambartley.nightborn.gametest.NightbornBootGameTest",
       "com.grahambartley.nightborn.gametest.FeudGameTest",
+      "com.grahambartley.nightborn.gametest.GuildDefenceGameTest",
       "com.grahambartley.nightborn.gametest.HandCrossbowGameTest",
       "com.grahambartley.nightborn.gametest.TrickWeaponGameTest",
       "com.grahambartley.nightborn.gametest.TrickCastGameTest",

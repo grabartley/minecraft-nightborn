@@ -2,37 +2,33 @@ package com.grahambartley.nightborn.guild;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class GuildDefenceGoalTest {
 
   @ParameterizedTest(
-      name = "hostile {0}, left alone {1}, attacks a member {2}, of the guild {3}: defends {4}")
+      name = "{0} ticks since a threat, memory {1}, in follow range {2}, near home {3}: keeps {4}")
   @CsvSource({
-    "true, true, true, true, false",
-    "true, true, true, false, false",
-    "true, true, false, true, false",
-    "true, true, false, false, false",
-    "true, false, true, true, false",
-    "true, false, true, false, true",
-    "true, false, false, true, false",
-    "true, false, false, false, false",
-    "false, true, true, true, false",
-    "false, true, true, false, false",
-    "false, true, false, true, false",
-    "false, true, false, false, false",
-    "false, false, true, true, false",
-    "false, false, true, false, false",
-    "false, false, false, true, false",
-    "false, false, false, false, false"
+    "0, 100, true, true, true",
+    "100, 100, true, true, true",
+    "101, 100, true, true, false",
+    "0, 100, false, true, false",
+    "0, 100, true, false, false",
+    "0, 100, false, false, false",
+    "20, 0, true, true, false"
   })
-  void defendsAMemberFromAHostileMobThatIsNotLeftAloneOrOfTheGuild(
-      final boolean hostile,
-      final boolean leftAlone,
-      final boolean attacksMember,
-      final boolean guild,
-      final boolean defends) {
-    assertEquals(defends, GuildDefenceGoal.defends(hostile, leftAlone, attacksMember, guild));
+  @DisplayName(
+      "a hunter drops a threat that stopped being one too long ago, left its follow range"
+          + " or drew it away from its camp or party")
+  void keeps(
+      final int ticksSinceThreat,
+      final int memoryTicks,
+      final boolean inFollowRange,
+      final boolean nearHome,
+      final boolean keeps) {
+    assertEquals(
+        keeps, GuildDefenceGoal.keeps(ticksSinceThreat, memoryTicks, inFollowRange, nearHome));
   }
 }

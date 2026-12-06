@@ -299,7 +299,8 @@ public class HunterPartyGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, batchId = BATCH)
-  public void aHunterFightsBackAgainstAMonsterThatHitsIt(final TestContext context) {
+  public void aHunterFightsBackAgainstAMonsterThatHitsItAndAnotherHunterJoinsIn(
+      final TestContext context) {
     final HunterEntity struck = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(2, 2, 4));
     final HunterEntity bystander = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(6, 2, 4));
     final ZombieEntity zombie = context.spawnEntity(EntityType.ZOMBIE, new BlockPos(4, 2, 4));
@@ -308,8 +309,8 @@ public class HunterPartyGameTest implements FabricGameTest {
     zombie.setAiDisabled(true);
     struck.damage(context.getWorld().getDamageSources().mobAttack(zombie), 1.0F);
     context.assertTrue(struck.canTarget(zombie), "a hunter fights back against a zombie");
-    context.assertFalse(
-        bystander.canTarget(zombie), "a hunter nobody struck does not start the fight itself");
+    context.assertTrue(
+        bystander.canTarget(zombie), "a hunter beside it takes the zombie that hurt its fellow");
     context.complete();
   }
 

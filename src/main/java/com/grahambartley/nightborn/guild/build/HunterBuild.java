@@ -34,7 +34,8 @@ public record HunterBuild(
     Map<Identifier, Integer> maimedFleeChance,
     List<Identifier> masterPaths,
     HunterDuelling duelling,
-    Map<Identifier, KitMind> kitMinds) {
+    Map<Identifier, KitMind> kitMinds,
+    HunterDefence defence) {
 
   public static final int MOST_THINK_TICKS = 400;
   public static final int MOST_SPREAD = 100;
@@ -61,15 +62,19 @@ public record HunterBuild(
           Map.of(),
           List.of(),
           HunterDuelling.PLAIN,
-          Map.of());
+          Map.of(),
+          HunterDefence.PLAIN);
 
   private static final Codec<Integer> WEIGHT = Codec.intRange(0, Weighted.MAX_WEIGHT);
 
-  private static final MapCodec<Pair<HunterDuelling, Map<Identifier, KitMind>>> DUELLING_AND_MINDS =
-      Codec.mapPair(
-          HunterDuelling.MAP_CODEC,
-          Codec.unboundedMap(Identifier.CODEC, KitMind.CODEC)
-              .optionalFieldOf("kit_minds", Map.of()));
+  private static final MapCodec<Pair<HunterDuelling, Pair<Map<Identifier, KitMind>, HunterDefence>>>
+      DUELLING_MINDS_AND_DEFENCE =
+          Codec.mapPair(
+              HunterDuelling.MAP_CODEC,
+              Codec.mapPair(
+                  Codec.unboundedMap(Identifier.CODEC, KitMind.CODEC)
+                      .optionalFieldOf("kit_minds", Map.of()),
+                  HunterDefence.MAP_CODEC));
 
   public static final Codec<HunterBuild> CODEC =
       RecordCodecBuilder.create(
@@ -119,8 +124,10 @@ public record HunterBuild(
                           .listOf(0, SkillPurchase.LINE_LIMIT)
                           .optionalFieldOf("master_paths", List.of())
                           .forGetter(HunterBuild::masterPaths),
-                      DUELLING_AND_MINDS.forGetter(
-                          build -> Pair.of(build.duelling(), build.kitMinds())))
+                      DUELLING_MINDS_AND_DEFENCE.forGetter(
+                          build ->
+                              Pair.of(
+                                  build.duelling(), Pair.of(build.kitMinds(), build.defence()))))
                   .apply(
                       instance,
                       (rankWeights,
@@ -138,7 +145,7 @@ public record HunterBuild(
                           masterKits,
                           maimedFleeChance,
                           masterPaths,
-                          duellingAndMinds) ->
+                          duellingMindsAndDefence) ->
                           new HunterBuild(
                               rankWeights,
                               thinkTicks,
@@ -155,8 +162,9 @@ public record HunterBuild(
                               masterKits,
                               maimedFleeChance,
                               masterPaths,
-                              duellingAndMinds.getFirst(),
-                              duellingAndMinds.getSecond())));
+                              duellingMindsAndDefence.getFirst(),
+                              duellingMindsAndDefence.getSecond().getFirst(),
+                              duellingMindsAndDefence.getSecond().getSecond())));
 
   public HunterBuild {
     rankWeights = Map.copyOf(rankWeights);
