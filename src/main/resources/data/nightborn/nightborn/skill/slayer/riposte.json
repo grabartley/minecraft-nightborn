@@ -20,7 +20,7 @@
       "reach": 2.5,
       "charge_ticks": 10,
       "push": 3.0,
-      "stagger_ticks": 80
+      "stagger_ticks": 40
     },
     "sound": {
       "id": "minecraft:item.armor.equip_chain",

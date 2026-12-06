@@ -47,7 +47,7 @@ class PistolItemTest {
             11,
             16,
             32,
-            90,
+            40,
             170,
             20,
             1,

@@ -27,7 +27,7 @@ class GunSettingsTest {
   @DisplayName("the defaults are the issue's numbers")
   void defaults() {
     assertEquals(
-        new GunSettings(9, 16, 32, 130, 90, 20, 1, 6, 10, 20, 10, 8, 6, 33, 10, 10, true, 60),
+        new GunSettings(9, 16, 32, 130, 40, 20, 1, 6, 10, 20, 10, 8, 6, 33, 10, 10, true, 60),
         NightbornConfig.DEFAULTS.guns());
   }
 

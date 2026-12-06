@@ -12,7 +12,7 @@
       "attack_ticks": 12,
       "reach": 0,
       "sweep": false,
-      "window_multiplier": 7.5,
+      "window_multiplier": 3,
       "change_strike": {
         "damage": 6,
         "reach": 0
@@ -24,7 +24,7 @@
       "attack_ticks": 20,
       "reach": 1.5,
       "sweep": true,
-      "window_multiplier": 7.5,
+      "window_multiplier": 3,
       "change_strike": {
         "damage": 8,
         "reach": 1.5

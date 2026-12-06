@@ -14,7 +14,7 @@
     "ward_stand_off": 2,
     "nearer_by": 2,
     "spacing": 1,
-    "recover_below": 0,
+    "recover_below": 40,
     "recover_gain": 15,
     "recover_seconds": 8,
     "recover_rest_seconds": 4,

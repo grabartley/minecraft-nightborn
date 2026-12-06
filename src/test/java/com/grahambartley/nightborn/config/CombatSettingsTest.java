@@ -33,8 +33,8 @@ class CombatSettingsTest {
   }
 
   @ParameterizedTest(name = "{0}: {1}%")
-  @CsvSource({"feudDamageToVampires, 26", "feudDamageToHunters, 27"})
-  @DisplayName("the feud scale lands a little more of a blow on a hunter than on a vampire")
+  @CsvSource({"feudDamageToVampires, 38", "feudDamageToHunters, 26"})
+  @DisplayName("the feud scale lands more of a blow on a vampire than on a hunter")
   void feudDefaults(final String key, final int percent) {
     assertEquals(
         percent,

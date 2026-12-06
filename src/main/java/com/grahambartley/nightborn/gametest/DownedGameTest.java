@@ -130,7 +130,7 @@ public class DownedGameTest implements FabricGameTest {
         () -> {
           final DownedState state = Downed.state(vampire);
           context.assertTrue(state != null && !state.isDowned(), "it got up and is escaping");
-          context.assertEquals(vampire.getHealth(), 9.2F, "it gets up with 20% of 46 health");
+          context.assertEquals(vampire.getHealth(), 10.4F, "it gets up with 20% of 52 health");
           context.assertTrue(
               vampire.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) > 0.0,
               "an escaping vampire can move");

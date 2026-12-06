@@ -202,11 +202,7 @@ public class VampireStageGameTest implements FabricGameTest {
         () ->
             vampire
                 .mobFighting()
-                .tick(
-                    vampire,
-                    MobFighting.Engagement.FIGHTING,
-                    () -> mind,
-                    vampire.bloodFloor()));
+                .tick(vampire, MobFighting.Engagement.FIGHTING, () -> mind, vampire.bloodFloor()));
     context.runAtTick(
         3 + thinkTicks,
         () -> {
@@ -214,11 +210,7 @@ public class VampireStageGameTest implements FabricGameTest {
           villager.refreshPositionAndAngles(away.x, away.y, away.z, 0.0F, 0.0F);
           vampire
               .mobFighting()
-              .tick(
-                  vampire,
-                  MobFighting.Engagement.FIGHTING,
-                  () -> mind,
-                  vampire.bloodFloor());
+              .tick(vampire, MobFighting.Engagement.FIGHTING, () -> mind, vampire.bloodFloor());
           final Think think = vampire.mobFighting().lastThink().orElseThrow();
           context.assertEquals(
               think.chosen().map(scored -> scored.option().id()).orElse(null),

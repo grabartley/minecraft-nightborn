@@ -38,7 +38,7 @@ public class DuellistGameTest implements FabricGameTest {
   static final int START = 5;
   static final int RECOVER_TICKS = 8 * 20;
   static final int WAIT_TICKS = 10;
-  static final int OPEN_WAIT = 30;
+  static final int OPEN_WAIT = 20;
   static final int STAGGER_TICKS = 20;
   static final Identifier ADULT = Identifier.of(Nightborn.MOD_ID, "adult");
 

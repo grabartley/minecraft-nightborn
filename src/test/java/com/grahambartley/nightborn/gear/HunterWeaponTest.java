@@ -35,11 +35,11 @@ class HunterWeaponTest {
 
   @ParameterizedTest(name = "{0}: x{1}, +{2}")
   @CsvSource({
-    "hunting_knife, 10.0, 2.0",
-    "silver_sword, 5.0, 0.0",
-    "silver_axe, 5.0, 0.0",
-    "ashen_silver_sword, 5.0, 0.0",
-    "ashen_silver_axe, 5.0, 0.0"
+    "hunting_knife, 4.0, 2.0",
+    "silver_sword, 2.0, 0.0",
+    "silver_axe, 2.0, 0.0",
+    "ashen_silver_sword, 2.0, 0.0",
+    "ashen_silver_axe, 2.0, 0.0"
   })
   @DisplayName("the shipped hunter weapons carry the defaults")
   void shippedDefaults(final String item, final double multiplier, final float bonus)
@@ -67,10 +67,10 @@ class HunterWeaponTest {
 
   @ParameterizedTest(name = "{0} {1}: x{2}, +{3}")
   @CsvSource({
-    "saw_blade, SHORT, 7.5, 2.0",
-    "saw_blade, LONG, 7.5, 2.0",
-    "silver_saw_blade, LONG, 7.5, 3.0",
-    "ashen_silver_saw_blade, SHORT, 7.5, 4.0"
+    "saw_blade, SHORT, 3.0, 2.0",
+    "saw_blade, LONG, 3.0, 2.0",
+    "silver_saw_blade, LONG, 3.0, 3.0",
+    "ashen_silver_saw_blade, SHORT, 3.0, 4.0"
   })
   @DisplayName("a trick weapon's window multiplier and vampire damage come from its form")
   void formsDecide(
@@ -98,13 +98,12 @@ class HunterWeaponTest {
 
   @ParameterizedTest(name = "{0} {1}: x{2}, +{3}")
   @CsvSource({
-    "silver_chain, SHORT, 7.5, 2.0",
+    "silver_chain, SHORT, 3.0, 2.0",
     "silver_chain, LONG, 1.0, 2.0",
-    "ashen_silver_chain, SHORT, 7.5, 3.0",
+    "ashen_silver_chain, SHORT, 3.0, 3.0",
     "ashen_silver_chain, LONG, 1.0, 3.0"
   })
-  @DisplayName(
-      "a chain lashes coiled at seven and a half times through a window and casts loose at plain")
+  @DisplayName("a chain lashes coiled at three times through a window and casts loose at plain")
   void chains(final String item, final TrickForm form, final double multiplier, final float bonus)
       throws IOException {
     final HunterWeapon weapon =
@@ -121,13 +120,13 @@ class HunterWeaponTest {
 
   @ParameterizedTest(name = "{0} {1}: x{2}, +{3}")
   @CsvSource({
-    "boar_spear, SHORT, 7.5, 2.0, true",
-    "boar_spear, LONG, 7.5, 2.0, true",
-    "silver_boar_spear, LONG, 7.5, 3.0, false",
-    "ashen_silver_boar_spear, SHORT, 7.5, 4.0, false"
+    "boar_spear, SHORT, 3.0, 2.0, true",
+    "boar_spear, LONG, 3.0, 2.0, true",
+    "silver_boar_spear, LONG, 3.0, 3.0, false",
+    "ashen_silver_boar_spear, SHORT, 3.0, 4.0, false"
   })
   @DisplayName(
-      "a spear thrusts at seven and a half times through a window, never bleeds, and only the iron one drops")
+      "a spear thrusts at three times through a window, never bleeds, and only the iron one drops")
   void spears(
       final String item,
       final TrickForm form,
@@ -178,7 +177,7 @@ class HunterWeaponTest {
                 JsonParser.parseString(Files.readString(WEAPONS.resolve(item + ".json"))))
             .getOrThrow()
             .in(form);
-    assertEquals(7.5, weapon.windowMultiplier());
+    assertEquals(3.0, weapon.windowMultiplier());
     assertEquals(bonus, weapon.vampireDamage());
     assertEquals(new SmokeRule(1.25, 80, 25, 20, 3, 60), weapon.smoke().orElseThrow());
   }

@@ -56,7 +56,7 @@ public class HuntingKnifeGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void aKnifeDealsSevenToAVampireAndSeventyToAHeldOne(final TestContext context) {
+  public void aKnifeDealsSevenToAVampireAndTwentyEightToAHeldOne(final TestContext context) {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
     final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(2, 2, 4));
     hunter.setAiDisabled(true);
@@ -73,9 +73,9 @@ public class HuntingKnifeGameTest implements FabricGameTest {
           Holds.hold(hunter, vampire, HoldKind.STAGGER, HELD_TICKS);
           context.assertTrue(Holds.still(vampire), "the vampire is held");
           context.assertEquals(
-              blow(context, player, vampire), 70.0F, "a player's knife deals 70 to a held one");
+              blow(context, player, vampire), 28.0F, "a player's knife deals 28 to a held one");
           context.assertEquals(
-              blow(context, hunter, vampire), 70.0F, "a hunter's knife deals 70 to a held one");
+              blow(context, hunter, vampire), 28.0F, "a hunter's knife deals 28 to a held one");
           context.complete();
         });
   }
@@ -105,8 +105,8 @@ public class HuntingKnifeGameTest implements FabricGameTest {
           final float window = held - vampire.getHealth();
           context.assertTrue(open > 0.0F, "a free vampire is hurt, by " + open);
           context.assertTrue(
-              Math.abs(window / open - 10.0F) < 0.01F,
-              "a held vampire is hurt ten times as much: " + window + " against " + open);
+              Math.abs(window / open - 4.0F) < 0.01F,
+              "a held vampire is hurt four times as much: " + window + " against " + open);
           context.complete();
         });
   }

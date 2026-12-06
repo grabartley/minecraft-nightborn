@@ -31,9 +31,9 @@ public record AgeSettings(
   public static final IntSetting ANCIENT_BLOOD =
       new IntSetting(SECTION, "ancientBlood", 1500, 0, 100000, c -> c.age().ancientBlood());
   public static final IntSetting VAMPIRE_HEALTH =
-      new IntSetting(SECTION, "vampireHealth", 46, 1, 400, c -> c.age().vampireHealth());
+      new IntSetting(SECTION, "vampireHealth", 52, 1, 400, c -> c.age().vampireHealth());
   public static final IntSetting STAGE_HEALTH_PERCENT =
-      new IntSetting(SECTION, "stageHealthPercent", 22, 0, 100, c -> c.age().stageHealthPercent());
+      new IntSetting(SECTION, "stageHealthPercent", 16, 0, 100, c -> c.age().stageHealthPercent());
   public static final IntSetting STAGE_DAMAGE_PERCENT =
       new IntSetting(SECTION, "stageDamagePercent", 23, 0, 100, c -> c.age().stageDamagePercent());
   public static final IntSetting STAGE_BLOOD =

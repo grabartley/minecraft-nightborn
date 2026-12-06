@@ -1,9 +1,9 @@
 package com.grahambartley.nightborn.mob;
 
-import com.grahambartley.nightborn.blood.HealPace;
 import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.batform.BatShape;
 import com.grahambartley.nightborn.batform.BatShifter;
+import com.grahambartley.nightborn.blood.HealPace;
 import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.config.NightbornConfig;
 import com.grahambartley.nightborn.core.VampireCore;

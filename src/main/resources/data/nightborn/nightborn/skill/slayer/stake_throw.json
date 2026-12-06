@@ -19,7 +19,7 @@
       "range": 20.0,
       "speed": 2.0,
       "damage": 4.0,
-      "stagger_ticks": 40,
+      "stagger_ticks": 20,
       "damage_type": "nightborn:thrown_stake"
     },
     "sound": {
