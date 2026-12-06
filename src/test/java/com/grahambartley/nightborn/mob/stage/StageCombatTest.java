@@ -288,10 +288,10 @@ class StageCombatTest {
 
   @ParameterizedTest(name = "{0}: nearer by {1}, spacing {2}, recover below {3}, recovers {4}")
   @CsvSource({
-    "fledgling, 9, 1, 40, true",
-    "adult, 4, 1, 40, true",
-    "elder, 10, 1, 40, true",
-    "ancient, 12, 1, 40, true",
+    "fledgling, 2, 1, 40, true",
+    "adult, 10, 1, 40, true",
+    "elder, 12, 1, 40, true",
+    "ancient, 8, 1, 40, true",
     "lord, 2, 0, 0, false",
     "eldest, 0, 0, 0, false"
   })

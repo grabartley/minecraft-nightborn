@@ -4,8 +4,9 @@ import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireLordEntity;
-import com.grahambartley.nightborn.mob.combat.BesetBlows;
+import com.grahambartley.nightborn.skill.DamageTaken;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -26,6 +27,7 @@ public class LordStandGameTest implements FabricGameTest {
     final VampireLordEntity lord =
         context.spawnEntity(NightbornMobs.VAMPIRE_LORD, new BlockPos(4, 2, 4));
     lord.setAiDisabled(true);
+    lord.becomeStage(VampireLordEntity.STAGE);
     return lord;
   }
 
@@ -60,12 +62,17 @@ public class LordStandGameTest implements FabricGameTest {
         SETTLED,
         () -> {
           first.setTarget(lord);
-          context.assertEquals(BesetBlows.scale(lord, BLOW), BLOW, "one foe lands a whole blow");
+          final DamageSource blow = first.getDamageSources().mobAttack(first);
+          final DamageSource fire = lord.getDamageSources().onFire();
+          final float alone = DamageTaken.scale(lord, blow, BLOW);
+          final float burnt = DamageTaken.scale(lord, fire, BLOW);
           second.setTarget(lord);
-          final float beset = BesetBlows.scale(lord, BLOW);
+          final float beset = DamageTaken.scale(lord, blow, BLOW);
           context.assertTrue(
-              Math.abs(beset - BLOW * lord.stage().body().besetScale(2)) < 0.001F && beset < BLOW,
-              "a second foe cuts what lands, to " + beset);
+              Math.abs(beset - alone * lord.stage().body().besetScale(2)) < 0.001F && beset < alone,
+              "a second foe cuts what a blow lands, from " + alone + " to " + beset);
+          context.assertEquals(
+              DamageTaken.scale(lord, fire, BLOW), burnt, "fire burns it as much as before");
           context.complete();
         });
   }

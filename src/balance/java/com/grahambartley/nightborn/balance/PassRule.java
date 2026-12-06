@@ -47,6 +47,7 @@ public final class PassRule {
   static final Band LONE_DUEL = Band.between(0.55, 0.65, Unit.SHARE);
   static final Band TIER_SPREAD = Band.between(0.0, 0.10, Unit.SHARE);
   static final Band THREES = Band.between(0.45, 0.55, Unit.SHARE);
+  static final Band LORD_RAID = Band.between(0.45, 0.55, Unit.SHARE);
   static final Band LORD_SECONDS = Band.between(60.0, 120.0, Unit.SECONDS);
   static final Band FIVES = Band.between(0.35, 0.45, Unit.SHARE);
   static final Band PREPARED = Band.between(0.30, 0.40, Unit.SHARE);
@@ -189,7 +190,7 @@ public final class PassRule {
         checks,
         "A lord against a raid leader and three Masters",
         rows.stream().filter(row -> row.matchup().lordAgainstARaid()).toList(),
-        THREES,
+        LORD_RAID,
         row -> row.share(Side.VAMPIRES));
     each(
         checks,

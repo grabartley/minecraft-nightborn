@@ -11,12 +11,12 @@ import com.grahambartley.nightborn.decor.SeatEntity;
 import com.grahambartley.nightborn.dismember.Headless;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.house.MemberLife;
-import com.grahambartley.nightborn.mob.brain.GroupViews;
 import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.combat.CombatMoves;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.mob.combat.PowerCasting;
+import com.grahambartley.nightborn.mob.combat.SweepBlows;
 import com.grahambartley.nightborn.mob.home.HomeLife;
 import com.grahambartley.nightborn.mob.home.HouseholdTie;
 import com.grahambartley.nightborn.mob.home.MobBlood;
@@ -257,17 +257,8 @@ public class VampireEntity extends HostileEntity
 
   @Override
   public boolean tryAttack(final Entity target) {
-    final boolean landed =
-        Headless.on(this)
-            ? super.tryAttack(target)
-            : hunt.attack(this, target, () -> super.tryAttack(target));
-    if (landed && stage().body().sweeps()) {
-      GroupViews.foes(this).stream()
-          .filter(foe -> foe != target && foe.isAlive() && isInAttackRange(foe))
-          .toList()
-          .forEach(super::tryAttack);
-    }
-    return landed;
+    final SweepBlows sweep = new SweepBlows(this, target, super::tryAttack);
+    return Headless.on(this) ? sweep.strike() : hunt.attack(this, target, sweep::strike);
   }
 
   @Override

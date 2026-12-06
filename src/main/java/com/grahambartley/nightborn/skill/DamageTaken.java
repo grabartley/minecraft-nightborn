@@ -28,7 +28,8 @@ public final class DamageTaken {
     if (incoming <= 0.0F) {
       return BloodTithe.share(entity, incoming);
     }
-    final float amount = BesetBlows.scale(entity, FeudScale.scale(entity, source, incoming));
+    final float amount =
+        BesetBlows.scale(entity, source, FeudScale.scale(entity, source, incoming));
     final float raised =
         MarkedBlows.scale(
             entity,
