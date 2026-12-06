@@ -15,7 +15,7 @@ public final class CenserFeatures {
     CenserComponents.register();
     CenserEntities.register();
     ServerPlayNetworking.registerGlobalReceiver(
-        CenserSwingPayload.ID, (payload, context) -> CenserSwings.blow(context.player(), null));
+        CenserSwingPayload.ID, (payload, context) -> CenserSwings.airSwing(context.player()));
     UseItemCallback.EVENT.register(
         (player, world, hand) -> {
           final ItemStack held = player.getStackInHand(hand);

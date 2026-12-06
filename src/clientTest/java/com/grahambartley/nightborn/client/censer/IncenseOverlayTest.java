@@ -9,10 +9,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class IncenseOverlayTest {
 
-  @ParameterizedTest(name = "censer {0}, {1} left: {2} marks")
-  @CsvSource({"true, 60, 5", "true, 13, 2", "true, 0, 0", "false, 60, 0"})
-  @DisplayName("only a censer shows marks for the incense it has left")
-  void marks(final boolean censer, final int left, final int marks) {
-    assertEquals(marks, IncenseOverlay.marks(censer, new Incense(left, 60)));
+  @ParameterizedTest(name = "{0} left: {1} marks")
+  @CsvSource({"60, 5", "13, 2", "1, 1", "0, 0"})
+  @DisplayName("a censer shows marks for the incense it has left")
+  void marks(final int left, final int marks) {
+    assertEquals(marks, IncenseOverlay.marks(new Incense(left, 60)));
   }
 }

@@ -17,7 +17,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,6 +28,13 @@ public final class CenserSwings {
   private static final Map<LivingEntity, Long> LAST = new WeakHashMap<>();
 
   private CenserSwings() {}
+
+  public static void airSwing(final ServerPlayerEntity player) {
+    if (player.isAlive() && !player.isSpectator()) {
+      player.swingHand(Hand.MAIN_HAND, true);
+      blow(player, null);
+    }
+  }
 
   public static void blow(final LivingEntity holder, @Nullable final Entity struck) {
     if (!(holder.getWorld() instanceof ServerWorld world)) {

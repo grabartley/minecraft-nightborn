@@ -8,7 +8,6 @@ import com.grahambartley.nightborn.trick.TrickComponents;
 import com.grahambartley.nightborn.trick.TrickEntities;
 import com.grahambartley.nightborn.trick.TrickForm;
 import com.grahambartley.nightborn.trick.TrickWeaponItem;
-import java.util.Optional;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -48,17 +47,11 @@ public final class TrickClientFeatures {
     return burning ? 1.0F : 0.0F;
   }
 
-  static Identifier glowmask(final Identifier item) {
-    return item.withPath(path -> "textures/entity/" + path + "_glowmask.png");
-  }
-
   private static void weapon(final TrickWeaponItem trick) {
     final Identifier id = Registries.ITEM.getId(trick);
-    final Identifier glow = glowmask(id);
     BuiltinItemRendererRegistry.INSTANCE.register(
         trick,
-        new HeldGeoItemRenderer<>(() -> new TrickWeaponModel(trick.model()))
-            .glowing(stack -> trick.lit(stack) ? Optional.of(glow) : Optional.empty()));
+        new HeldGeoItemRenderer<>(() -> new TrickWeaponModel(trick.model())).glowing(trick::lit));
     HeldItemModels.register(trick, id.withPath(path -> "item/" + path + "_in_hand"));
     ModelPredicateProviderRegistry.register(
         trick,

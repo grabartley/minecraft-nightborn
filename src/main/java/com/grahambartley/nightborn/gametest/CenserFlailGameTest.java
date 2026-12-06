@@ -33,6 +33,7 @@ import net.minecraft.inventory.StackReference;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.screen.ScreenHandlerContext;
@@ -346,6 +347,41 @@ public class CenserFlailGameTest implements FabricGameTest {
               censer.getItem().onClicked(censer, cursor, slot, ClickType.RIGHT, player, held),
               "a lit censer takes no more");
           context.assertEquals(cursor.getCount(), 1, "so no charcoal is lost");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = START + PACE + 10)
+  public void aHunterRelightsFromItsBeltAndKeepsItThroughASave(final TestContext context) {
+    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(2, 2, 1));
+    hunter.setAiDisabled(true);
+    final VampireEntity vampire = vampire(context, new BlockPos(2, 2, 3));
+    context.runAtTick(
+        START,
+        () -> {
+          hunter.arm("nightborn:faithful");
+          hunter.belt().fill(hunter.carriedKit(), 1.0F, 0.0F);
+          context.assertEquals(hunter.belt().refills(), 2, "the kit carries 2 charcoal");
+          hold(hunter, TrickItems.CENSER_FLAIL, TrickForm.LONG, 1);
+          hunter.tryAttack(vampire);
+          context.assertEquals(
+              CenserComponents.incense(hunter.getMainHandStack()),
+              Incense.full(60),
+              "the burnt-out censer is relit at once");
+          context.assertEquals(hunter.belt().refills(), 1, "one charcoal is used to relight it");
+        });
+    context.runAtTick(
+        START + PACE + 1,
+        () -> {
+          hunter.tryAttack(vampire);
+          final NbtCompound saved = new NbtCompound();
+          hunter.writeNbt(saved);
+          final HunterEntity loaded = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(4, 2, 1));
+          loaded.setAiDisabled(true);
+          loaded.readNbt(saved);
+          context.assertEquals(loaded.belt().refills(), 1, "the charcoal left survives a save");
+          context.assertEquals(
+              loaded.belt().incense(60), new Incense(59, 60), "the charge left survives a save");
           context.complete();
         });
   }

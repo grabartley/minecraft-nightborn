@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.render;
 
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.minecraft.client.render.VertexConsumer;
@@ -23,7 +24,7 @@ public final class HeldGeoItemRenderer<T extends Item & GeoItem>
 
   private final Supplier<GeoModel<T>> model;
   private final Optional<Function<ItemStack, Identifier>> texture;
-  private final Optional<Function<ItemStack, Optional<Identifier>>> glow;
+  private final Optional<Predicate<ItemStack>> glow;
   private Drawn<T> drawn;
 
   public HeldGeoItemRenderer(final Supplier<GeoModel<T>> model) {
@@ -43,13 +44,13 @@ public final class HeldGeoItemRenderer<T extends Item & GeoItem>
   private HeldGeoItemRenderer(
       final Supplier<GeoModel<T>> model,
       final Optional<Function<ItemStack, Identifier>> texture,
-      final Optional<Function<ItemStack, Optional<Identifier>>> glow) {
+      final Optional<Predicate<ItemStack>> glow) {
     this.model = model;
     this.texture = texture;
     this.glow = glow;
   }
 
-  public HeldGeoItemRenderer<T> glowing(final Function<ItemStack, Optional<Identifier>> glow) {
+  public HeldGeoItemRenderer<T> glowing(final Predicate<ItemStack> glow) {
     return new HeldGeoItemRenderer<>(model, texture, Optional.of(glow));
   }
 
@@ -74,7 +75,7 @@ public final class HeldGeoItemRenderer<T extends Item & GeoItem>
     Drawn(
         final GeoModel<T> model,
         final Optional<Function<ItemStack, Identifier>> texture,
-        final Optional<Function<ItemStack, Optional<Identifier>>> glow) {
+        final Optional<Predicate<ItemStack>> glow) {
       super(model);
       this.texture = texture;
       glow.ifPresent(lit -> addRenderLayer(new ItemGlowLayer<>(this, lit)));

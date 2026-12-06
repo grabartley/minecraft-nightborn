@@ -15,19 +15,15 @@ public final class CenserAirSwing {
   private CenserAirSwing() {}
 
   public static boolean sends(
-      final boolean censer, final TrickForm form, final boolean lit, final HitResult.Type aimed) {
-    return censer && form == TrickForm.LONG && lit && aimed == HitResult.Type.MISS;
+      final TrickForm form, final boolean lit, @Nullable final HitResult aimed) {
+    return form == TrickForm.LONG && lit && aimed != null && aimed.getType() == HitResult.Type.MISS;
   }
 
   public static void swing(final ClientPlayerEntity player, @Nullable final HitResult aimed) {
     final ItemStack held = player.getMainHandStack();
     if (!player.isSpectator()
         && held.getItem() instanceof CenserFlailItem censer
-        && sends(
-            true,
-            TrickComponents.form(held),
-            censer.lit(held),
-            aimed == null ? HitResult.Type.MISS : aimed.getType())
+        && sends(TrickComponents.form(held), censer.lit(held), aimed)
         && ClientPlayNetworking.canSend(CenserSwingPayload.ID)) {
       ClientPlayNetworking.send(CenserSwingPayload.INSTANCE);
     }

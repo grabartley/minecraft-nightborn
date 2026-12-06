@@ -1,31 +1,27 @@
 package com.grahambartley.nightborn.render;
 
-import java.util.Optional;
-import java.util.function.Function;
-import net.minecraft.client.render.LightmapTextureManager;
+import java.util.function.Predicate;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
-import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
-public final class ItemGlowLayer<T extends Item & GeoItem> extends GeoRenderLayer<T> {
+public final class ItemGlowLayer<T extends Item & GeoItem> extends AutoGlowingGeoLayer<T> {
 
   private final GeoItemRenderer<T> item;
-  private final Function<ItemStack, Optional<Identifier>> glow;
+  private final Predicate<ItemStack> lit;
 
-  public ItemGlowLayer(
-      final GeoItemRenderer<T> renderer, final Function<ItemStack, Optional<Identifier>> glow) {
+  public ItemGlowLayer(final GeoItemRenderer<T> renderer, final Predicate<ItemStack> lit) {
     super(renderer);
     this.item = renderer;
-    this.glow = glow;
+    this.lit = lit;
   }
 
   @Override
@@ -40,25 +36,17 @@ public final class ItemGlowLayer<T extends Item & GeoItem> extends GeoRenderLaye
       final int packedLight,
       final int packedOverlay) {
     final ItemStack stack = item.getCurrentItemStack();
-    if (stack == null) {
-      return;
+    if (stack != null && lit.test(stack)) {
+      super.render(
+          poseStack,
+          animatable,
+          bakedModel,
+          renderType,
+          bufferSource,
+          buffer,
+          partialTick,
+          packedLight,
+          packedOverlay);
     }
-    glow.apply(stack)
-        .ifPresent(
-            texture -> {
-              final RenderLayer lit = RenderLayer.getEyes(texture);
-              getRenderer()
-                  .reRender(
-                      bakedModel,
-                      poseStack,
-                      bufferSource,
-                      animatable,
-                      lit,
-                      bufferSource.getBuffer(lit),
-                      partialTick,
-                      LightmapTextureManager.MAX_LIGHT_COORDINATE,
-                      packedOverlay,
-                      0xFFFFFFFF);
-            });
   }
 }

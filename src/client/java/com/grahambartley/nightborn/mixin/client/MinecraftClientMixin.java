@@ -35,6 +35,8 @@ abstract class MinecraftClientMixin {
 
   @Shadow @Nullable public HitResult crosshairTarget;
 
+  @Shadow protected int attackCooldown;
+
   @Inject(method = "hasOutline", at = @At("HEAD"), cancellable = true)
   private void nightborn$sensePrey(
       final Entity entity, final CallbackInfoReturnable<Boolean> info) {
@@ -53,7 +55,7 @@ abstract class MinecraftClientMixin {
 
   @Inject(method = "doAttack", at = @At("HEAD"))
   private void nightborn$swingTheCenserAtAir(final CallbackInfoReturnable<Boolean> info) {
-    if (player != null) {
+    if (player != null && attackCooldown <= 0) {
       CenserAirSwing.swing(player, crosshairTarget);
     }
   }

@@ -3,7 +3,6 @@ package com.grahambartley.nightborn.client.gear;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.trick.TrickForm;
-import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -22,15 +21,5 @@ class TrickClientFeaturesTest {
   @DisplayName("a lit censer switches its sprite to the glowing one")
   void lit(final boolean burning, final float predicate) {
     assertEquals(predicate, TrickClientFeatures.lit(burning));
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @CsvSource({
-    "nightborn:censer_flail, nightborn:textures/entity/censer_flail_glowmask.png",
-    "nightborn:ashen_silver_censer_flail, nightborn:textures/entity/ashen_silver_censer_flail_glowmask.png"
-  })
-  @DisplayName("each grade glows through its own mask")
-  void glowmask(final String item, final String mask) {
-    assertEquals(Identifier.of(mask), TrickClientFeatures.glowmask(Identifier.of(item)));
   }
 }

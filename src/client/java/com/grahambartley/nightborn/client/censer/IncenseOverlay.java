@@ -14,14 +14,16 @@ public final class IncenseOverlay {
 
   private IncenseOverlay() {}
 
-  public static int marks(final boolean censer, final Incense incense) {
-    return censer ? incense.marks() : 0;
+  public static int marks(final Incense incense) {
+    return incense.marks();
   }
 
   public static void draw(
       final DrawContext context, final ItemStack stack, final int x, final int y) {
-    final int marks =
-        marks(stack.getItem() instanceof CenserFlailItem, CenserComponents.incense(stack));
+    if (!(stack.getItem() instanceof CenserFlailItem)) {
+      return;
+    }
+    final int marks = marks(CenserComponents.incense(stack));
     if (marks == 0) {
       return;
     }
