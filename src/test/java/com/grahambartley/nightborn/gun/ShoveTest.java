@@ -36,4 +36,30 @@ class ShoveTest {
       assertEquals(Math.signum(z), Math.signum(push.z));
     }
   }
+
+  @ParameterizedTest(name = "{0} blocks after a hop of {1}")
+  @CsvSource({"1.5, 0.4", "1.5, 0.0", "0.6, 0.4", "3, 0.2"})
+  @DisplayName("a body knocked into a hop lands and slides only the asked distance")
+  void hopsTheDistance(final double blocks, final double lift) {
+    final Vec3d launch = Shove.launched(new Vec3d(0, 0, -1), blocks, lift);
+    double speed = -launch.z;
+    double rise = launch.y;
+    double height = 0.0;
+    boolean airborne = lift > 0.0;
+    boolean grounded = true;
+    double travelled = 0.0;
+    for (int tick = 0; tick < 400; tick++) {
+      travelled += speed;
+      final double drag = grounded ? 0.546 : 0.91;
+      if (airborne) {
+        height += rise;
+        rise = (rise - 0.08) * 0.98;
+        airborne = height > 0.0;
+      }
+      grounded = !airborne;
+      speed *= drag;
+    }
+    assertEquals(blocks, travelled, 1.0E-3);
+    assertEquals(lift, launch.y, 1.0E-9);
+  }
 }

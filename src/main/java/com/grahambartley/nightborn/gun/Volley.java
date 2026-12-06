@@ -143,7 +143,9 @@ public final class Volley {
     final double resisted =
         Math.max(
             0.0, 1.0 - target.getAttributeValue(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE));
-    target.addVelocity(Shove.along(heading, settings.knockbackBlocks()).multiply(resisted));
+    final double lift = Math.max(0.0, target.getVelocity().y);
+    final Vec3d shove = Shove.launched(heading, settings.knockbackBlocks() * resisted, lift);
+    target.setVelocity(shove.x, target.getVelocity().y, shove.z);
     target.velocityModified = true;
     if (VolleyHits.downs(Vampires.isVampire(target), inFlight(target))) {
       Pounces.stop(target);
