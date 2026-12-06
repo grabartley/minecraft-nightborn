@@ -23,7 +23,7 @@ public final class RankBody {
   public static void apply(final LivingEntity hunter, final SkillSettings settings) {
     if (FixedBodies.fixed(hunter)) {
       Modifiers.remove(hunter, EntityAttributes.GENERIC_MAX_HEALTH, HEALTH);
-      FixedBodies.apply(hunter, ServerConfigService.current().mobs());
+      FixedBodies.apply(hunter, ServerConfigService.current());
       return;
     }
     HealthShare.across(

@@ -1,9 +1,11 @@
 package com.grahambartley.nightborn.fight;
 
 import com.grahambartley.nightborn.Nightborn;
-import com.grahambartley.nightborn.config.MobSettings;
+import com.grahambartley.nightborn.config.NightbornConfig;
+import com.grahambartley.nightborn.core.CoreBoosts;
 import com.grahambartley.nightborn.vampire.HealthShare;
 import com.grahambartley.nightborn.vampire.Modifiers;
+import com.grahambartley.nightborn.vampire.Vampires;
 import java.util.OptionalDouble;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -19,32 +21,51 @@ public final class FixedBodies {
 
   private FixedBodies() {}
 
-  public static void apply(final LivingEntity entity, final MobSettings settings) {
-    if (!(entity instanceof FixedBody body)) {
-      return;
-    }
-    HealthShare.across(
-        entity,
-        () -> {
-          fix(entity, EntityAttributes.GENERIC_MAX_HEALTH, HEALTH, body.fixedHealth(settings));
-          fix(entity, EntityAttributes.GENERIC_ATTACK_DAMAGE, DAMAGE, body.fixedDamage(settings));
-        });
-  }
-
   public static boolean fixed(final LivingEntity entity) {
     return entity instanceof FixedBody;
   }
 
-  static OptionalDouble modifier(final OptionalDouble fixed, final double base) {
-    return fixed.isPresent() ? OptionalDouble.of(fixed.getAsDouble() - base) : fixed;
+  public static void apply(final LivingEntity entity, final NightbornConfig config) {
+    if (!(entity instanceof FixedBody body)) {
+      return;
+    }
+    final boolean vampire = Vampires.isVampire(entity);
+    HealthShare.across(
+        entity,
+        () -> {
+          fix(
+              entity,
+              EntityAttributes.GENERIC_MAX_HEALTH,
+              HEALTH,
+              body.fixedHealth(config.mobs()),
+              vampire ? CoreBoosts.DOUBLE_HEALTH : 0.0,
+              0.0);
+          fix(
+              entity,
+              EntityAttributes.GENERIC_ATTACK_DAMAGE,
+              DAMAGE,
+              body.fixedDamage(config.mobs()),
+              0.0,
+              vampire ? config.core().bareHandDamage() : 0.0);
+        });
+  }
+
+  static OptionalDouble modifier(
+      final OptionalDouble fixed, final double base, final double multiplier, final double added) {
+    return fixed.isPresent()
+        ? OptionalDouble.of(fixed.getAsDouble() / (1.0 + Math.max(0.0, multiplier)) - base - added)
+        : fixed;
   }
 
   private static void fix(
       final LivingEntity entity,
       final RegistryEntry<EntityAttribute> attribute,
       final Identifier id,
-      final OptionalDouble fixed) {
-    final OptionalDouble amount = modifier(fixed, Modifiers.defaultBase(entity, attribute));
+      final OptionalDouble fixed,
+      final double multiplier,
+      final double added) {
+    final OptionalDouble amount =
+        modifier(fixed, Modifiers.defaultBase(entity, attribute), multiplier, added);
     if (amount.isPresent()) {
       Modifiers.set(entity, attribute, id, amount.getAsDouble(), Operation.ADD_VALUE);
     } else {

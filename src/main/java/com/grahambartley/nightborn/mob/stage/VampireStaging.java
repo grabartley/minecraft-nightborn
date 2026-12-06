@@ -154,7 +154,7 @@ public final class VampireStaging {
 
   static void fit(final LivingEntity vampire, final VampireStage stage) {
     StageStats.apply(vampire, stage.body());
-    FixedBodies.apply(vampire, ServerConfigService.current().mobs());
+    FixedBodies.apply(vampire, ServerConfigService.current());
     if (stage.age().isPresent()) {
       AgeBody.apply(vampire, stage.rank(), ServerConfigService.current());
     }

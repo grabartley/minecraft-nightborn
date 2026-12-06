@@ -214,12 +214,17 @@ public class FeudGameTest implements FabricGameTest {
         context.spawnEntity(GuildMobs.GUILD_MASTER, new BlockPos(6, 2, 4));
     master.setAiDisabled(true);
     context.runAtTick(
-        10,
+        5,
         () -> {
+          BloodAttachment.set(lord, 20);
           SkillAttachment.set(lord, SkillTree.VAMPIRE, TreeProgress.EMPTY);
           SkillAttributes.apply(lord);
           SkillAttachment.set(master, SkillTree.HUNTER, TreeProgress.EMPTY);
           SkillAttributes.apply(master);
+        });
+    context.runAtTick(
+        12,
+        () -> {
           context.assertEquals(lord.getMaxHealth(), 195.0F, "the lord has 195 health");
           context.assertEquals(
               (float) lord.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
