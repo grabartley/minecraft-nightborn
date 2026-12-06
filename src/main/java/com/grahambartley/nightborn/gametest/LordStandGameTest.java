@@ -44,11 +44,13 @@ public class LordStandGameTest implements FabricGameTest {
           beside.setTarget(lord);
           far.setTarget(lord);
           lord.setTarget(struck);
+          final float struckBefore = struck.getHealth();
+          final float besideBefore = beside.getHealth();
+          final float farBefore = far.getHealth();
           context.assertTrue(lord.tryAttack(struck), "the lord's blow lands");
-          context.assertTrue(struck.getHealth() < struck.getMaxHealth(), "on the foe it struck at");
-          context.assertTrue(
-              beside.getHealth() < beside.getMaxHealth(), "and on the foe beside it");
-          context.assertTrue(far.getHealth() == far.getMaxHealth(), "but not on one out of reach");
+          context.assertTrue(struck.getHealth() < struckBefore, "on the foe it struck at");
+          context.assertTrue(beside.getHealth() < besideBefore, "and on the foe beside it");
+          context.assertTrue(far.getHealth() == farBefore, "but not on one out of reach");
           context.complete();
         });
   }
