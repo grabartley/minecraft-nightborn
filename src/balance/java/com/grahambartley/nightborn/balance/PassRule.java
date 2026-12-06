@@ -184,6 +184,12 @@ public final class PassRule {
         MatchupRow::averageSeconds);
     each(
         checks,
+        "Two player-like fighters of the same tier, seconds",
+        rows.stream().filter(row -> row.matchup().playerDuel()).toList(),
+        DUEL_SECONDS,
+        MatchupRow::averageSeconds);
+    each(
+        checks,
         "Vampire health at spawn against hunter health",
         duels,
         HEALTH_RATIO,

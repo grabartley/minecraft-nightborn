@@ -26,10 +26,12 @@ class MatchupTest {
     "48, fledgling-master-1",
     "49, player-fledgling-initiate-1",
     "50, fledgling-player-initiate-1",
-    "56, ancient-player-master-1"
+    "56, ancient-player-master-1",
+    "57, player-fledgling-player-initiate-1",
+    "60, player-ancient-player-master-1"
   })
   void rows(final int index, final String key) {
-    assertEquals(57, Matchup.ALL.size());
+    assertEquals(61, Matchup.ALL.size());
     assertEquals(key, Matchup.ALL.get(index).key());
   }
 
@@ -43,7 +45,8 @@ class MatchupTest {
     "vampire_lord-guild_master-1, 99, false, false, ''",
     "vampire_lord-raid_leader+3_master-1, 99, false, false, ''",
     "vampire_lord-player-master-1, 99, false, false, HUNTERS",
-    "ancient-raid_leader-1, 99, false, false, ''"
+    "ancient-raid_leader-1, 99, false, false, ''",
+    "player-adult-player-hunter-1, 0, true, false, ''"
   })
   void classes(
       final String key,
@@ -74,7 +77,7 @@ class MatchupTest {
   @CsvSource(
       delimiter = ';',
       value = {
-        "'';57",
+        "'';61",
         "adult-hunter-3;adult-hunter-3",
         "mixed-mixed-5,elder-veteran-1;elder-veteran-1,mixed-mixed-5",
         "no-such-row;''"
@@ -86,5 +89,16 @@ class MatchupTest {
     } else {
       assertEquals(expected, String.join(",", chosen.stream().map(Matchup::key).toList()));
     }
+  }
+
+  @ParameterizedTest(name = "{0} is a duel between two player-like fighters: {1}")
+  @CsvSource({
+    "player-adult-player-hunter-1, true",
+    "player-adult-hunter-1, false",
+    "adult-player-hunter-1, false",
+    "adult-hunter-1, false"
+  })
+  void playerDuel(final String key, final boolean want) {
+    assertEquals(want, Matchup.chosen(key).get(0).playerDuel());
   }
 }

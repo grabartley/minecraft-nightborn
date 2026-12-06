@@ -69,6 +69,7 @@ Night scenes run first, then the server turns to noon for the sunlight scene.
 | Fledgling against Hunter and Master, adult against Initiate and Veteran, elder against Hunter and Master, ancient against Veteran and Initiate | | 1 | Open ground |
 | A player-like vampire of each stage | The rank of the same tier | 1 | Open ground |
 | Each stage | A player-like hunter of the same tier | 1 | Open ground |
+| A player-like vampire of each stage | A player-like hunter of the same tier | 1 | Open ground |
 | Vampire lord | Guild Master | 1 | Open ground |
 | Vampire lord | A raid leader and three Masters | 1 against 4 | Open ground |
 | Vampire lord | A player-like hunter of Master rank | 1 | Open ground |
@@ -132,6 +133,7 @@ A row passes inside its band. Every row is reported, pass or fail. "Same-tier du
 | Vampire weakened at all, and with its powers stopped | under 45%, and under 25% |
 | Powers used in a duel | 3 or more for each side |
 | Player-like fighter against an NPC of its tier | 40% to 60%, in 30 to 60 seconds |
+| Two player-like fighters of the same tier | 30 to 60 seconds |
 | Vampire health at spawn against hunter health | 2 to 3 times |
 | Vampire leaves and returns in a duel | 2 or more |
 
