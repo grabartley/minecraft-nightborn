@@ -24,6 +24,8 @@ import net.minecraft.world.RaycastContext;
 
 public final class Volley {
 
+  static final double ENTRY_BACKSET = 0.05;
+
   private Volley() {}
 
   public static ShotEntity fire(
@@ -44,8 +46,15 @@ public final class Volley {
     }
     ShotEntity first = null;
     for (final VolleyHits.Struck<Entity> struck : hits.struck()) {
+      final Vec3d heading = struck.first().subtract(eye);
       final ShotEntity shot =
-          new ShotEntity(world, shooter, round, gun, eye, struck.first().subtract(eye));
+          new ShotEntity(
+              world,
+              shooter,
+              round,
+              gun,
+              struck.first().subtract(heading.normalize().multiply(ENTRY_BACKSET)),
+              heading);
       if (first == null) {
         first = shot;
       }

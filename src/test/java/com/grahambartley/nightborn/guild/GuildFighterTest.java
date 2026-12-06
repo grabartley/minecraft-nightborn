@@ -30,6 +30,7 @@ class GuildFighterTest {
         0.0,
         0.0,
         rare ? Optional.of(KitRareTest.SAW) : Optional.empty(),
+        Optional.empty(),
         Optional.empty());
   }
 

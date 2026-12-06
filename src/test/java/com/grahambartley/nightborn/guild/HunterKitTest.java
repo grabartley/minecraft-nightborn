@@ -234,7 +234,8 @@ class HunterKitTest {
         0.0,
         0.0,
         Optional.empty(),
-        Optional.of(new KitBeltWeapon(Identifier.of("nightborn", "silver_chain"), 5.0, 3.0)));
+        Optional.of(new KitBeltWeapon(Identifier.of("nightborn", "silver_chain"), 5.0, 3.0)),
+        Optional.empty());
   }
 
   static Stream<Arguments> table() {
@@ -334,6 +335,7 @@ class HunterKitTest {
                 Identifier.of("nightborn", "saw_blade"),
                 0.5F,
                 java.util.List.of(Identifier.of("nightborn", "veteran")))),
+        Optional.empty(),
         Optional.empty());
   }
 

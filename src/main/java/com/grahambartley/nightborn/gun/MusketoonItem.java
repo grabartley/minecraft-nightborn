@@ -75,11 +75,9 @@ public class MusketoonItem extends GeoGunItem {
     final boolean crowded =
         crowded(shooter.getStackInHand(hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND));
     final double halfAngle =
-        Math.max(
-            aimSpread,
-            PelletCone.halfAngle(
-                settings.cone(crowded),
-                Math.round(EnchantedValues.apply(gun, EnchantedValues.STEADY_HAND, 0.0F))));
+        PelletCone.halfAngle(
+            settings.cone(crowded),
+            Math.round(EnchantedValues.apply(gun, EnchantedValues.STEADY_HAND, 0.0F)));
     final Vec3d aim =
         target == null
             ? shooter.getRotationVector()

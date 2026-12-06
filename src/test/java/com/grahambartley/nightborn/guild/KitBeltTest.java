@@ -302,6 +302,7 @@ class KitBeltTest {
                 Identifier.of("nightborn", "saw_blade"),
                 chance,
                 java.util.List.of(Identifier.of("nightborn", "veteran")))),
+        Optional.empty(),
         Optional.empty());
   }
 
@@ -339,6 +340,7 @@ class KitBeltTest {
                 1.0F,
                 java.util.List.of(Identifier.of("nightborn", "veteran")),
                 refills)),
+        Optional.empty(),
         Optional.empty());
   }
 

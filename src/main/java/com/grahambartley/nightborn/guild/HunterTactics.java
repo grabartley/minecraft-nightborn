@@ -305,7 +305,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
                     && !hunter.belt().carriesGun(),
                 kit.handCrossbow().map(carried -> Sidearm.ready(hunter)),
                 hunter.belt().carriesPistol()
-                    ? Optional.of(GunSidearm.ready(hunter, hunter.belt().gun()))
+                    ? Optional.of(GunSidearm.ready(hunter, hunter.getOffHandStack()))
                     : Optional.empty(),
                 hunter.belt().carriesMusketoon()
                     ? Optional.of(
