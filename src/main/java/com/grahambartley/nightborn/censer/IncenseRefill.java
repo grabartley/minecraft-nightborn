@@ -23,7 +23,7 @@ public final class IncenseRefill {
     }
     final Optional<Integer> full = full(player, censer);
     if (full.isEmpty()) {
-      return false;
+      return player.getWorld().isClient();
     }
     censer.set(CenserComponents.INCENSE, Incense.full(full.get()));
     charcoal.decrementUnlessCreative(1, player);
