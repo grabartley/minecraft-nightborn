@@ -2,6 +2,9 @@ package com.grahambartley.nightborn.guild;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -115,5 +118,77 @@ class GuildThreatTest {
   @DisplayName("only a real threat counts")
   void any(final GuildThreat.Kind kind, final boolean any) {
     assertEquals(any, kind.any());
+  }
+
+  @ParameterizedTest(
+      name = "player {0}, guild {1}, left alone {2}, pet {3}, targets ally {4} -> {5}")
+  @CsvSource({
+    "false, false, false, false, true, ATTACKING",
+    "false, false, false, false, false, ",
+    "true, false, false, false, true, NONE",
+    "false, true, false, false, true, NONE",
+    "false, false, true, false, true, NONE",
+    "false, false, false, true, true, NONE"
+  })
+  @DisplayName("exclusions and a target on an ally settle the threat before the world is searched")
+  void early(
+      final boolean player,
+      final boolean guild,
+      final boolean leftAlone,
+      final boolean ownedByAlly,
+      final boolean targetsAlly,
+      final GuildThreat.Kind kind) {
+    assertEquals(
+        Optional.ofNullable(kind),
+        GuildThreat.early(player, guild, leftAlone, ownedByAlly, targetsAlly));
+  }
+
+  @ParameterizedTest(name = "by the target {0}, by allies {1} -> {2}")
+  @CsvSource({
+    "2147483647, '', 2147483647",
+    "30, '', 30",
+    "2147483647, '12', 12",
+    "30, '12;90', 12",
+    "5, '12;90', 5"
+  })
+  @DisplayName(
+      "the latest blow on an ally counts, whether the target last struck an ally"
+          + " or an ally last remembers the target striking it")
+  void ticksSinceHurt(final int byTarget, final String byAllies, final int since) {
+    assertEquals(
+        since,
+        GuildThreat.ticksSinceHurt(
+            byTarget,
+            byAllies.isEmpty()
+                ? List.of()
+                : Arrays.stream(byAllies.split(";")).map(Integer::valueOf).toList()));
+  }
+
+  @ParameterizedTest(name = "{0} -> {1}")
+  @CsvSource({
+    "'', Infinity",
+    "'5 false true', 5",
+    "'5 false false', Infinity",
+    "'5 true true', Infinity",
+    "'9 false true;4 false true', 4",
+    "'9 false true;4 false false', 9",
+    "'9 false true;4 true true', 9"
+  })
+  @DisplayName("only a sworn player the hunter can see and who is not spectating counts as near")
+  void nearestSwornPlayer(final String witnesses, final double nearest) {
+    assertEquals(
+        nearest,
+        GuildThreat.nearestSwornPlayer(
+            witnesses.isEmpty()
+                ? List.of()
+                : Arrays.stream(witnesses.split(";"))
+                    .map(line -> line.split(" "))
+                    .map(
+                        parts ->
+                            new GuildThreat.Witness(
+                                Double.parseDouble(parts[0]),
+                                Boolean.parseBoolean(parts[1]),
+                                Boolean.parseBoolean(parts[2])))
+                    .toList()));
   }
 }

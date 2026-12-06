@@ -9,26 +9,29 @@ import org.junit.jupiter.params.provider.CsvSource;
 class GuildDefenceGoalTest {
 
   @ParameterizedTest(
-      name = "{0} ticks since a threat, memory {1}, in follow range {2}, near home {3}: keeps {4}")
+      name = "{0} ticks since a threat of {1}, unseen {2} of {3}, within reach {4}: keeps {5}")
   @CsvSource({
-    "0, 100, true, true, true",
-    "100, 100, true, true, true",
-    "101, 100, true, true, false",
-    "0, 100, false, true, false",
-    "0, 100, true, false, false",
-    "0, 100, false, false, false",
-    "20, 0, true, true, false"
+    "0, 100, 0, 60, true, true",
+    "100, 100, 0, 60, true, true",
+    "101, 100, 0, 60, true, false",
+    "0, 100, 60, 60, true, true",
+    "0, 100, 61, 60, true, false",
+    "0, 100, 0, 60, false, false",
+    "20, 0, 0, 60, true, false"
   })
   @DisplayName(
-      "a hunter drops a threat that stopped being one too long ago, left its follow range"
-          + " or drew it away from its camp or party")
+      "a hunter drops a threat that stopped being one too long ago, that it lost sight of,"
+          + " or that left its reach, its camp or party, or joined its team")
   void keeps(
       final int ticksSinceThreat,
       final int memoryTicks,
-      final boolean inFollowRange,
-      final boolean nearHome,
+      final int ticksUnseen,
+      final int mostUnseen,
+      final boolean withinReach,
       final boolean keeps) {
     assertEquals(
-        keeps, GuildDefenceGoal.keeps(ticksSinceThreat, memoryTicks, inFollowRange, nearHome));
+        keeps,
+        GuildDefenceGoal.keeps(
+            ticksSinceThreat, memoryTicks, ticksUnseen, mostUnseen, withinReach));
   }
 }

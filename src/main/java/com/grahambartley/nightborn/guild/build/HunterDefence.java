@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public record HunterDefence(int threatMemoryTicks, float threatNearPlayer) {
 
-  public static final int MOST_MEMORY_TICKS = 1200;
+  public static final int MOST_MEMORY_TICKS = 100;
   public static final float MOST_BLOCKS = 32.0F;
 
   public static final HunterDefence PLAIN = new HunterDefence(100, 12.0F);

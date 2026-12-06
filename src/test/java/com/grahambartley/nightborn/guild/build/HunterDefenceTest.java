@@ -29,14 +29,15 @@ class HunterDefenceTest {
 
   @ParameterizedTest(name = "{0} {1}: loads {2}")
   @CsvSource({
-    "threat_memory_ticks, 1200, true",
-    "threat_memory_ticks, 1201, false",
+    "threat_memory_ticks, 100, true",
+    "threat_memory_ticks, 101, false",
     "threat_memory_ticks, -1, false",
     "threat_near_player, 32, true",
     "threat_near_player, 33, false",
     "threat_near_player, -1, false"
   })
-  @DisplayName("defence numbers stay within a minute and 32 blocks")
+  @DisplayName(
+      "defence numbers stay within the 5 seconds a creature remembers its attacker, and 32 blocks")
   void bounds(final String key, final String value, final boolean loads) {
     final JsonObject json = JsonParser.parseString(SHIPPED_JSON).getAsJsonObject();
     json.add(key, JsonParser.parseString(value));

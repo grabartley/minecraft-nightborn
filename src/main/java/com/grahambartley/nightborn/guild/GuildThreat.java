@@ -1,5 +1,8 @@
 package com.grahambartley.nightborn.guild;
 
+import java.util.List;
+import java.util.Optional;
+
 public record GuildThreat(
     boolean player,
     boolean guild,
@@ -23,14 +26,41 @@ public record GuildThreat(
     }
   }
 
-  public Kind kind(final int memoryTicks, final double nearPlayer) {
+  public record Witness(double distance, boolean spectator, boolean seen) {}
+
+  public static Optional<Kind> early(
+      final boolean player,
+      final boolean guild,
+      final boolean leftAlone,
+      final boolean ownedByAlly,
+      final boolean targetsAlly) {
     if (player || guild || leftAlone || ownedByAlly) {
-      return Kind.NONE;
+      return Optional.of(Kind.NONE);
     }
-    if (targetsAlly || ticksSinceHurtAlly <= memoryTicks) {
-      return Kind.ATTACKING;
-    }
-    return hostile && swornPlayerDistance <= nearPlayer ? Kind.NEAR : Kind.NONE;
+    return targetsAlly ? Optional.of(Kind.ATTACKING) : Optional.empty();
+  }
+
+  public Kind kind(final int memoryTicks, final double nearPlayer) {
+    return early(player, guild, leftAlone, ownedByAlly, targetsAlly)
+        .orElseGet(
+            () -> {
+              if (ticksSinceHurtAlly <= memoryTicks) {
+                return Kind.ATTACKING;
+              }
+              return hostile && swornPlayerDistance <= nearPlayer ? Kind.NEAR : Kind.NONE;
+            });
+  }
+
+  public static int ticksSinceHurt(final int byTarget, final List<Integer> byAllies) {
+    return byAllies.stream().reduce(byTarget, Math::min);
+  }
+
+  public static double nearestSwornPlayer(final List<Witness> witnesses) {
+    return witnesses.stream()
+        .filter(witness -> witness.seen() && !witness.spectator())
+        .mapToDouble(Witness::distance)
+        .min()
+        .orElse(NO_PLAYER);
   }
 
   public static int order(

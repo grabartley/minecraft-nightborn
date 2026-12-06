@@ -55,14 +55,14 @@ public class GuildDefenceGameTest implements FabricGameTest {
         () -> {
           bat.setTarget(player);
           assertDefends(context, hunter, bat);
-          context.complete();
+          TestPlayers.finish(context, player);
         });
   }
 
   @GameTest(templateName = ARENA, batchId = "guild-defence-near", tickLimit = TestPlayers.READY + 5)
   public void aHunterTakesAZombieThatHasNotYetPickedTheSwornPlayerBesideIt(
       final TestContext context) {
-    swornPlayer(context, new BlockPos(8, 2, 4));
+    final ServerPlayerEntity player = swornPlayer(context, new BlockPos(8, 2, 4));
     final HunterEntity hunter = still(context.spawnEntity(GuildMobs.HUNTER, new BlockPos(7, 2, 5)));
     final ZombieEntity zombie =
         still(context.spawnEntity(EntityType.ZOMBIE, new BlockPos(0, 2, 4)));
@@ -71,7 +71,7 @@ public class GuildDefenceGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(zombie.getTarget() == null, "the zombie has no target yet");
           assertDefends(context, hunter, zombie);
-          context.complete();
+          TestPlayers.finish(context, player);
         });
   }
 
@@ -96,7 +96,33 @@ public class GuildDefenceGameTest implements FabricGameTest {
             context.assertTrue(
                 hunter.getTarget() == vampire, "the hunter's target is the vampire on every tick");
           }
-          context.complete();
+          TestPlayers.finish(context, player);
+        });
+  }
+
+  @GameTest(
+      templateName = ARENA,
+      batchId = "guild-defence-two-blows",
+      tickLimit = TestPlayers.READY + 5)
+  public void aHunterStillCountsTheFirstOfTwoCreaturesThatHitASwornPlayer(
+      final TestContext context) {
+    final ServerPlayerEntity player = swornPlayer(context, new BlockPos(4, 2, 4));
+    final HunterEntity hunter = still(context.spawnEntity(GuildMobs.HUNTER, new BlockPos(2, 2, 2)));
+    final ZombieEntity first = still(context.spawnEntity(EntityType.ZOMBIE, new BlockPos(5, 2, 4)));
+    final ZombieEntity second =
+        still(context.spawnEntity(EntityType.ZOMBIE, new BlockPos(3, 2, 4)));
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          first.tryAttack(player);
+          player.timeUntilRegen = 0;
+          second.tryAttack(player);
+          context.assertTrue(
+              player.getAttacker() == second, "the player remembers only the second blow");
+          context.assertTrue(first.getTarget() == null, "and neither zombie has a target");
+          context.assertTrue(hunter.canTarget(first), "the hunter still takes the first zombie");
+          context.assertTrue(hunter.canTarget(second), "and the second");
+          TestPlayers.finish(context, player);
         });
   }
 }
