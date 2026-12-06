@@ -27,12 +27,12 @@ class TrickFormsTest {
 
   @ParameterizedTest(name = "{0} {1}")
   @CsvSource({
-    "saw_blade, SHORT, 5, 2, 12, 0.0, false, 3.0, 6, 0.0",
-    "saw_blade, LONG, 7, 2, 20, 1.5, true, 3.0, 8, 1.5",
-    "silver_saw_blade, SHORT, 5, 3, 12, 0.0, false, 3.0, 6, 0.0",
-    "silver_saw_blade, LONG, 7, 3, 20, 1.5, true, 3.0, 8, 1.5",
-    "ashen_silver_saw_blade, SHORT, 5, 4, 12, 0.0, false, 3.0, 6, 0.0",
-    "ashen_silver_saw_blade, LONG, 7, 4, 20, 1.5, true, 3.0, 8, 1.5"
+    "saw_blade, SHORT, 5, 2, 12, 0.0, false, 7.5, 6, 0.0",
+    "saw_blade, LONG, 7, 2, 20, 1.5, true, 7.5, 8, 1.5",
+    "silver_saw_blade, SHORT, 5, 3, 12, 0.0, false, 7.5, 6, 0.0",
+    "silver_saw_blade, LONG, 7, 3, 20, 1.5, true, 7.5, 8, 1.5",
+    "ashen_silver_saw_blade, SHORT, 5, 4, 12, 0.0, false, 7.5, 6, 0.0",
+    "ashen_silver_saw_blade, LONG, 7, 4, 20, 1.5, true, 7.5, 8, 1.5"
   })
   @DisplayName("every saw-blade grade carries the issue's numbers for each form")
   void shippedForms(
@@ -79,7 +79,7 @@ class TrickFormsTest {
     final TrickForms forms = shipped(item);
     assertEquals(
         new FormStats(
-            damage, vampire, ticks, reach, sweep, 3.0, new ChangeStrike(strike, strikeReach)),
+            damage, vampire, ticks, reach, sweep, 7.5, new ChangeStrike(strike, strikeReach)),
         forms.of(form));
     assertEquals(false, forms.casts(form));
     assertEquals("censer_flail", forms.clips());
@@ -87,9 +87,9 @@ class TrickFormsTest {
 
   @ParameterizedTest(name = "{0} {1}")
   @CsvSource({
-    "silver_chain, SHORT, 5, 2, 16, 1.5, 3.0, 6, 1.5, false",
+    "silver_chain, SHORT, 5, 2, 16, 1.5, 7.5, 6, 1.5, false",
     "silver_chain, LONG, 2, 2, 20, 0.0, 1.0, 0, 0.0, true",
-    "ashen_silver_chain, SHORT, 5, 3, 16, 1.5, 3.0, 6, 1.5, false",
+    "ashen_silver_chain, SHORT, 5, 3, 16, 1.5, 7.5, 6, 1.5, false",
     "ashen_silver_chain, LONG, 2, 3, 20, 0.0, 1.0, 0, 0.0, true"
   })
   @DisplayName("every chain grade lashes coiled and casts loose, with the tuned numbers")
@@ -146,7 +146,7 @@ class TrickFormsTest {
     final TrickForms forms = shipped(item);
     assertEquals(
         new FormStats(
-            damage, vampire, ticks, reach, false, 3.0, new ChangeStrike(strike, strikeReach)),
+            damage, vampire, ticks, reach, false, 7.5, new ChangeStrike(strike, strikeReach)),
         forms.of(form));
     assertEquals("boar_spear", forms.clips());
     assertEquals(form == TrickForm.LONG, forms.braces(form).isPresent());

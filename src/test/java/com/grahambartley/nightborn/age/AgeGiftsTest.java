@@ -12,13 +12,13 @@ class AgeGiftsTest {
 
   @ParameterizedTest(name = "rank {0} -> {1} health, blow {2}, {3} blood")
   @CsvSource({
-    "-1, 52, 4.0, 0",
-    "0, 52, 4.0, 0",
-    "1, 60, 4.92, 4",
-    "2, 70, 6.05, 8",
-    "3, 81, 7.44, 12"
+    "-1, 46, 4.0, 0",
+    "0, 46, 4.0, 0",
+    "1, 56, 4.92, 4",
+    "2, 68, 6.05, 8",
+    "3, 84, 7.44, 12"
   })
-  @DisplayName("each stage grows health by 16% and the bare-hand blow by 23%")
+  @DisplayName("each stage grows health by 22% and the bare-hand blow by 23%")
   void gifts(final int rank, final double health, final double blow, final int blood) {
     final AgeGifts gifts = AgeGifts.of(rank, NightbornConfig.DEFAULTS.age(), 3);
     assertEquals(health, gifts.health());

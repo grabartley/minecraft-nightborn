@@ -12,7 +12,7 @@ A vampire mob fought until it won, was downed, or fell back at low health. Falli
 
 **It goes somewhere it can see the fight from.** The vampire picks a spot from the same search falling back uses, scoring each by how far it sits outside 8 to 12 blocks from every foe it can see, and walks there facing the nearest one. It does not run home and does not turn its back.
 
-**It always comes back.** It returns once it has 15% of its health back, after 8 seconds, or when no foe is within 16 blocks, then cannot recover again for 4 seconds. Every number is in the stage's `combat` block and must be stated there: a block that leaves one out fails to load.
+**It always comes back.** It returns once it has 15% of its health back, 20% for an elder or an ancient, after 8 seconds, 10 for those two, or when no foe is within 16 blocks, then cannot recover again for 4 seconds. Every number is in the stage's `combat` block and must be stated there: a block that leaves one out fails to load.
 
 **Falling back still comes first.** A vampire badly hurt enough to retreat stops recovering and retreats. Recovering counts as escaping for the fight owner (`MobFighting`), so the vampire does not leap or dash at its foe on the way out.
 

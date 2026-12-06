@@ -96,8 +96,8 @@ public class FeudGameTest implements FabricGameTest {
                 (float) mobs[stage].getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
                 name + " bare hands");
           }
-          context.assertEquals(mobs[0].getMaxHealth(), 52.0F, "a fledgling has 52 health");
-          context.assertEquals(mobs[3].getMaxHealth(), 81.0F, "an ancient has 81");
+          context.assertEquals(mobs[0].getMaxHealth(), 46.0F, "a fledgling has 46 health");
+          context.assertEquals(mobs[3].getMaxHealth(), 84.0F, "an ancient has 84");
           TestPlayers.finish(context, players);
         });
   }

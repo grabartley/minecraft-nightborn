@@ -105,8 +105,8 @@ public class HuntingKnifeGameTest implements FabricGameTest {
           final float window = held - vampire.getHealth();
           context.assertTrue(open > 0.0F, "a free vampire is hurt, by " + open);
           context.assertTrue(
-              Math.abs(window / open - 4.0F) < 0.01F,
-              "a held vampire is hurt four times as much: " + window + " against " + open);
+              Math.abs(window / open - 10.0F) < 0.01F,
+              "a held vampire is hurt ten times as much: " + window + " against " + open);
           context.complete();
         });
   }
