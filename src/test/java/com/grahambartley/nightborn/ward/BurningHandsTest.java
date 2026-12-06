@@ -93,4 +93,16 @@ class BurningHandsTest {
     }
     return entries;
   }
+
+  @ParameterizedTest(name = "{0} swings left: burns {1}")
+  @CsvSource({"60, true", "1, true", "0, false"})
+  @DisplayName("an iron censer burns a vampire's hand only while its incense burns")
+  void censerBurnsWhileLit(final int left, final boolean burns) {
+    final ItemStack censer =
+        new ItemStack(com.grahambartley.nightborn.trick.TrickItems.CENSER_FLAIL);
+    censer.set(
+        com.grahambartley.nightborn.censer.CenserComponents.INCENSE,
+        new com.grahambartley.nightborn.censer.Incense(left, 60));
+    assertEquals(burns, BurningHands.burns(censer));
+  }
 }

@@ -1,0 +1,49 @@
+{
+  "forms": {
+    "clips": "censer_flail",
+    "sounds": {
+      "open": "nightborn:item.censer_flail.let_out",
+      "close": "nightborn:item.censer_flail.draw_in",
+      "hit": "nightborn:item.censer_flail.strike"
+    },
+    "short": {
+      "damage": 5,
+      "vampire_damage": 2,
+      "attack_ticks": 14,
+      "reach": 0,
+      "sweep": false,
+      "window_multiplier": 3,
+      "change_strike": {
+        "damage": 6,
+        "reach": 0
+      }
+    },
+    "long": {
+      "damage": 6,
+      "vampire_damage": 2,
+      "attack_ticks": 24,
+      "reach": 2,
+      "sweep": true,
+      "window_multiplier": 3,
+      "change_strike": {
+        "damage": 7,
+        "reach": 2
+      }
+    }
+  },
+  "smoke": {
+    "smoke_radius": 1.25,
+    "smoke_ticks": 80,
+    "smoke_strength": 25,
+    "smoke_linger_ticks": 20,
+    "smoke_limit": 3,
+    "incense_swings": 60
+  },
+  "drop": {
+    "chance": 0.08,
+    "least_durability": 0.1,
+    "most_durability": 0.4,
+    "pattern": "nightborn:censer_flail_pattern",
+    "pattern_chance": 0.1
+  }
+}

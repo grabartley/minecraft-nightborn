@@ -1,0 +1,353 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.censer_smoke",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [
+					0,
+					0.75,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "smoke",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "core",
+					"parent": "smoke",
+					"pivot": [
+						0,
+						3.5,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-6,
+								1,
+								-6
+							],
+							"size": [
+								12,
+								5,
+								12
+							],
+							"uv": [
+								0,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "ring0",
+					"parent": "smoke",
+					"pivot": [
+						-13,
+						2,
+						3
+					],
+					"cubes": [
+						{
+							"origin": [
+								-17,
+								0,
+								-1
+							],
+							"size": [
+								8,
+								4,
+								8
+							],
+							"uv": [
+								0,
+								17
+							]
+						}
+					]
+				},
+				{
+					"name": "ring1",
+					"parent": "smoke",
+					"pivot": [
+						-3,
+						4,
+						13
+					],
+					"cubes": [
+						{
+							"origin": [
+								-7,
+								2,
+								9
+							],
+							"size": [
+								8,
+								4,
+								8
+							],
+							"uv": [
+								0,
+								17
+							]
+						}
+					]
+				},
+				{
+					"name": "ring2",
+					"parent": "smoke",
+					"pivot": [
+						9,
+						4,
+						9
+					],
+					"cubes": [
+						{
+							"origin": [
+								5,
+								2,
+								5
+							],
+							"size": [
+								8,
+								4,
+								8
+							],
+							"uv": [
+								0,
+								17
+							]
+						}
+					]
+				},
+				{
+					"name": "ring3",
+					"parent": "smoke",
+					"pivot": [
+						13,
+						2,
+						-3
+					],
+					"cubes": [
+						{
+							"origin": [
+								9,
+								0,
+								-7
+							],
+							"size": [
+								8,
+								4,
+								8
+							],
+							"uv": [
+								0,
+								17
+							]
+						}
+					]
+				},
+				{
+					"name": "ring4",
+					"parent": "smoke",
+					"pivot": [
+						3,
+						2,
+						-13
+					],
+					"cubes": [
+						{
+							"origin": [
+								-1,
+								0,
+								-17
+							],
+							"size": [
+								8,
+								4,
+								8
+							],
+							"uv": [
+								0,
+								17
+							]
+						}
+					]
+				},
+				{
+					"name": "ring5",
+					"parent": "smoke",
+					"pivot": [
+						-9,
+						3,
+						-9
+					],
+					"cubes": [
+						{
+							"origin": [
+								-13,
+								1,
+								-13
+							],
+							"size": [
+								8,
+								4,
+								8
+							],
+							"uv": [
+								0,
+								17
+							]
+						}
+					]
+				},
+				{
+					"name": "wisp0",
+					"parent": "smoke",
+					"pivot": [
+						-4,
+						7.5,
+						5
+					],
+					"cubes": [
+						{
+							"origin": [
+								-7,
+								6,
+								2
+							],
+							"size": [
+								6,
+								3,
+								6
+							],
+							"uv": [
+								32,
+								17
+							]
+						}
+					]
+				},
+				{
+					"name": "wisp1",
+					"parent": "smoke",
+					"pivot": [
+						5,
+						9.5,
+						4
+					],
+					"cubes": [
+						{
+							"origin": [
+								2,
+								8,
+								1
+							],
+							"size": [
+								6,
+								3,
+								6
+							],
+							"uv": [
+								32,
+								17
+							]
+						}
+					]
+				},
+				{
+					"name": "wisp2",
+					"parent": "smoke",
+					"pivot": [
+						4,
+						11.5,
+						-5
+					],
+					"cubes": [
+						{
+							"origin": [
+								1,
+								10,
+								-8
+							],
+							"size": [
+								6,
+								3,
+								6
+							],
+							"uv": [
+								32,
+								17
+							]
+						}
+					]
+				},
+				{
+					"name": "wisp3",
+					"parent": "smoke",
+					"pivot": [
+						-5,
+						13.5,
+						-4
+					],
+					"cubes": [
+						{
+							"origin": [
+								-8,
+								12,
+								-7
+							],
+							"size": [
+								6,
+								3,
+								6
+							],
+							"uv": [
+								32,
+								17
+							]
+						}
+					]
+				},
+				{
+					"name": "crown",
+					"parent": "smoke",
+					"pivot": [
+						-1,
+						14,
+						-1
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								12,
+								-5
+							],
+							"size": [
+								8,
+								4,
+								8
+							],
+							"uv": [
+								0,
+								17
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

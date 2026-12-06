@@ -245,4 +245,67 @@ class KitBeltTest {
     read.read(nbt, rareKit(chance), net.minecraft.nbt.NbtOps.INSTANCE);
     assertEquals(carried, read.carriesRare());
   }
+
+  private static HunterKit censerKit(final int refills) {
+    return new HunterKit(
+        Optional.of(Identifier.of("nightborn", "faithful")),
+        Identifier.of("nightborn", "hunting_knife"),
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        0,
+        0.0,
+        0.0,
+        Optional.of(
+            new KitRare(
+                Identifier.of("nightborn", "censer_flail"),
+                1.0F,
+                java.util.List.of(Identifier.of("nightborn", "veteran")),
+                refills)));
+  }
+
+  @ParameterizedTest(name = "refills {0}, burnt out {1} times: refilled {2}, {3} left")
+  @CsvSource({
+    "2, 1, true, 1",
+    "2, 2, true, 0",
+    "2, 3, false, 0",
+    "0, 1, false, 0",
+    "1, 1, true, 0"
+  })
+  @DisplayName("a burnt-out censer is refilled from the belt's charcoal until it runs out")
+  void refillsFromTheBelt(
+      final int refills, final int burnouts, final boolean lastRefilled, final int left) {
+    final KitBelt belt = new KitBelt();
+    belt.fill(censerKit(refills), 1.0F, 0.0F);
+    assertEquals(new com.grahambartley.nightborn.censer.Incense(60, 60), belt.incense(60));
+    boolean refilled = false;
+    for (int burnout = 0; burnout < burnouts; burnout++) {
+      refilled = belt.burned(new com.grahambartley.nightborn.censer.Incense(0, 60));
+    }
+    assertEquals(lastRefilled, refilled);
+    assertEquals(left, belt.refills());
+    assertEquals(lastRefilled ? 60 : 0, belt.incense(60).left());
+  }
+
+  @ParameterizedTest(name = "{0} swings left, {1} refills")
+  @CsvSource({"59, 2", "1, 0", "0, 1"})
+  @DisplayName("the incense left and the spare charcoal survive a save, so nothing is made or lost")
+  void incenseSurvivesASave(final int swingsLeft, final int refills) {
+    final KitBelt belt = new KitBelt();
+    belt.fill(censerKit(2), 1.0F, 0.0F);
+    for (int used = 2; used > refills; used--) {
+      belt.burned(new com.grahambartley.nightborn.censer.Incense(0, 60));
+    }
+    belt.burned(new com.grahambartley.nightborn.censer.Incense(swingsLeft, 60));
+    final NbtCompound nbt = new NbtCompound();
+    belt.write(nbt, NbtOps.INSTANCE);
+    final KitBelt read = new KitBelt();
+    read.read(nbt, censerKit(2), NbtOps.INSTANCE);
+    assertEquals(belt.refills(), read.refills());
+    assertEquals(belt.incense(60), read.incense(60));
+  }
 }

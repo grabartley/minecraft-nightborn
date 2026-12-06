@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.client.gear;
 
 import com.grahambartley.nightborn.Nightborn;
+import com.grahambartley.nightborn.censer.CenserComponents;
 import com.grahambartley.nightborn.render.HeldGeoItemRenderer;
 import com.grahambartley.nightborn.render.HeldItemModels;
 import com.grahambartley.nightborn.trick.PatternItem;
@@ -8,6 +9,7 @@ import com.grahambartley.nightborn.trick.TrickComponents;
 import com.grahambartley.nightborn.trick.TrickEntities;
 import com.grahambartley.nightborn.trick.TrickForm;
 import com.grahambartley.nightborn.trick.TrickWeaponItem;
+import java.util.Optional;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -20,6 +22,7 @@ import net.minecraft.util.math.ColorHelper;
 public final class TrickClientFeatures {
 
   static final Identifier LONG_PREDICATE = Identifier.of(Nightborn.MOD_ID, "trick_long");
+  static final Identifier INCENSE_PREDICATE = Identifier.of(Nightborn.MOD_ID, "incense");
 
   private TrickClientFeatures() {}
 
@@ -42,14 +45,30 @@ public final class TrickClientFeatures {
     return form == TrickForm.LONG ? 1.0F : 0.0F;
   }
 
+  static float lit(final boolean burning) {
+    return burning ? 1.0F : 0.0F;
+  }
+
+  static Identifier glowmask(final Identifier item) {
+    return item.withPath(path -> "textures/entity/" + path + "_glowmask.png");
+  }
+
   private static void weapon(final TrickWeaponItem trick) {
     final Identifier id = Registries.ITEM.getId(trick);
+    final Identifier glow = glowmask(id);
     BuiltinItemRendererRegistry.INSTANCE.register(
-        trick, new HeldGeoItemRenderer<>(() -> new TrickWeaponModel(trick.model())));
+        trick,
+        new HeldGeoItemRenderer<>(() -> new TrickWeaponModel(trick.model()))
+            .glowing(
+                stack -> CenserComponents.burning(stack) ? Optional.of(glow) : Optional.empty()));
     HeldItemModels.register(trick, id.withPath(path -> "item/" + path + "_in_hand"));
     ModelPredicateProviderRegistry.register(
         trick,
         LONG_PREDICATE,
         (stack, world, entity, seed) -> longForm(TrickComponents.form(stack)));
+    ModelPredicateProviderRegistry.register(
+        trick,
+        INCENSE_PREDICATE,
+        (stack, world, entity, seed) -> lit(CenserComponents.burning(stack)));
   }
 }

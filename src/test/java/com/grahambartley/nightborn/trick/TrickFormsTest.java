@@ -57,6 +57,37 @@ class TrickFormsTest {
 
   @ParameterizedTest(name = "{0} {1}")
   @CsvSource({
+    "censer_flail, SHORT, 5, 2, 14, 0.0, false, 6, 0.0",
+    "censer_flail, LONG, 6, 2, 24, 2.0, true, 7, 2.0",
+    "silver_censer_flail, SHORT, 5, 3, 14, 0.0, false, 6, 0.0",
+    "silver_censer_flail, LONG, 6, 3, 24, 2.0, true, 7, 2.0",
+    "ashen_silver_censer_flail, SHORT, 5, 4, 14, 0.0, false, 6, 0.0",
+    "ashen_silver_censer_flail, LONG, 6, 4, 24, 2.0, true, 7, 2.0"
+  })
+  @DisplayName(
+      "every censer grade swings close and quick or wide and slow, with the issue's numbers")
+  void shippedCensers(
+      final String item,
+      final TrickForm form,
+      final float damage,
+      final float vampire,
+      final int ticks,
+      final double reach,
+      final boolean sweep,
+      final float strike,
+      final double strikeReach)
+      throws IOException {
+    final TrickForms forms = shipped(item);
+    assertEquals(
+        new FormStats(
+            damage, vampire, ticks, reach, sweep, 3.0, new ChangeStrike(strike, strikeReach)),
+        forms.of(form));
+    assertEquals(false, forms.casts(form));
+    assertEquals("censer_flail", forms.clips());
+  }
+
+  @ParameterizedTest(name = "{0} {1}")
+  @CsvSource({
     "silver_chain, SHORT, 4, 2, 16, 1.5, 3.0, 5, 1.5, false",
     "silver_chain, LONG, 2, 2, 20, 0.0, 1.0, 0, 0.0, true",
     "ashen_silver_chain, SHORT, 4, 3, 16, 1.5, 3.0, 5, 1.5, false",

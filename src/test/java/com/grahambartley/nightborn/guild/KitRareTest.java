@@ -33,4 +33,21 @@ class KitRareTest {
         SAW.wields(
             rank.isEmpty() ? Optional.empty() : Optional.of(Identifier.of("nightborn", rank))));
   }
+
+  @ParameterizedTest(name = "{0}: {1} refills")
+  @CsvSource({
+    "'{\"item\":\"nightborn:saw_blade\",\"chance\":0.5,\"ranks\":[]}', 0",
+    "'{\"item\":\"nightborn:censer_flail\",\"chance\":0.5,\"ranks\":[],\"refills\":2}', 2"
+  })
+  @DisplayName("a rare weapon carries the spare fuel its kit names, and none when it names none")
+  void refills(final String json, final int refills) {
+    assertEquals(
+        refills,
+        KitRare.CODEC
+            .parse(
+                com.mojang.serialization.JsonOps.INSTANCE,
+                com.google.gson.JsonParser.parseString(json))
+            .getOrThrow()
+            .refills());
+  }
 }

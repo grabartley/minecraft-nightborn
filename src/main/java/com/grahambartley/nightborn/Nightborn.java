@@ -4,6 +4,7 @@ import com.grahambartley.nightborn.accessory.AccessoryFeatures;
 import com.grahambartley.nightborn.advancement.AdvancementCatchUp;
 import com.grahambartley.nightborn.advancement.DeedCriterion;
 import com.grahambartley.nightborn.advancement.MilestoneCriterion;
+import com.grahambartley.nightborn.censer.CenserFeatures;
 import com.grahambartley.nightborn.challenge.ChallengeFeatures;
 import com.grahambartley.nightborn.clothing.ClothingFeatures;
 import com.grahambartley.nightborn.coffin.Coffins;
@@ -86,6 +87,7 @@ public class Nightborn implements ModInitializer {
     GearFeatures.register();
     GunFeatures.register();
     TrickFeatures.register();
+    CenserFeatures.register();
     MirrorItems.register();
     HunterFeatures.register();
     GuildFeatures.register();

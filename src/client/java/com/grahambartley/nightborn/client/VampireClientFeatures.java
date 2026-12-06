@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.client.accessory.InsightReadout;
 import com.grahambartley.nightborn.client.anim.HeldKicks;
 import com.grahambartley.nightborn.client.anim.PlayerClips;
 import com.grahambartley.nightborn.client.anim.RigClipWatch;
+import com.grahambartley.nightborn.client.censer.CenserClientFeatures;
 import com.grahambartley.nightborn.client.gear.FireOffHandKey;
 import com.grahambartley.nightborn.client.gear.GunTooltip;
 import com.grahambartley.nightborn.client.gear.HandCrossbowModel;
@@ -103,6 +104,7 @@ public final class VampireClientFeatures {
         Identifier.of(Nightborn.MOD_ID, "item/wheellock_pistol_in_hand"));
     GunTooltip.register();
     TrickClientFeatures.register();
+    CenserClientFeatures.register();
     ModelPredicateProviderRegistry.register(
         GearItems.HAND_CROSSBOW,
         Identifier.ofVanilla("charged"),

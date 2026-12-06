@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.mixin.client;
 
+import com.grahambartley.nightborn.client.censer.IncenseOverlay;
 import com.grahambartley.nightborn.client.gear.GunBarOverlay;
 import com.grahambartley.nightborn.client.gear.TrickFormOverlay;
 import net.minecraft.client.font.TextRenderer;
@@ -26,5 +27,6 @@ abstract class DrawContextMixin {
       final CallbackInfo ci) {
     GunBarOverlay.draw((DrawContext) (Object) this, stack, x, y);
     TrickFormOverlay.draw((DrawContext) (Object) this, stack, x, y);
+    IncenseOverlay.draw((DrawContext) (Object) this, stack, x, y);
   }
 }

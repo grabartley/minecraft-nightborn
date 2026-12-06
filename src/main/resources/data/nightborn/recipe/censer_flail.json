@@ -1,0 +1,16 @@
+{
+  "type": "nightborn:counted_smithing",
+  "template": {
+    "item": "nightborn:censer_flail_pattern"
+  },
+  "base": {
+    "item": "minecraft:lantern"
+  },
+  "addition": {
+    "item": "minecraft:gold_ingot"
+  },
+  "addition_count": 3,
+  "result": {
+    "id": "nightborn:censer_flail"
+  }
+}

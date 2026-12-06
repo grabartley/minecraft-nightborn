@@ -23,6 +23,7 @@ public final class HeldGeoItemRenderer<T extends Item & GeoItem>
 
   private final Supplier<GeoModel<T>> model;
   private final Optional<Function<ItemStack, Identifier>> texture;
+  private final Optional<Function<ItemStack, Optional<Identifier>>> glow;
   private Drawn<T> drawn;
 
   public HeldGeoItemRenderer(final Supplier<GeoModel<T>> model) {
@@ -36,8 +37,20 @@ public final class HeldGeoItemRenderer<T extends Item & GeoItem>
 
   private HeldGeoItemRenderer(
       final Supplier<GeoModel<T>> model, final Optional<Function<ItemStack, Identifier>> texture) {
+    this(model, texture, Optional.empty());
+  }
+
+  private HeldGeoItemRenderer(
+      final Supplier<GeoModel<T>> model,
+      final Optional<Function<ItemStack, Identifier>> texture,
+      final Optional<Function<ItemStack, Optional<Identifier>>> glow) {
     this.model = model;
     this.texture = texture;
+    this.glow = glow;
+  }
+
+  public HeldGeoItemRenderer<T> glowing(final Function<ItemStack, Optional<Identifier>> glow) {
+    return new HeldGeoItemRenderer<>(model, texture, Optional.of(glow));
   }
 
   @Override
@@ -49,7 +62,7 @@ public final class HeldGeoItemRenderer<T extends Item & GeoItem>
       final int light,
       final int overlay) {
     if (drawn == null) {
-      drawn = new Drawn<>(model.get(), texture);
+      drawn = new Drawn<>(model.get(), texture, glow);
     }
     drawn.render(stack, mode, matrices, vertexConsumers, light, overlay);
   }
@@ -58,9 +71,13 @@ public final class HeldGeoItemRenderer<T extends Item & GeoItem>
 
     private final Optional<Function<ItemStack, Identifier>> texture;
 
-    Drawn(final GeoModel<T> model, final Optional<Function<ItemStack, Identifier>> texture) {
+    Drawn(
+        final GeoModel<T> model,
+        final Optional<Function<ItemStack, Identifier>> texture,
+        final Optional<Function<ItemStack, Optional<Identifier>>> glow) {
       super(model);
       this.texture = texture;
+      glow.ifPresent(lit -> addRenderLayer(new ItemGlowLayer<>(this, lit)));
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.guild;
 
+import com.grahambartley.nightborn.censer.Incense;
 import com.mojang.serialization.DynamicOps;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -13,6 +14,9 @@ public final class KitBelt {
   static final String ROUNDS_KEY = "BeltRounds";
   static final String PISTOL_KEY = "BeltPistol";
   static final String RARE_KEY = "BeltRare";
+  static final String INCENSE_KEY = "BeltIncense";
+  static final String REFILLS_KEY = "BeltRefills";
+  static final int FRESH = -1;
 
   private int holyWater;
   private int bolts;
@@ -20,6 +24,8 @@ public final class KitBelt {
   private int rounds;
   private boolean pistolCarried;
   private boolean rareCarried;
+  private int incenseLeft = FRESH;
+  private int refills;
   private ItemStack pistol = ItemStack.EMPTY;
 
   public void fill(final HunterKit kit, final float pistolRoll) {
@@ -28,6 +34,8 @@ public final class KitBelt {
 
   public void fill(final HunterKit kit, final float pistolRoll, final float rareRoll) {
     rareCarried = kit.rareMainHand().filter(rare -> rare.carried(rareRoll)).isPresent();
+    refills = rareCarried ? kit.rareMainHand().orElseThrow().refills() : 0;
+    incenseLeft = FRESH;
     holyWater = kit.holyWater();
     bolts = kit.pouch() ? kit.bolts() : 0;
     loaded = false;
@@ -75,6 +83,24 @@ public final class KitBelt {
     return pistolCarried;
   }
 
+  public int refills() {
+    return refills;
+  }
+
+  public Incense incense(final int full) {
+    return incenseLeft == FRESH ? Incense.full(full) : new Incense(incenseLeft, full);
+  }
+
+  public boolean burned(final Incense now) {
+    incenseLeft = now.left();
+    if (now.burning() || refills <= 0) {
+      return false;
+    }
+    refills--;
+    incenseLeft = FRESH;
+    return true;
+  }
+
   public ItemStack pistol() {
     return pistol;
   }
@@ -113,6 +139,8 @@ public final class KitBelt {
     nbt.putBoolean(LOADED_KEY, loaded);
     nbt.putInt(ROUNDS_KEY, rounds);
     nbt.putBoolean(RARE_KEY, rareCarried);
+    nbt.putInt(INCENSE_KEY, incenseLeft);
+    nbt.putInt(REFILLS_KEY, refills);
     if (pistolCarried) {
       ItemStack.OPTIONAL_CODEC
           .encodeStart(ops, pistol)
@@ -127,6 +155,11 @@ public final class KitBelt {
       loaded = nbt.getBoolean(LOADED_KEY) && kit.handCrossbow().isPresent();
       pistolCarried = nbt.contains(PISTOL_KEY) && kit.pistol().isPresent();
       rareCarried = nbt.getBoolean(RARE_KEY) && kit.rareMainHand().isPresent();
+      incenseLeft = nbt.contains(INCENSE_KEY) ? Math.max(FRESH, nbt.getInt(INCENSE_KEY)) : FRESH;
+      refills =
+          rareCarried
+              ? Math.min(nbt.getInt(REFILLS_KEY), kit.rareMainHand().orElseThrow().refills())
+              : 0;
       rounds =
           pistolCarried ? Math.min(nbt.getInt(ROUNDS_KEY), kit.pistol().orElseThrow().rounds()) : 0;
       pistol =
