@@ -24,14 +24,14 @@ class TrickBraceTest {
   @ParameterizedTest(name = "{0}")
   @ValueSource(strings = {"boar_spear", "silver_boar_spear", "ashen_silver_boar_spear"})
   @DisplayName(
-      "every spear grade braces with the issue's numbers: 60% pace, 90 degrees, 2.5 blocks, 6 damage, 2 seconds, 4 seconds")
+      "every spear grade braces with the tuned numbers: 60% pace, 90 degrees, 2.5 blocks, 7 damage, 2.5 seconds, 4 seconds")
   void numbers(final String item) throws IOException {
     final TrickBrace brace = shipped(item);
     assertEquals(0.6, brace.speed());
     assertEquals(90.0F, brace.arc());
     assertEquals(2.5, brace.reach());
-    assertEquals(6.0F, brace.damage());
-    assertEquals(40, brace.staggerTicks());
+    assertEquals(7.0F, brace.damage());
+    assertEquals(50, brace.staggerTicks());
     assertEquals(80, brace.restTicks());
   }
 

@@ -82,7 +82,7 @@ public class CenserFlailGameTest implements FabricGameTest {
     final FormStats stats =
         TrickComponents.stats(censer).orElseThrow().of(TrickComponents.form(censer));
     final HunterWeapon weapon = HunterWeapons.of(context.getWorld().getRegistryManager(), censer);
-    context.assertEquals(weapon.vampireDamage(), 2.0F, "it deals 2 more to a vampire");
+    context.assertEquals(weapon.vampireDamage(), 2.5F, "it deals 2.5 more to a vampire");
     context.assertEquals(weapon.windowMultiplier(), 3.0, "a window blow deals three times");
     context.assertEquals(stats.sweep(), sweep, "it sweeps only when let out");
     context.assertEquals(stats.changeStrike().damage(), strike, "the change strike's damage");
@@ -130,15 +130,15 @@ public class CenserFlailGameTest implements FabricGameTest {
           final double plain =
               player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
           numbers(
-              context, hold(player, TrickItems.CENSER_FLAIL, TrickForm.SHORT, 0), false, 6.0F, 0.0);
+              context, hold(player, TrickItems.CENSER_FLAIL, TrickForm.SHORT, 0), false, 7.0F, 0.0);
           context.assertEquals(
               player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
               5.0,
               "held close it deals 5");
           context.assertTrue(
-              Math.abs(player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 20.0 / 14)
+              Math.abs(player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 20.0 / 12)
                   < 1.0E-6,
-              "held close it strikes every 14 ticks");
+              "held close it strikes every 12 ticks");
           context.assertTrue(
               Math.abs(
                       player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE)
@@ -146,15 +146,15 @@ public class CenserFlailGameTest implements FabricGameTest {
                   < 1.0E-6,
               "held close it reaches no further");
           numbers(
-              context, hold(player, TrickItems.CENSER_FLAIL, TrickForm.LONG, 0), true, 7.0F, 2.0);
+              context, hold(player, TrickItems.CENSER_FLAIL, TrickForm.LONG, 0), true, 8.0F, 2.0);
           context.assertEquals(
               player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
               6.0,
               "let out it deals 6");
           context.assertTrue(
-              Math.abs(player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 20.0 / 24)
+              Math.abs(player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 20.0 / 18)
                   < 1.0E-6,
-              "let out it strikes every 24 ticks");
+              "let out it strikes every 18 ticks");
           context.assertTrue(
               Math.abs(
                       player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE)

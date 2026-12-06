@@ -63,7 +63,7 @@ public record MobSettings(
       new IntSetting(SECTION, "vampireAlertRange", 24, 4, 64, c -> c.mobs().vampireAlertRange());
 
   public static final IntSetting LORD_HEALTH =
-      new IntSetting(SECTION, "lordHealth", 195, 20, 2000, c -> c.mobs().lordHealth());
+      new IntSetting(SECTION, "lordHealth", 243, 20, 2000, c -> c.mobs().lordHealth());
   public static final IntSetting LORD_DAMAGE =
       new IntSetting(SECTION, "lordDamage", 14, 1, 200, c -> c.mobs().lordDamage());
   public static final IntSetting GUILD_MASTER_HEALTH =

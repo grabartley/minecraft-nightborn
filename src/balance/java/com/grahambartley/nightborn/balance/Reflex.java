@@ -6,7 +6,7 @@ import java.util.function.DoubleSupplier;
 
 public final class Reflex {
 
-  public static final int DEFAULT_SKILL = 70;
+  public static final int DEFAULT_SKILL = 50;
   public static final int LATE_TICKS = 10;
 
   private final int skill;

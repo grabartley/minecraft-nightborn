@@ -279,7 +279,7 @@ class HunterBuildTest {
     "master, raid_leader, 20, 0.0, true",
     "master, master, 30, 0.0, false",
     "hunter, raid_leader, 20, 0.0, true",
-    "hunter, slayer, 70, 0.25, false"
+    "hunter, slayer, 56, 0.25, false"
   })
   @DisplayName("a raid leader has the sharpest mind of any hunter, set by its kit")
   void raidLeaderThinksSharpest(

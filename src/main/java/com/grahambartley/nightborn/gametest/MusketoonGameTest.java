@@ -93,7 +93,7 @@ public final class MusketoonGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = YARD, batchId = STRAIGHT_BATCH, tickLimit = START + 10)
-  public void eightPelletsLandAsOneBlowThatFallsAwayWithRange(final TestContext context) {
+  public void tenPelletsLandAsOneBlowThatFallsAwayWithRange(final TestContext context) {
     final ServerPlayerEntity shooter = TestPlayers.hunter(context, new BlockPos(0, 2, 0));
     final IronGolemEntity near = golem(context, new BlockPos(2, 2, 0));
     final IronGolemEntity mid = golem(context, new BlockPos(2, 2, 5));
@@ -104,8 +104,7 @@ public final class MusketoonGameTest implements FabricGameTest {
           final float atTwo = fire(context, shooter, GunItems.IRON_SHOT, near);
           final float atSix = fire(context, shooter, GunItems.IRON_SHOT, mid);
           final float atTen = fire(context, shooter, GunItems.IRON_SHOT, far);
-          context.assertEquals(
-              16.0F, atTwo, "all eight pellets land as one blow of 16 at 2 blocks");
+          context.assertEquals(20.0F, atTwo, "all ten pellets land as one blow of 20 at 2 blocks");
           context.assertTrue(
               atSix < atTwo && atSix > 4.0F, "a shot at 6 blocks has fallen off: " + atSix);
           context.assertTrue(

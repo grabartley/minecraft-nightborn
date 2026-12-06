@@ -159,12 +159,12 @@ class HunterWeaponTest {
 
   @ParameterizedTest(name = "{0} {1}: +{2}")
   @CsvSource({
-    "censer_flail, SHORT, 2.0",
-    "censer_flail, LONG, 2.0",
-    "silver_censer_flail, SHORT, 3.0",
-    "silver_censer_flail, LONG, 3.0",
-    "ashen_silver_censer_flail, SHORT, 4.0",
-    "ashen_silver_censer_flail, LONG, 4.0"
+    "censer_flail, SHORT, 2.5",
+    "censer_flail, LONG, 2.5",
+    "silver_censer_flail, SHORT, 3.5",
+    "silver_censer_flail, LONG, 3.5",
+    "ashen_silver_censer_flail, SHORT, 4.5",
+    "ashen_silver_censer_flail, LONG, 4.5"
   })
   @DisplayName("every censer grade lays the same smoke and burns sixty swings to a charge")
   void censers(

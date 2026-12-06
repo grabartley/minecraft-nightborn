@@ -88,7 +88,7 @@ loom {
 			programArgs "--nogui"
 			vmArg "-Dnightborn.balance.rounds=${project.findProperty('balanceRounds') ?: '20'}"
 			vmArg "-Dnightborn.balance.matchups=${project.findProperty('balanceMatchups') ?: ''}"
-			vmArg "-Dnightborn.balance.skill=${project.findProperty('balanceSkill') ?: '70'}"
+			vmArg "-Dnightborn.balance.skill=${project.findProperty('balanceSkill') ?: '50'}"
 			vmArg "-Dnightborn.balance.minutes=${balanceMinutes}"
 			vmArg "-Dnightborn.balance.shards=${balanceShards}"
 			vmArg "-XX:ParallelGCThreads=2"

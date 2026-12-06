@@ -13,7 +13,7 @@
   },
   "open_wait_ticks": {
     "nightborn:initiate": 0,
-    "nightborn:hunter": 30,
+    "nightborn:hunter": 23,
     "nightborn:veteran": 50,
     "nightborn:master": 50
   },
@@ -24,8 +24,8 @@
   "threat_memory_ticks": 100,
   "threat_near_player": 12,
   "think_ticks": {
-    "nightborn:initiate": 100,
-    "nightborn:hunter": 70,
+    "nightborn:initiate": 120,
+    "nightborn:hunter": 56,
     "nightborn:veteran": 45,
     "nightborn:master": 30
   },

@@ -25,18 +25,18 @@ public record MusketoonSettings(
   static final String SECTION = GearSettings.SECTION;
 
   public static final IntSetting PELLETS =
-      new IntSetting(SECTION, "musketoonPellets", 8, 1, 32, c -> c.musketoon().pellets());
+      new IntSetting(SECTION, "musketoonPellets", 10, 1, 32, c -> c.musketoon().pellets());
   public static final IntSetting PELLET_DAMAGE =
       new IntSetting(SECTION, "musketoonPelletDamage", 2, 1, 20, c -> c.musketoon().pelletDamage());
   public static final IntSetting TRUE_BLOCKS =
-      new IntSetting(SECTION, "musketoonTrueBlocks", 4, 1, 32, c -> c.musketoon().trueBlocks());
+      new IntSetting(SECTION, "musketoonTrueBlocks", 5, 1, 32, c -> c.musketoon().trueBlocks());
   public static final IntSetting QUARTER_BLOCKS =
       new IntSetting(
           SECTION, "musketoonQuarterBlocks", 8, 2, 48, c -> c.musketoon().quarterBlocks());
   public static final IntSetting SPENT_BLOCKS =
-      new IntSetting(SECTION, "musketoonSpentBlocks", 12, 3, 64, c -> c.musketoon().spentBlocks());
+      new IntSetting(SECTION, "musketoonSpentBlocks", 15, 3, 64, c -> c.musketoon().spentBlocks());
   public static final IntSetting CONE =
-      new IntSetting(SECTION, "musketoonCone", 8, 0, 45, c -> c.musketoon().cone());
+      new IntSetting(SECTION, "musketoonCone", 6, 0, 45, c -> c.musketoon().cone());
   public static final IntSetting CROWDED_CONE =
       new IntSetting(SECTION, "musketoonCrowdedCone", 14, 0, 60, c -> c.musketoon().crowdedCone());
   public static final IntSetting KNOCKDOWN_PELLETS =

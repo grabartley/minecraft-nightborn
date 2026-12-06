@@ -19,14 +19,14 @@
       }
     },
     "long": {
-      "damage": 6,
+      "damage": 5,
       "vampire_damage": 3,
       "attack_ticks": 22,
       "reach": 2.5,
       "sweep": false,
       "window_multiplier": 3,
       "change_strike": {
-        "damage": 7,
+        "damage": 6,
         "reach": 2.5
       }
     },
@@ -36,8 +36,8 @@
       "brace_arc": 90,
       "brace_reach": 2.5,
       "brace_charge_ticks": 10,
-      "brace_damage": 6,
-      "brace_stagger_ticks": 40,
+      "brace_damage": 7,
+      "brace_stagger_ticks": 50,
       "brace_rest_ticks": 80,
       "brace_sound": "nightborn:item.boar_spear.stop"
     }

@@ -57,15 +57,14 @@ class TrickFormsTest {
 
   @ParameterizedTest(name = "{0} {1}")
   @CsvSource({
-    "censer_flail, SHORT, 5, 2, 14, 0.0, false, 6, 0.0",
-    "censer_flail, LONG, 6, 2, 24, 2.0, true, 7, 2.0",
-    "silver_censer_flail, SHORT, 5, 3, 14, 0.0, false, 6, 0.0",
-    "silver_censer_flail, LONG, 6, 3, 24, 2.0, true, 7, 2.0",
-    "ashen_silver_censer_flail, SHORT, 5, 4, 14, 0.0, false, 6, 0.0",
-    "ashen_silver_censer_flail, LONG, 6, 4, 24, 2.0, true, 7, 2.0"
+    "censer_flail, SHORT, 6, 2.5, 12, 0.0, false, 7, 0.0",
+    "censer_flail, LONG, 7, 2.5, 18, 2.0, true, 8, 2.0",
+    "silver_censer_flail, SHORT, 6, 3.5, 12, 0.0, false, 7, 0.0",
+    "silver_censer_flail, LONG, 7, 3.5, 18, 2.0, true, 8, 2.0",
+    "ashen_silver_censer_flail, SHORT, 6, 4.5, 12, 0.0, false, 7, 0.0",
+    "ashen_silver_censer_flail, LONG, 7, 4.5, 18, 2.0, true, 8, 2.0"
   })
-  @DisplayName(
-      "every censer grade swings close and quick or wide and slow, with the issue's numbers")
+  @DisplayName("every censer grade swings close and quick or wide and slow, with the tuned numbers")
   void shippedCensers(
       final String item,
       final TrickForm form,
@@ -88,12 +87,12 @@ class TrickFormsTest {
 
   @ParameterizedTest(name = "{0} {1}")
   @CsvSource({
-    "silver_chain, SHORT, 4, 2, 16, 1.5, 3.0, 5, 1.5, false",
+    "silver_chain, SHORT, 5, 2, 16, 1.5, 3.0, 6, 1.5, false",
     "silver_chain, LONG, 2, 2, 20, 0.0, 1.0, 0, 0.0, true",
-    "ashen_silver_chain, SHORT, 4, 3, 16, 1.5, 3.0, 5, 1.5, false",
+    "ashen_silver_chain, SHORT, 5, 3, 16, 1.5, 3.0, 6, 1.5, false",
     "ashen_silver_chain, LONG, 2, 3, 20, 0.0, 1.0, 0, 0.0, true"
   })
-  @DisplayName("every chain grade lashes coiled and casts loose, with the issue's numbers")
+  @DisplayName("every chain grade lashes coiled and casts loose, with the tuned numbers")
   void shippedChains(
       final String item,
       final TrickForm form,
@@ -127,13 +126,13 @@ class TrickFormsTest {
   @ParameterizedTest(name = "{0} {1}")
   @CsvSource({
     "boar_spear, SHORT, 4, 2, 14, 1.0, 5, 1.0",
-    "boar_spear, LONG, 6, 2, 22, 2.5, 7, 2.5",
+    "boar_spear, LONG, 5, 2, 22, 2.5, 6, 2.5",
     "silver_boar_spear, SHORT, 4, 3, 14, 1.0, 5, 1.0",
-    "silver_boar_spear, LONG, 6, 3, 22, 2.5, 7, 2.5",
+    "silver_boar_spear, LONG, 5, 3, 22, 2.5, 6, 2.5",
     "ashen_silver_boar_spear, SHORT, 4, 4, 14, 1.0, 5, 1.0",
-    "ashen_silver_boar_spear, LONG, 6, 4, 22, 2.5, 7, 2.5"
+    "ashen_silver_boar_spear, LONG, 5, 4, 22, 2.5, 6, 2.5"
   })
-  @DisplayName("every boar spear grade carries the issue's numbers and braces only when long")
+  @DisplayName("every boar spear grade carries the tuned numbers and braces only when long")
   void shippedSpears(
       final String item,
       final TrickForm form,
