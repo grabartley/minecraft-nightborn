@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.client.gear;
 
+import com.grahambartley.nightborn.client.DefaultKeys;
 import com.grahambartley.nightborn.client.SkillKeys;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -11,7 +12,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import org.lwjgl.glfw.GLFW;
 
 public final class FireOffHandKey {
 
@@ -24,7 +24,8 @@ public final class FireOffHandKey {
   public static void register() {
     key =
         KeyBindingHelper.registerKeyBinding(
-            new KeyBinding(NAME, InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, SkillKeys.CATEGORY));
+            new KeyBinding(
+                NAME, InputUtil.Type.KEYSYM, DefaultKeys.FIRE_OFF_HAND.code(), SkillKeys.CATEGORY));
     ClientTickEvents.END_CLIENT_TICK.register(FireOffHandKey::tick);
   }
 

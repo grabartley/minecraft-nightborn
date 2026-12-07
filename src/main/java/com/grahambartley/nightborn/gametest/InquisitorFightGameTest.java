@@ -79,6 +79,16 @@ public class InquisitorFightGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = 20)
+  public void aBodyRefitLeavesHisHealthAlone(final TestContext context) {
+    final GrandInquisitorEntity man = inquisitor(context);
+    final float before = man.getMaxHealth();
+    man.refitBody();
+    context.assertEquals(man.getMaxHealth(), before, "he is no ranked hunter");
+    context.assertTrue(before >= 300.0F, "his own health: " + before);
+    context.complete();
+  }
+
+  @GameTest(templateName = ARENA, tickLimit = 20)
   public void theShippedFightHasThreePhasesWhoseAttacksAllLoad(final TestContext context) {
     final var registries = context.getWorld().getRegistryManager();
     final BossFightPlan plan =

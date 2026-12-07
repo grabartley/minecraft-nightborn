@@ -15,11 +15,14 @@ import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.TreeProgress;
+import com.grahambartley.nightborn.vampire.Modifiers;
 import com.grahambartley.nightborn.vampire.VampireTransitions;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.attribute.EntityAttributeModifier.Operation;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -36,6 +39,9 @@ public class RankGameTest implements FabricGameTest {
   @GameTest(templateName = "nightborn:vampire_arena", tickLimit = 20)
   public void aSwornHunterRisesWithPointsAndADeedAndStrikesVampiresHarder(
       final TestContext context) {
+    final ServerPlayerEntity unsworn = context.createMockCreativeServerPlayerInWorld();
+    RankBody.apply(unsworn, ServerConfigService.current().skills());
+    context.assertEquals(unsworn.getMaxHealth(), 20.0F, "no rank health before the oath");
     final ServerPlayerEntity hunter = sworn(context);
     SkillAttachment.set(
         hunter,
@@ -99,6 +105,23 @@ public class RankGameTest implements FabricGameTest {
               OathAttachment.get(hunter).deedDone(2), "a lone vampire with no home clears nothing");
           TestPlayers.finish(context, hunter);
         });
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 20)
+  public void anUnswornPlayerLosesRankHealthSavedOnThemAndKeepsTheirShare(
+      final TestContext context) {
+    final ServerPlayerEntity unsworn = context.createMockCreativeServerPlayerInWorld();
+    Modifiers.set(
+        unsworn,
+        EntityAttributes.GENERIC_MAX_HEALTH,
+        Identifier.of("nightborn", "rank_health"),
+        2.0,
+        Operation.ADD_VALUE);
+    unsworn.setHealth(11.0F);
+    RankBody.apply(unsworn, ServerConfigService.current().skills());
+    context.assertEquals(unsworn.getMaxHealth(), 20.0F, "their own health again");
+    context.assertEquals(unsworn.getHealth(), 10.0F, "the same share of it");
+    context.complete();
   }
 
   private static ServerPlayerEntity sworn(final TestContext context) {

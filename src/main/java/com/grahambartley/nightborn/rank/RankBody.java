@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.rank;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.config.SkillSettings;
+import com.grahambartley.nightborn.faction.GuildMembership;
 import com.grahambartley.nightborn.fight.FixedBodies;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.HealthShare;
@@ -20,23 +21,23 @@ public final class RankBody {
 
   private RankBody() {}
 
-  public static void apply(final LivingEntity hunter, final SkillSettings settings) {
-    if (FixedBodies.fixed(hunter)) {
-      Modifiers.remove(hunter, EntityAttributes.GENERIC_MAX_HEALTH, HEALTH);
-      FixedBodies.apply(hunter, ServerConfigService.current());
+  public static void apply(final LivingEntity entity, final SkillSettings settings) {
+    if (FixedBodies.fixed(entity)) {
+      Modifiers.remove(entity, EntityAttributes.GENERIC_MAX_HEALTH, HEALTH);
+      FixedBodies.apply(entity, ServerConfigService.current());
       return;
     }
     HealthShare.across(
-        hunter,
+        entity,
         () ->
             Modifiers.set(
-                hunter,
+                entity,
                 EntityAttributes.GENERIC_MAX_HEALTH,
                 HEALTH,
-                RankGifts.of(GuildRanks.of(hunter), settings)
+                RankGifts.of(GuildRanks.of(entity), settings)
                     .healthModifier(
-                        Modifiers.defaultBase(hunter, EntityAttributes.GENERIC_MAX_HEALTH),
-                        Vampires.isVampire(hunter)),
+                        Modifiers.defaultBase(entity, EntityAttributes.GENERIC_MAX_HEALTH),
+                        GuildMembership.isHunter(entity)),
                 Operation.ADD_VALUE));
   }
 
