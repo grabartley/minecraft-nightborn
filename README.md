@@ -112,9 +112,9 @@ At night the game's music gives way to organ, harpsichord, strings and choir.
 relics hidden in four kinds of house can build an altar and call it with a chalice of blood at night, and it turns on
 a vampire who dares to. It fights on foot, then in the air, then enraged with its eyes blazing. One also waits at the
 top of every mountain castle.
-- **The Grand Inquisitor.** Kill too many hunters, or ring a hunter's bell, and the head of the guild comes for you. A
-bell tolls nearer each dusk, then he seals you in a ring of holy light and fights through the Hunt, the Faith and the
-Pyre until one of you falls.
+- **The Grand Inquisitor.** Kill too many hunters and the head of the guild comes for you, with a bell tolling nearer
+each dusk, or ring a hunter's bell and he comes that night. He seals you in a ring of holy light and fights through
+the Hunt, the Faith and the Pyre until one of you falls.
 
 Both leave weapons, armour and keepsakes found nowhere else.
 
@@ -145,7 +145,7 @@ Every `/nightborn` command needs operator permission.
 
 ```
 /nightborn status
-/nightborn config <section> <setting> [value]
+/nightborn config <section> <setting> [<value>]
 /nightborn config reset
 /nightborn player <targets> turn
 /nightborn player <targets> cure
@@ -153,12 +153,12 @@ Every `/nightborn` command needs operator permission.
 /nightborn player <targets> info
 /nightborn player <targets> stage [<stage>]
 /nightborn player <targets> rank [<rank>]
-/nightborn player <targets> notoriety [<value>]
-/nightborn player <targets> skills <vampire|hunter> [points <n>|reset]
+/nightborn player <targets> notoriety [<notoriety>]
+/nightborn player <targets> skills <vampire|hunter> [points <points>|reset]
 /nightborn familiar <targets> release
 /nightborn thrall release <thralls>
-/nightborn thrall free <players>
-/nightborn house disband <players>
+/nightborn thrall free <owners>
+/nightborn house disband <lords>
 /nightborn brain <targets>
 /nightborn body sever <targets> <part>
 /nightborn body restore <targets>
