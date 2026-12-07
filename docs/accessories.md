@@ -1,6 +1,6 @@
 # Accessory List
 
-This is the locked list of all 80 accessories. The rules they follow are in `docs/prd.md` (WORN-1 to WORN-6). This document says what each one is.
+This is the locked list of all 81 accessories. The rules they follow are in `docs/prd.md` (WORN-1 to WORN-6). This document says what each one is.
 
 Every number here is the default and lives in data. Nobody building or drawing an accessory chooses a name, a gift or a number of their own. If something is missing, ask.
 
@@ -13,15 +13,15 @@ Every number here is the default and lives in data. Nobody building or drawing a
 | Brooch | 3 | 5 | 8 |
 | Back | 5 | 7 | 12 |
 | Gloves | 3 | 5 | 8 |
-| Belt | 2 | 6 | 8 |
+| Belt | 2 | 7 | 9 |
 | Face | 4 | 10 | 14 |
-| **All** | **24** | **56** | **80** |
+| **All** | **24** | **57** | **81** |
 
-Of the 56 with a gift, 19 work only for a vampire, 23 only for a human, 8 for anyone, and 6 are boss rings.
+Of the 57 with a gift, 19 work only for a vampire, 23 only for a human, 9 for anyone, and 6 are boss rings.
 
 ## Rules Every Accessory Follows
 
-- Plain pieces are for looks, carry no gift and are crafted. Every other piece carries one gift and is found, never crafted.
+- Plain pieces are for looks, carry no gift and are crafted. Every other piece carries one gift and is found, never crafted, all but the Cartridge Box, which is crafted.
 - A gift is small. It makes its wearer a little better at what they already do, and never does the job of a skill. A few are for fun and change only how the world looks to the wearer.
 - Two of the same piece give the gift once. Different pieces with the same kind of gift add up, but no resistance or reduction passes 80% in all, whatever is learned and worn together.
 - No gift, alone or with others, removes a vampire weakness or lets a vampire walk in the sun.
@@ -38,8 +38,8 @@ Clothing is worn in the armour slots. The Mourning Veil and the High-Collared Ca
 | Piece | Slot |
 |---|---|
 | Tricorne, Top Hat, Wide-Brimmed Hat | Head |
-| Mourning Veil | Face. It is one of the 80 accessories, a plain one |
-| High-Collared Cape | Back. It is one of the 80 accessories, a plain one |
+| Mourning Veil | Face. It is one of the 81 accessories, a plain one |
+| High-Collared Cape | Back. It is one of the 81 accessories, a plain one |
 | Frock Coat, Corset, Doublet | Chest |
 | Breeches, Trousers, Long Skirt | Legs |
 | Buckled Shoes, Riding Boots | Feet |
