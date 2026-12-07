@@ -9,7 +9,8 @@ import org.lwjgl.glfw.GLFW;
 
 final class ChangeFormRebind {
 
-  static final InputUtil.Key OLD_DEFAULT = InputUtil.Type.KEYSYM.createFromCode(GLFW.GLFW_KEY_R);
+  private static final InputUtil.Key OLD_DEFAULT =
+      InputUtil.Type.KEYSYM.createFromCode(GLFW.GLFW_KEY_R);
 
   private ChangeFormRebind() {}
 
