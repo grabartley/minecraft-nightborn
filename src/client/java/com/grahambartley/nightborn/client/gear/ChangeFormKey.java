@@ -25,6 +25,7 @@ public final class ChangeFormKey {
                 InputUtil.Type.KEYSYM,
                 DefaultKeys.CHANGE_FORM.code(),
                 SkillKeys.CATEGORY));
+    ChangeFormRebind.register(key);
     ClientTickEvents.END_CLIENT_TICK.register(ChangeFormKey::tick);
   }
 

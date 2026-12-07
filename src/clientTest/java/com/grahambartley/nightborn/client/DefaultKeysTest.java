@@ -7,6 +7,7 @@ import com.grahambartley.nightborn.skill.PowerBar;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.KeyBinding;
 import org.junit.jupiter.api.BeforeAll;
@@ -54,8 +55,10 @@ class DefaultKeysTest {
   }
 
   @Test
-  @DisplayName("there is a key for every slot on the power bar")
+  @DisplayName("there is a key for every slot on the power bar and each is its own")
   void everySlot() {
-    assertEquals(PowerBar.SLOTS, DefaultKeys.powers());
+    assertEquals(
+        PowerBar.SLOTS,
+        IntStream.range(0, PowerBar.SLOTS).mapToObj(DefaultKeys::power).distinct().count());
   }
 }

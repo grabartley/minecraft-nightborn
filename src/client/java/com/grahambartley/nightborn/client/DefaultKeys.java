@@ -30,8 +30,4 @@ public enum DefaultKeys {
   public static DefaultKeys power(final int slot) {
     return POWERS[slot];
   }
-
-  public static int powers() {
-    return POWERS.length;
-  }
 }
