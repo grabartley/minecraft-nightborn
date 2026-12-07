@@ -16,6 +16,7 @@ class NightbornCommandTest {
         "nightborn.command.help.header",
         "nightborn.command.help.skills",
         "nightborn.command.help.rank",
+        "nightborn.command.help.notoriety",
         "nightborn.command.help.swear",
         "nightborn.command.help.thrall",
         "nightborn.command.help.thrall_free",

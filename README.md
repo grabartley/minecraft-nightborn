@@ -1,5 +1,5 @@
 <p align="center">
-<img src="https://github.com/grabartley/minecraft-nightborn/raw/main/docs/banner.png" alt="The Eldest with its wings spread, between two vampires and two hunters, above the Nightborn title" width="800">
+<img src="https://raw.githubusercontent.com/grabartley/minecraft-nightborn/main/docs/banner.png" alt="The Eldest with its wings spread, between two vampires and two hunters, above the Nightborn title" width="800">
 </p>
 
 <a href="https://modrinth.com/mod/nightborn"><img src="https://img.shields.io/modrinth/dt/nightborn?logo=modrinth&label=Modrinth%20downloads&color=00AF5C" alt="Modrinth downloads"></a>
@@ -62,9 +62,9 @@ your coffin by day. Then hold it against any member who challenges you for it.
 string up garlic, and load a crossbow with stake, silver or holy water bolts. Hunters of the higher ranks carry rarer
 arms: a saw-blade, a boar spear that stops a leaping vampire, a silver chain, a smoking censer and a musketoon.
 - **Find the one among you.** A hand mirror shows no vampire, and garlic or a raised crucifix makes one flinch.
-- **Join the guild.** Stake a vampire to prove yourself, then kneel before a Guild Master to be knighted with a silver
-sword and handed a hunter's journal. Rise from Initiate to Hunter, Veteran and Master. The guild's own hunters hold
-ranks and walk paths too, and grow sharper the longer they live.
+- **Join the guild.** Stake a vampire to prove yourself, then kneel before a Guild Master, who knights you with his
+silver sword and hands you a hunter's journal. Rise from Initiate to Hunter, Veteran and Master. The guild's own
+hunters hold ranks and walk paths too, and grow sharper the longer they live.
 - **Walk two of four paths.** The Faithful pray, bless blades and call down holy light. Slayers dodge, lunge and throw
 stakes. Trappers lay snares and bait and net bats out of the air. Seekers read a kill for the vampire behind it and
 see through every veil.
@@ -108,13 +108,13 @@ At night the game's music gives way to organ, harpsichord, strings and choir.
 <img src="https://raw.githubusercontent.com/grabartley/minecraft-nightborn/main/docs/images/bosses.png" alt="The Eldest and the Grand Inquisitor" width="800">
 </p>
 
-- **The Eldest.** The oldest vampire of all, with every power of every bloodline. Anyone who gathers the relics hidden
-in four kinds of house can build an altar and call it with a chalice of blood at night, and it turns on a vampire who
-dares to. It fights on foot, then in the air, then enraged with its eyes blazing. One also waits at the top of every
-mountain castle.
-- **The Grand Inquisitor.** Kill too many hunters and the head of the guild comes for you. A bell tolls nearer each
-dusk, then he seals you in a ring of holy light and fights through the Hunt, the Faith and the Pyre until one of you
-falls.
+- **The Eldest.** Among the oldest vampires there are, with every power of every bloodline. Anyone who gathers the
+relics hidden in four kinds of house can build an altar and call it with a chalice of blood at night, and it turns on
+a vampire who dares to. It fights on foot, then in the air, then enraged with its eyes blazing. One also waits at the
+top of every mountain castle.
+- **The Grand Inquisitor.** Kill too many hunters, or ring a hunter's bell, and the head of the guild comes for you. A
+bell tolls nearer each dusk, then he seals you in a ring of holy light and fights through the Hunt, the Faith and the
+Pyre until one of you falls.
 
 Both leave weapons, armour and keepsakes found nowhere else.
 
@@ -126,9 +126,10 @@ Both leave weapons, armour and keepsakes found nowhere else.
 2. Load a world. Everyone starts human.
 3. Watch for the signs: drained animals, a bat in the trees, villagers who mutter. Then decide which side you are on.
 
-Nightborn works in singleplayer and on servers, on Minecraft `1.21.1`. Its keys are under
-`Options > Controls > Key Binds`, in the Nightborn section: `K` opens your skills, `R` `G` `V` `B` `N` use your five
-powers, `H` levitates, `J` switches to the turning bite and holding `U` takes off a silver limb.
+Nightborn works in singleplayer and on servers, on Minecraft `1.21.1`. Its keys are under `Options > Controls > Key
+Binds`, in the Nightborn section: `K` opens your skills, `R` `G` `V` `B` `N` use your five powers, `H` levitates, `J`
+switches to the turning bite, `Z` fires the weapon in your off hand, `R` also changes the form of a hunter's trick
+weapon and holding `U` takes off a silver limb.
 
 ## Settings
 
@@ -158,9 +159,9 @@ Every `/nightborn` command needs operator permission.
 /nightborn thrall release <thralls>
 /nightborn thrall free <players>
 /nightborn house disband <players>
-/nightborn brain <entities>
-/nightborn body sever <entities> <part>
-/nightborn body restore <entities>
+/nightborn brain <targets>
+/nightborn body sever <targets> <part>
+/nightborn body restore <targets>
 ```
 
 Any vampire can use `/house` to see their house, and `/house accept`, `decline`, `leave`, `name` and `disband` to
@@ -226,6 +227,7 @@ else is original work or comes from the base game.
 - Gregorian choir & organ in Rome, by tullio, [link](https://freesound.org/people/tullio/sounds/780488/), CC0 1.0
 - The oath's music and its closing choir are cut from the Gregorian choir & organ recording and the Requiem's Kyrie above
 - The turning's organ is cut from the Toccata and Fugue above
+- The Grand Inquisitor's choir and false dawn are cut from the Requiem's Rex tremendae and Sanctus above
 
 </details>
 
@@ -311,5 +313,5 @@ All from Freesound, cut and shaped for the mod.
 If you enjoy Nightborn, a star on GitHub or a coffee on Ko-fi helps a lot.
 
 <a href="https://ko-fi.com/grahambartley" rel="noopener nofollow ugc" target="_blank">
-<img src="https://i.imgur.com/FSNi7zk.png" alt="Support me Ko-fi">
+<img src="https://i.imgur.com/FSNi7zk.png" alt="Support me on Ko-fi">
 </a>
