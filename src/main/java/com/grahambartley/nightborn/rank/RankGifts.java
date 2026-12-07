@@ -12,8 +12,8 @@ public record RankGifts(double health, float vampireDamage) {
         above * settings.rankDamageTenths() / 10.0F);
   }
 
-  public double healthModifier(final double baseHealth, final boolean vampire) {
-    return vampire ? 0.0 : health - baseHealth;
+  public double healthModifier(final double baseHealth, final boolean hunter) {
+    return hunter ? health - baseHealth : 0.0;
   }
 
   public float against(final boolean vampire) {

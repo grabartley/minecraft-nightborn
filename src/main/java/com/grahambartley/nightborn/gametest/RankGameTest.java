@@ -36,6 +36,9 @@ public class RankGameTest implements FabricGameTest {
   @GameTest(templateName = "nightborn:vampire_arena", tickLimit = 20)
   public void aSwornHunterRisesWithPointsAndADeedAndStrikesVampiresHarder(
       final TestContext context) {
+    final ServerPlayerEntity unsworn = context.createMockCreativeServerPlayerInWorld();
+    RankBody.apply(unsworn, ServerConfigService.current().skills());
+    context.assertEquals(unsworn.getMaxHealth(), 20.0F, "no rank health before the oath");
     final ServerPlayerEntity hunter = sworn(context);
     SkillAttachment.set(
         hunter,

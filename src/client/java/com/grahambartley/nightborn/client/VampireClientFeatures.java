@@ -45,7 +45,6 @@ import net.minecraft.client.item.ModelPredicateProviderRegistry;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.item.Item;
 import net.minecraft.util.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 public final class VampireClientFeatures {
 
@@ -73,9 +72,11 @@ public final class VampireClientFeatures {
     HudRenderCallback.EVENT.register(StruggleHud::render);
     SkillKeys.register();
     PayloadKey.register(
-        "key.nightborn.levitate", GLFW.GLFW_KEY_H, ToggleLevitationPayload.INSTANCE);
+        "key.nightborn.levitate", DefaultKeys.LEVITATE.code(), ToggleLevitationPayload.INSTANCE);
     PayloadKey.register(
-        "key.nightborn.turning_bite", GLFW.GLFW_KEY_J, ToggleTurningBitePayload.INSTANCE);
+        "key.nightborn.turning_bite",
+        DefaultKeys.TURNING_BITE.code(),
+        ToggleTurningBitePayload.INSTANCE);
     TakeOffLimbKey.register();
     FireOffHandKey.register();
     BatHangInput.register();

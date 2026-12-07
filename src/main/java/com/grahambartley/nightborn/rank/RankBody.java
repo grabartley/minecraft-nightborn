@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.rank;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.config.SkillSettings;
+import com.grahambartley.nightborn.faction.GuildMembership;
 import com.grahambartley.nightborn.fight.FixedBodies;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.HealthShare;
@@ -36,7 +37,7 @@ public final class RankBody {
                 RankGifts.of(GuildRanks.of(hunter), settings)
                     .healthModifier(
                         Modifiers.defaultBase(hunter, EntityAttributes.GENERIC_MAX_HEALTH),
-                        Vampires.isVampire(hunter)),
+                        GuildMembership.isHunter(hunter)),
                 Operation.ADD_VALUE));
   }
 

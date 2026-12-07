@@ -128,7 +128,7 @@ Both leave weapons, armour and keepsakes found nowhere else.
 
 Nightborn works in singleplayer and on servers, on Minecraft `1.21.1`. Its keys are under `Options > Controls > Key
 Binds`, in the Nightborn section: `K` opens your skills, `R` `G` `V` `B` `N` use your five powers, `H` levitates, `J`
-switches to the turning bite, `Z` fires the weapon in your off hand, `R` also changes the form of a hunter's trick
+switches to the turning bite, `Z` fires the weapon in your off hand, `Left Alt` changes the form of a hunter's trick
 weapon and holding `U` takes off a silver limb.
 
 ## Settings

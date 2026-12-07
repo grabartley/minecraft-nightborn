@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.client.limb;
 
+import com.grahambartley.nightborn.client.DefaultKeys;
 import com.grahambartley.nightborn.client.SkillKeys;
 import com.grahambartley.nightborn.network.TakeOffLimbPayload;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -8,7 +9,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import org.lwjgl.glfw.GLFW;
 
 public final class TakeOffLimbKey {
 
@@ -20,7 +20,8 @@ public final class TakeOffLimbKey {
   public static void register() {
     final KeyBinding key =
         KeyBindingHelper.registerKeyBinding(
-            new KeyBinding(NAME, InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_U, SkillKeys.CATEGORY));
+            new KeyBinding(
+                NAME, InputUtil.Type.KEYSYM, DefaultKeys.TAKE_OFF_LIMB.code(), SkillKeys.CATEGORY));
     final KeyHold hold = new KeyHold(HOLD_TICKS);
     ClientTickEvents.END_CLIENT_TICK.register(client -> tick(client, key, hold));
   }

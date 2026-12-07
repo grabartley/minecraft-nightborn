@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.client.gear;
 
+import com.grahambartley.nightborn.client.DefaultKeys;
 import com.grahambartley.nightborn.client.SkillKeys;
 import com.grahambartley.nightborn.network.ChangeFormPayload;
 import com.grahambartley.nightborn.trick.TrickKeys;
@@ -9,7 +10,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import org.lwjgl.glfw.GLFW;
 
 public final class ChangeFormKey {
 
@@ -21,7 +21,10 @@ public final class ChangeFormKey {
     key =
         KeyBindingHelper.registerKeyBinding(
             new KeyBinding(
-                TrickKeys.CHANGE_FORM, InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, SkillKeys.CATEGORY));
+                TrickKeys.CHANGE_FORM,
+                InputUtil.Type.KEYSYM,
+                DefaultKeys.CHANGE_FORM.code(),
+                SkillKeys.CATEGORY));
     ClientTickEvents.END_CLIENT_TICK.register(ChangeFormKey::tick);
   }
 

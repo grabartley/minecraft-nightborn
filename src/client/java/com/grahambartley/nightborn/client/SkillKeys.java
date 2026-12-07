@@ -17,14 +17,10 @@ import net.minecraft.client.input.Input;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
-import org.lwjgl.glfw.GLFW;
 
 public final class SkillKeys {
 
   public static final String CATEGORY = "key.category.nightborn";
-  static final int[] POWER_DEFAULTS = {
-    GLFW.GLFW_KEY_R, GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_B, GLFW.GLFW_KEY_N
-  };
 
   private static KeyBinding openSkills;
   private static final List<KeyBinding> POWERS = new ArrayList<>();
@@ -35,14 +31,17 @@ public final class SkillKeys {
     openSkills =
         KeyBindingHelper.registerKeyBinding(
             new KeyBinding(
-                "key.nightborn.skills", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, CATEGORY));
+                "key.nightborn.skills",
+                InputUtil.Type.KEYSYM,
+                DefaultKeys.SKILLS.code(),
+                CATEGORY));
     for (int i = 0; i < PowerBar.SLOTS; i++) {
       POWERS.add(
           KeyBindingHelper.registerKeyBinding(
               new KeyBinding(
                   "key.nightborn.power_" + (i + 1),
                   InputUtil.Type.KEYSYM,
-                  POWER_DEFAULTS[i],
+                  DefaultKeys.power(i).code(),
                   CATEGORY)));
     }
     ClientTickEvents.END_CLIENT_TICK.register(SkillKeys::tick);

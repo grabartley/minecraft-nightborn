@@ -54,11 +54,17 @@ class RankGiftsTest {
     assertEquals(0.0F, RankGifts.of(rank, settings(22, 15, 12)).against(false));
   }
 
-  @ParameterizedTest(name = "target {0}, base {1}, vampire {2} -> {3}")
-  @CsvSource({"22, 20, false, 2", "33, 20, false, 13", "22, 40, false, -18", "33, 20, true, 0"})
-  @DisplayName("the modifier lands a hunter on the target, and a vampire gets none")
+  @ParameterizedTest(name = "target {0}, base {1}, hunter {2} -> {3}")
+  @CsvSource({
+    "22, 20, true, 2",
+    "33, 20, true, 13",
+    "22, 40, true, -18",
+    "22, 20, false, 0",
+    "33, 20, false, 0"
+  })
+  @DisplayName("the modifier lands a hunter on the target, and anyone who is no hunter gets none")
   void modifier(
-      final double target, final double base, final boolean vampire, final double modifier) {
-    assertEquals(modifier, new RankGifts(target, 0.0F).healthModifier(base, vampire));
+      final double target, final double base, final boolean hunter, final double modifier) {
+    assertEquals(modifier, new RankGifts(target, 0.0F).healthModifier(base, hunter));
   }
 }
