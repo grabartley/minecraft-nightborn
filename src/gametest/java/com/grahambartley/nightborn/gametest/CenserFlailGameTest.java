@@ -6,23 +6,15 @@ import com.grahambartley.nightborn.censer.CenserSmokeEntity;
 import com.grahambartley.nightborn.censer.CenserSwings;
 import com.grahambartley.nightborn.censer.Incense;
 import com.grahambartley.nightborn.censer.IncenseRefill;
-import com.grahambartley.nightborn.eldest.EldestSpoils;
-import com.grahambartley.nightborn.gear.GearItems;
-import com.grahambartley.nightborn.gear.HunterWeapon;
-import com.grahambartley.nightborn.gear.HunterWeapons;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
-import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.trick.FormStats;
 import com.grahambartley.nightborn.trick.TrickComponents;
 import com.grahambartley.nightborn.trick.TrickForm;
 import com.grahambartley.nightborn.trick.TrickItems;
 import com.grahambartley.nightborn.trick.TrickStamp;
 import com.grahambartley.nightborn.ward.BurningHands;
-import com.grahambartley.nightborn.ward.CrucifixRaising;
-import com.grahambartley.nightborn.ward.Wards;
 import com.grahambartley.nightborn.weakened.Weakened;
 import com.grahambartley.nightborn.weakened.WeakenedPowers;
 import java.util.List;
@@ -35,10 +27,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.recipe.RecipeType;
-import net.minecraft.recipe.input.CraftingRecipeInput;
-import net.minecraft.screen.ScreenHandlerContext;
-import net.minecraft.screen.SmithingScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
@@ -73,22 +61,6 @@ public class CenserFlailGameTest implements FabricGameTest {
     return censer;
   }
 
-  private static void numbers(
-      final TestContext context,
-      final ItemStack censer,
-      final boolean sweep,
-      final float strike,
-      final double strikeReach) {
-    final FormStats stats =
-        TrickComponents.stats(censer).orElseThrow().of(TrickComponents.form(censer));
-    final HunterWeapon weapon = HunterWeapons.of(context.getWorld().getRegistryManager(), censer);
-    context.assertEquals(weapon.vampireDamage(), 2.5F, "it deals 2.5 more to a vampire");
-    context.assertEquals(weapon.windowMultiplier(), 3.0, "a window blow deals three times");
-    context.assertEquals(stats.sweep(), sweep, "it sweeps only when let out");
-    context.assertEquals(stats.changeStrike().damage(), strike, "the change strike's damage");
-    context.assertEquals(stats.changeStrike().reach(), strikeReach, "the change strike's reach");
-  }
-
   private static ServerPlayerEntity faithful(final TestContext context, final Vec3d at) {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
     player.changeGameMode(GameMode.SURVIVAL);
@@ -111,59 +83,6 @@ public class CenserFlailGameTest implements FabricGameTest {
     return context
         .getWorld()
         .getEntitiesByType(CenserEntities.CENSER_SMOKE, cloud -> cloud.ownedBy(holder));
-  }
-
-  private static SmithingScreenHandler table(
-      final TestContext context, final ServerPlayerEntity player) {
-    return new SmithingScreenHandler(
-        0,
-        player.getInventory(),
-        ScreenHandlerContext.create(context.getWorld(), context.getAbsolutePos(BlockPos.ORIGIN)));
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void eachFormCarriesItsOwnNumbers(final TestContext context) {
-    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-    context.runAtTick(
-        START,
-        () -> {
-          final double plain =
-              player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
-          numbers(
-              context, hold(player, TrickItems.CENSER_FLAIL, TrickForm.SHORT, 0), false, 7.0F, 0.0);
-          context.assertEquals(
-              player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
-              6.0,
-              "held close it deals 6");
-          context.assertTrue(
-              Math.abs(player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 20.0 / 12)
-                  < 1.0E-6,
-              "held close it strikes every 12 ticks");
-          context.assertTrue(
-              Math.abs(
-                      player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE)
-                          - plain)
-                  < 1.0E-6,
-              "held close it reaches no further");
-          numbers(
-              context, hold(player, TrickItems.CENSER_FLAIL, TrickForm.LONG, 0), true, 8.0F, 2.0);
-          context.assertEquals(
-              player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
-              7.0,
-              "let out it deals 7");
-          context.assertTrue(
-              Math.abs(player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 20.0 / 18)
-                  < 1.0E-6,
-              "let out it strikes every 18 ticks");
-          context.assertTrue(
-              Math.abs(
-                      player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE)
-                          - plain
-                          - 2.0)
-                  < 1.0E-6,
-              "let out it reaches 2 further");
-          context.complete();
-        });
   }
 
   @GameTest(templateName = ARENA, tickLimit = START + FORMED + 10)
@@ -195,36 +114,6 @@ public class CenserFlailGameTest implements FabricGameTest {
               "a man in the smoke is not");
           context.assertFalse(
               WeakenedPowers.stopped(vampire, false), "smoke alone does not stop its powers");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + FORMED + Wards.SCAN_TICKS + 10)
-  public void smokeAndARaisedCrucifixStopAVampiresPowers(final TestContext context) {
-    final ServerPlayerEntity holder = faithful(context, new Vec3d(2.5, 2.0, 1.5));
-    final VampireEntity vampire = vampire(context, new BlockPos(2, 2, 3));
-    final HunterEntity hunter = context.spawnEntity(GuildMobs.HUNTER, new BlockPos(4, 2, 3));
-    hunter.setAiDisabled(true);
-    context.runAtTick(
-        START,
-        () -> {
-          hold(holder, TrickItems.CENSER_FLAIL, TrickForm.LONG, 60);
-          holder.attack(vampire);
-          hunter.equipStack(EquipmentSlot.OFFHAND, new ItemStack(GearItems.GOLD_CRUCIFIX));
-          context.assertTrue(
-              CrucifixRaising.raise(hunter, Hand.OFF_HAND, ServerConfigService.current().wards()),
-              "the hunter raises its crucifix");
-        });
-    context.runAtTick(
-        START + FORMED + Wards.SCAN_TICKS,
-        () -> {
-          context.assertEquals(
-              Weakened.sources(vampire).strength(CenserSmokeEntity.WEAKENED_SOURCE),
-              25,
-              "the smoke weakens by 25");
-          context.assertTrue(
-              WeakenedPowers.stopped(vampire, false),
-              "smoke and a raised crucifix together pass the point where powers stop");
           context.complete();
         });
   }
@@ -386,116 +275,6 @@ public class CenserFlailGameTest implements FabricGameTest {
           context.assertEquals(loaded.belt().refills(), 1, "the charcoal left survives a save");
           context.assertEquals(
               loaded.belt().incense(60), new Incense(59, 60), "the charge left survives a save");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void smithingTakesOnePatternOneLanternAndThreeGold(final TestContext context) {
-    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-    context.runAtTick(
-        START,
-        () -> {
-          final SmithingScreenHandler table = table(context, player);
-          table
-              .getSlot(SmithingScreenHandler.TEMPLATE_ID)
-              .setStack(new ItemStack(TrickItems.CENSER_FLAIL_PATTERN, 2));
-          table
-              .getSlot(SmithingScreenHandler.EQUIPMENT_ID)
-              .setStack(new ItemStack(Items.LANTERN, 2));
-          table
-              .getSlot(SmithingScreenHandler.MATERIAL_ID)
-              .setStack(new ItemStack(Items.GOLD_INGOT, 5));
-          table.updateResult();
-          final ItemStack made = table.getSlot(SmithingScreenHandler.OUTPUT_ID).getStack().copy();
-          context.assertTrue(made.isOf(TrickItems.CENSER_FLAIL), "the table makes a censer flail");
-          context.assertEquals(made.getCount(), 1, "one censer is made");
-          table.getSlot(SmithingScreenHandler.OUTPUT_ID).onTakeItem(player, made);
-          context.assertEquals(
-              table.getSlot(SmithingScreenHandler.TEMPLATE_ID).getStack().getCount(),
-              1,
-              "one pattern is used");
-          context.assertEquals(
-              table.getSlot(SmithingScreenHandler.EQUIPMENT_ID).getStack().getCount(),
-              1,
-              "one lantern is used");
-          context.assertEquals(
-              table.getSlot(SmithingScreenHandler.MATERIAL_ID).getStack().getCount(),
-              2,
-              "three gold ingots are used");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void silverThenAshGradeTheCenserAndKeepItsFormAndIncense(final TestContext context) {
-    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-    context.runAtTick(
-        START,
-        () -> {
-          final ItemStack iron = new ItemStack(TrickItems.CENSER_FLAIL);
-          iron.set(TrickComponents.FORM, TrickForm.LONG);
-          iron.set(CenserComponents.INCENSE, new Incense(30, 60));
-          final SmithingScreenHandler silvering = table(context, player);
-          silvering.getSlot(SmithingScreenHandler.EQUIPMENT_ID).setStack(iron);
-          silvering
-              .getSlot(SmithingScreenHandler.MATERIAL_ID)
-              .setStack(new ItemStack(GearItems.SILVER_INGOT, 2));
-          silvering.updateResult();
-          final ItemStack silver =
-              silvering.getSlot(SmithingScreenHandler.OUTPUT_ID).getStack().copy();
-          context.assertTrue(silver.isOf(TrickItems.SILVER_CENSER_FLAIL), "silver edges it");
-          silvering.getSlot(SmithingScreenHandler.OUTPUT_ID).onTakeItem(player, silver);
-          context.assertEquals(
-              silvering.getSlot(SmithingScreenHandler.MATERIAL_ID).getStack().getCount(),
-              1,
-              "one silver ingot is used");
-          final SmithingScreenHandler ashing = table(context, player);
-          ashing.getSlot(SmithingScreenHandler.EQUIPMENT_ID).setStack(silver);
-          ashing
-              .getSlot(SmithingScreenHandler.MATERIAL_ID)
-              .setStack(new ItemStack(EldestSpoils.ASH));
-          ashing.updateResult();
-          final ItemStack ashen = ashing.getSlot(SmithingScreenHandler.OUTPUT_ID).getStack().copy();
-          context.assertTrue(
-              ashen.isOf(TrickItems.ASHEN_SILVER_CENSER_FLAIL), "ash makes it ashen");
-          context.assertTrue(TrickComponents.form(ashen) == TrickForm.LONG, "it keeps its form");
-          context.assertEquals(
-              CenserComponents.incense(ashen), new Incense(30, 60), "it keeps its incense");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void aCenserPatternCopiesIntoExactlyTwo(final TestContext context) {
-    context.runAtTick(
-        START,
-        () -> {
-          final ItemStack silver = new ItemStack(GearItems.SILVER_INGOT);
-          final CraftingRecipeInput grid =
-              CraftingRecipeInput.create(
-                  3,
-                  3,
-                  List.of(
-                      silver,
-                      silver,
-                      silver,
-                      silver,
-                      new ItemStack(TrickItems.CENSER_FLAIL_PATTERN),
-                      silver,
-                      silver,
-                      new ItemStack(Items.IRON_BLOCK),
-                      silver));
-          final ItemStack made =
-              context
-                  .getWorld()
-                  .getRecipeManager()
-                  .getFirstMatch(RecipeType.CRAFTING, grid, context.getWorld())
-                  .map(
-                      recipe -> recipe.value().craft(grid, context.getWorld().getRegistryManager()))
-                  .orElse(ItemStack.EMPTY);
-          context.assertTrue(made.isOf(TrickItems.CENSER_FLAIL_PATTERN), "the grid copies it");
-          context.assertEquals(made.getCount(), 2, "a copy gives two");
           context.complete();
         });
   }

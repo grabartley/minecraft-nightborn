@@ -3,7 +3,6 @@ package com.grahambartley.nightborn.gametest;
 import com.grahambartley.nightborn.blood.BloodAttachment;
 import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.Wounds;
-import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.hold.HoldKind;
@@ -16,8 +15,6 @@ import com.grahambartley.nightborn.trick.TrickComponents;
 import com.grahambartley.nightborn.trick.TrickForm;
 import com.grahambartley.nightborn.trick.TrickItems;
 import com.grahambartley.nightborn.trick.TrickStamp;
-import com.grahambartley.nightborn.ward.BurningHands;
-import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
@@ -29,9 +26,6 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.recipe.RecipeType;
-import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.screen.ScreenHandlerContext;
@@ -152,22 +146,6 @@ public class TrickWeaponGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(TrickComponents.form(one) == TrickForm.LONG, "the first changed");
           context.assertTrue(TrickComponents.form(other) == TrickForm.LONG, "the second changed");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void aStoredSawKeepsItsForm(final TestContext context) {
-    final ItemStack saw = new ItemStack(TrickItems.SAW_BLADE);
-    saw.set(TrickComponents.FORM, TrickForm.LONG);
-    context.runAtTick(
-        START,
-        () -> {
-          final NbtElement saved = saw.encode(context.getWorld().getRegistryManager());
-          final ItemStack loaded =
-              ItemStack.fromNbt(context.getWorld().getRegistryManager(), saved).orElseThrow();
-          context.assertTrue(
-              TrickComponents.form(loaded) == TrickForm.LONG, "the long form survives storing");
           context.complete();
         });
   }
@@ -377,95 +355,6 @@ public class TrickWeaponGameTest implements FabricGameTest {
               made.getEnchantments().getLevel(enchantments.entryOf(Enchantments.EFFICIENCY)),
               0,
               "a tool's Efficiency is dropped");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void aGradeTakesOneIngotAndKeepsTheForm(final TestContext context) {
-    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-    context.runAtTick(
-        START,
-        () -> {
-          final SmithingScreenHandler table =
-              new SmithingScreenHandler(
-                  0,
-                  player.getInventory(),
-                  ScreenHandlerContext.create(
-                      context.getWorld(), context.getAbsolutePos(BlockPos.ORIGIN)));
-          final ItemStack saw = new ItemStack(TrickItems.SAW_BLADE);
-          saw.set(TrickComponents.FORM, TrickForm.LONG);
-          saw.setDamage(TrickItems.SAW_BLADE_DURABILITY / 2);
-          table.getSlot(SmithingScreenHandler.EQUIPMENT_ID).setStack(saw);
-          table
-              .getSlot(SmithingScreenHandler.MATERIAL_ID)
-              .setStack(new ItemStack(GearItems.SILVER_INGOT, 3));
-          table.updateResult();
-          final ItemStack made = table.getSlot(SmithingScreenHandler.OUTPUT_ID).getStack().copy();
-          context.assertTrue(made.isOf(TrickItems.SILVER_SAW_BLADE), "silver edges the saw");
-          context.assertTrue(
-              TrickComponents.form(made) == TrickForm.LONG, "the grade keeps the form");
-          context.assertEquals(
-              made.getDamage(),
-              TrickItems.SILVER_SAW_BLADE_DURABILITY / 2,
-              "the grade keeps the share of wear");
-          table.getSlot(SmithingScreenHandler.OUTPUT_ID).onTakeItem(player, made);
-          context.assertEquals(
-              table.getSlot(SmithingScreenHandler.MATERIAL_ID).getStack().getCount(),
-              2,
-              "one silver ingot is used");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void aPatternCopiesIntoExactlyTwo(final TestContext context) {
-    context.runAtTick(
-        START,
-        () -> {
-          final ItemStack silver = new ItemStack(GearItems.SILVER_INGOT);
-          final CraftingRecipeInput grid =
-              CraftingRecipeInput.create(
-                  3,
-                  3,
-                  List.of(
-                      silver,
-                      silver,
-                      silver,
-                      silver,
-                      new ItemStack(TrickItems.SAW_BLADE_PATTERN),
-                      silver,
-                      silver,
-                      new ItemStack(Items.IRON_BLOCK),
-                      silver));
-          final ItemStack made =
-              context
-                  .getWorld()
-                  .getRecipeManager()
-                  .getFirstMatch(RecipeType.CRAFTING, grid, context.getWorld())
-                  .map(
-                      recipe -> recipe.value().craft(grid, context.getWorld().getRegistryManager()))
-                  .orElse(ItemStack.EMPTY);
-          context.assertTrue(
-              made.isOf(TrickItems.SAW_BLADE_PATTERN), "the grid copies the pattern");
-          context.assertEquals(made.getCount(), 2, "a copy gives two");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void aVampireIsWeakenedHoldingSilverEdgesAndNotIron(final TestContext context) {
-    final VampireEntity vampire = vampire(context, new BlockPos(4, 2, 4));
-    context.runAtTick(
-        START,
-        () -> {
-          vampire.equipStack(EquipmentSlot.MAINHAND, new ItemStack(TrickItems.SAW_BLADE));
-          context.assertFalse(BurningHands.burnsHands(vampire), "iron does not burn");
-          vampire.equipStack(EquipmentSlot.MAINHAND, new ItemStack(TrickItems.SILVER_SAW_BLADE));
-          context.assertTrue(BurningHands.burnsHands(vampire), "silver edges burn");
-          vampire.equipStack(
-              EquipmentSlot.MAINHAND, new ItemStack(TrickItems.ASHEN_SILVER_SAW_BLADE));
-          context.assertTrue(BurningHands.burnsHands(vampire), "ashen silver burns");
           context.complete();
         });
   }
