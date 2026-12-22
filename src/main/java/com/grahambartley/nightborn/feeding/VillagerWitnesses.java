@@ -46,8 +46,9 @@ public final class VillagerWitnesses {
         world,
         VillagerEntity.class,
         vampire,
+        victim,
         Noticing.feeding(vampire, witnessRange),
-        villager -> villager != victim);
+        villager -> true);
   }
 
   public static void panic(

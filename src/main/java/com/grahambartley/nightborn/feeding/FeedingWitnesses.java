@@ -22,10 +22,10 @@ public final class FeedingWitnesses {
             world,
             LivingEntity.class,
             vampire,
+            victim,
             Noticing.feeding(vampire, witnessRange),
             other ->
                 other != vampire
-                    && other != victim
                     && watches(
                         other instanceof HunterEntity || other instanceof GuildMasterEntity,
                         other instanceof PlayerEntity player && !player.isSpectator(),

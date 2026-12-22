@@ -8,6 +8,7 @@ import com.grahambartley.nightborn.config.FeedingSettings;
 import com.grahambartley.nightborn.feeding.BiteGrip;
 import com.grahambartley.nightborn.feeding.BiteGrips;
 import com.grahambartley.nightborn.feeding.FeedingSessions;
+import com.grahambartley.nightborn.feeding.VillagerWitnesses;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.vampire.VisibleStateAttachment;
 import com.grahambartley.nightborn.village.VillageRecord;
@@ -411,7 +412,8 @@ public class FeedingGameTest implements FabricGameTest {
               "the villager that saw the bite panics: cow "
                   + cow.getHealth()
                   + ", sees "
-                  + witness.canSee(vampire)
+                  + VillagerWitnesses.witnesses(context.getWorld(), vampire, cow, 16)
+                      .contains(witness)
                   + ", "
                   + Diagnostics.of(vampire));
           context.assertTrue(witness.getReputation(vampire) < 0, "the witness gossips");

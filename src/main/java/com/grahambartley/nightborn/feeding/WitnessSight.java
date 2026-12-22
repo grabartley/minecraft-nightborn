@@ -10,11 +10,13 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 public final class WitnessSight {
 
@@ -28,6 +30,8 @@ public final class WitnessSight {
           .indicators(server -> false)
           .register();
 
+  private static final ViewCone OVER_THE_SHOULDER = new ViewCone(180.0, 90.0);
+
   private WitnessSight() {}
 
   public static void register() {}
@@ -36,6 +40,7 @@ public final class WitnessSight {
       final ServerWorld world,
       final Class<E> kind,
       final PlayerEntity vampire,
+      @Nullable final LivingEntity victim,
       final int range,
       final Predicate<? super E> watches) {
     if (range <= 0) {
@@ -44,13 +49,19 @@ public final class WitnessSight {
     return world.getEntitiesByClass(
         kind,
         vampire.getBoundingBox().expand(range),
-        watcher -> watches.test(watcher) && sees(watcher, vampire, range));
+        watcher -> watcher != victim && watches.test(watcher) && sees(watcher, vampire, range));
   }
 
   static boolean sees(final LivingEntity watcher, final PlayerEntity vampire, final double range) {
     return watcher.isAlive()
         && !watcher.isSleeping()
-        && WatcherSight.player(CHANNEL, Gaze.of(watcher), ViewCone.EYES, vampire, range)
+        && WatcherSight.player(CHANNEL, Gaze.of(watcher), cone(watcher, vampire), vampire, range)
             .isPresent();
+  }
+
+  private static ViewCone cone(final LivingEntity watcher, final PlayerEntity vampire) {
+    return watcher.getBrain().hasMemoryModuleWithValue(MemoryModuleType.HURT_BY_ENTITY, vampire)
+        ? OVER_THE_SHOULDER
+        : ViewCone.EYES;
   }
 }
