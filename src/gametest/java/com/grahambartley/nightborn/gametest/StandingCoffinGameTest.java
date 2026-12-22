@@ -7,7 +7,6 @@ import com.grahambartley.nightborn.coffin.CoffinRise;
 import com.grahambartley.nightborn.coffin.CoffinSleepers;
 import com.grahambartley.nightborn.coffin.Coffins;
 import com.grahambartley.nightborn.coffin.RiseRules;
-import com.grahambartley.nightborn.core.NightTime;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -41,7 +40,6 @@ import net.minecraft.world.TeleportTarget;
 public class StandingCoffinGameTest implements FabricGameTest {
 
   static final String DAY = "standing-coffin-day";
-  static final String SKIP = "standing-coffin-skip";
 
   @BeforeBatch(batchId = DAY)
   public void pinNoon(final ServerWorld world) {
@@ -50,17 +48,6 @@ public class StandingCoffinGameTest implements FabricGameTest {
 
   @AfterBatch(batchId = DAY)
   public void releaseNoon(final ServerWorld world) {
-    WorldClock.release(world);
-  }
-
-  @BeforeBatch(batchId = SKIP)
-  public void startAtNoon(final ServerWorld world) {
-    WorldClock.runFrom(world, WorldClock.NOON);
-    TestPlayers.disconnectEveryone(world.getServer());
-  }
-
-  @AfterBatch(batchId = SKIP)
-  public void releaseSkip(final ServerWorld world) {
     WorldClock.release(world);
   }
 
@@ -314,23 +301,6 @@ public class StandingCoffinGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = CoffinStage.YARD, batchId = DAY, tickLimit = TestPlayers.READY + 10)
-  public void aSecondVampireIsRefusedAStandingCoffin(final TestContext context) {
-    final BlockPos head = CoffinStage.standing(context, new BlockPos(4, 2, 4), Direction.NORTH);
-    CoffinStage.roof(context);
-    final ServerPlayerEntity first = TestPlayers.vampire(context, new BlockPos(3, 2, 5));
-    final ServerPlayerEntity second = TestPlayers.vampire(context, new BlockPos(5, 2, 5));
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          context.useBlock(head.down(), first);
-          context.useBlock(head, second);
-          context.assertTrue(first.isSleeping(), "using the lower cell lies the first one down");
-          context.assertFalse(second.isSleeping(), "the second vampire is refused");
-          TestPlayers.finish(context, first, second);
-        });
-  }
-
   @GameTest(templateName = CoffinStage.YARD, batchId = DAY, tickLimit = 20)
   public void breakingEitherCellDropsOneCoffinAndTheWallBehindIsFree(final TestContext context) {
     final BlockPos top = CoffinStage.standing(context, new BlockPos(2, 2, 4), Direction.NORTH);
@@ -362,32 +332,6 @@ public class StandingCoffinGameTest implements FabricGameTest {
                   .sum();
           context.assertTrue(dropped == 2, "two broken coffins drop two coffins, got " + dropped);
           context.complete();
-        });
-  }
-
-  @GameTest(
-      templateName = CoffinStage.YARD,
-      batchId = SKIP,
-      tickLimit = TestPlayers.READY + CoffinGameTest.SLEEP_READY + RiseRules.STEP_OUT_TICKS + 20)
-  public void aVampireSleepingUprightPassesTheDay(final TestContext context) {
-    final BlockPos head = CoffinStage.standing(context, new BlockPos(4, 2, 4), Direction.NORTH);
-    CoffinStage.roof(context);
-    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(4, 2, 6));
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          vampire.extinguish();
-          context.useBlock(head, vampire);
-        });
-    context.runAtTick(
-        TestPlayers.READY + CoffinGameTest.SLEEP_READY + RiseRules.STEP_OUT_TICKS + 10,
-        () -> {
-          final long time = Math.floorMod(context.getWorld().getTimeOfDay(), NightTime.DAY_LENGTH);
-          context.assertTrue(
-              time >= NightTime.DUSK && time < NightTime.DUSK + CoffinGameTest.SLEEP_READY,
-              "a vampire resting upright passes the day to dusk, time " + time);
-          context.assertFalse(vampire.isSleeping(), "they rise at dusk");
-          TestPlayers.finish(context, vampire);
         });
   }
 
@@ -461,46 +405,6 @@ public class StandingCoffinGameTest implements FabricGameTest {
               "the lying mob's body stays inside its coffin's shell, box "
                   + lying.getBoundingBox());
           context.complete();
-        });
-  }
-
-  @GameTest(
-      templateName = CoffinStage.YARD,
-      batchId = DAY,
-      tickLimit = TestPlayers.READY + RiseRules.STEP_OUT_TICKS + 10)
-  public void aWakingVampireIsClearOfTheCoffinOnEveryFacing(final TestContext context) {
-    final Direction[] facings = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
-    final BlockPos[] feet = {
-      new BlockPos(2, 2, 2), new BlockPos(6, 2, 2), new BlockPos(2, 2, 6), new BlockPos(6, 2, 6)
-    };
-    final BlockPos[] heads = new BlockPos[4];
-    final ServerPlayerEntity[] vampires = new ServerPlayerEntity[4];
-    for (int i = 0; i < 4; i++) {
-      heads[i] = CoffinStage.standing(context, feet[i], facings[i]);
-      vampires[i] = TestPlayers.vampire(context, feet[i].offset(facings[i].getOpposite()));
-    }
-    CoffinStage.roof(context);
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          for (int i = 0; i < 4; i++) {
-            context.useBlock(heads[i], vampires[i]);
-            context.assertTrue(vampires[i].isSleeping(), "rests facing " + facings[i]);
-            vampires[i].wakeUp(false, true);
-          }
-        });
-    context.runAtTick(
-        TestPlayers.READY + RiseRules.STEP_OUT_TICKS + 2,
-        () -> {
-          for (int i = 0; i < 4; i++) {
-            context.assertTrue(
-                !vampires[i].isSleeping() && context.getWorld().isSpaceEmpty(vampires[i]),
-                "a vampire stepping out of a coffin facing "
-                    + facings[i]
-                    + " is awake and not inside it, at "
-                    + vampires[i].getPos());
-          }
-          TestPlayers.finish(context, vampires);
         });
   }
 

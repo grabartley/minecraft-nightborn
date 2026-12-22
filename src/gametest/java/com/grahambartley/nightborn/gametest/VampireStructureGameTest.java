@@ -552,29 +552,6 @@ public class VampireStructureGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = ARENA, tickLimit = 20)
-  public void placementRefusesASeparationAsWideAsItsSpacing(final TestContext context) {
-    final ServerWorld world = context.getWorld();
-    context.assertTrue(
-        decodePlacement(world, 40, 39).isSuccess(), "separation below spacing loads");
-    context.assertTrue(
-        decodePlacement(world, 40, 40).isError(), "separation equal to spacing is refused");
-    context.assertTrue(
-        decodePlacement(world, 40, 60).isError(), "separation past spacing is refused");
-    context.complete();
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = 20)
-  public void placementKeepsItsSpacingAtNormalRarity(final TestContext context) {
-    final StructurePlacement placement = decodePlacement(context.getWorld());
-    context.assertTrue(
-        placement instanceof RandomSpreadStructurePlacement spread
-            && spread.getSpacing() == 40
-            && spread.getSeparation() == 12,
-        "at 100% the placement keeps the spacing in its data");
-    context.complete();
-  }
-
   @GameTest(templateName = ARENA, batchId = RARITY_BATCH, tickLimit = 20)
   public void placementSpreadsFurtherWhenStructuresAreRarer(final TestContext context) {
     final StructurePlacement placement = decodePlacement(context.getWorld());

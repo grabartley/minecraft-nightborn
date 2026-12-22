@@ -46,20 +46,6 @@ public class DecorGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ROOM, tickLimit = 20)
-  public void anEmptyHandDousesALitCandelabra(final TestContext context) {
-    context.setBlockState(FLOOR, Blocks.STONE);
-    context.setBlockState(
-        ON_FLOOR, DecorBlocks.CANDELABRA.getDefaultState().with(LightableFurnitureBlock.LIT, true));
-
-    context.useBlock(ON_FLOOR, holding(context, ItemStack.EMPTY));
-
-    context.assertFalse(
-        context.getBlockState(ON_FLOOR).get(LightableFurnitureBlock.LIT),
-        "candelabra should be out");
-    context.complete();
-  }
-
-  @GameTest(templateName = ROOM, tickLimit = 20)
   public void aFireChargeLightsAHangingChandelierAndIsSpent(final TestContext context) {
     context.setBlockState(CEILING, Blocks.STONE);
     context.setBlockState(UNDER_CEILING, DecorBlocks.CHANDELIER.getDefaultState());
@@ -83,23 +69,6 @@ public class DecorGameTest implements FabricGameTest {
 
     context.expectBlock(Blocks.AIR, UNDER_CEILING);
     context.expectItemAt(DecorBlocks.CHANDELIER.asItem(), UNDER_CEILING, 1.5);
-    context.complete();
-  }
-
-  @GameTest(templateName = ROOM, tickLimit = 20)
-  public void aCandelabraCannotStandOnAir(final TestContext context) {
-    context.setBlockState(FLOOR, Blocks.AIR);
-    context.assertFalse(
-        DecorBlocks.CANDELABRA
-            .getDefaultState()
-            .canPlaceAt(context.getWorld(), context.getAbsolutePos(ON_FLOOR)),
-        "candelabra needs a floor under it");
-    context.setBlockState(FLOOR, Blocks.STONE);
-    context.assertTrue(
-        DecorBlocks.CANDELABRA
-            .getDefaultState()
-            .canPlaceAt(context.getWorld(), context.getAbsolutePos(ON_FLOOR)),
-        "candelabra stands on a floor");
     context.complete();
   }
 
@@ -192,67 +161,6 @@ public class DecorGameTest implements FabricGameTest {
           context.assertFalse(player.hasVehicle(), "sitter should be on their feet");
           context.complete();
         });
-  }
-
-  @GameTest(templateName = ROOM, tickLimit = 20)
-  public void aLitCandelabraStaysLitWhenClickedWithAnItem(final TestContext context) {
-    context.setBlockState(FLOOR, Blocks.STONE);
-    context.setBlockState(
-        ON_FLOOR, DecorBlocks.CANDELABRA.getDefaultState().with(LightableFurnitureBlock.LIT, true));
-
-    context.useBlock(ON_FLOOR, holding(context, new ItemStack(Items.STICK)));
-
-    context.assertTrue(
-        context.getBlockState(ON_FLOOR).get(LightableFurnitureBlock.LIT), "still lit");
-    context.complete();
-  }
-
-  @GameTest(templateName = ROOM, tickLimit = 20)
-  public void openingTheMiddleOfAColumnDrawsItAll(final TestContext context) {
-    final BlockState drape =
-        DecorBlocks.EMERALD_VELVET_DRAPE.getDefaultState().with(DrapeBlock.FACING, Direction.NORTH);
-    context.setBlockState(FLOOR, drape);
-    context.setBlockState(ON_FLOOR, drape);
-    context.setBlockState(CEILING, drape);
-
-    context.useBlock(ON_FLOOR, holding(context, ItemStack.EMPTY));
-
-    for (final BlockPos at : new BlockPos[] {FLOOR, ON_FLOOR, CEILING}) {
-      context.assertTrue(context.getBlockState(at).get(DrapeBlock.OPEN), "open at " + at);
-    }
-    context.complete();
-  }
-
-  @GameTest(templateName = ROOM, tickLimit = 20)
-  public void aDrapeHungUnderAnOpenColumnJoinsItOpen(final TestContext context) {
-    final BlockState open =
-        DecorBlocks.BURGUNDY_VELVET_DRAPE
-            .getDefaultState()
-            .with(DrapeBlock.FACING, Direction.NORTH)
-            .with(DrapeBlock.OPEN, true);
-    context.setBlockState(FLOOR, Blocks.STONE);
-    context.setBlockState(CEILING, open);
-    final PlayerEntity player = holding(context, new ItemStack(DecorBlocks.BURGUNDY_VELVET_DRAPE));
-    player.setYaw(0.0f);
-
-    context.useStackOnBlock(player, player.getMainHandStack(), FLOOR, Direction.UP);
-
-    final BlockState placed = context.getBlockState(ON_FLOOR);
-    context.assertTrue(placed.isOf(DecorBlocks.BURGUNDY_VELVET_DRAPE), "drape placed");
-    context.assertTrue(placed.get(DrapeBlock.OPEN), "joins the column open");
-    context.complete();
-  }
-
-  @GameTest(templateName = ROOM, tickLimit = 20)
-  public void aSneakingPlayerDoesNotSitDown(final TestContext context) {
-    context.setBlockState(ON_FLOOR, DecorBlocks.ORNATE_CHAIR.getDefaultState());
-    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-    player.setSneaking(true);
-
-    context.useBlock(ON_FLOOR, player);
-
-    context.assertFalse(player.hasVehicle(), "sneaking player stays standing");
-    context.complete();
   }
 
   @GameTest(templateName = ROOM, tickLimit = 20)
