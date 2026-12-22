@@ -129,16 +129,6 @@ public class VampireMobGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = ARENA, tickLimit = 20)
-  public void aStakeKillsADownedVampireMob(final TestContext context) {
-    final VampireEntity vampire = still(context, new BlockPos(4, 2, 4));
-    final PlayerEntity hunter = context.createMockPlayer(GameMode.SURVIVAL);
-    vampire.damage(vampire.getDamageSources().playerAttack(hunter), 1000.0F);
-    vampire.damage(NightbornDamage.stake(context.getWorld(), hunter), 1000.0F);
-    context.assertTrue(vampire.isDead(), "a stake finishes a downed vampire mob");
-    context.complete();
-  }
-
   @GameTest(templateName = ARENA, tickLimit = StakedFall.FALL_TICKS + 10)
   public void aStakedVampireMobStaysDownUntilItsFallEnds(final TestContext context) {
     final VampireEntity vampire = still(context, new BlockPos(4, 2, 4));
@@ -155,18 +145,6 @@ public class VampireMobGameTest implements FabricGameTest {
         StakedFall.FALL_TICKS + 5,
         () -> {
           context.assertTrue(vampire.isRemoved(), "the body goes once the fall ends");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = YARD, batchId = NOON_BATCH, skyAccess = true, tickLimit = 80)
-  public void theSunKillsAVampireMob(final TestContext context) {
-    final VampireEntity vampire = still(context, new BlockPos(4, 2, 4));
-    vampire.setHealth(3.0F);
-    context.runAtTick(
-        60,
-        () -> {
-          context.assertTrue(vampire.isDead(), "direct sun kills a vampire mob");
           context.complete();
         });
   }

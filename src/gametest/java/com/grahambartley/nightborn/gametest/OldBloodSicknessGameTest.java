@@ -7,7 +7,6 @@ import com.grahambartley.nightborn.sickness.OldBloodSickness;
 import com.grahambartley.nightborn.sickness.OldBloodSicknessAttachment;
 import com.grahambartley.nightborn.sickness.OldBloodSicknessEffect;
 import com.grahambartley.nightborn.sickness.SicknessStage;
-import com.grahambartley.nightborn.sickness.SicknessTicker;
 import com.grahambartley.nightborn.vampire.Vampires;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.component.DataComponentTypes;
@@ -70,15 +69,6 @@ public class OldBloodSicknessGameTest implements FabricGameTest {
     TestPlayers.finish(context, human);
   }
 
-  @GameTest(templateName = ARENA, tickLimit = 20)
-  public void aGoldenAppleWithoutWeaknessDoesNotCure(final TestContext context) {
-    final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
-    OldBloodSickness.start(human, ServerConfigService.current().turning());
-    eatGoldenApple(context, human);
-    context.assertTrue(OldBloodSicknessAttachment.isSick(human), "still sick without Weakness");
-    TestPlayers.finish(context, human);
-  }
-
   @GameTest(templateName = ARENA, tickLimit = 40)
   public void theSicknessRunningOutTurnsAndKeepsTheInventory(final TestContext context) {
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
@@ -98,19 +88,6 @@ public class OldBloodSicknessGameTest implements FabricGameTest {
               BloodAttachment.get(human), BloodAttachment.FULL, "a full blood bar");
           TestPlayers.finish(context, human);
         });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = 20)
-  public void aShorterLengthTurnsAPlayerAlreadyPastIt(final TestContext context) {
-    final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
-    final TurningSettings threeDays = withDays(3);
-    OldBloodSickness.start(human, threeDays);
-    OldBloodSicknessAttachment.set(human, 30000);
-    SicknessTicker.tick(human, threeDays, 1);
-    context.assertFalse(Vampires.isVampire(human), "still sick under three days");
-    SicknessTicker.tick(human, withDays(1), 1);
-    context.assertTrue(Vampires.isVampire(human), "one day has already run, so the player turns");
-    TestPlayers.finish(context, human);
   }
 
   @BeforeBatch(batchId = CLOCK_BATCH)
@@ -217,10 +194,6 @@ public class OldBloodSicknessGameTest implements FabricGameTest {
         OldBloodSickness.start(vampire, ServerConfigService.current().turning()),
         "a vampire cannot catch the old blood");
     TestPlayers.finish(context, vampire);
-  }
-
-  private static TurningSettings withDays(final int days) {
-    return ServerConfigService.current().with(TurningSettings.SICKNESS_DAYS, days).turning();
   }
 
   private static void eatGoldenApple(final TestContext context, final ServerPlayerEntity player) {

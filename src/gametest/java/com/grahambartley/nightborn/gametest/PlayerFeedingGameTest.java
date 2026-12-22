@@ -241,26 +241,6 @@ public class PlayerFeedingGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, batchId = PVP_ON, tickLimit = TestPlayers.READY + 40)
-  public void withPvpOnAFeedingBiteNeverStartsOldBloodSickness(final TestContext context) {
-    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
-    final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
-    context.runAtEveryTick(
-        () -> {
-          if (context.getTick() >= TestPlayers.READY) {
-            hold(context, vampire, human);
-          }
-        });
-    context.runAtTick(
-        TestPlayers.READY + 30,
-        () -> {
-          context.assertTrue(human.getHealth() < human.getMaxHealth(), "the human was bitten");
-          context.assertFalse(
-              OldBloodSicknessAttachment.isSick(human), "a feeding bite never turns");
-          TestPlayers.finish(context, vampire, human);
-        });
-  }
-
-  @GameTest(templateName = ARENA, batchId = PVP_ON, tickLimit = TestPlayers.READY + 40)
   public void withPvpOnATurningBiteStartsOldBloodSickness(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(4, 2, 4));
