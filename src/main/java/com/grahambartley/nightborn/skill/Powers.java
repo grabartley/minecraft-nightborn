@@ -1,9 +1,5 @@
 package com.grahambartley.nightborn.skill;
 
-import com.grahambartley.nightborn.accessory.GiftAttributes;
-import com.grahambartley.nightborn.batform.BatForm;
-import com.grahambartley.nightborn.batform.BatFormPower;
-import com.grahambartley.nightborn.batform.WingedForm;
 import com.grahambartley.nightborn.blood.BloodAttachment;
 import com.grahambartley.nightborn.faction.GuildMembership;
 import com.grahambartley.nightborn.network.UsePowerPayload;
@@ -73,8 +69,7 @@ public final class Powers {
         power.cooldownTicks(),
         PowerGifts.cooldown(
             VampireAttributes.value(caster, VampireAttributes.POWER_COOLDOWN),
-            power.has(TrackPower.class),
-            GiftAttributes.value(caster, GiftAttributes.TRACKING_COOLDOWN),
+            power.cooldownGift(caster),
             PowerGifts.cooldownCut(gifts)));
   }
 
@@ -85,8 +80,7 @@ public final class Powers {
     }
     return PowerGifts.blood(
         power.blood(),
-        power.has(BatFormPower.class),
-        GiftAttributes.value(caster, GiftAttributes.BAT_FORM_COST),
+        power.bloodGift(caster),
         PowerGifts.bloodCut(SkillPowerGifts.forPower(caster, id)));
   }
 
@@ -158,8 +152,9 @@ public final class Powers {
     if (power == null) {
       return PowerUse.Verdict.NO_POWER;
     }
-    if (BatForm.isBat(caster) && !WingedForm.on(caster) && power.has(BatFormPower.class)) {
-      return BatForm.leave(caster) ? PowerUse.Verdict.READY : PowerUse.Verdict.CRAMPED;
+    final Optional<PowerUse.Verdict> recast = power.recast(caster);
+    if (recast.isPresent()) {
+      return recast.get();
     }
     final PowerAttempt attempt = new PowerAttempt(caster, id, power, heading, cast);
     final PowerAim aim = PowerUse.aim(attempt);

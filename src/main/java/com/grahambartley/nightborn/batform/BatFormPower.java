@@ -1,16 +1,19 @@
 package com.grahambartley.nightborn.batform;
 
+import com.grahambartley.nightborn.accessory.GiftAttributes;
 import com.grahambartley.nightborn.skill.MobPowerUse;
 import com.grahambartley.nightborn.skill.PowerAim;
 import com.grahambartley.nightborn.skill.PowerAttempt;
 import com.grahambartley.nightborn.skill.PowerGroup;
 import com.grahambartley.nightborn.skill.PowerKind;
 import com.grahambartley.nightborn.skill.PowerTrait;
+import com.grahambartley.nightborn.skill.PowerUse;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.entity.LivingEntity;
 
 public record BatFormPower(float landRange, List<String> forcedBy) implements PowerKind {
 
@@ -51,5 +54,18 @@ public record BatFormPower(float landRange, List<String> forcedBy) implements Po
   public Set<PowerTrait> traits() {
     return Set.of(
         PowerTrait.LEAVES_THE_GROUND, PowerTrait.CHANGES_SHAPE, PowerTrait.GOES_UNNOTICED);
+  }
+
+  @Override
+  public Optional<PowerUse.Verdict> recast(final LivingEntity caster) {
+    if (!BatForm.isBat(caster) || WingedForm.on(caster)) {
+      return Optional.empty();
+    }
+    return Optional.of(BatForm.leave(caster) ? PowerUse.Verdict.READY : PowerUse.Verdict.CRAMPED);
+  }
+
+  @Override
+  public double bloodGift(final LivingEntity caster) {
+    return GiftAttributes.value(caster, GiftAttributes.BAT_FORM_COST);
   }
 }

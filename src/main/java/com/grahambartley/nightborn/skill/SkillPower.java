@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 
 public record SkillPower(
@@ -71,6 +72,20 @@ public record SkillPower(
 
   public boolean has(final PowerGroup group) {
     return kinds.stream().anyMatch(kind -> in(group, kind));
+  }
+
+  public Optional<PowerUse.Verdict> recast(final LivingEntity caster) {
+    return kinds.stream().flatMap(kind -> kind.recast(caster).stream()).findFirst();
+  }
+
+  public double bloodGift(final LivingEntity caster) {
+    return kinds.stream().mapToDouble(kind -> kind.bloodGift(caster)).sum();
+  }
+
+  public double cooldownGift(final LivingEntity caster) {
+    return kinds.stream()
+        .mapToDouble(kind -> kind.cooldownGift(caster))
+        .reduce(1.0, (a, b) -> a * b);
   }
 
   private static boolean in(final PowerGroup group, final PowerKind kind) {

@@ -1,7 +1,9 @@
 package com.grahambartley.nightborn.skill;
 
+import com.grahambartley.nightborn.accessory.GiftAttributes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 public record TrackPower(int range, int durationTicks) implements PowerKind {
@@ -16,6 +18,11 @@ public record TrackPower(int range, int durationTicks) implements PowerKind {
                           .fieldOf("duration_ticks")
                           .forGetter(TrackPower::durationTicks))
                   .apply(instance, TrackPower::new));
+
+  @Override
+  public double cooldownGift(final LivingEntity caster) {
+    return GiftAttributes.value(caster, GiftAttributes.TRACKING_COOLDOWN);
+  }
 
   @Override
   public PowerAim aim(final PowerAttempt attempt) {

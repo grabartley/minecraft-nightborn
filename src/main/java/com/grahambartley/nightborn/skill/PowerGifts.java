@@ -8,35 +8,17 @@ public final class PowerGifts {
 
   private PowerGifts() {}
 
-  public static int blood(final int base, final boolean batForm, final double cut) {
-    return blood(base, batForm, cut, 0);
-  }
-
-  public static int blood(
-      final int base, final boolean batForm, final double batCut, final int branchCut) {
-    if (base <= 0) {
+  public static int blood(final int base, final double ownGift, final int branchCut) {
+    final int ownOff = (int) Math.round(Math.min(0.0, ownGift));
+    if (base <= 0 || ownOff == 0 && branchCut <= 0) {
       return base;
     }
-    final int batOff = batForm ? (int) Math.round(Math.min(0.0, batCut)) : 0;
-    if (batOff == 0 && branchCut <= 0) {
-      return base;
-    }
-    return Math.max(1, base + batOff - Math.max(0, branchCut));
+    return Math.max(1, base + ownOff - Math.max(0, branchCut));
   }
 
   public static double cooldown(
-      final double general, final boolean tracking, final double trackingShare) {
-    return tracking ? general * trackingShare : general;
-  }
-
-  public static double cooldown(
-      final double general,
-      final boolean tracking,
-      final double trackingShare,
-      final double branchCut) {
-    return Math.max(
-        1.0 - MOST_COOLDOWN_CUT,
-        cooldown(general, tracking, trackingShare) * (1.0 - Math.max(0.0, branchCut)));
+      final double general, final double ownShare, final double branchCut) {
+    return Math.max(1.0 - MOST_COOLDOWN_CUT, general * ownShare * (1.0 - Math.max(0.0, branchCut)));
   }
 
   public static int bloodCut(final Collection<PowerGift> gifts) {
@@ -44,7 +26,7 @@ public final class PowerGifts {
   }
 
   public static double branchCooldown(final double branchCut) {
-    return cooldown(1.0, false, 1.0, branchCut);
+    return cooldown(1.0, 1.0, branchCut);
   }
 
   public static boolean refundsOnDodge(final Collection<PowerGift> gifts) {
