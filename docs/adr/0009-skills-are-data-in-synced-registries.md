@@ -10,11 +10,15 @@ Skills and branches are two dynamic registries, `nightborn:skill` and `nightborn
 
 A player's points and bought skills are one attachment, `nightborn:skills`, with a separate record per tree. It keeps each purchase and what was paid, in order, and the bloodlines chosen. Power cooldowns are a second attachment. Both are saved, kept through death and synced only to their player (ADR 0002).
 
-The rules live in pure helpers, `SkillPurchase` and `PowerUse`, that both sides call. The client uses them only to grey out and explain a node. The server runs them again on every purchase and power use.
+The purchase rules live in a pure helper, `SkillPurchase`, that both sides call. The client uses it only to grey out and explain a node. The server runs it again on every purchase.
+
+Each kind of power, such as a leap or a hex, is one class that reads its own block of the skill data and implements `PowerKind`. Its `aim` method finds what the power needs and gives back either the reason it is refused or the cast to run. The feature that owns the kind registers it with `PowerKinds`, so the shared power code never names a feature's kinds. Bat form is the exception: `Powers` still knows it, because casting it again turns the bat back.
+
+`PowerUse` holds the ordered checks that apply to every power, each beside its own reason. They run first, on the server, and then each kind aims. When a power has several kinds that refuse, the reason listed first in `PowerUse.Verdict` is the one shown.
 
 ## Consequences
 
-- A bloodline issue adds a skill by adding a file, a name, a description and an icon. A skill whose power needs new behaviour still needs code for that behaviour, keyed by the skill's data.
+- A bloodline issue adds a skill by adding a file, a name, a description and an icon. A skill whose power needs new behaviour needs one new `PowerKind` class and a line in its feature that registers it. A new reason for refusing also needs a place in `PowerUse.Verdict` and a line in every language file.
 - A data pack can retune or add skills, but registry changes need a world restart, not `/reload`.
 - Changing a skill's cost does not change what players already paid, so a refund always returns exactly what was spent.
 - A skill removed from the data stays in a player's record until an operator resets that tree, and gives nothing while it is missing: its attribute modifiers are cleared the next time the player's skills are applied.
