@@ -156,11 +156,11 @@
   ],
   "accessWidener": "nightborn.accesswidener",
   "depends": {
-    "fabricloader": ">=0.16.5",
+    "fabricloader": ">=${loaderVersion}",
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "fabric-api": ">=0.116.12+1.21.1",
-    "geckolib": ">=4.7",
+    "fabric-api": ">=${fabricVersion}",
+    "geckolib": ">=${geckolibVersion}",
     "trinkets": ">=3.10.0",
     "patchouli": ">=1.21.1-92"
   }

@@ -184,9 +184,9 @@ Minecraft `1.21.1` on Java `21`.
 
 | Mod           | Version            |
 |---------------|--------------------|
-| Fabric Loader | `>=0.16.5`         |
-| Fabric API    | `>=0.116.12+1.21.1` |
-| GeckoLib      | `>=4.7`            |
+| Fabric Loader | `>=0.20.1`         |
+| Fabric API    | `>=0.116.19+1.21.1` |
+| GeckoLib      | `>=4.9.3`          |
 | Trinkets      | `>=3.10.0`         |
 | Patchouli     | `>=1.21.1-92`      |
 
