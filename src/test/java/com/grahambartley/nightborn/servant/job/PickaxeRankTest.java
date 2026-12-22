@@ -2,11 +2,14 @@ package com.grahambartley.nightborn.servant.job;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import net.minecraft.item.ItemStack;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@ExtendWith(MinecraftBootstrapExtension.class)
 class PickaxeRankTest {
 
   @ParameterizedTest(name = "{0} ranks below {1}")
