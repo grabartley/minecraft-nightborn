@@ -18,6 +18,7 @@ import com.grahambartley.nightborn.downed.HardcoreVampireDeath;
 import com.grahambartley.nightborn.faction.FactionPlayerList;
 import com.grahambartley.nightborn.feeding.FeedingSessions;
 import com.grahambartley.nightborn.feeding.TurningBiteToggle;
+import com.grahambartley.nightborn.feeding.WitnessSight;
 import com.grahambartley.nightborn.formview.FormViews;
 import com.grahambartley.nightborn.gore.GoreEvents;
 import com.grahambartley.nightborn.gore.GoreParticles;
@@ -64,6 +65,7 @@ public final class VampireFeatures {
     NightbornCommand.register();
     Downed.register();
     FeedingSessions.register();
+    WitnessSight.register();
     SicknessTicker.register();
     OldBloodBlocks.register();
     HardcoreVampireDeath.register();

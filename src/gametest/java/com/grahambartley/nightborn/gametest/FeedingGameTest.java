@@ -16,6 +16,7 @@ import com.grahambartley.nightborn.village.WitnessReports;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
@@ -396,6 +397,8 @@ public class FeedingGameTest implements FabricGameTest {
         still(context.spawnEntity(EntityType.VILLAGER, new BlockPos(7, 2, 4)));
     final VillagerEntity hidden =
         still(context.spawnEntity(EntityType.VILLAGER, new BlockPos(0, 2, 4)));
+    facing(witness, vampire);
+    facing(hidden, vampire);
     context.runAtEveryTick(
         () -> {
           if (context.getTick() <= 30) {
@@ -452,6 +455,7 @@ public class FeedingGameTest implements FabricGameTest {
     final CowEntity cow = still(context.spawnEntity(EntityType.COW, new BlockPos(5, 2, 4)));
     final VillagerEntity witness =
         still(context.spawnEntity(EntityType.VILLAGER, new BlockPos(7, 2, 5)));
+    facing(witness, vampire);
     witness
         .getBrain()
         .remember(
@@ -540,6 +544,10 @@ public class FeedingGameTest implements FabricGameTest {
   private static <E extends MobEntity> E still(final E mob) {
     mob.setAiDisabled(true);
     return mob;
+  }
+
+  private static void facing(final VillagerEntity watcher, final ServerPlayerEntity vampire) {
+    watcher.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, vampire.getEyePos());
   }
 
   private static void hold(
