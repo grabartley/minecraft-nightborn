@@ -5,6 +5,7 @@ public final class OccultFeatures {
   private OccultFeatures() {}
 
   public static void register() {
+    OccultPowers.register();
     OccultEntities.initialize();
     OccultAttributes.register();
     OccultSounds.register();

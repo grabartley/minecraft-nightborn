@@ -6,7 +6,6 @@ import com.grahambartley.nightborn.accessory.GiftScale;
 import com.grahambartley.nightborn.faith.FaithMarks;
 import com.grahambartley.nightborn.hunter.HunterAttributes;
 import com.grahambartley.nightborn.skill.CastAim;
-import com.grahambartley.nightborn.skill.MesmerisePower;
 import com.grahambartley.nightborn.skill.PowerSight;
 import com.grahambartley.nightborn.slayer.SlayerMarks;
 import java.util.Locale;

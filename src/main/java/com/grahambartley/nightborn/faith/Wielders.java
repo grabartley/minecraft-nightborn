@@ -13,14 +13,13 @@ public final class Wielders {
 
   private Wielders() {}
 
-  @Nullable
-  public static LivingEntity of(
-      final LivingEntity caster, final PowerFaith faith, final CastAim cast) {
-    if (faith.blessing().isPresent()) {
-      final LivingEntity ally = ally(caster, faith.blessing().get().range(), cast);
-      return pick(aimsAtAlly(caster, cast), armed(ally), armed(caster)).orElse(null);
-    }
-    return faith.kindle().isPresent() && armed(caster) != null ? caster : null;
+  public static Optional<LivingEntity> blessed(
+      final LivingEntity caster, final double range, final CastAim cast) {
+    return pick(aimsAtAlly(caster, cast), carrying(ally(caster, range, cast)), carrying(caster));
+  }
+
+  public static boolean armed(final LivingEntity entity) {
+    return entity.getMainHandStack().isIn(Coatings.WEAPONS);
   }
 
   static <T> Optional<T> pick(@Nullable final T first, @Nullable final T second) {
@@ -59,7 +58,7 @@ public final class Wielders {
   }
 
   @Nullable
-  private static LivingEntity armed(@Nullable final LivingEntity entity) {
-    return entity != null && entity.getMainHandStack().isIn(Coatings.WEAPONS) ? entity : null;
+  private static LivingEntity carrying(@Nullable final LivingEntity entity) {
+    return entity != null && armed(entity) ? entity : null;
   }
 }

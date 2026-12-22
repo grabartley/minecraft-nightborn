@@ -1,11 +1,10 @@
 package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.blood.BloodAttachment;
-import com.grahambartley.nightborn.skill.MesmerisePower;
+import com.grahambartley.nightborn.mind.MesmerisePower;
 import com.grahambartley.nightborn.skill.Skill;
 import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.SkillAttributes;
-import com.grahambartley.nightborn.skill.SkillPower;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.Skills;
 import com.grahambartley.nightborn.skill.TreeProgress;
@@ -29,7 +28,7 @@ final class NobleSkills {
     return Skills.skills(context.getWorld().getRegistryManager())
         .map(registry -> registry.get(MESMERISE))
         .flatMap(Skill::power)
-        .flatMap(SkillPower::mesmerise)
+        .flatMap(power -> power.kind(MesmerisePower.class))
         .orElseThrow();
   }
 

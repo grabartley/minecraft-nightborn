@@ -1,9 +1,18 @@
 package com.grahambartley.nightborn.faith;
 
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerGroup;
+import com.grahambartley.nightborn.skill.PowerKind;
+import com.grahambartley.nightborn.skill.PowerUse;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.Hand;
 
-public record KindlePower(float cost, int durationTicks, float damage, int burnTicks) {
+public record KindlePower(float cost, int durationTicks, float damage, int burnTicks)
+    implements PowerKind {
 
   public static final Codec<KindlePower> CODEC =
       RecordCodecBuilder.create(
@@ -26,5 +35,26 @@ public record KindlePower(float cost, int durationTicks, float damage, int burnT
 
   public Flame flame(final long now) {
     return new Flame(now + durationTicks, damage, burnTicks);
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    final LivingEntity caster = attempt.caster();
+    if (!Wielders.armed(caster)) {
+      return PowerAim.refused(PowerUse.Verdict.NO_WEAPON);
+    }
+    if (!Kindling.affords(caster, this)) {
+      return PowerAim.refused(PowerUse.Verdict.TOO_HURT);
+    }
+    return PowerAim.ready(
+        () -> {
+          Kindling.light(caster, this);
+          caster.swingHand(Hand.MAIN_HAND, true);
+        });
+  }
+
+  @Override
+  public Optional<PowerGroup> group() {
+    return Optional.of(FaithPowers.ONE_ONLY);
   }
 }

@@ -1,6 +1,9 @@
 package com.grahambartley.nightborn.mind;
 
 import com.grahambartley.nightborn.skill.MobPowerUse;
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerKind;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -16,7 +19,8 @@ public record DreadPower(
     TagKey<EntityType<?>> cowers,
     TagKey<EntityType<?>> falters,
     float falterDamage,
-    List<StatusEffectInstance> playerEffects) {
+    List<StatusEffectInstance> playerEffects)
+    implements PowerKind {
 
   public static final Codec<DreadPower> CODEC =
       RecordCodecBuilder.create(
@@ -49,5 +53,10 @@ public record DreadPower(
 
   public DreadPower {
     playerEffects = List.copyOf(playerEffects);
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(() -> Dreads.start(attempt.caster(), this));
   }
 }

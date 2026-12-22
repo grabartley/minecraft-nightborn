@@ -1,12 +1,12 @@
 package com.grahambartley.nightborn.mob.goal;
 
 import com.grahambartley.nightborn.batform.BatForm;
+import com.grahambartley.nightborn.batform.BatFormPower;
 import com.grahambartley.nightborn.mob.BatSteering;
 import com.grahambartley.nightborn.mob.brain.FormHold;
 import com.grahambartley.nightborn.mob.brain.Intent;
 import com.grahambartley.nightborn.mob.brain.IntentGoal;
 import com.grahambartley.nightborn.mob.combat.MobFighter;
-import com.grahambartley.nightborn.skill.BatFormPower;
 import com.grahambartley.nightborn.skill.Powers;
 import java.util.EnumSet;
 import java.util.Optional;
@@ -54,7 +54,7 @@ public class BatFlightGoal extends Goal implements IntentGoal {
   @Override
   public void tick() {
     final LivingEntity target = mob.getTarget();
-    final Optional<BatFormPower> form = Powers.ownedBatForm(mob);
+    final Optional<BatFormPower> form = Powers.ownedKind(mob, BatFormPower.class);
     final boolean hunting = BatCourse.hunts(target != null && target.isAlive(), fleeing());
     final boolean chasing = hunting && BatFormPower.chases(form, true, mob.distanceTo(target));
     final FormHold hold = hold();

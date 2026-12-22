@@ -4,10 +4,33 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.batform.BatFormPower;
+import com.grahambartley.nightborn.batform.WingedFormPower;
+import com.grahambartley.nightborn.faith.KindlePower;
+import com.grahambartley.nightborn.faith.PrayerPower;
+import com.grahambartley.nightborn.lord.RallyPower;
+import com.grahambartley.nightborn.lord.SummonPower;
+import com.grahambartley.nightborn.mind.CommandPower;
+import com.grahambartley.nightborn.mind.GlamourPower;
+import com.grahambartley.nightborn.mind.MesmerisePower;
 import com.grahambartley.nightborn.mob.ShippedClips;
+import com.grahambartley.nightborn.occult.FamiliarPower;
+import com.grahambartley.nightborn.occult.FogPower;
+import com.grahambartley.nightborn.occult.MistPower;
+import com.grahambartley.nightborn.occult.ShadowStepPower;
+import com.grahambartley.nightborn.occult.SwarmPower;
+import com.grahambartley.nightborn.seeker.MarkPower;
+import com.grahambartley.nightborn.seeker.SightPower;
+import com.grahambartley.nightborn.sight.SensePower;
+import com.grahambartley.nightborn.trap.FieldPower;
+import com.grahambartley.nightborn.trap.TrapPower;
+import com.grahambartley.nightborn.vanish.VanishPower;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -15,6 +38,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.entity.effect.StatusEffects;
@@ -32,6 +57,16 @@ class SkillPowerTest {
 
   private static final Path SKILLS = Path.of("src/main/resources/data/nightborn/nightborn/skill");
 
+  private static final Set<String> DEFAULTS_LEFT_OUT =
+      Set.of(
+          "amplifier = 0.0",
+          "low = 0.0",
+          "min_range = 0.0",
+          "operation = add_value",
+          "pitch = 1.0",
+          "size = 0.5",
+          "weight = 1.0");
+
   @Test
   @DisplayName("a power reads its blood cost, cooldown, effects and sound")
   void parses() {
@@ -47,16 +82,16 @@ class SkillPowerTest {
     assertEquals(StatusEffects.SPEED, power.effects().get(0).getEffectType());
     assertEquals(160, power.effects().get(0).getDuration());
     assertTrue(power.sound().isPresent());
-    assertTrue(power.track().isEmpty());
-    assertTrue(power.batForm().isEmpty());
-    assertTrue(power.leap().isEmpty());
-    assertTrue(power.mesmerise().isEmpty());
-    assertTrue(power.familiar().isEmpty());
-    assertTrue(power.fog().isEmpty());
-    assertTrue(power.shadowStep().isEmpty());
-    assertTrue(power.vanish().isEmpty());
-    assertTrue(power.rally().isEmpty());
-    assertTrue(power.summon().isEmpty());
+    assertTrue(power.kind(TrackPower.class).isEmpty());
+    assertTrue(power.kind(BatFormPower.class).isEmpty());
+    assertTrue(power.kind(LeapPower.class).isEmpty());
+    assertTrue(power.kind(MesmerisePower.class).isEmpty());
+    assertTrue(power.kind(FamiliarPower.class).isEmpty());
+    assertTrue(power.kind(FogPower.class).isEmpty());
+    assertTrue(power.kind(ShadowStepPower.class).isEmpty());
+    assertTrue(power.kind(VanishPower.class).isEmpty());
+    assertTrue(power.kind(RallyPower.class).isEmpty());
+    assertTrue(power.kind(SummonPower.class).isEmpty());
     assertTrue(power.mob().isEmpty());
   }
 
@@ -71,8 +106,8 @@ class SkillPowerTest {
   void ralliesOrSummons(final String json, final boolean rally, final boolean summon) {
     final SkillPower power =
         SkillPower.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow();
-    assertEquals(rally, power.rally().isPresent());
-    assertEquals(summon, power.summon().isPresent());
+    assertEquals(rally, power.has(RallyPower.class));
+    assertEquals(summon, power.has(SummonPower.class));
   }
 
   @ParameterizedTest(name = "{0} -> mobs never use {1}")
@@ -118,7 +153,7 @@ class SkillPowerTest {
             .getOrThrow();
     assertEquals(0, power.blood());
     assertTrue(power.effects().isEmpty());
-    assertEquals(new TrackPower(64, 200), power.track().orElseThrow());
+    assertEquals(new TrackPower(64, 200), power.kind(TrackPower.class).orElseThrow());
   }
 
   @Test
@@ -138,10 +173,10 @@ class SkillPowerTest {
                 JsonParser.parseString(
                     "{\"blood\":1,\"cooldown_ticks\":100,\"leap\":{\"forward\":1.4,\"up\":0.5}}"))
             .getOrThrow();
-    assertEquals(new BatFormPower(3.0F, List.of()), bat.batForm().orElseThrow());
-    assertTrue(bat.leap().isEmpty());
-    assertEquals(new LeapPower(1.4F, 0.5F), leap.leap().orElseThrow());
-    assertTrue(leap.batForm().isEmpty());
+    assertEquals(new BatFormPower(3.0F, List.of()), bat.kind(BatFormPower.class).orElseThrow());
+    assertTrue(bat.kind(LeapPower.class).isEmpty());
+    assertEquals(new LeapPower(1.4F, 0.5F), leap.kind(LeapPower.class).orElseThrow());
+    assertTrue(leap.kind(BatFormPower.class).isEmpty());
   }
 
   @ParameterizedTest(name = "{0}")
@@ -168,7 +203,7 @@ class SkillPowerTest {
                 JsonParser.parseString(
                     "{\"blood\":2,\"cooldown_ticks\":300,\"mesmerise\":{\"range\":12,\"stare_ticks\":20,\"duration_ticks\":200,\"player_duration_ticks\":60,\"player_slowness\":2}}"))
             .getOrThrow();
-    assertEquals(20, power.mesmerise().orElseThrow().stareTicks());
+    assertEquals(20, power.kind(MesmerisePower.class).orElseThrow().stareTicks());
     assertTrue(power.effects().isEmpty());
   }
 
@@ -185,9 +220,9 @@ class SkillPowerTest {
                         + "\"fog\":{\"radius\":4,\"duration_ticks\":160,\"effects\":[{\"id\":\"minecraft:blindness\",\"duration\":60}]},"
                         + "\"shadow_step\":{\"range\":16,\"behind\":1.5}}"))
             .getOrThrow();
-    assertEquals(1200, power.familiar().orElseThrow().lifetimeTicks());
-    assertEquals(4.0F, power.fog().orElseThrow().radius());
-    assertEquals(16.0F, power.shadowStep().orElseThrow().range());
+    assertEquals(1200, power.kind(FamiliarPower.class).orElseThrow().lifetimeTicks());
+    assertEquals(4.0F, power.kind(FogPower.class).orElseThrow().radius());
+    assertEquals(16.0F, power.kind(ShadowStepPower.class).orElseThrow().range());
   }
 
   @ParameterizedTest(name = "{0} blocks, gone {1} ticks")
@@ -205,9 +240,9 @@ class SkillPowerTest {
                         + goneTicks
                         + "}}"))
             .getOrThrow();
-    assertEquals(distance, power.vanish().orElseThrow().distance());
-    assertEquals(goneTicks, power.vanish().orElseThrow().goneTicks());
-    assertTrue(power.shadowStep().isEmpty());
+    assertEquals(distance, power.kind(VanishPower.class).orElseThrow().distance());
+    assertEquals(goneTicks, power.kind(VanishPower.class).orElseThrow().goneTicks());
+    assertTrue(power.kind(ShadowStepPower.class).isEmpty());
   }
 
   @ParameterizedTest(name = "shadow step {0}, vanish {1}: loads {2}")
@@ -238,12 +273,12 @@ class SkillPowerTest {
   void newBlocks(final String json, final String block) {
     final SkillPower power =
         SkillPower.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow();
-    assertEquals(block.equals("pounce"), power.pounce().isPresent());
-    assertEquals(block.equals("mist"), power.mist().isPresent());
-    assertEquals(block.equals("command"), power.command().isPresent());
-    assertEquals(block.equals("glamour"), power.glamour().isPresent());
-    assertEquals(block.equals("sense"), power.sense().isPresent());
-    assertEquals(block.equals("swarm"), power.swarm().isPresent() && power.frees().isPresent());
+    assertEquals(block.equals("pounce"), power.has(PouncePower.class));
+    assertEquals(block.equals("mist"), power.has(MistPower.class));
+    assertEquals(block.equals("command"), power.has(CommandPower.class));
+    assertEquals(block.equals("glamour"), power.has(GlamourPower.class));
+    assertEquals(block.equals("sense"), power.has(SensePower.class));
+    assertEquals(block.equals("swarm"), power.has(SwarmPower.class) && power.has(FreePower.class));
   }
 
   @ParameterizedTest(name = "leap {0}, mist {1}: loads {2}")
@@ -275,27 +310,7 @@ class SkillPowerTest {
         SkillPower.CODEC
             .parse(JsonOps.INSTANCE, JsonParser.parseString(json))
             .getOrThrow()
-            .leavesTheGround());
-  }
-
-  @ParameterizedTest(name = "{0}: fights {1}")
-  @CsvSource(
-      delimiter = '|',
-      value = {
-        "{\"blood\":0,\"cooldown_ticks\":120} | 0",
-        "{\"blood\":0,\"cooldown_ticks\":240,\"riposte\":{\"guard_ticks\":10,\"reach\":2.5,\"charge_ticks\":10,\"push\":3,\"stagger_ticks\":40}} | 1",
-        "{\"blood\":0,\"cooldown_ticks\":200,\"stake_throw\":{\"range\":20,\"speed\":2,\"damage\":4,\"stagger_ticks\":20,\"damage_type\":\"nightborn:thrown_stake\"}} | 1",
-        "{\"blood\":0,\"cooldown_ticks\":300,\"quick_shot\":{\"speed\":3.15,\"divergence\":1}} | 1"
-      })
-  @DisplayName("a power may guard, throw a stake or fire a crossbow, or none of these")
-  void fights(final String json, final int count) {
-    assertEquals(
-        count,
-        SkillPower.CODEC
-            .parse(JsonOps.INSTANCE, JsonParser.parseString(json))
-            .getOrThrow()
-            .fight()
-            .count());
+            .has(PowerTrait.LEAVES_THE_GROUND));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -316,6 +331,63 @@ class SkillPowerTest {
             .orElse(""));
   }
 
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("shippedPowers")
+  @DisplayName(
+      "every value a shipped power names is read and written back, unless it is the default")
+  void shippedValues(final Path file) throws IOException {
+    final JsonObject shipped =
+        JsonParser.parseString(Files.readString(file)).getAsJsonObject().getAsJsonObject("power");
+    final Set<String> lost = new TreeSet<>(values("", shipped));
+    lost.removeAll(values("", written(power(file).orElseThrow())));
+    lost.removeIf(
+        value ->
+            DEFAULTS_LEFT_OUT.contains(
+                value.substring(value.lastIndexOf('.', value.indexOf(" = ")) + 1)));
+    assertEquals(Set.of(), lost);
+  }
+
+  private static Set<String> values(final String path, final JsonElement json) {
+    final Set<String> values = new TreeSet<>();
+    if (json.isJsonObject()) {
+      json.getAsJsonObject()
+          .entrySet()
+          .forEach(entry -> values.addAll(values(path + "." + entry.getKey(), entry.getValue())));
+    } else if (json.isJsonArray()) {
+      final JsonArray array = json.getAsJsonArray();
+      for (int at = 0; at < array.size(); at++) {
+        values.addAll(values(path + "[" + at + "]", array.get(at)));
+      }
+      values.add(path + " holds " + array.size());
+    } else {
+      final JsonPrimitive value = json.getAsJsonPrimitive();
+      values.add(path + " = " + (value.isNumber() ? value.getAsFloat() : value.getAsString()));
+    }
+    return values;
+  }
+
+  private static JsonObject written(final SkillPower power) {
+    return SkillPower.CODEC.encodeStart(JsonOps.INSTANCE, power).getOrThrow().getAsJsonObject();
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(
+      strings = {
+        "\"heal\":{\"health\":4,\"ticks\":20},\"leap\":{\"forward\":1.4,\"up\":0.5}",
+        "\"leap\":{\"forward\":1.4,\"up\":0.5},\"heal\":{\"health\":4,\"ticks\":20}"
+      })
+  @DisplayName("a power moves its caster before it does anything else, however the data lists it")
+  void movesFirst(final String blocks) {
+    final SkillPower power =
+        SkillPower.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString("{\"blood\":0,\"cooldown_ticks\":0," + blocks + "}"))
+            .getOrThrow();
+    assertEquals(List.of(new LeapPower(1.4F, 0.5F), new HealPower(4.0F, 20, false)), power.kinds());
+    assertTrue(power.has(PowerGroup.MOVES));
+  }
+
   static Stream<Path> shippedPowers() throws IOException {
     try (Stream<Path> files = Files.walk(SKILLS)) {
       return files
@@ -334,7 +406,9 @@ class SkillPowerTest {
   void shippedPlayerClips(final Path file) {
     final SkillPower power = power(file).orElseThrow();
     final boolean changesShape =
-        power.batForm().isPresent() || power.wingedForm().isPresent() || power.mist().isPresent();
+        power.has(BatFormPower.class)
+            || power.has(WingedFormPower.class)
+            || power.has(MistPower.class);
     assertEquals(!changesShape, power.clip().isPresent(), "names a clip");
     power.clip().ifPresent(clip -> assertTrue(ShippedClips.vampire().contains(clip), clip));
   }
@@ -347,7 +421,10 @@ class SkillPowerTest {
   void shippedSoundsAreSoft(final Path file) {
     final SkillPower power = power(file).orElseThrow();
     assertTrue(power.sound().isPresent(), "has a sound");
-    Stream.of(power.sound(), power.endSound(), power.trap().map(trap -> trap.spring().sound()))
+    Stream.of(
+            power.sound(),
+            power.endSound(),
+            power.kind(TrapPower.class).map(trap -> trap.spring().sound()))
         .flatMap(Optional::stream)
         .forEach(sound -> assertTrue(sound.volume() < 1.0F, sound.id() + " " + sound.volume()));
   }
@@ -417,35 +494,35 @@ class SkillPowerTest {
     return Stream.of(
         Arguments.of(
             "faithful/blood_fire",
-            (Function<SkillPower, Object>) p -> p.faith().kindle().orElseThrow().damage(),
+            (Function<SkillPower, Object>) p -> p.kind(KindlePower.class).orElseThrow().damage(),
             1.5F),
         Arguments.of(
             "faithful/mend",
-            (Function<SkillPower, Object>) p -> p.faith().prayer().orElseThrow().selfShare(),
+            (Function<SkillPower, Object>) p -> p.kind(PrayerPower.class).orElseThrow().selfShare(),
             0.5F),
         Arguments.of(
             "faithful/consecrate",
             (Function<SkillPower, Object>)
-                p -> p.field().orElseThrow().weakens().orElseThrow().strength(),
+                p -> p.kind(FieldPower.class).orElseThrow().weakens().orElseThrow().strength(),
             Optional.of(25)),
         Arguments.of(
             "faithful/sanctuary",
-            (Function<SkillPower, Object>) p -> p.faith().prayer().orElseThrow().radius(),
+            (Function<SkillPower, Object>) p -> p.kind(PrayerPower.class).orElseThrow().radius(),
             6.0F),
         Arguments.of(
             "seeker/mark_quarry",
-            (Function<SkillPower, Object>) p -> p.seek().markQuarry().orElseThrow().damageShare(),
+            (Function<SkillPower, Object>) p -> p.kind(MarkPower.class).orElseThrow().damageShare(),
             0.2),
         Arguments.of(
             "seeker/mark_quarry",
             (Function<SkillPower, Object>)
-                p -> p.seek().markQuarry().orElseThrow().staggerBonusTicks(),
+                p -> p.kind(MarkPower.class).orElseThrow().staggerBonusTicks(),
             10),
         Arguments.of(
             "seeker/true_sight",
             (Function<SkillPower, Object>)
                 p ->
-                    p.seek().trueSight().orElseThrow().bars().stream()
+                    p.kind(SightPower.class).orElseThrow().bars().stream()
                         .map(Object::toString)
                         .toList(),
             List.of(
@@ -462,15 +539,18 @@ class SkillPowerTest {
             16),
         Arguments.of(
             "trapper/snare",
-            (Function<SkillPower, Object>) p -> p.trap().orElseThrow().arming().ticks(true),
+            (Function<SkillPower, Object>)
+                p -> p.kind(TrapPower.class).orElseThrow().arming().ticks(true),
             10),
         Arguments.of(
             "trapper/snare",
-            (Function<SkillPower, Object>) p -> p.trap().orElseThrow().arming().rushedWithin(),
+            (Function<SkillPower, Object>)
+                p -> p.kind(TrapPower.class).orElseThrow().arming().rushedWithin(),
             4.0F),
         Arguments.of(
             "trapper/snare",
-            (Function<SkillPower, Object>) p -> p.trap().orElseThrow().arming().ticks(false),
+            (Function<SkillPower, Object>)
+                p -> p.kind(TrapPower.class).orElseThrow().arming().ticks(false),
             40),
         Arguments.of(
             "trapper/net_shot", (Function<SkillPower, Object>) SkillPower::cooldownTicks, 300),

@@ -1,6 +1,5 @@
 package com.grahambartley.nightborn.mind;
 
-import com.grahambartley.nightborn.skill.MesmerisePower;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;

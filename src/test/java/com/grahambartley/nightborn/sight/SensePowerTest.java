@@ -3,6 +3,7 @@ package com.grahambartley.nightborn.skill;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonParser;
+import com.grahambartley.nightborn.sight.SensePower;
 import com.mojang.serialization.JsonOps;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;

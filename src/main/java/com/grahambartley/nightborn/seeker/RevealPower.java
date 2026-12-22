@@ -1,8 +1,14 @@
 package com.grahambartley.nightborn.seeker;
 
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerGroup;
+import com.grahambartley.nightborn.skill.PowerKind;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 
 public record RevealPower(
@@ -11,7 +17,8 @@ public record RevealPower(
     int durationTicks,
     int colour,
     List<Identifier> bars,
-    List<Veil> lifts) {
+    List<Veil> lifts)
+    implements PowerKind {
 
   public static final Codec<RevealPower> CODEC =
       RecordCodecBuilder.create(
@@ -39,5 +46,19 @@ public record RevealPower(
   public RevealPower {
     bars = List.copyOf(bars);
     lifts = List.copyOf(lifts);
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(
+        () -> {
+          Revelations.reveal(attempt.caster(), this);
+          attempt.caster().swingHand(Hand.MAIN_HAND, true);
+        });
+  }
+
+  @Override
+  public Optional<PowerGroup> group() {
+    return Optional.of(SeekerPowers.ONE_ONLY);
   }
 }

@@ -1,6 +1,6 @@
 package com.grahambartley.nightborn.boss;
 
-import com.grahambartley.nightborn.skill.MesmerisePower;
+import com.grahambartley.nightborn.mind.MesmerisePower;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

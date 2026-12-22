@@ -1,11 +1,17 @@
 package com.grahambartley.nightborn.batform;
 
 import com.grahambartley.nightborn.skill.MobPowerUse;
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerGroup;
+import com.grahambartley.nightborn.skill.PowerKind;
+import com.grahambartley.nightborn.skill.PowerTrait;
 import com.grahambartley.nightborn.skill.SkillAttribute;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.entity.EntityType;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
@@ -20,7 +26,8 @@ public record WingedFormPower(
     TagKey<EntityType<?>> roarStaggers,
     float scale,
     Optional<Identifier> rig,
-    List<String> forcedBy) {
+    List<String> forcedBy)
+    implements PowerKind {
 
   public static final Codec<WingedFormPower> CODEC =
       RecordCodecBuilder.create(
@@ -59,5 +66,21 @@ public record WingedFormPower(
   public WingedFormPower {
     attributes = List.copyOf(attributes);
     forcedBy = List.copyOf(forcedBy);
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(() -> WingedForm.enter(attempt.caster(), attempt.id(), this));
+  }
+
+  @Override
+  public Optional<PowerGroup> group() {
+    return Optional.of(PowerGroup.MOVES);
+  }
+
+  @Override
+  public Set<PowerTrait> traits() {
+    return Set.of(
+        PowerTrait.LEAVES_THE_GROUND, PowerTrait.CHANGES_SHAPE, PowerTrait.GOES_UNNOTICED);
   }
 }

@@ -26,11 +26,12 @@ public final class Rescues {
 
   static void rescue(final LivingEntity entity) {
     for (final Identifier id : ready(entity)) {
-      final Optional<SkillPower> power = Powers.power(entity, id);
-      if (power.flatMap(SkillPower::boost).isEmpty() || Boosts.active(entity, id)) {
+      final Optional<BoostPower> boost =
+          Powers.power(entity, id).flatMap(power -> power.kind(BoostPower.class));
+      if (boost.isEmpty() || Boosts.active(entity, id)) {
         continue;
       }
-      if (due(power.get().boost().get().rescueBelow(), entity.getHealth(), entity.getMaxHealth())) {
+      if (due(boost.get().rescueBelow(), entity.getHealth(), entity.getMaxHealth())) {
         Powers.cast(entity, id);
       }
     }

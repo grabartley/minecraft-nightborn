@@ -1,12 +1,19 @@
 package com.grahambartley.nightborn.seeker;
 
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerGroup;
+import com.grahambartley.nightborn.skill.PowerKind;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 
 public record SightPower(
-    float range, int durationTicks, int colour, List<Veil> seesThrough, List<Identifier> bars) {
+    float range, int durationTicks, int colour, List<Veil> seesThrough, List<Identifier> bars)
+    implements PowerKind {
 
   public static final Codec<SightPower> CODEC =
       RecordCodecBuilder.create(
@@ -31,5 +38,19 @@ public record SightPower(
   public SightPower {
     seesThrough = List.copyOf(seesThrough);
     bars = List.copyOf(bars);
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(
+        () -> {
+          TrueSights.see(attempt.caster(), this);
+          attempt.caster().swingHand(Hand.MAIN_HAND, true);
+        });
+  }
+
+  @Override
+  public Optional<PowerGroup> group() {
+    return Optional.of(SeekerPowers.ONE_ONLY);
   }
 }

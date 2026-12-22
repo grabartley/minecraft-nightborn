@@ -3,7 +3,7 @@ package com.grahambartley.nightborn.skill;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-public record HealPower(float health, int ticks, boolean closesWounds) {
+public record HealPower(float health, int ticks, boolean closesWounds) implements PowerKind {
 
   public static final Codec<HealPower> CODEC =
       RecordCodecBuilder.create(
@@ -21,5 +21,10 @@ public record HealPower(float health, int ticks, boolean closesWounds) {
 
   public Mend mend() {
     return new Mend(health / ticks, ticks);
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(() -> Mending.start(attempt.cast().helped(attempt.caster()), this));
   }
 }

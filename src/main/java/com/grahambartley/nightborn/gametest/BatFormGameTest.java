@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.batform.BatEffort;
 import com.grahambartley.nightborn.batform.BatForm;
+import com.grahambartley.nightborn.batform.BatFormPower;
 import com.grahambartley.nightborn.batform.BatHang;
 import com.grahambartley.nightborn.blood.BloodAttachment;
 import com.grahambartley.nightborn.downed.Downed;
@@ -13,7 +14,6 @@ import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerUse;
 import com.grahambartley.nightborn.skill.Powers;
 import com.grahambartley.nightborn.skill.SkillAttachment;
-import com.grahambartley.nightborn.skill.SkillPower;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.Skills;
 import com.grahambartley.nightborn.sun.ParasolItems;
@@ -377,7 +377,7 @@ public class BatFormGameTest implements FabricGameTest {
     final float landRange =
         Skills.skill(context.getWorld().getRegistryManager(), BAT_FORM)
             .power()
-            .flatMap(SkillPower::batForm)
+            .flatMap(power -> power.kind(BatFormPower.class))
             .orElseThrow()
             .landRange();
     context.assertTrue(vampire.distanceTo(cow) > landRange, "the target starts out of reach");

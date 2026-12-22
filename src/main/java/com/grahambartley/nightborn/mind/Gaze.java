@@ -1,6 +1,5 @@
 package com.grahambartley.nightborn.mind;
 
-import com.grahambartley.nightborn.skill.MesmerisePower;
 import java.util.UUID;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.world.World;

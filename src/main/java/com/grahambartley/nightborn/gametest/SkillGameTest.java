@@ -8,6 +8,7 @@ import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.feeding.FeedingSessions;
 import com.grahambartley.nightborn.server.ServerConfigService;
+import com.grahambartley.nightborn.sight.SensePower;
 import com.grahambartley.nightborn.skill.PowerCooldownAttachment;
 import com.grahambartley.nightborn.skill.PowerUse;
 import com.grahambartley.nightborn.skill.Powers;
@@ -51,6 +52,7 @@ public class SkillGameTest implements FabricGameTest {
   static final String ARENA = "nightborn:vampire_arena";
   static final Identifier THICK_BLOOD = Identifier.of("nightborn", "core/thick_blood");
   static final Identifier BLOOD_RUSH = Identifier.of("nightborn", "core/blood_rush");
+  static final Identifier HEAR_HEARTBEATS = Identifier.of("nightborn", "beast/hear_heartbeats");
   static final Identifier NOBLE = Identifier.of("nightborn", "noble/noble_blood");
   static final Identifier BEAST = Identifier.of("nightborn", "beast/beast_blood");
   static final Identifier OCCULT = Identifier.of("nightborn", "occult/occult_blood");
@@ -100,6 +102,9 @@ public class SkillGameTest implements FabricGameTest {
                 .count()
             == 3,
         "three bloodlines load");
+    context.assertTrue(
+        Skills.skill(registries, HEAR_HEARTBEATS).power().orElseThrow().has(SensePower.class),
+        "a power loads with the kind its data names");
     context.complete();
   }
 

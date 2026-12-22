@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.batform.BatFormPower;
+import com.grahambartley.nightborn.faith.PrayerPower;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import java.awt.image.BufferedImage;
@@ -404,7 +406,7 @@ class SkillTest {
         shippedSkills()
             .get(Identifier.of("nightborn", "faithful/" + path))
             .power()
-            .flatMap(owned -> owned.faith().prayer())
+            .flatMap(owned -> owned.kind(PrayerPower.class))
             .orElseThrow()
             .radius());
   }
@@ -442,13 +444,13 @@ class SkillTest {
     assertEquals(Identifier.of("nightborn", "beast"), skill.branch());
     final boolean gives =
         switch (gift) {
-          case "bat form" -> skill.power().flatMap(SkillPower::batForm).isPresent();
+          case "bat form" -> skill.power().orElseThrow().has(BatFormPower.class);
           case "bare hands" -> skill.ranks().stream().anyMatch(rank -> rank.bareHandDamage() > 0.0);
           case "speed" ->
               skill.ranks().stream()
                   .flatMap(rank -> rank.attributes().stream())
                   .anyMatch(a -> a.attribute().equals(EntityAttributes.GENERIC_MOVEMENT_SPEED));
-          case "leap" -> skill.power().flatMap(SkillPower::leap).isPresent();
+          case "leap" -> skill.power().orElseThrow().has(LeapPower.class);
           default -> false;
         };
     assertTrue(gives, gift);

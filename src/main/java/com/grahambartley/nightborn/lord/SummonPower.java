@@ -1,5 +1,8 @@
 package com.grahambartley.nightborn.lord;
 
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerKind;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
@@ -15,7 +18,8 @@ public record SummonPower(
     float rise,
     Optional<Integer> lifetimeTicks,
     Optional<Float> health,
-    Optional<Float> damage) {
+    Optional<Float> damage)
+    implements PowerKind {
 
   public static final int MOST = 8;
 
@@ -50,5 +54,10 @@ public record SummonPower(
 
   public double offset(final double roll) {
     return (roll * 2.0 - 1.0) * spread;
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(() -> Summons.call(attempt.caster(), this));
   }
 }

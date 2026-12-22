@@ -10,47 +10,36 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class PowerGiftsTest {
 
-  @ParameterizedTest(name = "cost {0}, bat form {1}, cut {2}: {3}")
+  @ParameterizedTest(name = "cost {0}, own gift {1}, line cut {2}: {3}")
   @CsvSource({
-    "3, true, -1.0, 2",
-    "1, true, -1.0, 1",
-    "2, true, -4.0, 1",
-    "3, false, -1.0, 3",
-    "0, true, -1.0, 0",
-    "3, true, 0.0, 3"
+    "3, -1.0, 0, 2",
+    "1, -1.0, 0, 1",
+    "2, -4.0, 0, 1",
+    "0, -1.0, 0, 0",
+    "3, 0.0, 0, 3",
+    "6, 0.0, 1, 5",
+    "1, 0.0, 1, 1",
+    "3, -1.0, 1, 1",
+    "0, 0.0, 1, 0",
+    "4, 0.0, 0, 4"
   })
-  @DisplayName("bat form costs less with the gift, never less than 1")
-  void blood(final int cost, final boolean batForm, final double cut, final int paid) {
-    assertEquals(paid, PowerGifts.blood(cost, batForm, cut));
+  @DisplayName("a gift for one power and one for its bloodline both cut its blood, never below one")
+  void blood(final int cost, final double ownGift, final int lineCut, final int paid) {
+    assertEquals(paid, PowerGifts.blood(cost, ownGift, lineCut));
   }
 
-  @ParameterizedTest(name = "general {0}, tracking {1}, share {2}: {3}")
-  @CsvSource({"1.0, true, 0.8, 0.8", "1.0, false, 0.8, 1.0", "0.92, true, 0.8, 0.736"})
-  @DisplayName("tracking's own cooldown share applies only to tracking")
-  void cooldown(
-      final double general, final boolean tracking, final double share, final double factor) {
-    assertEquals(factor, PowerGifts.cooldown(general, tracking, share), 1.0E-9);
-  }
-
-  @ParameterizedTest(name = "cost {0}, bat {1}, bat cut {2}, line cut {3}: {4}")
-  @CsvSource({
-    "6, false, 0.0, 1, 5",
-    "1, false, 0.0, 1, 1",
-    "3, true, -1.0, 1, 1",
-    "0, false, 0.0, 1, 0",
-    "4, false, 0.0, 0, 4"
-  })
-  @DisplayName("a bloodline gift cuts a power's blood, never below one")
-  void bloodlineBlood(
-      final int cost, final boolean bat, final double batCut, final int lineCut, final int paid) {
-    assertEquals(paid, PowerGifts.blood(cost, bat, batCut, lineCut));
+  @ParameterizedTest(name = "general {0}, own share {1}: {2}")
+  @CsvSource({"1.0, 0.8, 0.8", "1.0, 1.0, 1.0", "0.92, 0.8, 0.736"})
+  @DisplayName("a power's own cooldown share comes on top of the general one")
+  void cooldown(final double general, final double share, final double factor) {
+    assertEquals(factor, PowerGifts.cooldown(general, share, 0.0), 1.0E-9);
   }
 
   @ParameterizedTest(name = "general {0}, line cut {1}: {2}")
   @CsvSource({"1.0, 0.2, 0.8", "0.9, 0.2, 0.72", "0.2, 0.2, 0.2", "1.0, 0.0, 1.0"})
   @DisplayName("a bloodline gift shortens cooldowns on top of the rest, never past 80%")
   void bloodlineCooldown(final double general, final double cut, final double factor) {
-    assertEquals(factor, PowerGifts.cooldown(general, false, 1.0, cut), 1.0E-9);
+    assertEquals(factor, PowerGifts.cooldown(general, 1.0, cut), 1.0E-9);
   }
 
   @ParameterizedTest(name = "cuts {0} and {1}")

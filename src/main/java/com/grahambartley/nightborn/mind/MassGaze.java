@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.mind;
 
 import com.grahambartley.nightborn.faction.Allies;
-import com.grahambartley.nightborn.skill.MesmerisePower;
 import com.grahambartley.nightborn.skill.PowerReach;
 import com.grahambartley.nightborn.vampire.Vampires;
 import net.minecraft.entity.LivingEntity;

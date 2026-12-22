@@ -14,6 +14,7 @@ public final class MindFeatures {
   private MindFeatures() {}
 
   public static void register() {
+    MindPowers.register();
     MindAttributes.register();
     MindEffect.register();
     MindTies.register();

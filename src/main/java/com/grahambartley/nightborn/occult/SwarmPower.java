@@ -1,11 +1,15 @@
 package com.grahambartley.nightborn.occult;
 
 import com.grahambartley.nightborn.skill.MobPowerUse;
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerKind;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public record SwarmPower(
-    float radius, int durationTicks, float damage, int everyTicks, int recentTicks) {
+    float radius, int durationTicks, float damage, int everyTicks, int recentTicks)
+    implements PowerKind {
 
   public static final Codec<SwarmPower> CODEC =
       RecordCodecBuilder.create(
@@ -26,4 +30,9 @@ public record SwarmPower(
                           .fieldOf("recent_ticks")
                           .forGetter(SwarmPower::recentTicks))
                   .apply(instance, SwarmPower::new));
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(() -> Swarms.start(attempt.caster(), this));
+  }
 }

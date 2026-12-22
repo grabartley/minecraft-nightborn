@@ -489,7 +489,7 @@ public class OccultGameTest implements FabricGameTest {
             .map(registry -> registry.get(OccultSkills.SUMMON_FAMILIAR))
             .flatMap(Skill::power)
             .orElseThrow();
-    final int lifetime = summon.familiar().orElseThrow().lifetimeTicks();
+    final int lifetime = summon.kind(FamiliarPower.class).orElseThrow().lifetimeTicks();
     context.assertTrue(
         summon.cooldownTicks() * 2 <= lifetime,
         "the summon is ready again well inside a familiar's lifetime, so Spirit Pact keeps two: "

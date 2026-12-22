@@ -3,7 +3,6 @@ package com.grahambartley.nightborn.mind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
-import com.grahambartley.nightborn.skill.MesmerisePower;
 import java.util.UUID;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.DisplayName;

@@ -26,6 +26,7 @@ public final class SkillFeatures {
     PowerCooldownAttachment.register();
     SkillShop.register();
     Powers.register();
+    CommonPowers.register();
     PowerBarEdits.register();
     Mending.register();
     VanishAttachment.register();

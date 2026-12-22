@@ -1,31 +1,11 @@
 package com.grahambartley.nightborn.skill;
 
-import com.grahambartley.nightborn.accessory.GiftAttributes;
-import com.grahambartley.nightborn.batform.BatForm;
-import com.grahambartley.nightborn.batform.WingedForm;
 import com.grahambartley.nightborn.blood.BloodAttachment;
-import com.grahambartley.nightborn.dismember.Headless;
-import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.faction.GuildMembership;
-import com.grahambartley.nightborn.faith.Kindling;
-import com.grahambartley.nightborn.faith.Rebukes;
-import com.grahambartley.nightborn.hold.Holds;
-import com.grahambartley.nightborn.moment.Moments;
 import com.grahambartley.nightborn.network.UsePowerPayload;
-import com.grahambartley.nightborn.seeker.Revelations;
-import com.grahambartley.nightborn.seeker.SeekCasts;
-import com.grahambartley.nightborn.seeker.TrueSights;
-import com.grahambartley.nightborn.slayer.Lunges;
-import com.grahambartley.nightborn.slayer.QuickShots;
-import com.grahambartley.nightborn.slayer.StakeThrows;
-import com.grahambartley.nightborn.sun.DirectSun;
-import com.grahambartley.nightborn.trap.Grounding;
-import com.grahambartley.nightborn.trap.MarkedGrounds;
 import com.grahambartley.nightborn.vampire.VampireAttributes;
-import com.grahambartley.nightborn.weakened.WeakenedPowers;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Predicate;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -89,8 +69,7 @@ public final class Powers {
         power.cooldownTicks(),
         PowerGifts.cooldown(
             VampireAttributes.value(caster, VampireAttributes.POWER_COOLDOWN),
-            power.track().isPresent(),
-            GiftAttributes.value(caster, GiftAttributes.TRACKING_COOLDOWN),
+            power.cooldownGift(caster),
             PowerGifts.cooldownCut(gifts)));
   }
 
@@ -101,26 +80,27 @@ public final class Powers {
     }
     return PowerGifts.blood(
         power.blood(),
-        power.batForm().isPresent(),
-        GiftAttributes.value(caster, GiftAttributes.BAT_FORM_COST),
+        power.bloodGift(caster),
         PowerGifts.bloodCut(SkillPowerGifts.forPower(caster, id)));
   }
 
-  public static Optional<BatFormPower> ownedBatForm(final LivingEntity caster) {
-    return owned(caster, power -> power.batForm().isPresent()).flatMap(SkillPower::batForm);
+  public static <P extends PowerKind> Optional<P> ownedKind(
+      final LivingEntity caster, final Class<P> type) {
+    return owned(caster, type).flatMap(power -> power.kind(type));
   }
 
-  public static Optional<SkillPower> owned(
-      final LivingEntity caster, final Predicate<SkillPower> kind) {
+  public static void playEndSound(
+      final LivingEntity caster, final Class<? extends PowerKind> type) {
+    owned(caster, type).flatMap(SkillPower::endSound).ifPresent(sound -> sound.play(caster));
+  }
+
+  private static Optional<SkillPower> owned(
+      final LivingEntity caster, final Class<? extends PowerKind> type) {
     return SkillAttachment.owned(caster).ownedInOrder().stream()
         .map(id -> power(caster, id))
         .flatMap(Optional::stream)
-        .filter(kind)
+        .filter(power -> power.has(type))
         .findFirst();
-  }
-
-  public static void playEndSound(final LivingEntity caster, final Predicate<SkillPower> kind) {
-    owned(caster, kind).flatMap(SkillPower::endSound).ifPresent(sound -> sound.play(caster));
   }
 
   public static PowerUse.Verdict check(final LivingEntity caster, @Nullable final Identifier id) {
@@ -128,72 +108,19 @@ public final class Powers {
   }
 
   public static PowerUse.Verdict check(
-      final LivingEntity caster, @Nullable final Identifier id, final Optional<SkillPower> power) {
-    return check(caster, id, power, PowerAim.of(caster, power, PowerHeading.NONE));
+      final LivingEntity caster, final Identifier id, final Optional<SkillPower> power) {
+    return check(caster, id, power, CastAim.OWN_TARGET);
   }
 
   public static PowerUse.Verdict check(
       final LivingEntity caster,
-      @Nullable final Identifier id,
+      final Identifier id,
       final Optional<SkillPower> power,
       final CastAim cast) {
-    return check(caster, id, power, PowerAim.of(caster, power, PowerHeading.NONE, cast));
-  }
-
-  static PowerUse.Verdict check(
-      final LivingEntity caster,
-      @Nullable final Identifier id,
-      final Optional<SkillPower> power,
-      final PowerAim aim) {
-    final boolean shifts =
-        power
-            .map(owned -> owned.batForm().isPresent() || owned.wingedForm().isPresent())
-            .orElse(false);
-    return PowerUse.check(
-        new PowerUse.Situation(
-            power.isPresent(),
-            Downed.helpless(caster) || Moments.locked(caster),
-            Holds.stopsPower(caster, power.map(owned -> owned.moves().count() > 0).orElse(false)),
-            id != null && power.isPresent() && MarkedGrounds.bars(caster, id),
-            power.map(SkillPower::leavesTheGround).orElse(false) && Grounding.on(caster),
-            WingedForm.on(caster),
-            BatForm.isBat(caster),
-            WeakenedPowers.stopped(caster, Downed.state(caster) != null),
-            shifts && DirectSun.reaches(caster),
-            id == null || FreePowers.free(caster, id)
-                ? 0L
-                : PowerCooldownAttachment.get(caster).ticksLeft(id, caster.getWorld().getTime()),
-            BloodAttachment.get(caster),
-            power.map(owned -> bloodCost(caster, id, owned)).orElse(0),
-            power.map(aim::unseen).orElse(false),
-            power.map(aim::nowhere).orElse(false),
-            power.map(aim::unplaced).orElse(false),
-            power.map(aim::subjectless).orElse(false),
-            Rebukes.silenced(caster),
-            power.flatMap(owned -> owned.faith().rebuke()).isPresent() && !Rebukes.armed(caster),
-            power.map(aim::unarmed).orElse(false),
-            power
-                .flatMap(owned -> owned.faith().kindle())
-                .map(kindle -> !Kindling.affords(caster, kindle))
-                .orElse(false),
-            power.map(owned -> aim.smothered(caster, owned)).orElse(false),
-            power
-                .map(
-                    owned ->
-                        owned.fight().stakeThrow().isPresent() && !StakeThrows.armed(caster)
-                            || owned.lunge().isPresent() && !Lunges.armed(caster))
-                .orElse(false),
-            power
-                .map(
-                    owned ->
-                        owned.fight().quickShot().isPresent()
-                            && QuickShots.loaded(caster).isEmpty())
-                .orElse(false),
-            id != null
-                && power.isPresent()
-                && (Revelations.bars(caster, id) || TrueSights.bars(caster, id)),
-            power.map(owned -> SeekCasts.sceneless(caster, owned.seek())).orElse(false),
-            power.map(owned -> owned.body().needsAHead() && Headless.on(caster)).orElse(false)));
+    return power
+        .map(owned -> new PowerAttempt(caster, id, owned, PowerHeading.NONE, cast))
+        .map(attempt -> PowerUse.aim(attempt).verdict())
+        .orElse(PowerUse.Verdict.NO_POWER);
   }
 
   public static PowerUse.Verdict cast(final LivingEntity caster, @Nullable final Identifier id) {
@@ -221,28 +148,29 @@ public final class Powers {
       final PowerHeading heading,
       final CastAim cast,
       final boolean showsClip) {
-    final Optional<SkillPower> owned = power(caster, id);
-    if (BatForm.isBat(caster)
-        && !WingedForm.on(caster)
-        && owned.flatMap(SkillPower::batForm).isPresent()) {
-      return BatForm.leave(caster) ? PowerUse.Verdict.READY : PowerUse.Verdict.CRAMPED;
+    final SkillPower power = power(caster, id).orElse(null);
+    if (power == null) {
+      return PowerUse.Verdict.NO_POWER;
     }
-    final PowerAim aim = PowerAim.of(caster, owned, heading, cast);
-    final PowerUse.Verdict verdict = check(caster, id, owned, aim);
-    if (verdict != PowerUse.Verdict.READY) {
-      return verdict;
+    final Optional<PowerUse.Verdict> recast = power.recast(caster);
+    if (recast.isPresent()) {
+      return recast.get();
     }
-    final SkillPower power = owned.orElseThrow();
+    final PowerAttempt attempt = new PowerAttempt(caster, id, power, heading, cast);
+    final PowerAim aim = PowerUse.aim(attempt);
+    if (aim.verdict() != PowerUse.Verdict.READY) {
+      return aim.verdict();
+    }
     final int blood = bloodCost(caster, id, power);
     if (blood > 0) {
       BloodAttachment.set(caster, BloodAttachment.get(caster) - blood);
     }
-    final long now = caster.getWorld().getTime();
     PowerCooldownAttachment.set(
         caster,
-        PowerCooldownAttachment.get(caster).start(id, now, cooldownTicks(caster, id, power)));
-    PowerCasts.apply(caster, id, power, aim, cast, showsClip);
+        PowerCooldownAttachment.get(caster)
+            .start(id, attempt.now(), cooldownTicks(caster, id, power)));
+    PowerCasts.apply(attempt, aim, showsClip);
     PowerCastEvents.CAST.invoker().cast(caster, id);
-    return verdict;
+    return aim.verdict();
   }
 }

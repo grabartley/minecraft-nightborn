@@ -1,9 +1,17 @@
 package com.grahambartley.nightborn.seeker;
 
 import com.grahambartley.nightborn.skill.MobPowerUse;
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerGroup;
+import com.grahambartley.nightborn.skill.PowerKind;
+import com.grahambartley.nightborn.skill.PowerSight;
+import com.grahambartley.nightborn.skill.PowerUse;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.util.Hand;
 
 public record MarkPower(
     float range,
@@ -11,7 +19,8 @@ public record MarkPower(
     double damageShare,
     int staggerBonusTicks,
     int colour,
-    List<Veil> hiddenBy) {
+    List<Veil> hiddenBy)
+    implements PowerKind {
 
   public static final Codec<MarkPower> CODEC =
       RecordCodecBuilder.create(
@@ -39,5 +48,21 @@ public record MarkPower(
 
   public MarkPower {
     hiddenBy = List.copyOf(hiddenBy);
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.at(
+        Optional.ofNullable(PowerSight.aimed(attempt.caster(), range, attempt.cast())),
+        PowerUse.Verdict.UNSEEN,
+        target -> {
+          Quarries.mark(attempt.caster(), target, this);
+          attempt.caster().swingHand(Hand.MAIN_HAND, true);
+        });
+  }
+
+  @Override
+  public Optional<PowerGroup> group() {
+    return Optional.of(SeekerPowers.ONE_ONLY);
   }
 }

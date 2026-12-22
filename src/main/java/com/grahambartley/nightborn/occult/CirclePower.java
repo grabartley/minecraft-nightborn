@@ -1,5 +1,8 @@
 package com.grahambartley.nightborn.occult;
 
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerKind;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -13,7 +16,8 @@ public record CirclePower(
     float damage,
     List<StatusEffectInstance> effects,
     boolean stopsPrayers,
-    Optional<Identifier> look) {
+    Optional<Identifier> look)
+    implements PowerKind {
 
   public static final Codec<CirclePower> CODEC =
       RecordCodecBuilder.create(
@@ -41,5 +45,12 @@ public record CirclePower(
 
   public CirclePower {
     effects = List.copyOf(effects);
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(
+        () ->
+            Circles.draw(attempt.caster(), this, attempt.cast().helped(attempt.caster()).getPos()));
   }
 }

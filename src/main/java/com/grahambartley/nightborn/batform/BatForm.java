@@ -12,7 +12,6 @@ import com.grahambartley.nightborn.formview.Forms;
 import com.grahambartley.nightborn.levitation.Levitation;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.skill.BatFormPower;
 import com.grahambartley.nightborn.skill.Powers;
 import com.grahambartley.nightborn.smoke.SmokePoof;
 import com.grahambartley.nightborn.sun.DirectSun;
@@ -138,8 +137,7 @@ public final class BatForm {
       vampire.setNoGravity(false);
     }
     SmokePoof.puff(vampire);
-    Powers.playEndSound(
-        vampire, power -> winged ? power.wingedForm().isPresent() : power.batForm().isPresent());
+    Powers.playEndSound(vampire, winged ? WingedFormPower.class : BatFormPower.class);
     return true;
   }
 
@@ -149,7 +147,7 @@ public final class BatForm {
     }
     final Optional<List<String>> forcing =
         WingedForm.forcedBy(vampire)
-            .or(() -> Powers.ownedBatForm(vampire).map(BatFormPower::forcedBy));
+            .or(() -> Powers.ownedKind(vampire, BatFormPower.class).map(BatFormPower::forcedBy));
     if (BatFormRules.forcedOut(
             DirectSun.on(vampire),
             downed,
