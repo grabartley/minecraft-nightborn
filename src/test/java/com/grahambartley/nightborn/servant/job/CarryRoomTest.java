@@ -2,15 +2,18 @@ package com.grahambartley.nightborn.servant.job;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@ExtendWith(MinecraftBootstrapExtension.class)
 class CarryRoomTest {
 
   @ParameterizedTest(name = "{0} full stacks carried, {1} wheat and {2} seeds -> fits {3}")
