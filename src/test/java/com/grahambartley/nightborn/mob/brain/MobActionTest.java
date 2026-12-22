@@ -104,10 +104,12 @@ class MobActionTest {
   void savesTheShot(final String action, final boolean windingUp, final double score)
       throws IOException {
     final Situation situation =
-        new Situation(
+        ChoiceFixtures.situation(
             Intent.FIGHT,
-            Situation.Self.of(1.0F, 0),
-            new Situation.Target(5.0, true, 1.0F, windingUp, false, false, false, true, false));
+            ChoiceFixtures.self(1.0F, 0),
+            new Situation.Target(
+                5.0, true, 1.0F, windingUp, false, false, false, true, false, true, false, false,
+                false, false, false));
     assertEquals(
         score,
         MobAction.CODEC

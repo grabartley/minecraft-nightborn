@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.mob.brain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -12,14 +11,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class SituationTest {
-
-  @Test
-  @DisplayName("a situation with no place given knows no route")
-  void noPlace() {
-    final Situation situation = new Situation(Intent.FIGHT, Situation.Self.of(1.0F, 0), null);
-    assertEquals(Situation.Place.UNKNOWN, situation.place());
-    assertTrue(Double.isNaN(situation.place().spotDistance()));
-  }
 
   @ParameterizedTest(name = "spot {0}")
   @CsvSource({"NaN", "0", "11.5"})
@@ -34,36 +25,21 @@ class SituationTest {
     assertTrue(Double.isNaN(place.roomToFly()));
   }
 
-  @ParameterizedTest(name = "distance {0}, vampire {1}, hunter {2}")
-  @CsvSource({"3, true, false", "20, false, true"})
-  @DisplayName("a target read with its signs but no word on awareness counts as aware of the mob")
-  void awareUnlessSaid(final double distance, final boolean vampire, final boolean hunter) {
-    assertTrue(
-        new Situation.Target(distance, true, 1.0F, false, false, false, false, vampire, hunter)
-            .aware());
-  }
-
   @ParameterizedTest(name = "distance {0}, sight {1}, health {2}")
   @CsvSource({"3, true, 1", "12.5, false, 0.2"})
-  @DisplayName("a target read without its signs shows none of them")
+  @DisplayName("a target read without its signs shows none of them and counts as aware of the mob")
   void targetWithoutSigns(final double distance, final boolean sight, final float health) {
     assertEquals(
-        new Situation.Target(distance, sight, health, false, false, false, false, false, false),
+        new Situation.Target(
+            distance, sight, health, false, false, false, false, false, false, true, false, false,
+            false, false, false),
         new Situation.Target(distance, sight, health));
-  }
-
-  @ParameterizedTest(name = "aware {0}")
-  @CsvSource({"true", "false"})
-  @DisplayName("a target read without the threat test is not counted as threatening")
-  void targetNotThreateningByDefault(final boolean aware) {
-    assertFalse(
-        new Situation.Target(3.0, true, 1.0F, true, false, false, false, false, false, aware)
-            .threatening());
   }
 
   private static Situation.Member member(
       final double distance, final boolean fighting, final boolean claimed) {
-    return new Situation.Member(UUID.randomUUID(), distance, 0.5F, false, false, fighting, claimed);
+    return new Situation.Member(
+        UUID.randomUUID(), distance, 0.5F, false, false, fighting, claimed, false, false);
   }
 
   @ParameterizedTest(name = "radius {0}: allies {1}, foes {2}, idle allies {3}")
@@ -110,7 +86,7 @@ class SituationTest {
     final Situation situation =
         new Situation(
                 Intent.FIGHT,
-                Situation.Self.of(1.0F, 0),
+                ChoiceFixtures.self(1.0F, 0),
                 null,
                 Situation.Place.UNKNOWN,
                 group,
