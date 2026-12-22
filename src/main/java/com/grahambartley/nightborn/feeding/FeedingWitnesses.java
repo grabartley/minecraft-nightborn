@@ -7,7 +7,6 @@ import com.grahambartley.nightborn.vampire.Vampires;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.Box;
 import org.jetbrains.annotations.Nullable;
 
 public final class FeedingWitnesses {
@@ -16,30 +15,21 @@ public final class FeedingWitnesses {
 
   public static boolean anySees(
       final ServerWorld world,
-      final LivingEntity vampire,
+      final PlayerEntity vampire,
       @Nullable final LivingEntity victim,
       final int witnessRange) {
-    final int range = Noticing.feeding(vampire, witnessRange);
-    if (range <= 0) {
-      return false;
-    }
-    return !world
-        .getEntitiesByClass(
+    return !WitnessSight.watching(
+            world,
             LivingEntity.class,
-            Box.of(vampire.getPos(), range * 2.0, range * 2.0, range * 2.0),
+            vampire,
+            victim,
+            Noticing.feeding(vampire, witnessRange),
             other ->
                 other != vampire
                     && watches(
                         other instanceof HunterEntity || other instanceof GuildMasterEntity,
                         other instanceof PlayerEntity player && !player.isSpectator(),
-                        Vampires.isVampire(other))
-                    && VillagerWitnesses.sees(
-                        other == victim,
-                        other.isAlive(),
-                        other.isSleeping(),
-                        other.squaredDistanceTo(vampire),
-                        range,
-                        () -> other.canSee(vampire)))
+                        Vampires.isVampire(other)))
         .isEmpty();
   }
 

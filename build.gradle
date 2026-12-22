@@ -89,8 +89,12 @@ sourceSets {
 dependencies {
 	modImplementation "dev.emi:trinkets:${project.trinkets_version}"
 	modImplementation "vazkii.patchouli:Patchouli:${project.patchouli_version}"
+	modImplementation "com.grahambartley.shared:awareness:${project.shared_version}"
+	include "com.grahambartley.shared:awareness:${project.shared_version}"
 	modImplementation "com.grahambartley.shared:chunks:${project.shared_version}"
 	include "com.grahambartley.shared:chunks:${project.shared_version}"
+	modImplementation "com.grahambartley.shared:config:${project.shared_version}"
+	include "com.grahambartley.shared:config:${project.shared_version}"
 
 	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"

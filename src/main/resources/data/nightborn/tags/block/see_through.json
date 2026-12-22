@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:iron_bars",
+    {
+      "id": "#c:glass_blocks/cheap",
+      "required": false
+    },
+    {
+      "id": "#c:glass_panes",
+      "required": false
+    },
+    {
+      "id": "#heistcraft:see_through",
+      "required": false
+    }
+  ]
+}
