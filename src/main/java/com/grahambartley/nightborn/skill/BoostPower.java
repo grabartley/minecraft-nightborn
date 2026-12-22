@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.util.Hand;
 
 public record BoostPower(
     int durationTicks,
@@ -12,7 +13,8 @@ public record BoostPower(
     int killTicks,
     int mostTicks,
     Optional<Float> rescueBelow,
-    Optional<DownBlow> downs) {
+    Optional<DownBlow> downs)
+    implements PowerKind {
 
   public static final Codec<BoostPower> CODEC =
       RecordCodecBuilder.create(
@@ -40,5 +42,14 @@ public record BoostPower(
 
   public BoostPower {
     attributes = List.copyOf(attributes);
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(
+        () -> {
+          Boosts.start(attempt.caster(), attempt.id(), Boost.of(attempt.now(), this));
+          attempt.caster().swingHand(Hand.MAIN_HAND, true);
+        });
   }
 }

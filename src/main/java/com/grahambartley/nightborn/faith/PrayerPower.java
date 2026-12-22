@@ -1,13 +1,23 @@
 package com.grahambartley.nightborn.faith;
 
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerGroup;
+import com.grahambartley.nightborn.skill.PowerKind;
+import com.grahambartley.nightborn.skill.PowerUse;
+import com.grahambartley.nightborn.trap.TrapSpots;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import org.jetbrains.annotations.Nullable;
 
 public record PrayerPower(
     float radius,
@@ -21,7 +31,8 @@ public record PrayerPower(
     float height,
     boolean pillar,
     Optional<Identifier> look,
-    float selfShare) {
+    float selfShare)
+    implements PowerKind {
 
   public static final Codec<PrayerPower> CODEC =
       RecordCodecBuilder.<PrayerPower>create(
@@ -91,5 +102,25 @@ public record PrayerPower(
       return DataResult.error(() -> "A prayer that harms names its damage type");
     }
     return DataResult.success(power);
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return spotRange.isEmpty()
+        ? PowerAim.ready(() -> pray(attempt.caster(), null))
+        : PowerAim.at(
+            TrapSpots.spot(attempt.caster(), spotRange.get(), attempt.cast()),
+            PowerUse.Verdict.NO_GROUND,
+            spot -> pray(attempt.caster(), spot));
+  }
+
+  @Override
+  public Optional<PowerGroup> group() {
+    return Optional.of(FaithPowers.ONE_ONLY);
+  }
+
+  private void pray(final LivingEntity caster, @Nullable final BlockPos spot) {
+    Prayers.pray(caster, this, spot);
+    caster.swingHand(Hand.MAIN_HAND, true);
   }
 }

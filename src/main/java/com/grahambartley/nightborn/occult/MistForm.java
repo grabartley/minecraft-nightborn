@@ -149,6 +149,6 @@ public final class MistForm {
     vampire.removeAttached(TYPE);
     vampire.calculateDimensions();
     SmokePoof.puff(vampire);
-    Powers.playEndSound(vampire, power -> power.mist().isPresent());
+    Powers.playEndSound(vampire, MistPower.class);
   }
 }

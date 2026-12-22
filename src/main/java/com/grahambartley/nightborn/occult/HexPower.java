@@ -1,9 +1,15 @@
 package com.grahambartley.nightborn.occult;
 
 import com.grahambartley.nightborn.skill.MobPowerUse;
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerKind;
+import com.grahambartley.nightborn.skill.PowerSight;
+import com.grahambartley.nightborn.skill.PowerUse;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.entity.effect.StatusEffectInstance;
 
 public record HexPower(
@@ -11,7 +17,8 @@ public record HexPower(
     int durationTicks,
     int playerDurationTicks,
     float healing,
-    List<StatusEffectInstance> effects) {
+    List<StatusEffectInstance> effects)
+    implements PowerKind {
 
   public static final Codec<HexPower> CODEC =
       RecordCodecBuilder.create(
@@ -40,5 +47,13 @@ public record HexPower(
 
   public int durationFor(final boolean player) {
     return player ? playerDurationTicks : durationTicks;
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.at(
+        Optional.ofNullable(PowerSight.aimed(attempt.caster(), range, attempt.cast())),
+        PowerUse.Verdict.UNSEEN,
+        target -> Hexes.cast(attempt.caster(), target, this));
   }
 }

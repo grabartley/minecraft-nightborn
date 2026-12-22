@@ -14,6 +14,7 @@ import com.grahambartley.nightborn.skill.SkillPurchase;
 import com.grahambartley.nightborn.skill.SkillShop;
 import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.Skills;
+import com.grahambartley.nightborn.skill.TrackPower;
 import com.grahambartley.nightborn.skill.Tracking;
 import com.grahambartley.nightborn.skill.TreeProgress;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
@@ -225,7 +226,7 @@ public class HunterGameTest implements FabricGameTest {
         Skills.skill(context.getWorld().getRegistryManager(), TRACKING)
             .power()
             .orElseThrow()
-            .track()
+            .kind(TrackPower.class)
             .orElseThrow()
             .durationTicks();
     context.runAtTick(

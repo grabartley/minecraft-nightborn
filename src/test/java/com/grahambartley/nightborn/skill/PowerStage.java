@@ -161,6 +161,7 @@ final class PowerStage implements AutoCloseable {
           Skills.class);
 
   private final Set<String> wrong;
+  private int blood = 20;
   private final List<String> calls = new ArrayList<>();
   private final List<MockedStatic<?>> mocks = new ArrayList<>();
   private final Map<Object, Object> attached = new HashMap<>();
@@ -196,6 +197,10 @@ final class PowerStage implements AutoCloseable {
 
   ServerPlayerEntity caster() {
     return caster;
+  }
+
+  void blood(final int held) {
+    blood = held;
   }
 
   List<String> calls() {
@@ -254,7 +259,7 @@ final class PowerStage implements AutoCloseable {
         Map.entry("WeakenedPowers.stopped", is.apply("WEAKENED")),
         Map.entry("DirectSun.reaches", is.apply("SUNLIT")),
         Map.entry("FreePowers.free", () -> false),
-        Map.entry("BloodAttachment.get", () -> wrong("THIRSTY") ? 0 : 20),
+        Map.entry("BloodAttachment.get", () -> wrong("THIRSTY") ? 0 : blood),
         Map.entry("StakeThrows.armed", isNot.apply("NO_STAKE")),
         Map.entry("Lunges.armed", isNot.apply("NO_STAKE")),
         Map.entry(

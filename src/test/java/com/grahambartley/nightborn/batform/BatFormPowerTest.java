@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.google.gson.JsonParser;
+import com.grahambartley.nightborn.batform.BatFormPower;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Optional;

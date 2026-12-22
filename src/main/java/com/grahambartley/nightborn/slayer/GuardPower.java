@@ -1,10 +1,15 @@
 package com.grahambartley.nightborn.slayer;
 
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerGroup;
+import com.grahambartley.nightborn.skill.PowerKind;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 
-public record GuardPower(
-    int guardTicks, float reach, int chargeTicks, float push, int staggerTicks) {
+public record GuardPower(int guardTicks, float reach, int chargeTicks, float push, int staggerTicks)
+    implements PowerKind {
 
   public static final Codec<GuardPower> CODEC =
       RecordCodecBuilder.create(
@@ -23,4 +28,14 @@ public record GuardPower(
                           .fieldOf("stagger_ticks")
                           .forGetter(GuardPower::staggerTicks))
                   .apply(instance, GuardPower::new));
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(() -> Guards.raise(attempt.caster(), this));
+  }
+
+  @Override
+  public Optional<PowerGroup> group() {
+    return Optional.of(SlayerPowers.ONE_ONLY);
+  }
 }

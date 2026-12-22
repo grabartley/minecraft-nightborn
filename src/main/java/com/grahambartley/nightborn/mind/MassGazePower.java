@@ -1,11 +1,15 @@
 package com.grahambartley.nightborn.mind;
 
 import com.grahambartley.nightborn.skill.MobPowerUse;
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerKind;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public record MassGazePower(
-    float radius, int durationTicks, int playerDurationTicks, int playerSlowness) {
+    float radius, int durationTicks, int playerDurationTicks, int playerSlowness)
+    implements PowerKind {
 
   public static final Codec<MassGazePower> CODEC =
       RecordCodecBuilder.create(
@@ -28,5 +32,10 @@ public record MassGazePower(
 
   public int durationFor(final boolean player) {
     return player ? playerDurationTicks : durationTicks;
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(() -> MassGaze.cast(attempt.caster(), this));
   }
 }

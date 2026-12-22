@@ -69,7 +69,7 @@ public final class Vanish {
         entity.getWorld().getTime(), entity.getAttached(VanishAttachment.TYPE))) {
       entity.removeAttached(VanishAttachment.TYPE);
       SmokePoof.puff(entity);
-      Powers.playEndSound(entity, power -> power.vanish().isPresent());
+      Powers.playEndSound(entity, VanishPower.class);
     }
   }
 }

@@ -28,6 +28,7 @@ import com.grahambartley.nightborn.hunt.HuntFeatures;
 import com.grahambartley.nightborn.hunter.HunterFeatures;
 import com.grahambartley.nightborn.inquisitor.InquisitorFeatures;
 import com.grahambartley.nightborn.journal.Journals;
+import com.grahambartley.nightborn.lord.LordPowers;
 import com.grahambartley.nightborn.lore.LoreFeatures;
 import com.grahambartley.nightborn.mind.MindFeatures;
 import com.grahambartley.nightborn.mirror.MirrorItems;
@@ -104,6 +105,7 @@ public class Nightborn implements ModInitializer {
     FaithFeatures.register();
     SlayerFeatures.register();
     SeekerFeatures.register();
+    LordPowers.register();
     EnchantFeatures.register();
     ClothingFeatures.register();
     AccessoryFeatures.register();

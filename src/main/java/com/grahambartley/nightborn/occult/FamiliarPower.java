@@ -1,5 +1,8 @@
 package com.grahambartley.nightborn.occult;
 
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerKind;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -11,7 +14,8 @@ public record FamiliarPower(
     int scoutTicks,
     float markRadius,
     int markTicks,
-    int carrySlots) {
+    int carrySlots)
+    implements PowerKind {
 
   public static final Codec<FamiliarPower> CODEC =
       RecordCodecBuilder.create(
@@ -43,4 +47,9 @@ public record FamiliarPower(
                           .fieldOf("carry_slots")
                           .forGetter(FamiliarPower::carrySlots))
                   .apply(instance, FamiliarPower::new));
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(() -> GhostlyFamiliars.summon(attempt.caster(), this));
+  }
 }

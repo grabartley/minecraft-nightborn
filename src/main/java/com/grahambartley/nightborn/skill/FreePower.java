@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.util.Identifier;
 
-public record FreePower(List<Identifier> skills, int durationTicks) {
+public record FreePower(List<Identifier> skills, int durationTicks) implements PowerKind {
 
   public static final Codec<FreePower> CODEC =
       RecordCodecBuilder.create(
@@ -20,5 +20,10 @@ public record FreePower(List<Identifier> skills, int durationTicks) {
 
   public FreePower {
     skills = List.copyOf(skills);
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(() -> FreePowers.grant(attempt.caster(), this));
   }
 }

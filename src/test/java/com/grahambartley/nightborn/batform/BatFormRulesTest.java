@@ -60,7 +60,7 @@ class BatFormRulesTest {
               JsonOps.INSTANCE,
               JsonParser.parseString(Files.readString(BAT_FORM)).getAsJsonObject().get("power"))
           .getOrThrow()
-          .batForm()
+          .kind(BatFormPower.class)
           .orElseThrow()
           .forcedBy();
     } catch (final IOException e) {

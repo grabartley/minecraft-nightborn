@@ -1,5 +1,6 @@
 package com.grahambartley.nightborn.mob.brain;
 
+import com.grahambartley.nightborn.skill.BoostPower;
 import com.grahambartley.nightborn.skill.Boosts;
 import com.grahambartley.nightborn.skill.SkillPower;
 import net.minecraft.entity.LivingEntity;
@@ -18,7 +19,7 @@ public final class RunningPowers {
       }
     }
     return running(
-        power.boost().isPresent() && Boosts.active(caster, id), power.effects().size(), present);
+        power.has(BoostPower.class) && Boosts.active(caster, id), power.effects().size(), present);
   }
 
   public static boolean running(final boolean boosted, final int effects, final int present) {

@@ -1,10 +1,17 @@
 package com.grahambartley.nightborn.slayer;
 
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerGroup;
+import com.grahambartley.nightborn.skill.PowerKind;
+import com.grahambartley.nightborn.skill.PowerUse;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 
 public record DashPower(
-    float distance, int untouchableTicks, int dodgeTicks, int staggerTicks, float threatRange) {
+    float distance, int untouchableTicks, int dodgeTicks, int staggerTicks, float threatRange)
+    implements PowerKind {
 
   public static final Codec<DashPower> CODEC =
       RecordCodecBuilder.create(
@@ -25,4 +32,17 @@ public record DashPower(
                           .fieldOf("threat_range")
                           .forGetter(DashPower::threatRange))
                   .apply(instance, DashPower::new));
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.at(
+        Dashes.destination(attempt.caster(), this, attempt.heading(), attempt.cast()),
+        PowerUse.Verdict.NOWHERE,
+        landing -> Dashes.go(attempt.caster(), landing, this));
+  }
+
+  @Override
+  public Optional<PowerGroup> group() {
+    return Optional.of(PowerGroup.MOVES);
+  }
 }

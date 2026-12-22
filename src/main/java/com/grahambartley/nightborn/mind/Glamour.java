@@ -72,7 +72,7 @@ public final class Glamour {
     vampire.removeAttached(TYPE);
     changed(vampire);
     SmokePoof.puff(vampire);
-    Powers.playEndSound(vampire, power -> power.glamour().isPresent());
+    Powers.playEndSound(vampire, GlamourPower.class);
     if (vampire instanceof ServerPlayerEntity player) {
       player.sendMessage(Text.translatable("nightborn.glamour.end"), true);
     }

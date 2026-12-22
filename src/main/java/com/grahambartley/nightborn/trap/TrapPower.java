@@ -1,5 +1,9 @@
 package com.grahambartley.nightborn.trap;
 
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerKind;
+import com.grahambartley.nightborn.skill.PowerUse;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -7,6 +11,7 @@ import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 
 public record TrapPower(
@@ -25,7 +30,8 @@ public record TrapPower(
     List<StatusEffectInstance> effects,
     float size,
     Identifier look,
-    TrapSpring spring) {
+    TrapSpring spring)
+    implements PowerKind {
 
   public static final Codec<TrapPower> CODEC =
       RecordCodecBuilder.create(
@@ -77,5 +83,16 @@ public record TrapPower(
 
   public int pinTicks(final boolean player) {
     return player ? playerPinTicks : pinTicks;
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.at(
+        TrapSpots.spot(attempt.caster(), range, attempt.cast()),
+        PowerUse.Verdict.NO_GROUND,
+        spot -> {
+          Traps.set(attempt.caster(), attempt.id(), this, spot);
+          attempt.caster().swingHand(Hand.MAIN_HAND, true);
+        });
   }
 }

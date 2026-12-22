@@ -1,5 +1,8 @@
 package com.grahambartley.nightborn.trap;
 
+import com.grahambartley.nightborn.skill.PowerAim;
+import com.grahambartley.nightborn.skill.PowerAttempt;
+import com.grahambartley.nightborn.skill.PowerKind;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -14,7 +17,8 @@ public record FieldPower(
     Optional<FieldWeakening> weakens,
     boolean unwings,
     float height,
-    Identifier look) {
+    Identifier look)
+    implements PowerKind {
 
   public static final Codec<FieldPower> CODEC =
       RecordCodecBuilder.create(
@@ -48,5 +52,10 @@ public record FieldPower(
 
   public boolean pulses() {
     return weakens.isPresent() || unwings;
+  }
+
+  @Override
+  public PowerAim aim(final PowerAttempt attempt) {
+    return PowerAim.ready(() -> MarkedGrounds.mark(attempt.caster(), this));
   }
 }
