@@ -20,8 +20,8 @@ dependencies {
 }
 
 checkstyle {
-	toolVersion = rootProject.checkstyle_version
-	configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+	toolVersion = rootProject.checkstyle.toolVersion
+	config = rootProject.checkstyle.config
 	maxWarnings = 0
 	maxErrors = 0
 }

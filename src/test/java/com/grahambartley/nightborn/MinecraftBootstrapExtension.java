@@ -32,14 +32,17 @@ import com.grahambartley.nightborn.trick.CountedSmithingRecipe;
 import com.grahambartley.nightborn.trick.TrickComponents;
 import com.grahambartley.nightborn.trick.TrickItems;
 import com.grahambartley.nightborn.vampire.VampireAttributes;
+import java.lang.reflect.Method;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.InvocationInterceptor;
+import org.junit.jupiter.api.extension.ReflectiveInvocationContext;
 
-public final class MinecraftBootstrapExtension implements BeforeAllCallback {
+public final class MinecraftBootstrapExtension implements BeforeAllCallback, InvocationInterceptor {
 
   private static final AtomicBoolean INITIALIZED = new AtomicBoolean(false);
 
@@ -82,5 +85,53 @@ public final class MinecraftBootstrapExtension implements BeforeAllCallback {
     Objects.requireNonNull(TrickComponents.FORM);
     Objects.requireNonNull(TrickItems.SAW_BLADE);
     Objects.requireNonNull(CountedSmithingRecipe.SERIALIZER);
+  }
+
+  @Override
+  public void interceptBeforeEachMethod(
+      final Invocation<Void> invocation,
+      final ReflectiveInvocationContext<Method> invocationContext,
+      final ExtensionContext extensionContext)
+      throws Throwable {
+    inGameClassLoader(invocation, extensionContext);
+  }
+
+  @Override
+  public void interceptTestMethod(
+      final Invocation<Void> invocation,
+      final ReflectiveInvocationContext<Method> invocationContext,
+      final ExtensionContext extensionContext)
+      throws Throwable {
+    inGameClassLoader(invocation, extensionContext);
+  }
+
+  @Override
+  public void interceptTestTemplateMethod(
+      final Invocation<Void> invocation,
+      final ReflectiveInvocationContext<Method> invocationContext,
+      final ExtensionContext extensionContext)
+      throws Throwable {
+    inGameClassLoader(invocation, extensionContext);
+  }
+
+  @Override
+  public void interceptAfterEachMethod(
+      final Invocation<Void> invocation,
+      final ReflectiveInvocationContext<Method> invocationContext,
+      final ExtensionContext extensionContext)
+      throws Throwable {
+    inGameClassLoader(invocation, extensionContext);
+  }
+
+  private static void inGameClassLoader(
+      final Invocation<Void> invocation, final ExtensionContext extensionContext) throws Throwable {
+    final Thread thread = Thread.currentThread();
+    final ClassLoader previous = thread.getContextClassLoader();
+    thread.setContextClassLoader(extensionContext.getRequiredTestClass().getClassLoader());
+    try {
+      invocation.proceed();
+    } finally {
+      thread.setContextClassLoader(previous);
+    }
   }
 }
