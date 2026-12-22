@@ -12,13 +12,13 @@ A player's points and bought skills are one attachment, `nightborn:skills`, with
 
 The purchase rules live in a pure helper, `SkillPurchase`, that both sides call. The client uses it only to grey out and explain a node. The server runs it again on every purchase.
 
-Each kind of power, such as a leap or a hex, is one class that reads its own block of the skill data and implements `PowerKind`. Its `aim` method finds what the power needs and gives back either the reason it is refused or the cast to run. The feature that owns the kind registers it with `PowerKinds`, so the shared power code never names a feature's kinds. Bat form is the exception: `Powers` still knows it, because casting it again turns the bat back.
+Each kind of power, such as a leap or a hex, is one class that reads its own block of the skill data and implements `PowerKind`. Its `aim` method finds what the power needs and gives back either the reason it is refused or the cast to run. The feature that owns the kind registers it with `PowerKinds`, so the shared power code never names a feature's kinds. A kind can also say what using it again does, as bat form does to turn the bat back, and which worn gifts change its own blood cost or cooldown.
 
 `PowerUse` holds the ordered checks that apply to every power, each beside its own reason. They run first, on the server, and then each kind aims. When a power has several kinds that refuse, the reason listed first in `PowerUse.Verdict` is the one shown.
 
 ## Consequences
 
-- A bloodline issue adds a skill by adding a file, a name, a description and an icon. A skill whose power needs new behaviour needs one new `PowerKind` class and a line in its feature that registers it. A new reason for refusing also needs a place in `PowerUse.Verdict` and a line in every language file.
+- A bloodline issue adds a skill by adding a file, a name, a description and an icon. A skill whose power needs new behaviour needs one new `PowerKind` class and a line in its feature that registers it. A new reason for refusing also needs a place in `PowerUse.Verdict` and a line in every language file. A kind that needs a new shared trait, for the checks or the cast to ask about, also adds it to `PowerTrait`.
 - A data pack can retune or add skills, but registry changes need a world restart, not `/reload`.
 - Changing a skill's cost does not change what players already paid, so a refund always returns exactly what was spent.
 - A skill removed from the data stays in a player's record until an operator resets that tree, and gives nothing while it is missing: its attribute modifiers are cleared the next time the player's skills are applied.
