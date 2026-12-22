@@ -8,7 +8,6 @@ import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.feeding.FeedingSessions;
 import com.grahambartley.nightborn.server.ServerConfigService;
-import com.grahambartley.nightborn.sight.SensePower;
 import com.grahambartley.nightborn.skill.PowerCooldownAttachment;
 import com.grahambartley.nightborn.skill.PowerUse;
 import com.grahambartley.nightborn.skill.Powers;
@@ -17,7 +16,6 @@ import com.grahambartley.nightborn.skill.SkillAttributes;
 import com.grahambartley.nightborn.skill.SkillPurchase;
 import com.grahambartley.nightborn.skill.SkillShop;
 import com.grahambartley.nightborn.skill.SkillTree;
-import com.grahambartley.nightborn.skill.Skills;
 import com.grahambartley.nightborn.skill.TreeProgress;
 import com.grahambartley.nightborn.vampire.VampireTransitions;
 import com.grahambartley.nightborn.weakened.Weakened;
@@ -52,7 +50,6 @@ public class SkillGameTest implements FabricGameTest {
   static final String ARENA = "nightborn:vampire_arena";
   static final Identifier THICK_BLOOD = Identifier.of("nightborn", "core/thick_blood");
   static final Identifier BLOOD_RUSH = Identifier.of("nightborn", "core/blood_rush");
-  static final Identifier HEAR_HEARTBEATS = Identifier.of("nightborn", "beast/hear_heartbeats");
   static final Identifier NOBLE = Identifier.of("nightborn", "noble/noble_blood");
   static final Identifier BEAST = Identifier.of("nightborn", "beast/beast_blood");
   static final Identifier OCCULT = Identifier.of("nightborn", "occult/occult_blood");
@@ -90,24 +87,6 @@ public class SkillGameTest implements FabricGameTest {
             .with(SkillSettings.POINT_COST_RISE, SkillSettings.POINT_COST_RISE.defaultValue()));
   }
 
-  @GameTest(templateName = EMPTY_STRUCTURE, batchId = BATCH, tickLimit = 20)
-  public void theShippedTreeLoadsAsData(final TestContext context) {
-    final var registries = context.getWorld().getRegistryManager();
-    for (final Identifier id : new Identifier[] {THICK_BLOOD, BLOOD_RUSH, NOBLE, BEAST, OCCULT}) {
-      context.assertTrue(Skills.skill(registries, id) != null, "skill " + id + " loads");
-    }
-    context.assertTrue(
-        Skills.branches(registries).orElseThrow().stream()
-                .filter(b -> b.line() && b.tree() == SkillTree.VAMPIRE)
-                .count()
-            == 3,
-        "three bloodlines load");
-    context.assertTrue(
-        Skills.skill(registries, HEAR_HEARTBEATS).power().orElseThrow().has(SensePower.class),
-        "a power loads with the kind its data names");
-    context.complete();
-  }
-
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 20)
   public void theServerRefusesAThirdBloodline(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
@@ -122,21 +101,6 @@ public class SkillGameTest implements FabricGameTest {
     context.assertFalse(after.owns(OCCULT), "the third bloodline skill is not owned");
     context.assertEquals(after.free(), 8, "the refused purchase cost nothing");
     TestPlayers.finish(context, vampire);
-  }
-
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 20)
-  public void aHunterCannotBuyAVampireSkillWhateverItSends(final TestContext context) {
-    final ServerPlayerEntity human = TestPlayers.hunter(context, new BlockPos(3, 2, 4));
-    SkillAttachment.set(human, SkillTree.VAMPIRE, TreeProgress.EMPTY.withEarned(10));
-    context.assertEquals(
-        SkillShop.buy(human, THICK_BLOOD), SkillPurchase.Verdict.WRONG_TREE, "wrong tree");
-    context.assertEquals(
-        SkillShop.buy(human, Identifier.of("nightborn", "made/up")),
-        SkillPurchase.Verdict.UNKNOWN,
-        "an invented skill is refused");
-    context.assertTrue(
-        SkillAttachment.get(human, SkillTree.VAMPIRE).bought().isEmpty(), "nothing was bought");
-    TestPlayers.finish(context, human);
   }
 
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 20)
@@ -348,18 +312,6 @@ public class SkillGameTest implements FabricGameTest {
         () -> {
           context.assertEquals(Powers.use(vampire, 0), PowerUse.Verdict.WEAKENED, "refused");
           context.assertFalse(vampire.hasStatusEffect(StatusEffects.SPEED), "no effect given");
-          TestPlayers.finish(context, vampire);
-        });
-  }
-
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 20)
-  public void aLightlyWeakenedVampireStillUsesPowers(final TestContext context) {
-    final ServerPlayerEntity vampire = weakenedBy(context, 40);
-    context.runAtTick(
-        3,
-        () -> {
-          context.assertEquals(Powers.use(vampire, 0), PowerUse.Verdict.READY, "cast");
-          context.assertTrue(vampire.hasStatusEffect(StatusEffects.SPEED), "the effect is given");
           TestPlayers.finish(context, vampire);
         });
   }

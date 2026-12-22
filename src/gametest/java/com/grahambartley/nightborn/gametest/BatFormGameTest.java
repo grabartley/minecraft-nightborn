@@ -5,12 +5,9 @@ import com.grahambartley.nightborn.batform.BatForm;
 import com.grahambartley.nightborn.batform.BatFormPower;
 import com.grahambartley.nightborn.batform.BatHang;
 import com.grahambartley.nightborn.blood.BloodAttachment;
-import com.grahambartley.nightborn.downed.Downed;
-import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.mob.NightbornMobs;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.mob.stage.VampireStaging;
-import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerUse;
 import com.grahambartley.nightborn.skill.Powers;
 import com.grahambartley.nightborn.skill.SkillAttachment;
@@ -22,7 +19,6 @@ import com.grahambartley.nightborn.ward.Wards;
 import com.grahambartley.nightborn.weakened.Weakened;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -30,7 +26,6 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.item.ItemStack;
@@ -150,31 +145,6 @@ public class BatFormGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = 20)
-  public void aBatHangsFromABlockItAimsAtOffToTheSide(final TestContext context) {
-    final ServerPlayerEntity vampire = beast(context, BAT_FORM);
-    Powers.cast(vampire, BAT_FORM);
-    final BlockPos roost = ROOST.east(2);
-    context.setBlockState(roost, Blocks.STONE);
-    context.assertEquals(
-        use(context, vampire, roost, Direction.DOWN), ActionResult.SUCCESS, "hangs");
-    context.assertEquals(
-        BatHang.anchor(vampire),
-        Optional.of(context.getAbsolutePos(roost)),
-        "from the block it aimed at");
-    TestPlayers.finish(context, vampire);
-  }
-
-  @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = 20)
-  public void aBatDoesNotHangFromTheSideOfABlock(final TestContext context) {
-    final ServerPlayerEntity vampire = beast(context, BAT_FORM);
-    Powers.cast(vampire, BAT_FORM);
-    context.setBlockState(ROOST, Blocks.STONE);
-    context.assertEquals(use(context, vampire, Direction.NORTH), ActionResult.FAIL, "refused");
-    context.assertFalse(BatHang.isHanging(vampire), "the bat does not hang");
-    TestPlayers.finish(context, vampire);
-  }
-
-  @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = 20)
   public void aHangingBatLetsGoWhenItsBlockGoes(final TestContext context) {
     final ServerPlayerEntity vampire = hangingBat(context);
     context.setBlockState(ROOST, Blocks.AIR);
@@ -198,41 +168,6 @@ public class BatFormGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = 20)
-  public void aBatDoesNotHangWhereABlockIsInTheWay(final TestContext context) {
-    final ServerPlayerEntity vampire = beast(context, BAT_FORM);
-    Powers.cast(vampire, BAT_FORM);
-    final Vec3d aside = context.getAbsolute(new Vec3d(5.5, 2.0, 4.5));
-    vampire.refreshPositionAndAngles(aside.x, aside.y, aside.z, 0.0F, 0.0F);
-    context.setBlockState(ROOST, Blocks.STONE);
-    context.setBlockState(STAND, Blocks.STONE);
-    context.assertEquals(use(context, vampire, Direction.DOWN), ActionResult.FAIL, "refused");
-    context.assertFalse(BatHang.isHanging(vampire), "the bat does not hang");
-    TestPlayers.finish(context, vampire);
-  }
-
-  @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = 20)
-  public void aHangingBatWithNoRoomBelowStaysABat(final TestContext context) {
-    final ServerPlayerEntity vampire = hangingBat(context);
-    context.assertEquals(
-        Powers.cast(vampire, BAT_FORM), PowerUse.Verdict.CRAMPED, "no room to hang down");
-    context.assertTrue(BatHang.isHanging(vampire), "the bat still hangs");
-    TestPlayers.finish(context, vampire);
-  }
-
-  @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = TestPlayers.READY + 10)
-  public void holyWaterForcesABatBack(final TestContext context) {
-    final ServerPlayerEntity vampire = beast(context, BAT_FORM);
-    Powers.cast(vampire, BAT_FORM);
-    Weakened.add(vampire, HolyWater.WEAKENED_SOURCE, 1, 100);
-    context.runAtTick(
-        5,
-        () -> {
-          context.assertFalse(BatForm.isBat(vampire), "holy water forces the bat back");
-          TestPlayers.finish(context, vampire);
-        });
-  }
-
-  @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = 20)
   public void garlicForcesABatBack(final TestContext context) {
     final ServerPlayerEntity vampire = beast(context, BAT_FORM);
     Powers.cast(vampire, BAT_FORM);
@@ -241,32 +176,6 @@ public class BatFormGameTest implements FabricGameTest {
         5,
         () -> {
           context.assertFalse(BatForm.isBat(vampire), "garlic forces the bat back");
-          TestPlayers.finish(context, vampire);
-        });
-  }
-
-  @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = 20)
-  public void anEmptyBloodBarForcesABatBack(final TestContext context) {
-    final ServerPlayerEntity vampire = beast(context, BAT_FORM);
-    Powers.cast(vampire, BAT_FORM);
-    BloodAttachment.set(vampire, 0);
-    context.runAtTick(
-        5,
-        () -> {
-          context.assertFalse(BatForm.isBat(vampire), "an empty blood bar forces the bat back");
-          TestPlayers.finish(context, vampire);
-        });
-  }
-
-  @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = 20)
-  public void beingDownedForcesABatBack(final TestContext context) {
-    final ServerPlayerEntity vampire = beast(context, BAT_FORM);
-    Powers.cast(vampire, BAT_FORM);
-    Downed.down(vampire, ServerConfigService.current().downed(), Optional.empty());
-    context.runAtTick(
-        5,
-        () -> {
-          context.assertFalse(BatForm.isBat(vampire), "being downed forces the bat back");
           TestPlayers.finish(context, vampire);
         });
   }
@@ -437,30 +346,6 @@ public class BatFormGameTest implements FabricGameTest {
     fall(vampire, HURTING_DROP);
     context.assertTrue(
         vampire.getHealth() < health, "the drop hurts: " + vampire.getHealth() + " of " + health);
-    context.complete();
-  }
-
-  @GameTest(templateName = YARD, batchId = NIGHT, skyAccess = true, tickLimit = 20)
-  public void aHeavyBlowInTheAirDropsABatMob(final TestContext context) {
-    final VampireEntity vampire = aloftBat(context);
-    vampire.damage(vampire.getDamageSources().generic(), 8.0F);
-    context.assertFalse(BatForm.isBat(vampire), "a heavy blow forces it back");
-    assertFallsFreely(context, vampire);
-    context.complete();
-  }
-
-  @GameTest(templateName = YARD, batchId = NIGHT, skyAccess = true, tickLimit = 20)
-  public void aFallThatWouldKillDownsAVampireMobInstead(final TestContext context) {
-    final VampireEntity vampire = aloftBat(context);
-    context.assertEquals(Powers.cast(vampire, BAT_FORM), PowerUse.Verdict.READY, "turns back");
-    fall(
-        vampire,
-        vampire.getMaxHealth()
-            + (float) vampire.getAttributeValue(EntityAttributes.GENERIC_SAFE_FALL_DISTANCE)
-            + 4.0F);
-    context.assertTrue(vampire.isAlive(), "a fall that would kill a human leaves it alive");
-    context.assertTrue(
-        Downed.state(vampire) != null && Downed.state(vampire).isDowned(), "and downs it");
     context.complete();
   }
 

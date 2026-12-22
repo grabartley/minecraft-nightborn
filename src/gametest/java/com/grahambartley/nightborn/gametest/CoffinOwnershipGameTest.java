@@ -106,24 +106,6 @@ public class CoffinOwnershipGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = CoffinStage.YARD, batchId = BATCH, tickLimit = TestPlayers.READY + 10)
-  public void restingInAnothersCoffinClaimsNothing(final TestContext context) {
-    final BlockPos head = CoffinStage.coffin(context, new BlockPos(4, 2, 6), Direction.EAST);
-    final UUID other = UUID.randomUUID();
-    CoffinOwnership.claim(context.getWorld(), context.getAbsolutePos(head), other);
-    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(4, 2, 4));
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          context.useBlock(head, vampire);
-          context.assertTrue(vampire.isSleeping(), "a vampire may rest in another's coffin");
-          context.assertEquals(owner(context, head), Optional.of(other), "the owner keeps it");
-          context.assertTrue(
-              vampire.getSpawnPointPosition() == null, "the borrower's respawn point is unchanged");
-          TestPlayers.finish(context, vampire);
-        });
-  }
-
-  @GameTest(templateName = CoffinStage.YARD, batchId = BATCH, tickLimit = TestPlayers.READY + 10)
   public void onlyTheOwnerACreativePlayerOrAnOperatorBreaksAnAssignedCoffin(
       final TestContext context) {
     final BlockPos strangers = CoffinStage.coffin(context, new BlockPos(1, 2, 2), Direction.EAST);

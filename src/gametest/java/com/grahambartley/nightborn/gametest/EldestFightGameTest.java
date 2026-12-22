@@ -2,8 +2,6 @@ package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.boss.Arena;
-import com.grahambartley.nightborn.boss.BossFightPlan;
-import com.grahambartley.nightborn.boss.BossFights;
 import com.grahambartley.nightborn.boss.BossWard;
 import com.grahambartley.nightborn.boss.UntouchableBossGoal;
 import com.grahambartley.nightborn.boss.WardAttack;
@@ -131,25 +129,6 @@ public class EldestFightGameTest implements FabricGameTest {
   @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + CALL_TICKS + END_TICKS)
   public void anEldestTheSunEndsTakesTheCourtItCalledAndItsBarWithIt(final TestContext context) {
     endsItsFight(context, hunter -> NightbornDamage.sun(context.getWorld()));
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = 20)
-  public void theShippedFightHasThreePhasesWhoseAttacksAllLoad(final TestContext context) {
-    final var registries = context.getWorld().getRegistryManager();
-    final BossFightPlan plan = BossFights.fight(registries, EldestEntity.FIGHT).orElse(null);
-    context.assertTrue(plan != null, "the Eldest's fight loaded");
-    context.assertTrue(plan.phases().size() == 3, "it has " + plan.phases().size() + " phases");
-    plan.phases()
-        .forEach(
-            phase ->
-                phase
-                    .attacks()
-                    .forEach(
-                        attack ->
-                            context.assertTrue(
-                                BossFights.attack(registries, attack).isPresent(),
-                                phase.name() + " names a missing attack " + attack)));
-    context.complete();
   }
 
   @GameTest(templateName = ARENA, tickLimit = 200)

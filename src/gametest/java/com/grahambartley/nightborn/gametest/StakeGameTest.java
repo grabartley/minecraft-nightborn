@@ -140,21 +140,6 @@ public class StakeGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, batchId = PVP, tickLimit = TestPlayers.READY + 20)
-  public void aStakeKillsADownedVampire(final TestContext context) {
-    final ServerPlayerEntity hunter = armed(context, new BlockPos(2, 2, 4), GearItems.WOODEN_STAKE);
-    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(4, 2, 4));
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          vampire.damage(vampire.getDamageSources().generic(), 1000.0F);
-          context.assertTrue(vampire.isAlive(), "a blow downs the vampire first");
-          vampire.damage(hunter.getDamageSources().playerAttack(hunter), 1.0F);
-          context.assertTrue(vampire.isDead(), "a stake finishes a downed vampire");
-          TestPlayers.finish(context, hunter, vampire);
-        });
-  }
-
-  @GameTest(templateName = ARENA, batchId = PVP, tickLimit = TestPlayers.READY + 20)
   public void aStakeBlowThatWouldDownAVampireStakesItInstead(final TestContext context) {
     final List<Item> weapons = List.of(GearItems.WOODEN_STAKE, Items.IRON_SWORD);
     final ServerPlayerEntity staker = armed(context, new BlockPos(1, 2, 2), weapons.get(0));

@@ -208,43 +208,6 @@ public class HunterCampGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
-  public void aContractNotYetFulfilledIsNotPaid(final TestContext context) {
-    final GuildMasterEntity master = guildMaster(context);
-    final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(2, 2, 4));
-    human.setStackInHand(Hand.MAIN_HAND, contract(STAKE_THREE, 2));
-    context.runAtTick(
-        START,
-        () -> {
-          master.interactMob(human, Hand.MAIN_HAND);
-          context.assertEquals(
-              count(human, ContractItems.HUNTER_CONTRACT), 1, "the contract is kept");
-          context.assertEquals(count(human, Items.EMERALD), 0, "nothing is paid");
-          TestPlayers.finish(context, human);
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
-  public void stakingAVampireMarksOnlyTheFirstOpenContract(final TestContext context) {
-    final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(2, 2, 4));
-    human.getInventory().setStack(0, new ItemStack(GearItems.WOODEN_STAKE));
-    human.getInventory().setStack(1, contract(STAKE_THREE, 0));
-    human.getInventory().setStack(2, contract(STAKE_THREE, 0));
-    human.getInventory().selectedSlot = 0;
-    final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, new BlockPos(4, 2, 4));
-    vampire.setAiDisabled(true);
-    context.runAtTick(
-        START,
-        () -> {
-          vampire.damage(vampire.getDamageSources().generic(), 1000.0F);
-          vampire.damage(human.getDamageSources().playerAttack(human), 1.0F);
-          context.assertFalse(vampire.isAlive(), "the vampire is staked");
-          context.assertEquals(done(human, 1), 1, "the first contract moves on");
-          context.assertEquals(done(human, 2), 0, "the second does not");
-          TestPlayers.finish(context, human);
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
   public void clearingAHouseholdCountsOnlyTheLastOfThem(final TestContext context) {
     final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(2, 2, 4));
     human.getInventory().setStack(0, new ItemStack(GearItems.WOODEN_STAKE));

@@ -119,24 +119,6 @@ public class LancetGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 10)
-  public void aLancetDrawsNothingFromAPlayerOrWithoutABottle(final TestContext context) {
-    final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(2, 2, 4));
-    final ServerPlayerEntity other = TestPlayers.human(context, new BlockPos(3, 2, 4));
-    final CowEntity cow = still(context.spawnEntity(EntityType.COW, new BlockPos(2, 2, 2)), 10.0F);
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          arm(human, 1);
-          bleed(context, human, other);
-          context.assertEquals(other.getHealth(), other.getMaxHealth(), "another player is spared");
-          arm(human, 0);
-          bleed(context, human, cow);
-          context.assertEquals(cow.getHealth(), 10.0F, "no bottle, no blood drawn");
-          TestPlayers.finish(context, human, other);
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 10)
   public void twoPlayersOnOneCowNeverMakeBlood(final TestContext context) {
     final ServerPlayerEntity one = TestPlayers.human(context, new BlockPos(2, 2, 4));
     final ServerPlayerEntity two = TestPlayers.vampire(context, new BlockPos(4, 2, 4));

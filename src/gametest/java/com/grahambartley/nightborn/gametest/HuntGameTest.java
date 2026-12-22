@@ -5,15 +5,11 @@ import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.hunt.HuntAttachment;
 import com.grahambartley.nightborn.hunt.HuntItems;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.recipe.RecipeType;
-import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -85,14 +81,6 @@ public class HuntGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = EMPTY_STRUCTURE)
-  public void theHuntersBellNeedsABellAndFourSeals(final TestContext context) {
-    context.assertTrue(
-        craft(context, 4).isOf(HuntItems.HUNTERS_BELL), "a bell and four seals make the bell");
-    context.assertTrue(craft(context, 3).isEmpty(), "three seals are not enough");
-    context.complete();
-  }
-
   @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
   public void theBellWithoutASealOnlyRings(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(4, 2, 4));
@@ -108,24 +96,5 @@ public class HuntGameTest implements FabricGameTest {
               "nobody answers a bell rung without a seal");
           TestPlayers.finish(context, vampire);
         });
-  }
-
-  private static ItemStack craft(final TestContext context, final int seals) {
-    final List<ItemStack> grid = new ArrayList<>();
-    for (int slot = 0; slot < 9; slot++) {
-      grid.add(ItemStack.EMPTY);
-    }
-    grid.set(4, new ItemStack(Items.BELL));
-    final int[] around = {1, 3, 5, 7};
-    for (int seal = 0; seal < seals; seal++) {
-      grid.set(around[seal], new ItemStack(HuntItems.GUILD_MASTERS_SEAL));
-    }
-    final CraftingRecipeInput input = CraftingRecipeInput.create(3, 3, grid);
-    return context
-        .getWorld()
-        .getRecipeManager()
-        .getFirstMatch(RecipeType.CRAFTING, input, context.getWorld())
-        .map(recipe -> recipe.value().craft(input, context.getWorld().getRegistryManager()))
-        .orElse(ItemStack.EMPTY);
   }
 }

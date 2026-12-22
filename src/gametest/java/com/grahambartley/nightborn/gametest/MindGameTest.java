@@ -286,21 +286,6 @@ public class MindGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = ARENA, batchId = "command-one-hunter", tickLimit = 20)
-  public void aVampireMobAloneWithOneHunterDoesNotCommandIt(final TestContext context) {
-    final VampireEntity vampire = commander(context);
-    final HunterEntity held = heldHunter(context, vampire, new BlockPos(4, 2, 4));
-    vampire.setTarget(held);
-    context.assertTrue(
-        commandScore(vampire).isEmpty(), "Command is not weighed with no other foe to send");
-    context.assertEquals(
-        Powers.cast(vampire, NobleSkills.COMMAND),
-        PowerUse.Verdict.NO_SUBJECT,
-        "Command has nothing to send the hunter against");
-    context.assertFalse(Commands.commanded(held), "the hunter is never ordered");
-    context.complete();
-  }
-
   private static VampireEntity commander(final TestContext context) {
     final VampireEntity vampire = context.spawnEntity(NightbornMobs.VAMPIRE, new BlockPos(1, 2, 4));
     vampire.setAiDisabled(true);

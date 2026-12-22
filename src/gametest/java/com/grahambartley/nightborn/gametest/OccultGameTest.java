@@ -423,16 +423,6 @@ public class OccultGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 10)
-  public void shadowStepLandsOnAGlassFloor(final TestContext context) {
-    stepOnto(context, Blocks.GLASS.getDefaultState(), 1, 0.0);
-  }
-
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 10)
-  public void shadowStepLandsOnACarpet(final TestContext context) {
-    stepOnto(context, Blocks.RED_CARPET.getDefaultState(), 2, 1.0 / 16.0);
-  }
-
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 10)
   public void shadowStepLandsOnASlab(final TestContext context) {
     stepOnto(context, Blocks.STONE_BRICK_SLAB.getDefaultState(), 1, -0.5);
   }

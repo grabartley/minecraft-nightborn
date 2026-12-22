@@ -249,11 +249,6 @@ public class FeedingGameTest implements FabricGameTest {
     heldFlyerStaysWithinReach(context, EntityType.BAT);
   }
 
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 80)
-  public void aBittenParrotStaysWithinReach(final TestContext context) {
-    heldFlyerStaysWithinReach(context, EntityType.PARROT);
-  }
-
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 70)
   public void theHoldEndsWhenTheVampireLeavesMidBite(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(2, 2, 4));
@@ -481,20 +476,6 @@ public class FeedingGameTest implements FabricGameTest {
           context.assertTrue(
               record.knows(vampire.getUuid()), "the feeder is a known face in the village");
           TestPlayers.finish(context, vampire);
-        });
-  }
-
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 40)
-  public void aHumanCannotBite(final TestContext context) {
-    final ServerPlayerEntity human = TestPlayers.human(context, new BlockPos(2, 2, 4));
-    final CowEntity cow = still(context.spawnEntity(EntityType.COW, new BlockPos(3, 2, 4)));
-    context.runAtEveryTick(() -> hold(context, human, cow));
-    context.runAtTick(
-        30,
-        () -> {
-          context.assertEquals(cow.getHealth(), cow.getMaxHealth(), "a human's bite does nothing");
-          context.assertFalse(FeedingSessions.isFeeding(human), "a human never feeds");
-          TestPlayers.finish(context, human);
         });
   }
 

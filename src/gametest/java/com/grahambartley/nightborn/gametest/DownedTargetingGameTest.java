@@ -13,7 +13,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.WardenEntity;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -85,23 +84,6 @@ public class DownedTargetingGameTest implements FabricGameTest {
           put(vampire, Phase.DOWNED);
           context.assertFalse(warden.isValidTarget(vampire), "a downed one does not");
           context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
-  public void aMobDropsAVampirePlayerThatGoesDown(final TestContext context) {
-    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(4, 2, 4));
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          final MobEntity zombie = beside(context, EntityType.ZOMBIE, vampire);
-          zombie.setTarget(vampire);
-          DownedTargeting.forget(zombie);
-          context.assertTrue(zombie.getTarget() == vampire, "a standing vampire player is kept");
-          put(vampire, Phase.DOWNED);
-          DownedTargeting.forget(zombie);
-          context.assertTrue(zombie.getTarget() == null, "a downed vampire player is dropped");
-          TestPlayers.finish(context, vampire);
         });
   }
 

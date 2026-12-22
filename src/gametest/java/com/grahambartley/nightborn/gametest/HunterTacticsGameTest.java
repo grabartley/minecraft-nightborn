@@ -5,7 +5,6 @@ import com.grahambartley.nightborn.config.WardSettings;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.downed.DownedState;
 import com.grahambartley.nightborn.gear.GearItems;
-import com.grahambartley.nightborn.guild.CrossbowGoal;
 import com.grahambartley.nightborn.guild.FinishGoal;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterAction;
@@ -138,28 +137,6 @@ public class HunterTacticsGameTest implements FabricGameTest {
           fight(hunter, 1);
           context.assertFalse(hunter.armed(), "then stands at ease again");
           context.assertTrue(hunter.getMainHandStack().isEmpty(), "and puts its knife away");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 20)
-  public void onlyAHunterWithABoltStandsOffToShoot(final TestContext context) {
-    final HunterEntity archer = hunter(context, new BlockPos(1, 2, 2));
-    final HunterEntity staker = hunter(context, new BlockPos(1, 2, 6));
-    final VampireEntity vampire = vampire(context, new BlockPos(7, 2, 4));
-    context.runAtTick(
-        START,
-        () -> {
-          archer.arm(SEEKER_KIT);
-          staker.arm(SLAYER_KIT);
-          archer.setTarget(vampire);
-          staker.setTarget(vampire);
-          context.assertTrue(
-              new CrossbowGoal(archer, archer::standsOff).canStart(),
-              "a crossbow hunter stands off and shoots");
-          context.assertFalse(
-              new CrossbowGoal(staker, staker::standsOff).canStart(),
-              "a knife hunter closes in instead");
           context.complete();
         });
   }

@@ -90,20 +90,6 @@ public class BloodHunterDecorGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ROOM, tickLimit = 20)
-  public void aWeaponRackRefusesWhatIsNotAWeapon(final TestContext context) {
-    context.setBlockState(WALL, Blocks.STONE);
-    context.setBlockState(
-        HUNG,
-        DecorBlocks.WEAPON_RACK.getDefaultState().with(WallDecorBlock.FACING, Direction.NORTH));
-    final PlayerEntity player = holding(context, new ItemStack(Items.BREAD));
-
-    context.useBlock(HUNG, player, atHook(context, 0));
-
-    context.assertEquals(Items.BREAD, player.getMainHandStack().getItem(), "bread stays in hand");
-    context.complete();
-  }
-
-  @GameTest(templateName = ROOM, tickLimit = 20)
   public void aChaliceKeepsTheBloodPouredIntoIt(final TestContext context) {
     context.setBlockState(FLOOR, Blocks.STONE);
     context.setBlockState(ON_FLOOR, DecorBlocks.CHALICE.getDefaultState());

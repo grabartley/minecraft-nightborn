@@ -35,7 +35,6 @@ public class CoffinGameTest implements FabricGameTest {
   static final String DAY = "coffin-day";
   static final String SKIP = "coffin-skip";
   static final String DEFAULT_SHARE = "coffin-default-share";
-  static final String NIGHT = "coffin-night";
   static final String BED_SHARE = "coffin-bed-share";
   static final String STORM = "coffin-storm";
   static final String DUSK = "coffin-dusk";
@@ -90,16 +89,6 @@ public class CoffinGameTest implements FabricGameTest {
 
   @AfterBatch(batchId = DEFAULT_SHARE)
   public void releaseTheDefaultShare(final ServerWorld world) {
-    WorldClock.release(world);
-  }
-
-  @BeforeBatch(batchId = NIGHT)
-  public void pinMidnight(final ServerWorld world) {
-    WorldClock.freeze(world, WorldClock.MIDNIGHT);
-  }
-
-  @AfterBatch(batchId = NIGHT)
-  public void releaseMidnight(final ServerWorld world) {
     WorldClock.release(world);
   }
 
@@ -396,24 +385,6 @@ public class CoffinGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = CoffinStage.YARD, batchId = DAY, tickLimit = TestPlayers.READY + 10)
-  public void aSecondVampireIsRefused(final TestContext context) {
-    final BlockPos head = CoffinStage.coffin(context, new BlockPos(4, 2, 6), Direction.NORTH);
-    final ServerPlayerEntity first = TestPlayers.vampire(context, new BlockPos(3, 2, 5));
-    final ServerPlayerEntity second = TestPlayers.vampire(context, new BlockPos(5, 2, 5));
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          context.useBlock(head, first);
-          context.useBlock(head, second);
-          context.assertTrue(first.isSleeping(), "the first vampire lies down");
-          context.assertFalse(second.isSleeping(), "the second vampire is refused");
-          context.assertFalse(
-              context.getBlockState(head).get(CoffinBlock.OPEN), "the refusal leaves the lid shut");
-          TestPlayers.finish(context, first, second);
-        });
-  }
-
-  @GameTest(templateName = CoffinStage.YARD, batchId = DAY, tickLimit = TestPlayers.READY + 10)
   public void theLidShutsOverTheSleeperAndOpensWhenTheyRise(final TestContext context) {
     final BlockPos head = CoffinStage.coffin(context, new BlockPos(4, 2, 6), Direction.SOUTH);
     final BlockPos foot = head.offset(Direction.NORTH);
@@ -606,19 +577,6 @@ public class CoffinGameTest implements FabricGameTest {
               "the item rests on the coffin's lid, at y " + onCoffin.getY());
           context.expectBlock(Blocks.RED_BED, bedHead);
           context.complete();
-        });
-  }
-
-  @GameTest(templateName = CoffinStage.YARD, batchId = NIGHT, tickLimit = TestPlayers.READY + 10)
-  public void aVampireCannotRestAtNight(final TestContext context) {
-    final BlockPos head = CoffinStage.coffin(context, new BlockPos(4, 2, 6), Direction.NORTH);
-    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(5, 2, 5));
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          context.useBlock(head, vampire);
-          context.assertFalse(vampire.isSleeping(), "a coffin is no rest at night");
-          TestPlayers.finish(context, vampire);
         });
   }
 

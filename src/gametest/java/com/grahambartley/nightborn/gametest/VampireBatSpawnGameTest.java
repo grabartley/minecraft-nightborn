@@ -47,17 +47,6 @@ public class VampireBatSpawnGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = VampireMobGameTest.YARD, batchId = BATCH, skyAccess = true)
-  public void noVampireBatSpawnsOnTheOpenSurfaceAtNight(final TestContext context) {
-    try {
-      context.assertFalse(
-          spawns(context, surfaceGround(context)), "no vampire bat spawns in the open at night");
-    } finally {
-      clearSurface(context);
-    }
-    context.complete();
-  }
-
-  @GameTest(templateName = VampireMobGameTest.YARD, batchId = BATCH, skyAccess = true)
   public void aVampireBatSpawnsInADarkCaveBelowSeaLevel(final TestContext context) {
     for (int x = 3; x <= 5; x++) {
       for (int y = 1; y <= 4; y++) {

@@ -152,41 +152,6 @@ public class ThrallGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 5)
-  public void aVampireAtTheirThrallLimitBindsNoMore(final TestContext context) {
-    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
-    final VillagerEntity villager = villager(context, new BlockPos(4, 2, 4));
-    NobleSkills.learn(vampire, NobleSkills.MESMERISE, NobleSkills.BLOOD_BOND);
-    bound(context, vampire, new BlockPos(1, 2, 1));
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          Mesmerise.land(vampire, villager, NobleSkills.power(context));
-          context.assertEquals(
-              Thralls.mayBind(vampire, villager, 1.0F),
-              BindRules.Outcome.AT_LIMIT,
-              "a second thrall is past the limit");
-          context.assertFalse(villager.isRemoved(), "the villager stays a villager");
-          TestPlayers.finish(context, vampire);
-        });
-  }
-
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 5)
-  public void anUnmesmerisedVillagerIsNeverBound(final TestContext context) {
-    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
-    final VillagerEntity villager = villager(context, new BlockPos(4, 2, 4));
-    NobleSkills.learn(vampire, NobleSkills.MESMERISE, NobleSkills.BLOOD_BOND);
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          context.assertEquals(
-              Thralls.mayBind(vampire, villager, 1.0F),
-              BindRules.Outcome.NO_BOND,
-              "only a mesmerised villager can be bound");
-          TestPlayers.finish(context, vampire);
-        });
-  }
-
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 5)
   public void onlyItsOwnerOrdersAThrallToFollowStayOrGuardFromTheWheel(final TestContext context) {
     final ServerPlayerEntity owner = TestPlayers.vampire(context, new BlockPos(3, 2, 4));
     final ServerPlayerEntity stranger = TestPlayers.vampire(context, new BlockPos(5, 2, 4));

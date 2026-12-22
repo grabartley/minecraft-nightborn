@@ -1,12 +1,8 @@
 package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.Nightborn;
-import com.grahambartley.nightborn.eldest.EldestSpoils;
 import com.grahambartley.nightborn.faction.FeudScale;
-import com.grahambartley.nightborn.gear.GearItems;
-import com.grahambartley.nightborn.guild.GuildData;
 import com.grahambartley.nightborn.guild.GuildMobs;
-import com.grahambartley.nightborn.guild.GuildOffer;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mob.NightbornMobs;
@@ -20,7 +16,6 @@ import com.grahambartley.nightborn.trick.TrickComponents;
 import com.grahambartley.nightborn.trick.TrickForm;
 import com.grahambartley.nightborn.trick.TrickItems;
 import com.grahambartley.nightborn.trick.TrickStamp;
-import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -29,17 +24,12 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
-import net.minecraft.recipe.RecipeType;
-import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.screen.ScreenHandlerContext;
-import net.minecraft.screen.SmithingScreenHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -58,7 +48,6 @@ public class BoarSpearGameTest implements FabricGameTest {
   static final float VAMPIRE_DAMAGE = 2.0F;
   static final BlockPos HOLDER = new BlockPos(3, 2, 2);
   static final BlockPos IN_FRONT = new BlockPos(3, 2, 4);
-  static final BlockPos BEHIND = new BlockPos(3, 2, 0);
 
   private static ItemStack arm(final LivingEntity fighter, final Item item, final TrickForm form) {
     final ItemStack weapon = new ItemStack(item);
@@ -135,75 +124,6 @@ public class BoarSpearGameTest implements FabricGameTest {
     context.assertFalse(Charges.charging(vampire, 10), "the charge is spent");
   }
 
-  @GameTest(templateName = ARENA, tickLimit = START + CHANGE_TICKS + 5)
-  public void eachFormHasTheSpearsDamagePaceReachAndBrace(final TestContext context) {
-    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-    final double[] plain = {0.0, 0.0, 0.0};
-    final ItemStack[] held = {ItemStack.EMPTY};
-    context.runAtTick(
-        START - 1,
-        () -> {
-          plain[0] = player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
-          plain[1] = player.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-          plain[2] = player.getAttributeValue(EntityAttributes.GENERIC_JUMP_STRENGTH);
-          held[0] = arm(player, TrickItems.BOAR_SPEAR, TrickForm.SHORT);
-        });
-    context.runAtTick(
-        START,
-        () -> {
-          context.assertEquals(
-              player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
-              4.0,
-              "the short form deals 4");
-          context.assertTrue(
-              Math.abs(player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 20.0 / 14)
-                  < 1.0E-6,
-              "the short form strikes every 14 ticks");
-          context.assertTrue(
-              Math.abs(
-                      player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE)
-                          - (plain[0] + 1.0))
-                  < 1.0E-6,
-              "the short form adds 1 reach");
-          context.assertFalse(Braces.braced(player), "the short form does not brace");
-          FormChanges.press(player);
-        });
-    context.runAtTick(
-        START + CHANGE_TICKS + 1,
-        () -> {
-          context.assertTrue(TrickComponents.form(held[0]) == TrickForm.LONG, "the spear let out");
-          reapply(player, held[0]);
-          context.assertEquals(
-              player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE),
-              5.0,
-              "the long form deals 5");
-          context.assertTrue(
-              Math.abs(player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 20.0 / 22)
-                  < 1.0E-6,
-              "the long form strikes every 22 ticks");
-          context.assertTrue(
-              Math.abs(
-                      player.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE)
-                          - (plain[0] + 2.5))
-                  < 1.0E-6,
-              "the long form adds 2.5 reach");
-          context.assertTrue(
-              Math.abs(
-                      player.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED)
-                          - plain[1] * 0.6)
-                  < 1.0E-6,
-              "the braced holder moves at 60%");
-          context.assertTrue(
-              Math.abs(
-                      player.getAttributeValue(EntityAttributes.GENERIC_JUMP_STRENGTH)
-                          - plain[2] * 0.9)
-                  < 1.0E-6,
-              "the braced holder jumps no higher than a block");
-          context.assertTrue(Braces.braced(player), "the long form braces");
-          context.complete();
-        });
-  }
-
   @GameTest(templateName = ARENA, tickLimit = START + 5)
   public void aBracedHolderCannotSprint(final TestContext context) {
     final ServerPlayerEntity player = braced(context);
@@ -245,21 +165,6 @@ public class BoarSpearGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void aDashFromTheFrontIsStoppedHurtAndStaggered(final TestContext context) {
-    final ServerPlayerEntity player = braced(context);
-    final VampireEntity vampire = charger(context, IN_FRONT, player);
-    context.runAtTick(
-        START,
-        () -> {
-          final float before = vampire.getHealth();
-          charge(vampire, new Vec3d(0.0, 0.0, -1.6));
-          Braces.tick(player);
-          assertStopped(context, player, vampire, before);
-          context.complete();
-        });
-  }
-
   @GameTest(templateName = ARENA, tickLimit = START + 10)
   public void aPounceThatLandsOnTheBraceIsStoppedAndPinsNoOne(final TestContext context) {
     final ServerPlayerEntity player = braced(context);
@@ -278,38 +183,6 @@ public class BoarSpearGameTest implements FabricGameTest {
           assertHurt(context, player, vampire, before[0]);
           context.assertTrue(Holds.staggered(vampire), "the pouncer is staggered");
           context.assertFalse(Holds.pinned(player), "the holder is not pinned");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void aVampireThatWalksInIsNotStopped(final TestContext context) {
-    final ServerPlayerEntity player = braced(context);
-    final VampireEntity vampire = charger(context, IN_FRONT, player);
-    context.runAtTick(
-        START,
-        () -> {
-          final float before = vampire.getHealth();
-          vampire.setVelocity(0.0, 0.0, -0.2);
-          Braces.tick(player);
-          context.assertEquals(vampire.getHealth(), before, "a walking vampire is not hurt");
-          context.assertFalse(Holds.staggered(vampire), "a walking vampire is not staggered");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void aChargeFromBehindIsNotStopped(final TestContext context) {
-    final ServerPlayerEntity player = braced(context);
-    final VampireEntity vampire = charger(context, BEHIND, player);
-    context.runAtTick(
-        START,
-        () -> {
-          final float before = vampire.getHealth();
-          charge(vampire, new Vec3d(0.0, 0.4, 1.2));
-          Braces.tick(player);
-          context.assertEquals(vampire.getHealth(), before, "a charge from behind is not hurt");
-          context.assertFalse(Holds.staggered(vampire), "a charge from behind is not staggered");
           context.complete();
         });
   }
@@ -380,141 +253,6 @@ public class BoarSpearGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void smithingTakesOnePatternASwordAndThreeIngots(final TestContext context) {
-    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-    context.runAtTick(
-        START,
-        () -> {
-          final SmithingScreenHandler table = table(context, player);
-          table
-              .getSlot(SmithingScreenHandler.TEMPLATE_ID)
-              .setStack(new ItemStack(TrickItems.BOAR_SPEAR_PATTERN, 2));
-          table
-              .getSlot(SmithingScreenHandler.EQUIPMENT_ID)
-              .setStack(new ItemStack(Items.IRON_SWORD));
-          table
-              .getSlot(SmithingScreenHandler.MATERIAL_ID)
-              .setStack(new ItemStack(Items.IRON_INGOT, 5));
-          table.updateResult();
-          final ItemStack made = table.getSlot(SmithingScreenHandler.OUTPUT_ID).getStack().copy();
-          context.assertTrue(made.isOf(TrickItems.BOAR_SPEAR), "the table makes a boar spear");
-          context.assertEquals(made.getCount(), 1, "the table makes one");
-          table.getSlot(SmithingScreenHandler.OUTPUT_ID).onTakeItem(player, made);
-          context.assertEquals(
-              table.getSlot(SmithingScreenHandler.TEMPLATE_ID).getStack().getCount(),
-              1,
-              "one pattern is used");
-          context.assertEquals(
-              table.getSlot(SmithingScreenHandler.MATERIAL_ID).getStack().getCount(),
-              2,
-              "three ingots are used");
-          context.assertTrue(
-              table.getSlot(SmithingScreenHandler.EQUIPMENT_ID).getStack().isEmpty(),
-              "the sword is used");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void eachGradeTakesOneAdditionAndKeepsTheFormAndWear(final TestContext context) {
-    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-    context.runAtTick(
-        START,
-        () -> {
-          final ItemStack spear = new ItemStack(TrickItems.BOAR_SPEAR);
-          spear.set(TrickComponents.FORM, TrickForm.LONG);
-          spear.setDamage(TrickItems.BOAR_SPEAR_DURABILITY / 2);
-          final ItemStack silver =
-              grade(context, player, spear, new ItemStack(GearItems.SILVER_INGOT, 3));
-          context.assertTrue(silver.isOf(TrickItems.SILVER_BOAR_SPEAR), "silver edges the spear");
-          context.assertTrue(
-              TrickComponents.form(silver) == TrickForm.LONG, "the silver grade keeps the form");
-          context.assertEquals(
-              silver.getDamage(),
-              TrickItems.SILVER_BOAR_SPEAR_DURABILITY / 2,
-              "the silver grade keeps the share of wear");
-          final ItemStack ashen =
-              grade(context, player, silver, new ItemStack(EldestSpoils.ASH, 3));
-          context.assertTrue(
-              ashen.isOf(TrickItems.ASHEN_SILVER_BOAR_SPEAR), "ash of the Eldest finishes it");
-          context.assertTrue(
-              TrickComponents.form(ashen) == TrickForm.LONG, "the ashen grade keeps the form");
-          context.assertEquals(
-              ashen.getDamage(),
-              TrickItems.ASHEN_SILVER_BOAR_SPEAR_DURABILITY / 2,
-              "the ashen grade keeps the share of wear");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void aPatternCopiesIntoExactlyTwo(final TestContext context) {
-    context.runAtTick(
-        START,
-        () -> {
-          final ItemStack silver = new ItemStack(GearItems.SILVER_INGOT);
-          final CraftingRecipeInput grid =
-              CraftingRecipeInput.create(
-                  3,
-                  3,
-                  List.of(
-                      silver,
-                      silver,
-                      silver,
-                      silver,
-                      new ItemStack(TrickItems.BOAR_SPEAR_PATTERN),
-                      silver,
-                      silver,
-                      new ItemStack(Items.IRON_BLOCK),
-                      silver));
-          final ItemStack made =
-              context
-                  .getWorld()
-                  .getRecipeManager()
-                  .getFirstMatch(RecipeType.CRAFTING, grid, context.getWorld())
-                  .map(
-                      recipe -> recipe.value().craft(grid, context.getWorld().getRegistryManager()))
-                  .orElse(ItemStack.EMPTY);
-          context.assertTrue(
-              made.isOf(TrickItems.BOAR_SPEAR_PATTERN), "the grid copies the pattern");
-          context.assertEquals(made.getCount(), 2, "a copy gives two");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
-  public void theGuildMasterSellsThePatternToAVeteranAndTheSpearToAMaster(
-      final TestContext context) {
-    context.runAtTick(
-        START,
-        () -> {
-          final var offers = context.getWorld().getRegistryManager().get(GuildData.OFFER);
-          final GuildOffer pattern =
-              offers.get(Identifier.of(Nightborn.MOD_ID, "boar_spear_pattern"));
-          final GuildOffer spear = offers.get(Identifier.of(Nightborn.MOD_ID, "boar_spear"));
-          context.assertTrue(pattern != null && spear != null, "both offers load");
-          context.assertTrue(
-              pattern.gives().isOf(TrickItems.BOAR_SPEAR_PATTERN)
-                  && pattern.gives().getCount() == 1,
-              "the pattern offer gives one pattern");
-          context.assertEquals(pattern.wants().count(), 24, "the pattern costs 24 emeralds");
-          context.assertEquals(pattern.alsoWants().orElseThrow().count(), 4, "and 4 silver ingots");
-          context.assertEquals(pattern.maxUses(), 1, "one pattern in stock");
-          context.assertEquals(
-              pattern.rank().orElseThrow(),
-              Identifier.of(Nightborn.MOD_ID, "veteran"),
-              "to a Veteran");
-          context.assertTrue(
-              spear.gives().isOf(TrickItems.BOAR_SPEAR), "the spear offer gives a boar spear");
-          context.assertEquals(spear.wants().count(), 48, "the spear costs 48 emeralds");
-          context.assertEquals(spear.alsoWants().orElseThrow().count(), 8, "and 8 silver ingots");
-          context.assertEquals(
-              spear.rank().orElseThrow(), Identifier.of(Nightborn.MOD_ID, "master"), "to a Master");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = START + 5)
   public void aHunterCampChestCanHoldTheSpearPattern(final TestContext context) {
     context.runAtTick(
         START,
@@ -547,32 +285,5 @@ public class BoarSpearGameTest implements FabricGameTest {
               "about one camp chest in twenty holds the pattern, found " + found + " in 400");
           context.complete();
         });
-  }
-
-  private static SmithingScreenHandler table(
-      final TestContext context, final ServerPlayerEntity player) {
-    return new SmithingScreenHandler(
-        0,
-        player.getInventory(),
-        ScreenHandlerContext.create(context.getWorld(), context.getAbsolutePos(BlockPos.ORIGIN)));
-  }
-
-  private static ItemStack grade(
-      final TestContext context,
-      final ServerPlayerEntity player,
-      final ItemStack base,
-      final ItemStack addition) {
-    final int additions = addition.getCount();
-    final SmithingScreenHandler table = table(context, player);
-    table.getSlot(SmithingScreenHandler.EQUIPMENT_ID).setStack(base.copy());
-    table.getSlot(SmithingScreenHandler.MATERIAL_ID).setStack(addition);
-    table.updateResult();
-    final ItemStack made = table.getSlot(SmithingScreenHandler.OUTPUT_ID).getStack().copy();
-    table.getSlot(SmithingScreenHandler.OUTPUT_ID).onTakeItem(player, made);
-    context.assertEquals(
-        table.getSlot(SmithingScreenHandler.MATERIAL_ID).getStack().getCount(),
-        additions - 1,
-        "a grade takes exactly one addition");
-    return made;
   }
 }

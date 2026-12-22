@@ -26,6 +26,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
@@ -96,6 +97,22 @@ class BossFightsTest {
       }
       assertTrue(english.contains("\"" + phase.translationKey() + "\""), phase.translationKey());
     }
+  }
+
+  @ParameterizedTest(name = "{0}: {1}")
+  @CsvSource({
+    "eldest, 'court, beast, blood', false",
+    "grand_inquisitor, 'hunt, faith, pyre', true"
+  })
+  @DisplayName(
+      "each shipped boss fights through its three phases in order, and only the Inquisitor walls his arena his own way")
+  void shippedPhases(final String fight, final String phases, final boolean ownWall)
+      throws IOException {
+    final BossFightPlan plan =
+        parse(BossFightPlan.CODEC, DATA.resolve("boss_fight").resolve(fight + ".json"))
+            .getOrThrow();
+    assertEquals(List.of(phases.split(", ")), plan.phases().stream().map(BossPhase::name).toList());
+    assertEquals(ownWall, plan.wall().isPresent());
   }
 
   private static String read(final Path file) {
