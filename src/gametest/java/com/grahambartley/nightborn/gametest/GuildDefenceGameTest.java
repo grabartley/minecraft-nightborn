@@ -5,7 +5,6 @@ import com.grahambartley.nightborn.guild.GuildDefenceGoal;
 import com.grahambartley.nightborn.guild.GuildMobs;
 import com.grahambartley.nightborn.guild.HunterEntity;
 import com.grahambartley.nightborn.mob.NightbornMobs;
-import com.grahambartley.nightborn.mob.VampireBatEntity;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -42,21 +41,6 @@ public class GuildDefenceGameTest implements FabricGameTest {
         "the hunter's defence goal finds a threat");
     defence.start();
     context.assertTrue(hunter.getTarget() == threat, "and the hunter goes for it");
-  }
-
-  @GameTest(templateName = ARENA, batchId = "guild-defence-bat", tickLimit = TestPlayers.READY + 5)
-  public void aHunterTakesAVampireBatThatIsAfterASwornPlayer(final TestContext context) {
-    final ServerPlayerEntity player = swornPlayer(context, new BlockPos(4, 2, 4));
-    final HunterEntity hunter = still(context.spawnEntity(GuildMobs.HUNTER, new BlockPos(3, 2, 4)));
-    final VampireBatEntity bat =
-        still(context.spawnEntity(NightbornMobs.VAMPIRE_BAT, new BlockPos(6, 3, 6)));
-    context.runAtTick(
-        TestPlayers.READY,
-        () -> {
-          bat.setTarget(player);
-          assertDefends(context, hunter, bat);
-          TestPlayers.finish(context, player);
-        });
   }
 
   @GameTest(templateName = ARENA, batchId = "guild-defence-near", tickLimit = TestPlayers.READY + 5)

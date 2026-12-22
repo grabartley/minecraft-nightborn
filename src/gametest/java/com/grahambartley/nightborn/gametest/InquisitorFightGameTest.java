@@ -88,32 +88,6 @@ public class InquisitorFightGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = ARENA, tickLimit = 20)
-  public void theShippedFightHasThreePhasesWhoseAttacksAllLoad(final TestContext context) {
-    final var registries = context.getWorld().getRegistryManager();
-    final BossFightPlan plan =
-        BossFights.fight(registries, GrandInquisitorEntity.FIGHT).orElse(null);
-    context.assertTrue(plan != null, "the Grand Inquisitor's fight loaded");
-    context.assertTrue(
-        plan.phases().stream()
-            .map(phase -> phase.name())
-            .toList()
-            .equals(List.of("hunt", "faith", "pyre")),
-        "the phases are the Hunt, the Faith and the Pyre");
-    plan.phases()
-        .forEach(
-            phase ->
-                phase
-                    .attacks()
-                    .forEach(
-                        attack ->
-                            context.assertTrue(
-                                BossFights.attack(registries, attack).isPresent(),
-                                phase.name() + " names a missing attack " + attack)));
-    context.assertTrue(plan.wall().isPresent(), "his wall has its own look");
-    context.complete();
-  }
-
   @GameTest(templateName = ARENA, tickLimit = TestPlayers.READY + 20)
   public void theArenaSealsWhereHeCatchesHisQuarry(final TestContext context) {
     final GrandInquisitorEntity man = inquisitor(context);

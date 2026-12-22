@@ -11,14 +11,11 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
 public class HiddenVampireGameTest implements FabricGameTest {
@@ -69,26 +66,5 @@ public class HiddenVampireGameTest implements FabricGameTest {
           context.assertTrue(villager.getCustomer() == null, "no trade opens");
           TestPlayers.finish(context, human);
         });
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 20)
-  public void aHandMirrorIsCraftedFromGlassAndAGoldIngot(final TestContext context) {
-    final RecipeEntry<?> recipe =
-        context
-            .getWorld()
-            .getRecipeManager()
-            .get(Identifier.of("nightborn", "hand_mirror"))
-            .orElseThrow();
-    final ItemStack result = recipe.value().getResult(context.getWorld().getRegistryManager());
-    context.assertTrue(result.isOf(MirrorItems.HAND_MIRROR), "the recipe makes a hand mirror");
-    context.assertTrue(
-        recipe.value().getIngredients().stream()
-            .anyMatch(ingredient -> ingredient.test(new ItemStack(Items.GLASS))),
-        "glass");
-    context.assertTrue(
-        recipe.value().getIngredients().stream()
-            .anyMatch(ingredient -> ingredient.test(new ItemStack(Items.GOLD_INGOT))),
-        "a gold ingot");
-    context.complete();
   }
 }

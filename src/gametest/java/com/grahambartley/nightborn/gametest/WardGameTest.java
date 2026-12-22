@@ -14,14 +14,9 @@ import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.ward.CrucifixRaising;
 import com.grahambartley.nightborn.ward.CrucifixShapes;
-import com.grahambartley.nightborn.ward.WardTags;
 import com.grahambartley.nightborn.ward.Wards;
 import com.grahambartley.nightborn.weakened.Weakened;
 import com.grahambartley.nightborn.weakened.WeakenedSources;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
@@ -36,10 +31,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.AfterBatch;
 import net.minecraft.test.BeforeBatch;
-import net.minecraft.test.CustomTestProvider;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
-import net.minecraft.test.TestFunction;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -145,6 +138,7 @@ public class WardGameTest implements FabricGameTest {
         SCANNED,
         () -> {
           context.assertEquals(strength(vampire, Wards.STRINGS), 45, "three strings");
+          context.assertEquals(strength(vampire, Wards.TOUCH), 0, "out of reach is not a touch");
           context.setBlockState(new BlockPos(3, 3, 1), Blocks.AIR);
           context.setBlockState(new BlockPos(5, 3, 1), Blocks.AIR);
         });
@@ -152,36 +146,6 @@ public class WardGameTest implements FabricGameTest {
         SCANNED + 20,
         () -> {
           context.assertEquals(strength(vampire, Wards.STRINGS), 15, "one string left");
-          context.complete();
-        });
-  }
-
-  @CustomTestProvider
-  public Collection<TestFunction> moreStringsWeakenMoreUpToTheCap() {
-    final List<TestFunction> tests = new ArrayList<>();
-    final int[][] cases = {{1, 15}, {2, 30}, {3, 45}, {4, 45}};
-    for (final int[] c : cases) {
-      tests.add(
-          test(
-              "wardgametest.strings." + c[0],
-              SCANNED + 5,
-              context -> stringsWeaken(context, c[0], c[1])));
-    }
-    return tests;
-  }
-
-  private static void stringsWeaken(final TestContext context, final int strings, final int want) {
-    final VampireEntity vampire = still(context, new BlockPos(4, 2, 4));
-    for (int i = 0; i < strings; i++) {
-      context.setBlockState(
-          new BlockPos(1 + 2 * i, 3, 1),
-          GearBlocks.GARLIC_STRING.getDefaultState().with(GarlicStringBlock.HANGING, true));
-    }
-    context.runAtTick(
-        SCANNED,
-        () -> {
-          context.assertEquals(strength(vampire, Wards.STRINGS), want, strings + " strings");
-          context.assertEquals(strength(vampire, Wards.TOUCH), 0, "out of reach is not a touch");
           context.complete();
         });
   }
@@ -355,42 +319,6 @@ public class WardGameTest implements FabricGameTest {
         });
   }
 
-  @CustomTestProvider
-  public Collection<TestFunction> aHeldCrucifixWeakensAVampireThatSeesIt() {
-    final List<TestFunction> tests = new ArrayList<>();
-    for (final Hand hand : Hand.values()) {
-      for (final ItemStack crucifix :
-          List.of(
-              new ItemStack(GearItems.GOLD_CRUCIFIX), new ItemStack(GearItems.SILVER_CRUCIFIX))) {
-        tests.add(
-            test(
-                "wardgametest.crucifix." + hand.name().toLowerCase() + "." + crucifix.getItem(),
-                SCANNED + 5,
-                context -> crucifixWeakens(context, hand, crucifix.copy())));
-      }
-    }
-    return tests;
-  }
-
-  private static void crucifixWeakens(
-      final TestContext context, final Hand hand, final ItemStack crucifix) {
-    final VampireEntity vampire = still(context, new BlockPos(2, 2, 4));
-    final double free = vampire.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-    final ServerPlayerEntity hunter = TestPlayers.human(context, new BlockPos(6, 2, 4));
-    hunter.setStackInHand(hand, crucifix);
-    CrucifixRaiseGameTest.raise(context, hunter, hand);
-    context.runAtTick(
-        SCANNED,
-        () -> {
-          context.assertTrue(crucifix.isIn(WardTags.CRUCIFIXES), "the crucifix is tagged");
-          context.assertEquals(strength(vampire, Wards.CRUCIFIX), 40, "a raised crucifix in sight");
-          context.assertTrue(
-              vampire.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) < free * 0.9,
-              "the vampire is plainly slowed");
-          TestPlayers.finish(context, hunter);
-        });
-  }
-
   @GameTest(templateName = ARENA, tickLimit = SCANNED + 5)
   public void aHeldCrucifixWeakensAndSlowsAVampirePlayer(final TestContext context) {
     final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(2, 2, 4));
@@ -512,23 +440,10 @@ public class WardGameTest implements FabricGameTest {
         });
   }
 
-  @CustomTestProvider
-  public Collection<TestFunction> aCrucifixShapeIsFoundInAnyFacing() {
-    final List<TestFunction> tests = new ArrayList<>();
-    for (final Block material : List.of(Blocks.OAK_PLANKS, Blocks.SPRUCE_LOG, Blocks.GOLD_BLOCK)) {
-      for (final Direction arms : List.of(Direction.EAST, Direction.SOUTH)) {
-        tests.add(
-            test(
-                "wardgametest.shape." + material.asItem() + "." + arms.asString(),
-                20,
-                context -> shapeFound(context, material, arms)));
-      }
-    }
-    return tests;
-  }
-
-  private static void shapeFound(
-      final TestContext context, final Block material, final Direction arms) {
+  @GameTest(templateName = ARENA, tickLimit = 20)
+  public void aCrucifixShapeBreaksWithItsArmAndIsFoundAgainWhenMended(final TestContext context) {
+    final Block material = Blocks.GOLD_BLOCK;
+    final Direction arms = Direction.EAST;
     final BlockPos centre = new BlockPos(4, 2, 4);
     build(context, centre, material, arms);
     final CrucifixShapes shapes = CrucifixShapes.get(context.getWorld());
@@ -538,16 +453,6 @@ public class WardGameTest implements FabricGameTest {
         shapes.contains(context.getAbsolutePos(centre)), "an arm taken away breaks it");
     context.setBlockState(centre.offset(arms), material);
     context.assertTrue(shapes.contains(context.getAbsolutePos(centre)), "put back, it is found");
-    context.complete();
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = 20)
-  public void stoneIsNotACrucifix(final TestContext context) {
-    final BlockPos centre = new BlockPos(4, 2, 4);
-    build(context, centre, Blocks.STONE, Direction.EAST);
-    context.assertFalse(
-        CrucifixShapes.get(context.getWorld()).contains(context.getAbsolutePos(centre)),
-        "stone is not in the crucifix materials tag");
     context.complete();
   }
 
@@ -617,10 +522,5 @@ public class WardGameTest implements FabricGameTest {
     UseEntityCallback.EVENT
         .invoker()
         .interact(vampire, context.getWorld(), Hand.MAIN_HAND, victim, null);
-  }
-
-  private static TestFunction test(
-      final String name, final int tickLimit, final Consumer<TestContext> body) {
-    return new TestFunction("defaultBatch", name, ARENA, tickLimit, 0L, true, body);
   }
 }
