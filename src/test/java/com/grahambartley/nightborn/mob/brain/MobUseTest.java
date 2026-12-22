@@ -22,8 +22,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class MobUseTest {
 
   private static Situation situation(final Intent intent, final float health) {
-    return new Situation(
-        intent, Situation.Self.of(health, 20), new Situation.Target(5.0, true, 1.0F));
+    return ChoiceFixtures.situation(
+        intent, ChoiceFixtures.self(health, 20), new Situation.Target(5.0, true, 1.0F));
   }
 
   private static MobUse use(final String intent, final String aim, final float weight) {
@@ -82,17 +82,9 @@ class MobUseTest {
             1.0F,
             needs.isEmpty() ? List.of() : List.of(needs.split(";")));
     final Situation situation =
-        new Situation(
+        ChoiceFixtures.situation(
             Intent.FIGHT,
-            new Situation.Self(
-                1.0F,
-                20,
-                false,
-                false,
-                false,
-                false,
-                false,
-                new Situation.Body(BodyNeedTest.missing(missing), false)),
+            ChoiceFixtures.self(1.0F, 20, new Situation.Body(BodyNeedTest.missing(missing), false)),
             null);
     assertEquals(score, use.score(situation), 1.0E-6);
   }
@@ -136,7 +128,8 @@ class MobUseTest {
   }
 
   private static Situation.Member ally(final int id, final float health, final boolean claimed) {
-    return new Situation.Member(new UUID(0, id), 3.0, health, false, false, true, claimed);
+    return new Situation.Member(
+        new UUID(0, id), 3.0, health, false, false, true, claimed, false, false);
   }
 
   private static final MobUse MEND =
@@ -168,7 +161,7 @@ class MobUseTest {
         MEND.scoring(
             new Situation(
                 Intent.FIGHT,
-                Situation.Self.of(1.0F, 20),
+                ChoiceFixtures.self(1.0F, 20),
                 null,
                 Situation.Place.UNKNOWN,
                 Situation.Group.of(allies, List.of()),
@@ -208,17 +201,9 @@ class MobUseTest {
   private static double bestRetreat(final String skill, final String missing)
       throws java.io.IOException {
     final Situation situation =
-        new Situation(
+        ChoiceFixtures.situation(
             Intent.RETREAT,
-            new Situation.Self(
-                0.9F,
-                20,
-                false,
-                false,
-                false,
-                false,
-                false,
-                new Situation.Body(BodyNeedTest.missing(missing), true)),
+            ChoiceFixtures.self(0.9F, 20, new Situation.Body(BodyNeedTest.missing(missing), true)),
             new Situation.Target(5.0, true, 1.0F),
             new Situation.Place(6.0, Route.UNKNOWN, Double.NaN, Double.NaN, Double.NaN, 4.0));
     double best = 0.0;

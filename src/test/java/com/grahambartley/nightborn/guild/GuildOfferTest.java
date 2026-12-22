@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradedItem;
@@ -137,6 +138,8 @@ class GuildOfferTest {
 
   @ParameterizedTest(name = "{0}: {1} emeralds and {2} silver, {3}")
   @CsvSource({
+    "boar_spear_pattern, 24, 4, veteran",
+    "boar_spear, 48, 8, master",
     "censer_flail_pattern, 24, 4, veteran",
     "censer_flail, 48, 8, master",
     "saw_blade_pattern, 24, 4, veteran",
@@ -151,6 +154,8 @@ class GuildOfferTest {
     assertEquals(emeralds, trade.getOriginalFirstBuyItem().getCount());
     assertEquals(silver, trade.getDisplayedSecondBuyItem().getCount());
     assertEquals(1, offer.maxUses());
+    assertEquals(Identifier.of("nightborn", name), Registries.ITEM.getId(offer.gives().getItem()));
+    assertEquals(1, offer.gives().getCount());
     assertEquals(Optional.of(Identifier.of("nightborn", rank)), offer.rank());
   }
 }

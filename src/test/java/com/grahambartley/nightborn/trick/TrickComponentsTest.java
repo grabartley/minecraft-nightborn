@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import java.util.Optional;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -54,5 +55,18 @@ class TrickComponentsTest {
     assertEquals(TrickForm.SHORT, TrickComponents.form(chain));
     chain.set(TrickComponents.FORM, set);
     assertEquals(set, TrickComponents.form(chain));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"SHORT", "LONG"})
+  @DisplayName("a weapon keeps its form when it is saved and loaded")
+  void savedForm(final TrickForm set) {
+    final ItemStack saw = new ItemStack(TrickItems.SAW_BLADE);
+    saw.set(TrickComponents.FORM, set);
+    final ItemStack loaded =
+        ItemStack.CODEC
+            .parse(NbtOps.INSTANCE, ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, saw).getOrThrow())
+            .getOrThrow();
+    assertEquals(set, loaded.get(TrickComponents.FORM));
   }
 }

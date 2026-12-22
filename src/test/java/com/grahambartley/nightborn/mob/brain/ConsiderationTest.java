@@ -14,8 +14,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 class ConsiderationTest {
 
   private static final Situation SITUATION =
-      new Situation(
-          Intent.FIGHT, Situation.Self.of(0.4F, 10), new Situation.Target(6.0, false, 1.0F));
+      ChoiceFixtures.situation(
+          Intent.FIGHT, ChoiceFixtures.self(0.4F, 10), new Situation.Target(6.0, false, 1.0F));
 
   @ParameterizedTest(name = "{0} {1} {2}..{3} = {4}")
   @CsvSource({
@@ -45,12 +45,12 @@ class ConsiderationTest {
   }
 
   private static final Situation.Member HURT =
-      new Situation.Member(new UUID(0, 1), 3.0, 0.25F, true, false, true, false);
+      new Situation.Member(new UUID(0, 1), 3.0, 0.25F, true, false, true, false, false, false);
 
   private static final Situation IN_A_GROUP =
       new Situation(
           Intent.FIGHT,
-          Situation.Self.of(1.0F, 10),
+          ChoiceFixtures.self(1.0F, 10),
           null,
           Situation.Place.UNKNOWN,
           Situation.Group.of(List.of(HURT), List.of(2.0, 3.0, 9.0)),

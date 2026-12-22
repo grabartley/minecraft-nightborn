@@ -82,8 +82,8 @@ class PowerChoiceTest {
   }
 
   private static Situation fight(final double distance, final int blood) {
-    return new Situation(
-        Intent.FIGHT, Situation.Self.of(1.0F, blood), new Situation.Target(distance, true, 1.0F));
+    return ChoiceFixtures.situation(
+        Intent.FIGHT, ChoiceFixtures.self(1.0F, blood), new Situation.Target(distance, true, 1.0F));
   }
 
   private static Optional<Identifier> choose(
@@ -239,8 +239,8 @@ class PowerChoiceTest {
             new PowerChoice.Option(
                 ember, PowerUse.Verdict.READY, power.blood(), power.mob().orElseThrow()));
     final Situation hurt =
-        new Situation(
-            Intent.FIGHT, Situation.Self.of(0.3F, 20), new Situation.Target(5, true, 1.0F));
+        ChoiceFixtures.situation(
+            Intent.FIGHT, ChoiceFixtures.self(0.3F, 20), new Situation.Target(5, true, 1.0F));
     assertEquals(Optional.of(ember), choose(options, hurt, IntentBudget.FREE, 0));
     assertEquals(Optional.of(RUSH), choose(options, fight(5, 20), IntentBudget.FREE, 0));
   }
@@ -299,7 +299,7 @@ class PowerChoiceTest {
             options,
             new Situation(
                 Intent.FIGHT,
-                Situation.Self.of(1.0F, 20),
+                ChoiceFixtures.self(1.0F, 20),
                 target(distance, health, signs),
                 DARK,
                 ALONE,
@@ -335,9 +335,9 @@ class PowerChoiceTest {
       final double untilDawn,
       final String chosen) {
     final Situation situation =
-        new Situation(
+        ChoiceFixtures.situation(
             intent,
-            Situation.Self.of(health, 20),
+            ChoiceFixtures.self(health, 20),
             null,
             new Situation.Place(8.0, new Route(gap, detour, 30.0), home, untilDawn, 2.0, 4.0));
     assertEquals(
@@ -364,9 +364,20 @@ class PowerChoiceTest {
   void escapesTowardItsRoute(
       final String owned, final boolean sunlit, final double route, final String chosen) {
     final Situation escaping =
-        new Situation(
+        ChoiceFixtures.situation(
             Intent.RETREAT,
-            new Situation.Self(0.3F, 20, false, sunlit, false, false),
+            new Situation.Self(
+                0.3F,
+                20,
+                false,
+                sunlit,
+                false,
+                false,
+                false,
+                Situation.Body.WHOLE,
+                false,
+                false,
+                TrickReach.NONE),
             null,
             new Situation.Place(route));
     final Optional<PowerChoice.Scored> scored =
@@ -420,8 +431,8 @@ class PowerChoiceTest {
         Optional.of(Identifier.of("nightborn", chosen)),
         choose(
             options,
-            new Situation(
-                Intent.FIGHT, Situation.Self.of(health, 20), new Situation.Target(5, true, 1.0F)),
+            ChoiceFixtures.situation(
+                Intent.FIGHT, ChoiceFixtures.self(health, 20), new Situation.Target(5, true, 1.0F)),
             thrifty,
             0));
   }
@@ -525,9 +536,9 @@ class PowerChoiceTest {
     final Situation.Member grazed = ally(1, 3, 0.6F, false);
     final Situation.Member dying = ally(2, 3, 0.2F, false);
     final Situation.Member claimed =
-        new Situation.Member(new UUID(0, 3), 2, 0.1F, false, false, true, true);
+        new Situation.Member(new UUID(0, 3), 2, 0.1F, false, false, true, true, false, false);
     final Situation.Member mending =
-        new Situation.Member(new UUID(0, 4), 2, 0.05F, false, true, true, false);
+        new Situation.Member(new UUID(0, 4), 2, 0.05F, false, true, true, false, false, false);
     final PowerChoice.Scored best =
         rank(
                 options,
@@ -630,7 +641,7 @@ class PowerChoiceTest {
           + " mob using an area power on its one foe")
   void anIdleAllyLeavesTheMobAlone(final String skill, final boolean casts) {
     final Situation.Member idle =
-        new Situation.Member(new UUID(0, 9), 3, 1.0F, false, false, false, false);
+        new Situation.Member(new UUID(0, 9), 3, 1.0F, false, false, false, false, false, false);
     final Optional<PowerChoice.Scored> chosen =
         PowerChoice.choose(
             rank(
@@ -746,11 +757,25 @@ class PowerChoiceTest {
   @DisplayName("no built-in action is chosen for a mob that is falling back")
   void noActionWhileFallingBack(final String action, final boolean threatening) {
     final Situation retreating =
-        new Situation(
+        ChoiceFixtures.situation(
             Intent.RETREAT,
-            Situation.Self.of(0.2F, 20),
+            ChoiceFixtures.self(0.2F, 20),
             new Situation.Target(
-                5.0, true, 1.0F, false, false, false, false, false, false, true, threatening));
+                5.0,
+                true,
+                1.0F,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                threatening,
+                false,
+                false,
+                false,
+                false));
     assertEquals(
         Optional.empty(),
         choose(
@@ -765,8 +790,8 @@ class PowerChoiceTest {
   @DisplayName("a built-in action spends no blood, so the blood floor never holds it back")
   void actionsIgnoreTheBloodFloor(final int blood, final int floor) {
     final Situation situation =
-        new Situation(
-            Intent.FIGHT, Situation.Self.of(1.0F, blood), new Situation.Target(5.0, true, 1.0F));
+        ChoiceFixtures.situation(
+            Intent.FIGHT, ChoiceFixtures.self(1.0F, blood), new Situation.Target(5.0, true, 1.0F));
     final List<PowerChoice.Scored> ranked =
         rank(
             List.of(shippedAction("leap", PowerUse.Verdict.READY, false)),

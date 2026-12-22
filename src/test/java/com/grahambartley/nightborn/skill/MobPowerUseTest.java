@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import com.grahambartley.nightborn.mob.ShippedClips;
+import com.grahambartley.nightborn.mob.brain.ChoiceFixtures;
 import com.grahambartley.nightborn.mob.brain.Consideration;
 import com.grahambartley.nightborn.mob.brain.Curve;
 import com.grahambartley.nightborn.mob.brain.Intent;
@@ -131,12 +132,12 @@ class MobPowerUseTest {
 
   private static double best(final MobPowerUse use, final boolean held, final float health) {
     final Situation situation =
-        new Situation(
+        ChoiceFixtures.situation(
             Intent.FIGHT,
-            Situation.Self.of(1.0F, 20),
+            ChoiceFixtures.self(1.0F, 20),
             new Situation.Target(
                 3.0, true, health, false, false, held, false, true, false, true, false, false,
-                false, held));
+                false, held, false));
     return use.effectiveUses().stream().mapToDouble(each -> each.score(situation)).max().orElse(0);
   }
 
@@ -201,8 +202,8 @@ class MobPowerUseTest {
       "a power with no uses of its own is used in a fight or while closing in, inside its range")
   void defaultUses(final double distance, final Intent intent, final boolean used) {
     final Situation situation =
-        new Situation(
-            intent, Situation.Self.of(1.0F, 20), new Situation.Target(distance, true, 1.0F));
+        ChoiceFixtures.situation(
+            intent, ChoiceFixtures.self(1.0F, 20), new Situation.Target(distance, true, 1.0F));
     assertEquals(
         used, parse(VALID).effectiveUses().stream().anyMatch(use -> use.score(situation) > 0.0));
   }

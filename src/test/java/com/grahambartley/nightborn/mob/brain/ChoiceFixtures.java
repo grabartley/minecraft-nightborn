@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.DoubleSupplier;
 import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 public final class ChoiceFixtures {
 
@@ -57,8 +58,7 @@ public final class ChoiceFixtures {
       final IntentBudget budget,
       final DoubleSupplier chance) {
     final Situation fight =
-        new Situation(
-            Intent.FIGHT, Situation.Self.of(1.0F, 20), new Situation.Target(5, true, 1.0F));
+        situation(Intent.FIGHT, self(1.0F, 20), new Situation.Target(5, true, 1.0F));
     final IntentBudget minded = mind.budget(budget);
     return PowerChoice.choose(
             PowerChoice.rank(options, fight, minded, 0, mind, chance), IntentBudget.FREE, 0.0)
@@ -102,6 +102,29 @@ public final class ChoiceFixtures {
     }
   }
 
+  public static Situation situation(
+      final Intent intent, final Situation.Self self, @Nullable final Situation.Target target) {
+    return situation(intent, self, target, Situation.Place.UNKNOWN);
+  }
+
+  public static Situation situation(
+      final Intent intent,
+      final Situation.Self self,
+      @Nullable final Situation.Target target,
+      final Situation.Place place) {
+    return new Situation(intent, self, target, place, Situation.Group.UNKNOWN, null);
+  }
+
+  public static Situation.Self self(final float health, final int blood) {
+    return self(health, blood, Situation.Body.WHOLE);
+  }
+
+  public static Situation.Self self(
+      final float health, final int blood, final Situation.Body body) {
+    return new Situation.Self(
+        health, blood, false, false, false, false, false, body, false, false, TrickReach.NONE);
+  }
+
   public static Situation.Target target(
       final double distance, final float health, final String signs) {
     return new Situation.Target(
@@ -114,12 +137,18 @@ public final class ChoiceFixtures {
         signs.contains("airborne"),
         signs.contains("vampire"),
         signs.contains("hunter"),
-        !signs.contains("unaware"));
+        !signs.contains("unaware"),
+        false,
+        false,
+        false,
+        false,
+        false);
   }
 
   public static Situation.Member ally(
       final int id, final double distance, final float health, final boolean underAttack) {
-    return new Situation.Member(new UUID(0, id), distance, health, underAttack, false, true, false);
+    return new Situation.Member(
+        new UUID(0, id), distance, health, underAttack, false, true, false, false, false);
   }
 
   public static Situation group(
@@ -129,7 +158,7 @@ public final class ChoiceFixtures {
       final List<Double> foes) {
     return new Situation(
         Intent.FIGHT,
-        Situation.Self.of(ownHealth, 20),
+        self(ownHealth, 20),
         target,
         Situation.Place.UNKNOWN,
         Situation.Group.of(allies, foes),
@@ -145,10 +174,24 @@ public final class ChoiceFixtures {
 
   public static Situation facing(
       final double distance, final boolean inSight, final boolean threatening) {
-    return new Situation(
+    return situation(
         Intent.FIGHT,
-        Situation.Self.of(1.0F, 20),
+        self(1.0F, 20),
         new Situation.Target(
-            distance, inSight, 1.0F, false, false, false, false, false, false, true, threatening));
+            distance,
+            inSight,
+            1.0F,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            threatening,
+            false,
+            false,
+            false,
+            false));
   }
 }

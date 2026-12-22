@@ -15,15 +15,6 @@ public record Situation(
     Group group,
     @Nullable Member ally) {
 
-  public Situation(final Intent intent, final Self self, @Nullable final Target target) {
-    this(intent, self, target, Place.UNKNOWN);
-  }
-
-  public Situation(
-      final Intent intent, final Self self, @Nullable final Target target, final Place place) {
-    this(intent, self, target, place, Group.UNKNOWN, null);
-  }
-
   public Situation helping(final Member member) {
     return new Situation(intent, self, target, place, group, member);
   }
@@ -39,70 +30,7 @@ public record Situation(
       Body body,
       boolean windowToolReady,
       boolean reloading,
-      TrickReach trick) {
-
-    public Self(
-        final float health,
-        final int blood,
-        final boolean inForm,
-        final boolean sunlit,
-        final boolean downed,
-        final boolean stuck,
-        final boolean held,
-        final Body body,
-        final boolean windowToolReady,
-        final boolean reloading) {
-      this(
-          health,
-          blood,
-          inForm,
-          sunlit,
-          downed,
-          stuck,
-          held,
-          body,
-          windowToolReady,
-          reloading,
-          TrickReach.NONE);
-    }
-
-    public Self(
-        final float health,
-        final int blood,
-        final boolean inForm,
-        final boolean sunlit,
-        final boolean downed,
-        final boolean stuck,
-        final boolean held,
-        final Body body) {
-      this(health, blood, inForm, sunlit, downed, stuck, held, body, false, false);
-    }
-
-    public Self(
-        final float health,
-        final int blood,
-        final boolean inForm,
-        final boolean sunlit,
-        final boolean downed,
-        final boolean stuck,
-        final boolean held) {
-      this(health, blood, inForm, sunlit, downed, stuck, held, Body.WHOLE);
-    }
-
-    public Self(
-        final float health,
-        final int blood,
-        final boolean inForm,
-        final boolean sunlit,
-        final boolean downed,
-        final boolean stuck) {
-      this(health, blood, inForm, sunlit, downed, stuck, false);
-    }
-
-    public static Self of(final float health, final int blood) {
-      return new Self(health, blood, false, false, false, false);
-    }
-  }
+      TrickReach trick) {}
 
   public record Body(BodyState state, boolean bleeding) {
 
@@ -142,99 +70,10 @@ public record Situation(
       boolean held,
       boolean warding) {
 
-    public Target(
-        final double distance,
-        final boolean inSight,
-        final float health,
-        final boolean windingUp,
-        final boolean running,
-        final boolean slowed,
-        final boolean airborne,
-        final boolean vampire,
-        final boolean hunter,
-        final boolean aware,
-        final boolean threatening,
-        final boolean healing,
-        final boolean ranged,
-        final boolean held) {
-      this(
-          distance,
-          inSight,
-          health,
-          windingUp,
-          running,
-          slowed,
-          airborne,
-          vampire,
-          hunter,
-          aware,
-          threatening,
-          healing,
-          ranged,
-          held,
-          false);
-    }
-
-    public Target(
-        final double distance,
-        final boolean inSight,
-        final float health,
-        final boolean windingUp,
-        final boolean running,
-        final boolean slowed,
-        final boolean airborne,
-        final boolean vampire,
-        final boolean hunter,
-        final boolean aware,
-        final boolean threatening) {
-      this(
-          distance,
-          inSight,
-          health,
-          windingUp,
-          running,
-          slowed,
-          airborne,
-          vampire,
-          hunter,
-          aware,
-          threatening,
-          false,
-          false,
-          false);
-    }
-
     public Target(final double distance, final boolean inSight, final float health) {
-      this(distance, inSight, health, false, false, false, false, false, false);
-    }
-
-    public Target(
-        final double distance,
-        final boolean inSight,
-        final float health,
-        final boolean windingUp,
-        final boolean running,
-        final boolean slowed,
-        final boolean airborne,
-        final boolean vampire,
-        final boolean hunter,
-        final boolean aware) {
       this(
-          distance, inSight, health, windingUp, running, slowed, airborne, vampire, hunter, aware,
-          false);
-    }
-
-    public Target(
-        final double distance,
-        final boolean inSight,
-        final float health,
-        final boolean windingUp,
-        final boolean running,
-        final boolean slowed,
-        final boolean airborne,
-        final boolean vampire,
-        final boolean hunter) {
-      this(distance, inSight, health, windingUp, running, slowed, airborne, vampire, hunter, true);
+          distance, inSight, health, false, false, false, false, false, false, true, false, false,
+          false, false, false);
     }
   }
 
@@ -262,31 +101,7 @@ public record Situation(
       boolean fighting,
       boolean claimed,
       boolean held,
-      boolean bleeding) {
-
-    public Member(
-        final UUID id,
-        final double distance,
-        final float health,
-        final boolean underAttack,
-        final boolean healing,
-        final boolean fighting,
-        final boolean claimed,
-        final boolean held) {
-      this(id, distance, health, underAttack, healing, fighting, claimed, held, false);
-    }
-
-    public Member(
-        final UUID id,
-        final double distance,
-        final float health,
-        final boolean underAttack,
-        final boolean healing,
-        final boolean fighting,
-        final boolean claimed) {
-      this(id, distance, health, underAttack, healing, fighting, claimed, false);
-    }
-  }
+      boolean bleeding) {}
 
   public record Group(boolean known, List<Member> allies, List<Double> foeDistances) {
 

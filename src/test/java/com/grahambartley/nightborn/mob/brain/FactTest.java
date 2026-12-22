@@ -15,18 +15,32 @@ import org.junit.jupiter.params.provider.EnumSource;
 class FactTest {
 
   private static final Situation SEEN =
-      new Situation(
+      ChoiceFixtures.situation(
           Intent.FIGHT,
-          new Situation.Self(0.25F, 14, true, true, false, true),
-          new Situation.Target(7.5, true, 0.6F, true, false, true, false, true, false, false),
+          new Situation.Self(
+              0.25F,
+              14,
+              true,
+              true,
+              false,
+              true,
+              false,
+              Situation.Body.WHOLE,
+              false,
+              false,
+              TrickReach.NONE),
+          new Situation.Target(
+              7.5, true, 0.6F, true, false, true, false, true, false, false, false, false, false,
+              false, false),
           new Situation.Place(11.5, new Route(1.0, 1.8, 40.0), 72.0, 900.0, 4.0, 3.0));
 
   private static final Situation OTHER_SIGNS =
-      new Situation(
+      ChoiceFixtures.situation(
           Intent.FIGHT,
-          Situation.Self.of(1.0F, 0),
+          ChoiceFixtures.self(1.0F, 0),
           new Situation.Target(
-              3.0, false, 1.0F, false, true, false, true, false, true, true, true));
+              3.0, false, 1.0F, false, true, false, true, false, true, true, true, false, false,
+              false, false));
 
   @ParameterizedTest(name = "{0} = {1}")
   @CsvSource({
@@ -62,17 +76,10 @@ class FactTest {
   }
 
   private static final Situation MAIMED =
-      new Situation(
+      ChoiceFixtures.situation(
           Intent.RETREAT,
-          new Situation.Self(
-              0.5F,
-              10,
-              false,
-              false,
-              false,
-              false,
-              false,
-              new Situation.Body(BodyNeedTest.missing("RIGHT_ARM;LEFT_LEG"), true)),
+          ChoiceFixtures.self(
+              0.5F, 10, new Situation.Body(BodyNeedTest.missing("RIGHT_ARM;LEFT_LEG"), true)),
           null);
 
   @ParameterizedTest(name = "{0}: maimed {1}, whole {2}")
@@ -127,7 +134,8 @@ class FactTest {
   @DisplayName("a target fact is missing when the mob has no target")
   void targetFactsNeedATarget(final Fact fact) {
     assertTrue(
-        Double.isNaN(fact.read(new Situation(Intent.REST, Situation.Self.of(1.0F, 0), null))));
+        Double.isNaN(
+            fact.read(ChoiceFixtures.situation(Intent.REST, ChoiceFixtures.self(1.0F, 0), null))));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -146,7 +154,9 @@ class FactTest {
   @DisplayName("a place fact is missing when the mob has not looked at its place")
   void placeFactsNeedALook(final Fact fact) {
     assertTrue(
-        Double.isNaN(fact.read(new Situation(Intent.RETREAT, Situation.Self.of(1.0F, 0), null))));
+        Double.isNaN(
+            fact.read(
+                ChoiceFixtures.situation(Intent.RETREAT, ChoiceFixtures.self(1.0F, 0), null))));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -169,14 +179,16 @@ class FactTest {
   private static final Situation HELPING =
       new Situation(
           Intent.FIGHT,
-          Situation.Self.of(1.0F, 0),
+          ChoiceFixtures.self(1.0F, 0),
           null,
           Situation.Place.UNKNOWN,
           Situation.Group.of(
               List.of(
                   WARD,
-                  new Situation.Member(new UUID(0, 8), 10.0, 1.0F, false, false, true, false),
-                  new Situation.Member(new UUID(0, 7), 8.0, 1.0F, false, false, false, false)),
+                  new Situation.Member(
+                      new UUID(0, 8), 10.0, 1.0F, false, false, true, false, false, false),
+                  new Situation.Member(
+                      new UUID(0, 7), 8.0, 1.0F, false, false, false, false, false, false)),
               List.of(2.0, 6.0, 7.0)),
           WARD);
 
@@ -217,7 +229,9 @@ class FactTest {
   @DisplayName("a group fact is missing when no group was read and no ally is being helped")
   void groupFactsNeedAGroup(final Fact fact) {
     assertTrue(
-        Double.isNaN(fact.read(new Situation(Intent.FIGHT, Situation.Self.of(1.0F, 0), null), 8)));
+        Double.isNaN(
+            fact.read(
+                ChoiceFixtures.situation(Intent.FIGHT, ChoiceFixtures.self(1.0F, 0), null), 8)));
   }
 
   @ParameterizedTest(name = "healing {0}, ranged {1}, held {2}, self held {3}")
@@ -232,12 +246,23 @@ class FactTest {
   void readsTactics(
       final boolean healing, final boolean ranged, final boolean held, final boolean selfHeld) {
     final Situation situation =
-        new Situation(
+        ChoiceFixtures.situation(
             Intent.FIGHT,
-            new Situation.Self(1.0F, 0, false, false, false, false, selfHeld),
+            new Situation.Self(
+                1.0F,
+                0,
+                false,
+                false,
+                false,
+                false,
+                selfHeld,
+                Situation.Body.WHOLE,
+                false,
+                false,
+                TrickReach.NONE),
             new Situation.Target(
                 5.0, true, 1.0F, false, false, held, false, true, false, true, false, healing,
-                ranged, held));
+                ranged, held, false));
     assertEquals(healing ? 1.0 : 0.0, Fact.TARGET_HEALING.read(situation));
     assertEquals(ranged ? 1.0 : 0.0, Fact.TARGET_RANGED.read(situation));
     assertEquals(held ? 1.0 : 0.0, Fact.TARGET_HELD.read(situation));
@@ -274,7 +299,7 @@ class FactTest {
       "the duelling facts read a raised crucifix in reach, a ready window tool and a reload")
   void readsDuelling(final boolean warding, final boolean window, final boolean reloading) {
     final Situation situation =
-        new Situation(
+        ChoiceFixtures.situation(
             Intent.FIGHT,
             new Situation.Self(
                 1.0F,
@@ -286,7 +311,8 @@ class FactTest {
                 false,
                 Situation.Body.WHOLE,
                 window,
-                reloading),
+                reloading,
+                TrickReach.NONE),
             new Situation.Target(
                 5.0, true, 1.0F, false, false, false, false, false, true, true, false, false, false,
                 false, warding));
@@ -317,7 +343,7 @@ class FactTest {
             false,
             false,
             new TrickReach(true, true, 3.0, 4.5, 4.0, true));
-    assertEquals(value, fact.read(new Situation(Intent.FIGHT, self, null)));
+    assertEquals(value, fact.read(ChoiceFixtures.situation(Intent.FIGHT, self, null)));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -333,6 +359,7 @@ class FactTest {
   @DisplayName("a trick weapon fact is missing when no trick weapon is held")
   void trickFactsNeedATrickWeapon(final Fact fact) {
     assertTrue(
-        Double.isNaN(fact.read(new Situation(Intent.FIGHT, Situation.Self.of(1.0F, 0), null))));
+        Double.isNaN(
+            fact.read(ChoiceFixtures.situation(Intent.FIGHT, ChoiceFixtures.self(1.0F, 0), null))));
   }
 }
