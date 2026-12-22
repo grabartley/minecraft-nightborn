@@ -180,6 +180,15 @@ public class BatFormGameTest implements FabricGameTest {
         });
   }
 
+  @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = 20)
+  public void aBatCannotUseItsOtherPowers(final TestContext context) {
+    final ServerPlayerEntity vampire = beast(context, BAT_FORM, SWIFT_PROWL, LONG_LEAP);
+    Powers.cast(vampire, BAT_FORM);
+    context.assertEquals(
+        Powers.cast(vampire, LONG_LEAP), PowerUse.Verdict.AS_A_BAT, "a bat cannot leap");
+    TestPlayers.finish(context, vampire);
+  }
+
   @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = TestPlayers.READY + 10)
   public void aHeavyBlowForcesABatBack(final TestContext context) {
     final ServerPlayerEntity vampire = beast(context, BAT_FORM);

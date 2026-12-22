@@ -46,6 +46,20 @@ public class DecorGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ROOM, tickLimit = 20)
+  public void anEmptyHandDousesALitCandelabra(final TestContext context) {
+    context.setBlockState(FLOOR, Blocks.STONE);
+    context.setBlockState(
+        ON_FLOOR, DecorBlocks.CANDELABRA.getDefaultState().with(LightableFurnitureBlock.LIT, true));
+
+    context.useBlock(ON_FLOOR, holding(context, ItemStack.EMPTY));
+
+    context.assertFalse(
+        context.getBlockState(ON_FLOOR).get(LightableFurnitureBlock.LIT),
+        "candelabra should be out");
+    context.complete();
+  }
+
+  @GameTest(templateName = ROOM, tickLimit = 20)
   public void aFireChargeLightsAHangingChandelierAndIsSpent(final TestContext context) {
     context.setBlockState(CEILING, Blocks.STONE);
     context.setBlockState(UNDER_CEILING, DecorBlocks.CHANDELIER.getDefaultState());
