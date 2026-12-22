@@ -245,7 +245,7 @@ public class StandingCoffinGameTest implements FabricGameTest {
     context.runAtTick(
         TestPlayers.READY,
         () -> {
-          context.useBlock(head, vampire);
+          context.useBlock(foot, vampire);
           context.assertTrue(vampire.isSleeping(), "the vampire rests");
           context.assertTrue(
               context.getAbsolutePos(head).equals(vampire.getSpawnPointPosition()),

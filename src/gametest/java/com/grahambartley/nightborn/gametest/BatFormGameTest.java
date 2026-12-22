@@ -168,6 +168,15 @@ public class BatFormGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = 20)
+  public void aHangingBatWithNoRoomBelowStaysABat(final TestContext context) {
+    final ServerPlayerEntity vampire = hangingBat(context);
+    context.assertEquals(
+        Powers.cast(vampire, BAT_FORM), PowerUse.Verdict.CRAMPED, "no room to hang down");
+    context.assertTrue(BatHang.isHanging(vampire), "the bat still hangs");
+    TestPlayers.finish(context, vampire);
+  }
+
+  @GameTest(templateName = ARENA, batchId = NIGHT, tickLimit = 20)
   public void garlicForcesABatBack(final TestContext context) {
     final ServerPlayerEntity vampire = beast(context, BAT_FORM);
     Powers.cast(vampire, BAT_FORM);

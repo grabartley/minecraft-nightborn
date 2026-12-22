@@ -195,6 +195,8 @@ public class CoffinOwnershipGameTest implements FabricGameTest {
               CoffinOwnersState.get(context.getWorld().getServer()).coffinOf(sleeper.getUuid()),
               Optional.empty(),
               "the sleeper never gains it");
+          context.assertTrue(
+              sleeper.getSpawnPointPosition() == null, "the sleeper's respawn point is untouched");
         });
     context.runAtTick(
         TestPlayers.READY + WAKE_WINDOW,
