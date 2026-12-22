@@ -2,14 +2,20 @@ package com.grahambartley.nightborn.gun;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.gear.GearItems;
+import com.grahambartley.nightborn.testing.ShippedRecipes;
+import java.io.IOException;
 import java.util.stream.Stream;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -41,5 +47,44 @@ class GunItemsTest {
     final ItemStack held = new ItemStack(item);
     assertEquals(stack, held.getMaxCount());
     assertEquals(durability, held.getMaxDamage());
+  }
+
+  @Test
+  @DisplayName("seven silver ingots and an iron block copy the musketoon pattern into two")
+  void patternCopies() throws IOException {
+    final Item pattern = GunItems.MUSKETOON_PATTERN;
+    final Item silver = GearItems.SILVER_INGOT;
+    final ItemStack copied =
+        ShippedRecipes.craft(
+            Registries.ITEM.getId(pattern).getPath(),
+            silver,
+            silver,
+            silver,
+            silver,
+            pattern,
+            silver,
+            silver,
+            Items.IRON_BLOCK,
+            silver);
+    assertTrue(ItemStack.areEqual(new ItemStack(pattern, 2), copied));
+  }
+
+  @Test
+  @DisplayName("six iron nuggets and a paper make four iron shot")
+  void shotComesInFours() throws IOException {
+    final Item nugget = Items.IRON_NUGGET;
+    final ItemStack shot =
+        ShippedRecipes.craft(
+            "iron_shot",
+            nugget,
+            nugget,
+            nugget,
+            nugget,
+            nugget,
+            nugget,
+            Items.PAPER,
+            Items.AIR,
+            Items.AIR);
+    assertTrue(ItemStack.areEqual(new ItemStack(GunItems.IRON_SHOT, 4), shot));
   }
 }
