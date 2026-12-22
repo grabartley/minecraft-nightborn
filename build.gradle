@@ -53,9 +53,6 @@ loom {
 	}
 
 	runs {
-		gametest {
-			source sourceSets.balance
-		}
 		balance {
 			server()
 			name "NPC Fight Balance"
@@ -79,6 +76,9 @@ sourceSets {
 	balance {
 		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
 		runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+	}
+	gametest {
+		runtimeClasspath += sourceSets.balance.output
 	}
 	test {
 		compileClasspath += sourceSets.balance.output
