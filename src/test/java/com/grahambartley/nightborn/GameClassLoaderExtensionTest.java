@@ -6,8 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -62,7 +60,7 @@ class GameClassLoaderExtensionTest {
   @EnumSource(Kind.class)
   void runsTheInvocationInTheTestClassLoaderAndRestoresTheCallers(final Kind kind)
       throws Throwable {
-    final ClassLoader caller = new URLClassLoader(new URL[0], null);
+    final ClassLoader caller = new ClassLoader(null) {};
     final AtomicReference<ClassLoader> seen = new AtomicReference<>();
     final Invocation<Object> invocation =
         () -> {
@@ -72,13 +70,13 @@ class GameClassLoaderExtensionTest {
 
     inCaller(caller, () -> kind.interception.run(invocation, contextFor(StubTest.class)));
 
-    assertSame(StubTest.class.getClassLoader(), seen.get());
+    assertSame(ItemStack.class.getClassLoader(), seen.get());
   }
 
   @ParameterizedTest
   @EnumSource(Kind.class)
   void restoresTheCallersLoaderWhenTheInvocationThrows(final Kind kind) throws Throwable {
-    final ClassLoader caller = new URLClassLoader(new URL[0], null);
+    final ClassLoader caller = new ClassLoader(null) {};
     final IllegalStateException failure = new IllegalStateException("boom");
     final Invocation<Object> invocation =
         () -> {
