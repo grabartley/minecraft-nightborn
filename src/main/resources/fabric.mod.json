@@ -162,6 +162,7 @@
     "fabric-api": ">=${fabricVersion}",
     "geckolib": ">=${geckolibVersion}",
     "trinkets": ">=3.10.0",
-    "patchouli": ">=1.21.1-92"
+    "patchouli": ">=1.21.1-92",
+    "gb_chunks": ">=0.18.0 <1.0.0"
   }
 }

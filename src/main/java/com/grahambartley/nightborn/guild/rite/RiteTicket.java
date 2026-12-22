@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.guild.rite;
 
 import com.grahambartley.nightborn.core.ChunkHold;
+import com.grahambartley.shared.chunks.ChunkEntities;
 import java.util.List;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -30,6 +31,6 @@ public final class RiteTicket {
         && span(at, radius).stream()
             .allMatch(
                 chunk ->
-                    world.isChunkLoaded(chunk.x, chunk.z) && world.isChunkLoaded(chunk.toLong()));
+                    world.isChunkLoaded(chunk.x, chunk.z) && ChunkEntities.shown(world, chunk));
   }
 }

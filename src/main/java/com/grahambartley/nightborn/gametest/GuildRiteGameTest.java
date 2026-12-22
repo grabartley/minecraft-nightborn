@@ -6,6 +6,7 @@ import com.grahambartley.nightborn.guild.rite.GuildRite;
 import com.grahambartley.nightborn.guild.rite.GuildRiteOrder;
 import com.grahambartley.nightborn.guild.rite.GuildRites;
 import com.grahambartley.nightborn.guild.rite.RiteCooldownAttachment;
+import com.grahambartley.nightborn.guild.rite.RiteTicket;
 import com.grahambartley.nightborn.guild.rite.RiteTithe;
 import com.grahambartley.nightborn.guild.rite.RiteWay;
 import com.grahambartley.nightborn.guild.rite.Sanctuary;
@@ -14,6 +15,7 @@ import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.rank.Ranking;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.structure.Threshold;
+import com.grahambartley.shared.chunks.ChunkEntities;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -25,6 +27,7 @@ import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 
 public class GuildRiteGameTest implements FabricGameTest {
@@ -39,6 +42,7 @@ public class GuildRiteGameTest implements FabricGameTest {
   static final int SHELTER_TICKS = 3 * 20;
   static final int SPARE = 10;
   static final int PURSE = 20;
+  static final int GROUND_RADIUS = 16;
 
   @BeforeBatch(batchId = BATCH)
   public void forgetRites(final ServerWorld world) {
@@ -224,5 +228,20 @@ public class GuildRiteGameTest implements FabricGameTest {
           context.assertFalse(Sanctuary.sheltered(hunter), "a blow gives the shelter up");
           TestPlayers.finish(context, hunter);
         });
+  }
+
+  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = 20)
+  public void theRiteGroundIsNotReadyWhileAChunkHidesItsEntities(final TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final BlockPos entrance = context.getAbsolutePos(ENTRANCE);
+    final ChunkPos beside = new ChunkPos(new ChunkPos(entrance).x + 1, new ChunkPos(entrance).z);
+    final boolean ready = RiteTicket.loaded(world, entrance, GROUND_RADIUS);
+    final boolean readyWhileHidden =
+        ChunkEntities.whileHidden(
+            world, beside, () -> RiteTicket.loaded(world, entrance, GROUND_RADIUS));
+    context.assertTrue(ready, "the ground around a loaded entrance is ready");
+    context.assertFalse(
+        readyWhileHidden, "the ground is not ready while one of its chunks hides its entities");
+    context.complete();
   }
 }
