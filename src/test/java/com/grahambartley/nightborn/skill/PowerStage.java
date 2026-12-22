@@ -17,6 +17,9 @@ import com.grahambartley.nightborn.faith.Blessings;
 import com.grahambartley.nightborn.faith.Kindling;
 import com.grahambartley.nightborn.faith.Prayers;
 import com.grahambartley.nightborn.faith.Rebukes;
+import com.grahambartley.nightborn.faith.Wielders;
+import com.grahambartley.nightborn.hold.HoldKind;
+import com.grahambartley.nightborn.hold.HoldState;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.lord.Rally;
 import com.grahambartley.nightborn.lord.Summons;
@@ -76,9 +79,11 @@ import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.AttributeContainer;
+import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
@@ -111,7 +116,6 @@ final class PowerStage implements AutoCloseable {
           Kindling.class,
           Prayers.class,
           Rebukes.class,
-          Holds.class,
           Rally.class,
           Summons.class,
           Commands.class,
@@ -163,6 +167,8 @@ final class PowerStage implements AutoCloseable {
   private final Set<String> wrong;
   private int blood = 20;
   private final List<String> calls = new ArrayList<>();
+  private final Map<String, List<Object>> asked = new HashMap<>();
+  private final AttributeContainer attributes = mock(AttributeContainer.class);
   private final List<MockedStatic<?>> mocks = new ArrayList<>();
   private final Map<Object, Object> attached = new HashMap<>();
   private final LivingEntity foe = mock(LivingEntity.class, "foe");
@@ -179,7 +185,7 @@ final class PowerStage implements AutoCloseable {
     caster = mock(ServerPlayerEntity.class, this::attachment);
     Mockito.doReturn(world).when(caster).getWorld();
     Mockito.doReturn(held).when(caster).getMainHandStack();
-    Mockito.doReturn(mock(AttributeContainer.class)).when(caster).getAttributes();
+    Mockito.doReturn(attributes).when(caster).getAttributes();
     Mockito.doReturn(new Vec3d(0, 64, 0)).when(caster).getPos();
     Mockito.doReturn(Vec3d.ZERO).when(caster).getVelocity();
     Mockito.doReturn(new Vec3d(0, 0, 1)).when(caster).getRotationVector();
@@ -193,6 +199,14 @@ final class PowerStage implements AutoCloseable {
         .setVelocity(any(Vec3d.class));
     final Map<String, Supplier<Object>> answers = answers(skill);
     COLLABORATORS.forEach(type -> mocks.add(mockStatic(type, call -> answer(answers, type, call))));
+    mocks.add(
+        mockStatic(
+            Wielders.class,
+            call -> {
+              asked.put(
+                  "Wielders." + call.getMethod().getName(), Arrays.asList(call.getArguments()));
+              return call.callRealMethod();
+            }));
   }
 
   ServerPlayerEntity caster() {
@@ -203,8 +217,21 @@ final class PowerStage implements AutoCloseable {
     blood = held;
   }
 
+  void gift(final RegistryEntry<EntityAttribute> attribute, final double value) {
+    when(attributes.hasAttribute(attribute)).thenReturn(true);
+    Mockito.doReturn(value).when(caster).getAttributeValue(attribute);
+  }
+
   List<String> calls() {
     return List.copyOf(calls);
+  }
+
+  List<Object> asked(final String question) {
+    return asked.get(question);
+  }
+
+  LivingEntity foe() {
+    return foe;
   }
 
   static Skill skill(final String skills) throws IOException {
@@ -247,7 +274,6 @@ final class PowerStage implements AutoCloseable {
         Map.entry("Downed.helpless", is.apply("HELPLESS")),
         Map.entry("Downed.state", () -> null),
         Map.entry("Moments.locked", () -> false),
-        Map.entry("Holds.stopsPower", is.apply("HELD")),
         Map.entry("Headless.on", is.apply("HEADLESS")),
         Map.entry("Rebukes.silenced", is.apply("REBUKED")),
         Map.entry("MarkedGrounds.bars", is.apply("BARRED")),
@@ -295,6 +321,7 @@ final class PowerStage implements AutoCloseable {
       throws Throwable {
     final String name = type.getSimpleName() + "." + call.getMethod().getName();
     if (answers.containsKey(name)) {
+      asked.put(name, Arrays.asList(call.getArguments()));
       return answers.get(name).get();
     }
     calls.add(
@@ -302,7 +329,7 @@ final class PowerStage implements AutoCloseable {
             + Arrays.stream(call.getArguments())
                 .map(this::named)
                 .collect(Collectors.joining(" ", "(", ")")));
-    return Mockito.RETURNS_DEFAULTS.answer(call);
+    return name.equals("BatForm.leave") ? !wrong("CRAMPED") : Mockito.RETURNS_DEFAULTS.answer(call);
   }
 
   private Object called(final String name) {
@@ -352,6 +379,10 @@ final class PowerStage implements AutoCloseable {
   }
 
   private Object stored(final Object key) {
+    if (key == Holds.TYPE && (wrong("HELD") || wrong("PINNED"))) {
+      return new HoldState(
+          Optional.of(wrong("HELD") ? HoldKind.STAGGER : HoldKind.PIN), NOW + 1, NOW + 1, false);
+    }
     return key == PowerCooldownAttachment.TYPE && wrong("COOLING")
         ? PowerCooldowns.NONE.start(SKILL, NOW, 40)
         : attached.get(key);

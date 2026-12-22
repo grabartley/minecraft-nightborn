@@ -58,6 +58,32 @@ class PowerUseTest {
     }
   }
 
+  @ParameterizedTest(name = "{0}: moves its caster {1}, pinned {2}")
+  @CsvSource({
+    "beast/bat_form, true, HELD",
+    "beast/long_leap, true, HELD",
+    "beast/night_terror, true, HELD",
+    "beast/pounce, true, HELD",
+    "core/vanish, true, HELD",
+    "occult/mist_form, true, HELD",
+    "occult/shadow_step, true, HELD",
+    "slayer/heartstrike, true, HELD",
+    "slayer/sidestep, true, HELD",
+    "core/blood_rush, false, READY",
+    "noble/glamour, false, READY",
+    "occult/hex, false, READY",
+    "slayer/riposte, false, READY",
+    "trapper/snare, false, READY"
+  })
+  @DisplayName("a pin stops every power that moves its caster and leaves the others alone")
+  void pinned(final String skill, final boolean moves, final PowerUse.Verdict expected)
+      throws IOException {
+    assertEquals(moves, PowerStage.skill(skill).power().orElseThrow().has(PowerGroup.MOVES));
+    try (PowerStage stage = new PowerStage(Set.of("PINNED"), skill)) {
+      assertEquals(expected, Powers.check(stage.caster(), PowerStage.SKILL));
+    }
+  }
+
   @ParameterizedTest(name = "{0} blood for a power costing 3: {1}")
   @CsvSource({"2, THIRSTY", "3, READY", "4, READY"})
   @DisplayName("a power needs at least the blood it costs")

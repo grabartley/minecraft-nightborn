@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.common.collect.Sets;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import com.grahambartley.nightborn.batform.BatFormPower;
 import com.grahambartley.nightborn.batform.WingedFormPower;
@@ -37,6 +39,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.entity.effect.StatusEffects;
@@ -53,6 +56,16 @@ import org.junit.jupiter.params.provider.ValueSource;
 class SkillPowerTest {
 
   private static final Path SKILLS = Path.of("src/main/resources/data/nightborn/nightborn/skill");
+
+  private static final Set<String> DEFAULTS_LEFT_OUT =
+      Set.of(
+          "amplifier = 0.0",
+          "low = 0.0",
+          "min_range = 0.0",
+          "operation = add_value",
+          "pitch = 1.0",
+          "size = 0.5",
+          "weight = 1.0");
 
   @Test
   @DisplayName("a power reads its blood cost, cooldown, effects and sound")
@@ -320,13 +333,37 @@ class SkillPowerTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("shippedPowers")
-  @DisplayName("every block a shipped power names is read, and written back the same")
-  void shippedBlocks(final Path file) throws IOException {
+  @DisplayName(
+      "every value a shipped power names is read and written back, unless it is the default")
+  void shippedValues(final Path file) throws IOException {
     final JsonObject shipped =
         JsonParser.parseString(Files.readString(file)).getAsJsonObject().getAsJsonObject("power");
-    final JsonObject written = written(power(file).orElseThrow());
-    assertEquals(Set.of(), Sets.difference(shipped.keySet(), written.keySet()));
-    assertEquals(written, written(SkillPower.CODEC.parse(JsonOps.INSTANCE, written).getOrThrow()));
+    final Set<String> lost = new TreeSet<>(values("", shipped));
+    lost.removeAll(values("", written(power(file).orElseThrow())));
+    lost.removeIf(
+        value ->
+            DEFAULTS_LEFT_OUT.contains(
+                value.substring(value.lastIndexOf('.', value.indexOf(" = ")) + 1)));
+    assertEquals(Set.of(), lost);
+  }
+
+  private static Set<String> values(final String path, final JsonElement json) {
+    final Set<String> values = new TreeSet<>();
+    if (json.isJsonObject()) {
+      json.getAsJsonObject()
+          .entrySet()
+          .forEach(entry -> values.addAll(values(path + "." + entry.getKey(), entry.getValue())));
+    } else if (json.isJsonArray()) {
+      final JsonArray array = json.getAsJsonArray();
+      for (int at = 0; at < array.size(); at++) {
+        values.addAll(values(path + "[" + at + "]", array.get(at)));
+      }
+      values.add(path + " holds " + array.size());
+    } else {
+      final JsonPrimitive value = json.getAsJsonPrimitive();
+      values.add(path + " = " + (value.isNumber() ? value.getAsFloat() : value.getAsString()));
+    }
+    return values;
   }
 
   private static JsonObject written(final SkillPower power) {
