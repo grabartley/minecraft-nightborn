@@ -40,6 +40,7 @@ import net.minecraft.world.TeleportTarget;
 public class StandingCoffinGameTest implements FabricGameTest {
 
   static final String DAY = "standing-coffin-day";
+  static final String PLACING = "standing-coffin-placing";
 
   @BeforeBatch(batchId = DAY)
   public void pinNoon(final ServerWorld world) {
@@ -51,7 +52,7 @@ public class StandingCoffinGameTest implements FabricGameTest {
     WorldClock.release(world);
   }
 
-  @GameTest(templateName = CoffinStage.YARD, batchId = DAY, tickLimit = TestPlayers.READY + 10)
+  @GameTest(templateName = CoffinStage.YARD, batchId = PLACING, tickLimit = TestPlayers.READY + 10)
   public void sneakPlacingStandsTheCoffinUpWithItsLidTowardThePlacer(final TestContext context) {
     final ServerPlayerEntity placer = TestPlayers.human(context, new BlockPos(0, 2, 0));
     final Direction[] facings = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
@@ -91,7 +92,7 @@ public class StandingCoffinGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = CoffinStage.YARD, batchId = DAY, tickLimit = TestPlayers.READY + 10)
+  @GameTest(templateName = CoffinStage.YARD, batchId = PLACING, tickLimit = TestPlayers.READY + 10)
   public void plainPlacingStillLaysTheCoffinFlat(final TestContext context) {
     final ServerPlayerEntity placer = TestPlayers.human(context, new BlockPos(0, 2, 0));
     final BlockPos floor = new BlockPos(4, 1, 6);
@@ -115,7 +116,7 @@ public class StandingCoffinGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = CoffinStage.YARD, batchId = DAY, tickLimit = TestPlayers.READY + 10)
+  @GameTest(templateName = CoffinStage.YARD, batchId = PLACING, tickLimit = TestPlayers.READY + 10)
   public void aStandingCoffinNeedsTwoFreeCells(final TestContext context) {
     final ServerPlayerEntity placer = TestPlayers.human(context, new BlockPos(0, 2, 0));
     final BlockPos floor = new BlockPos(4, 1, 6);
