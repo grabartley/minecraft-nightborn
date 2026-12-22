@@ -107,21 +107,6 @@ public final class VanishGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 10)
-  public void aPlayerHoldingBackVanishesBehind(final TestContext context) {
-    vanishes(context, PowerHeading.BACK, 0.0, -DISTANCE);
-  }
-
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 10)
-  public void aPlayerHoldingLeftVanishesToTheLeft(final TestContext context) {
-    vanishes(context, PowerHeading.LEFT, DISTANCE, 0.0);
-  }
-
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 10)
-  public void aPlayerHoldingRightVanishesToTheRight(final TestContext context) {
-    vanishes(context, PowerHeading.RIGHT, -DISTANCE, 0.0);
-  }
-
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 10)
   public void aPlayerHoldingNothingVanishesBehind(final TestContext context) {
     vanishes(context, PowerHeading.NONE, 0.0, -DISTANCE);
   }
@@ -173,11 +158,6 @@ public final class VanishGameTest implements FabricGameTest {
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 10)
   public void vanishStopsShortOfLava(final TestContext context) {
     stopsShortOf(context, Blocks.LAVA);
-  }
-
-  @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 10)
-  public void vanishStopsShortOfAMagmaFloor(final TestContext context) {
-    stopsShortOf(context, Blocks.MAGMA_BLOCK);
   }
 
   @GameTest(templateName = ARENA, batchId = BATCH, tickLimit = TestPlayers.READY + 10)

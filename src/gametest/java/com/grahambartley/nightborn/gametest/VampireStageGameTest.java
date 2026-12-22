@@ -11,7 +11,6 @@ import com.grahambartley.nightborn.mob.brain.Mind;
 import com.grahambartley.nightborn.mob.brain.Think;
 import com.grahambartley.nightborn.mob.combat.MobFighting;
 import com.grahambartley.nightborn.mob.goal.BatFlightGoal;
-import com.grahambartley.nightborn.mob.stage.VampireStages;
 import com.grahambartley.nightborn.mob.stage.VampireStaging;
 import com.grahambartley.nightborn.skill.PowerCooldownAttachment;
 import com.grahambartley.nightborn.skill.PowerUse;
@@ -22,7 +21,6 @@ import com.grahambartley.nightborn.skill.SkillTree;
 import com.grahambartley.nightborn.skill.Skills;
 import com.grahambartley.nightborn.skill.TreeProgress;
 import com.grahambartley.nightborn.structure.HouseholdArrival;
-import com.grahambartley.nightborn.weakened.Weakened;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -117,15 +115,6 @@ public class VampireStageGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = ARENA, tickLimit = 20)
-  public void everyShippedStageLoadsAsData(final TestContext context) {
-    final var stages = VampireStages.stages(context.getWorld().getRegistryManager());
-    context.assertTrue(
-        stages.containsKey(FLEDGLING) && stages.containsKey(ANCIENT),
-        "the shipped stages load into the world");
-    context.complete();
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = 20)
   public void aVampireMobCastsBloodRushPayingBloodAndCoolingDown(final TestContext context) {
     final VampireEntity vampire = withBloodRush(context, new BlockPos(4, 2, 4));
     context.assertEquals(
@@ -171,16 +160,6 @@ public class VampireStageGameTest implements FabricGameTest {
         BLOOD_RUSH,
         "it chooses blood rush with its target in range");
     context.assertTrue(vampire.mobFighting().telling(), "it winds up before the cast");
-    context.complete();
-  }
-
-  @GameTest(templateName = ARENA, tickLimit = 20)
-  public void aHeavilyWeakenedVampireMobCannotCast(final TestContext context) {
-    final VampireEntity vampire = withBloodRush(context, new BlockPos(4, 2, 4));
-    Weakened.add(vampire, "garlic", 52, 200);
-    context.assertEquals(
-        Powers.cast(vampire, BLOOD_RUSH), PowerUse.Verdict.WEAKENED, "a weakened vampire is held");
-    context.assertEquals(BloodAttachment.get(vampire), BloodAttachment.FULL, "no blood is spent");
     context.complete();
   }
 

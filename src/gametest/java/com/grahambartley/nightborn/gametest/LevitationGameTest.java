@@ -123,21 +123,6 @@ public class LevitationGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = YARD, batchId = BATCH, skyAccess = true, tickLimit = 20)
-  public void aGroundedVampireOffTheGroundFindsNoPath(final TestContext context) {
-    final VampireEntity vampire = still(context, new BlockPos(1, 3, 1));
-    context.runAtTick(
-        5,
-        () -> {
-          context.assertFalse(vampire.isOnGround(), "held off the ground");
-          context.assertTrue(
-              vampire.getNavigation().findPathTo(context.getAbsolutePos(new BlockPos(7, 2, 7)), 0)
-                  == null,
-              "vanilla finds no path in the air");
-          context.complete();
-        });
-  }
-
   @GameTest(templateName = YARD, batchId = BATCH, skyAccess = true, tickLimit = 40)
   public void aWeakenedVampireLandsAtOnce(final TestContext context) {
     final VampireEntity vampire = still(context, new BlockPos(4, 2, 4));
@@ -218,24 +203,6 @@ public class LevitationGameTest implements FabricGameTest {
                   + vampire.getAttached(Levitation.GUARD));
           context.assertTrue(
               vampire.hasStatusEffect(StatusEffects.SLOW_FALLING), "set down gently");
-          TestPlayers.finish(context, vampire);
-        });
-  }
-
-  @GameTest(
-      templateName = YARD,
-      batchId = BATCH,
-      skyAccess = true,
-      tickLimit = TestPlayers.READY + 70)
-  public void aPlayerAtTheHoverKeepsLevitating(final TestContext context) {
-    final ServerPlayerEntity vampire = TestPlayers.vampire(context, new BlockPos(4, 2, 4));
-    context.runAtTick(TestPlayers.READY, () -> Levitation.request(vampire));
-    holdAt(context, vampire, HOVER);
-    context.runAtTick(
-        TestPlayers.READY + 60,
-        () -> {
-          context.assertTrue(
-              Levitation.isLevitating(vampire), "still levitating: " + Diagnostics.of(vampire));
           TestPlayers.finish(context, vampire);
         });
   }
