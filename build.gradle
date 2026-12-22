@@ -34,8 +34,8 @@ mod {
 		'com.grahambartley.nightborn.NightbornModMenu',
 		'com.grahambartley.nightborn.ModKeyBindings',
 		'com.grahambartley.nightborn.network.ModNetworkingClient')
-	neverBundledPackages.addAll 'org/ladysnake/cca/', 'vazkii/patchouli/', 'com/grahambartley/nightborn/balance/'
-	neverBundledModIds.addAll 'trinkets', 'patchouli', 'cardinal-components-base', 'cardinal-components-entity', 'nightborn_balance'
+	neverBundledPackages.addAll 'org/ladysnake/cca/', 'vazkii/patchouli/', 'com/grahambartley/nightborn/balance/', 'com/grahambartley/nightborn/gametest/'
+	neverBundledModIds.addAll 'trinkets', 'patchouli', 'cardinal-components-base', 'cardinal-components-entity', 'nightborn_balance', 'nightborn_gametest'
 }
 
 sourceSets {
