@@ -1,68 +1,27 @@
 package com.grahambartley.nightborn.gametest;
 
-import com.grahambartley.nightborn.config.MusketoonSettings;
-import com.grahambartley.nightborn.gun.GunComponents;
-import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.gun.GunItems;
-import com.grahambartley.nightborn.gun.GunState;
-import com.grahambartley.nightborn.gun.Gunfire;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.server.ServerConfigService;
+import com.grahambartley.nightborn.trap.Grounding;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.test.AfterBatch;
-import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
-import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 
 public final class MusketoonGameTest implements FabricGameTest {
 
   static final String ARENA = VampireMobGameTest.ARENA;
   static final String YARD = VillageSuspicionGameTest.YARD;
-  static final String STRAIGHT_BATCH = "musketoon-straight";
+  static final String RANGE_BATCH = "musketoon-range";
+  static final String SILVER_BATCH = "musketoon-silver";
+  static final String GROUND_BATCH = "musketoon-ground";
   static final int START = TestPlayers.READY;
-
-  @BeforeBatch(batchId = STRAIGHT_BATCH)
-  public void flyStraight(final ServerWorld world) {
-    cone(world, 0, 0);
-  }
-
-  @AfterBatch(batchId = STRAIGHT_BATCH)
-  public void spreadAgain(final ServerWorld world) {
-    cone(
-        world,
-        MusketoonSettings.CONE.defaultValue(),
-        MusketoonSettings.CROWDED_CONE.defaultValue());
-  }
-
-  private static void cone(final ServerWorld world, final int cone, final int crowded) {
-    ServerConfigService.update(
-        world.getServer(),
-        ServerConfigService.current()
-            .with(MusketoonSettings.CONE, cone)
-            .with(MusketoonSettings.CROWDED_CONE, crowded)
-            .with(MusketoonSettings.KNOCKBACK_HUNDREDTHS, 0));
-  }
-
-  private static ItemStack loaded(final Item round) {
-    final ItemStack gun = new ItemStack(GunItems.MUSKETOON);
-    GunComponents.set(
-        gun,
-        GunState.EMPTY
-            .filled(GunItem.profile(gun).orElseThrow().shotsPerPowder())
-            .primed()
-            .seated(new ItemStack(round))
-            .rammed());
-    return gun;
-  }
 
   private static float fire(
       final TestContext context,
@@ -70,12 +29,7 @@ public final class MusketoonGameTest implements FabricGameTest {
       final Item round,
       final LivingEntity target) {
     final float before = target.getHealth();
-    final ItemStack gun = loaded(round);
-    shooter.setStackInHand(Hand.MAIN_HAND, gun);
-    context.assertEquals(
-        Gunfire.Outcome.FIRED,
-        Gunfire.fire(context.getWorld(), shooter, Hand.MAIN_HAND, gun, 0.0F, target),
-        "a clean loaded musketoon fires");
+    SteadyGuns.fire(context, shooter, GunItems.MUSKETOON, round, target);
     return before - target.getHealth();
   }
 
@@ -85,7 +39,7 @@ public final class MusketoonGameTest implements FabricGameTest {
     return golem;
   }
 
-  @GameTest(templateName = YARD, batchId = STRAIGHT_BATCH, tickLimit = START + 10)
+  @GameTest(templateName = YARD, batchId = RANGE_BATCH, tickLimit = START + 10)
   public void tenPelletsLandAsOneBlowThatFallsAwayWithRange(final TestContext context) {
     final ServerPlayerEntity shooter = TestPlayers.hunter(context, new BlockPos(0, 2, 0));
     final IronGolemEntity near = golem(context, new BlockPos(2, 2, 0));
@@ -106,7 +60,7 @@ public final class MusketoonGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = ARENA, batchId = STRAIGHT_BATCH, tickLimit = START + 10)
+  @GameTest(templateName = ARENA, batchId = SILVER_BATCH, tickLimit = START + 10)
   public void silverShotAddsSilverOnceToTheBlow(final TestContext context) {
     final ServerPlayerEntity shooter = TestPlayers.hunter(context, new BlockPos(3, 2, 1));
     final VampireEntity ironStruck = VampireMobGameTest.still(context, new BlockPos(1, 2, 3));
@@ -122,6 +76,20 @@ public final class MusketoonGameTest implements FabricGameTest {
           context.assertTrue(
               silver - iron <= bonus + 0.01F,
               "silver adds its bonus once, not per pellet: " + (silver - iron));
+          TestPlayers.finish(context, shooter);
+        });
+  }
+
+  @GameTest(templateName = ARENA, batchId = GROUND_BATCH, tickLimit = START + 10)
+  public void aVolleyBringsAVampireDownFromTheAir(final TestContext context) {
+    final ServerPlayerEntity shooter = TestPlayers.hunter(context, new BlockPos(3, 2, 1));
+    final VampireEntity flying = VampireMobGameTest.still(context, new BlockPos(3, 4, 4));
+    flying.setNoGravity(true);
+    context.runAtTick(
+        START,
+        () -> {
+          fire(context, shooter, GunItems.IRON_SHOT, flying);
+          context.assertTrue(Grounding.on(flying), "a volley grounds a vampire in the air");
           TestPlayers.finish(context, shooter);
         });
   }

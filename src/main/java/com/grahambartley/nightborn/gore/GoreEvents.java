@@ -3,11 +3,11 @@ package com.grahambartley.nightborn.gore;
 import com.grahambartley.nightborn.blood.BloodQuality;
 import com.grahambartley.nightborn.fight.Blow;
 import com.grahambartley.nightborn.fight.BlowReading;
-import com.grahambartley.nightborn.gun.BallEntity;
-import com.grahambartley.nightborn.gun.ShotEntity;
+import com.grahambartley.nightborn.gun.Guns;
 import com.grahambartley.nightborn.network.GorePayload;
 import com.grahambartley.nightborn.network.TrackingSends;
 import com.grahambartley.nightborn.vampire.Vampires;
+import com.grahambartley.shared.guns.api.GunShooting;
 import java.util.Optional;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.Entity;
@@ -61,9 +61,15 @@ public final class GoreEvents {
   }
 
   public static float entryShare(final LivingEntity entity, final DamageSource source) {
-    return source.getSource() instanceof BallEntity ball
-        ? GoreRules.entryShare(ball.getY(), entity.getY(), entity.getHeight())
-        : Float.NaN;
+    return GunShooting.hit(source)
+        .map(hit -> GoreRules.entryShare(hit.at().y, entity.getY(), entity.getHeight()))
+        .orElse(Float.NaN);
+  }
+
+  private static boolean scattered(final LivingEntity entity, final DamageSource source) {
+    return GunShooting.hit(source)
+        .filter(hit -> Guns.scatters(entity.getWorld(), hit.gun()))
+        .isPresent();
   }
 
   private static void spray(
@@ -73,7 +79,7 @@ public final class GoreEvents {
 
   private static void send(
       final LivingEntity entity, final DamageSource source, final Optional<Gore> gore) {
-    gore.map(kind -> GoreRules.scattered(kind, source.getSource() instanceof ShotEntity))
+    gore.map(kind -> GoreRules.scattered(kind, scattered(entity, source)))
         .ifPresent(
             kind -> spray(entity, kind, sprayYaw(entity, source), entryShare(entity, source)));
   }

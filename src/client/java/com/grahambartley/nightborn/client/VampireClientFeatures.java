@@ -29,8 +29,8 @@ import com.grahambartley.nightborn.client.wound.PlayerLimbFeature;
 import com.grahambartley.nightborn.client.wound.PlayerWoundFeature;
 import com.grahambartley.nightborn.gear.GearItems;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
-import com.grahambartley.nightborn.gun.GeoGunItem;
 import com.grahambartley.nightborn.gun.GunItems;
+import com.grahambartley.nightborn.gun.WheellockItem;
 import com.grahambartley.nightborn.network.ToggleLevitationPayload;
 import com.grahambartley.nightborn.network.ToggleTurningBitePayload;
 import com.grahambartley.nightborn.render.HeldGeoItemRenderer;
@@ -119,7 +119,7 @@ public final class VampireClientFeatures {
 
   private static void gun(final Item gun, final String name) {
     BuiltinItemRendererRegistry.INSTANCE.register(
-        gun, new HeldGeoItemRenderer<GeoGunItem>(() -> new GunModel(name)));
+        gun, new HeldGeoItemRenderer<WheellockItem>(() -> new GunModel(name)));
     HeldItemModels.register(gun, Identifier.of(Nightborn.MOD_ID, "item/" + name + "_in_hand"));
   }
 }

@@ -3,8 +3,8 @@ package com.grahambartley.nightborn.ward;
 import com.grahambartley.nightborn.Nightborn;
 import com.grahambartley.nightborn.censer.CenserComponents;
 import com.grahambartley.nightborn.coating.Coatings;
-import com.grahambartley.nightborn.gun.GunComponents;
 import com.grahambartley.nightborn.holy.HolyWater;
+import com.grahambartley.shared.guns.api.GunContents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -29,7 +29,7 @@ public final class BurningHands {
                 stack.isIn(BURNS_VAMPIRE_HANDS),
                 stack.contains(Coatings.COAT),
                 HolyWater.isHolyWater(stack))
-            || burns(GunComponents.state(stack).round())
+            || burns(GunContents.of(stack).chamber())
             || CenserComponents.burning(stack));
   }
 

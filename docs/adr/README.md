@@ -33,3 +33,4 @@ The engineering standards for every mod in this family are the [shared mod stand
 | [0023](0023-built-in-mob-actions-are-scored-beside-powers-from-data.md) | Built-in mob actions are scored beside powers from data |
 | [0024](0024-a-moment-plays-from-a-script-in-data.md) | A moment plays from a script in data |
 | [0025](0025-mobs-leave-a-fight-to-recover-and-return.md) | Mobs leave a fight to recover and return |
+| [0026](0026-guns-run-on-the-shared-guns-module.md) | Guns run on the shared guns module |

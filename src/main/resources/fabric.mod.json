@@ -43,8 +43,11 @@
     "geckolib": ">=${geckolibVersion}",
     "trinkets": ">=3.10.0",
     "patchouli": ">=1.21.1-92",
+    "gb_animation": ">=0.33.0 <1.0.0",
     "gb_awareness": ">=0.21.0 <1.0.0",
     "gb_chunks": ">=0.21.0 <1.0.0",
-    "gb_config": ">=0.21.0 <1.0.0"
+    "gb_config": ">=0.21.0 <1.0.0",
+    "gb_controls": ">=0.35.0 <1.0.0",
+    "gb_guns": ">=0.57.0 <1.0.0"
   }
 }

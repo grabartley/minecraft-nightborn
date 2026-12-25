@@ -9,10 +9,9 @@ import com.grahambartley.nightborn.censer.Incense;
 import com.grahambartley.nightborn.coating.Coat;
 import com.grahambartley.nightborn.coating.Coating;
 import com.grahambartley.nightborn.coating.Coatings;
-import com.grahambartley.nightborn.gun.GunComponents;
 import com.grahambartley.nightborn.gun.GunItems;
-import com.grahambartley.nightborn.gun.GunState;
 import com.grahambartley.nightborn.trick.TrickItems;
+import com.grahambartley.shared.guns.api.GunContents;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -52,8 +51,7 @@ class BurningHandsTest {
       round.set(Coatings.COAT, new Coat(Coating.GARLIC, 0, -1L, 0));
     }
     final ItemStack gun = new ItemStack(GunItems.WHEELLOCK_PISTOL);
-    GunComponents.set(
-        gun, new GunState(5, loaded ? round : ItemStack.EMPTY, loaded ? GunState.STEPS : 0, 0, 0));
+    GunContents.loaded(loaded ? round : ItemStack.EMPTY, List.of()).putIn(gun);
     assertEquals(burns, BurningHands.burns(gun));
   }
 
