@@ -18,7 +18,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -36,6 +38,7 @@ class LangAssetsTest {
       Path.of("src/main/resources/data/nightborn/nightborn/name_pool");
   private static final Pattern PLACEHOLDER = Pattern.compile("%(?:\\d+\\$)?s|%%");
   private static final Pattern BOOK_MARK = Pattern.compile("\\$\\([^)]*\\)|/[a-z]+");
+  private static final Pattern EXTRA_PLURAL = Pattern.compile("(.+)\\.(?:few|many)");
   private static final String JOURNAL = "nightborn.journal.";
 
   static Stream<String> languages() {
@@ -44,11 +47,14 @@ class LangAssetsTest {
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("languages")
-  @DisplayName("every shipped language has every English key, with the same placeholders")
+  @DisplayName(
+      "every shipped language has every English key, with the same placeholders, and may add only plural forms")
   void matchesEnglish(final String language) throws IOException {
     final JsonObject english = read("en_us");
     final JsonObject other = read(language);
-    assertEquals(english.keySet(), other.keySet());
+    final Set<String> shared = new HashSet<>(other.keySet());
+    shared.removeIf(key -> extraPlural(key, english));
+    assertEquals(english.keySet(), shared);
     for (final String key : english.keySet()) {
       assertEquals(
           placeholders(english.get(key).getAsString()),
@@ -124,6 +130,11 @@ class LangAssetsTest {
       }
     }
     needed.forEach(key -> assertTrue(english.has(key), key));
+  }
+
+  private static boolean extraPlural(final String key, final JsonObject english) {
+    final Matcher plural = EXTRA_PLURAL.matcher(key);
+    return !english.has(key) && plural.matches() && english.has(plural.group(1) + ".other");
   }
 
   private static List<String> marks(final String text) {

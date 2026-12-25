@@ -6,10 +6,7 @@ import com.grahambartley.nightborn.guild.GuildData;
 import com.grahambartley.nightborn.guild.HunterKit;
 import com.grahambartley.nightborn.guild.KitChoice;
 import com.grahambartley.nightborn.guild.KitGun;
-import com.grahambartley.nightborn.gun.GunComponents;
-import com.grahambartley.nightborn.gun.GunItem;
-import com.grahambartley.nightborn.gun.GunProfile;
-import com.grahambartley.nightborn.gun.GunState;
+import com.grahambartley.nightborn.gun.Guns;
 import com.grahambartley.nightborn.mob.stage.VampireStages;
 import com.grahambartley.nightborn.mob.stage.VampireStaging;
 import com.grahambartley.nightborn.server.ServerConfigService;
@@ -154,13 +151,7 @@ public final class PlayerFighters {
   private static void carryGun(final ServerPlayerEntity player, final KitGun carried) {
     final ItemStack round = new ItemStack(Registries.ITEM.get(carried.round()));
     final ItemStack gun = new ItemStack(Registries.ITEM.get(carried.item()));
-    GunComponents.set(
-        gun,
-        GunState.EMPTY
-            .filled(GunItem.profile(gun).map(GunProfile::shotsPerPowder).orElse(0))
-            .primed()
-            .seated(round)
-            .rammed());
+    Guns.load(player.getWorld(), gun, round);
     player.setStackInHand(Hand.OFF_HAND, gun);
     player.getInventory().insertStack(round.copyWithCount(carried.rounds() - 1));
   }

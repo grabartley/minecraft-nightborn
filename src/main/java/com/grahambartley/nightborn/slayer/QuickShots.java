@@ -1,8 +1,9 @@
 package com.grahambartley.nightborn.slayer;
 
-import com.grahambartley.nightborn.gun.GunItem;
-import com.grahambartley.nightborn.gun.Gunfire;
+import com.grahambartley.nightborn.gun.Guns;
 import com.grahambartley.nightborn.skill.Powers;
+import com.grahambartley.shared.guns.api.GunItem;
+import com.grahambartley.shared.guns.api.GunShooting;
 import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.CrossbowItem;
@@ -14,14 +15,15 @@ public final class QuickShots {
 
   private QuickShots() {}
 
-  static boolean ready(final ItemStack stack) {
+  static boolean ready(final LivingEntity caster, final Hand hand) {
+    final ItemStack stack = caster.getStackInHand(hand);
     return stack.getItem() instanceof CrossbowItem && CrossbowItem.isCharged(stack)
-        || GunItem.loaded(stack);
+        || GunShooting.ready(caster, hand);
   }
 
   public static Optional<Hand> loaded(final LivingEntity caster) {
     for (final Hand hand : Hand.values()) {
-      if (ready(caster.getStackInHand(hand))) {
+      if (ready(caster, hand)) {
         return Optional.of(hand);
       }
     }
@@ -38,7 +40,12 @@ public final class QuickShots {
               final ItemStack stack = caster.getStackInHand(hand);
               caster.swingHand(hand, true);
               if (stack.getItem() instanceof GunItem) {
-                Gunfire.fire(world, caster, hand, stack, power.divergence(), Powers.foe(caster));
+                GunShooting.fire(
+                    world,
+                    caster,
+                    hand,
+                    Guns.spread(world, stack, power.divergence()),
+                    Powers.foe(caster));
               } else {
                 ((CrossbowItem) stack.getItem())
                     .shootAll(

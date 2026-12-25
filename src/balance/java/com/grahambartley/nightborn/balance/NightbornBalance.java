@@ -87,7 +87,7 @@ public final class NightbornBalance implements ModInitializer {
           }
         });
     ShotEvents.SHOT.register(
-        (shooter, projectile, weapon) -> {
+        (shooter, weapon) -> {
           if (run != null) {
             run.used(shooter, ShotRows.shot(weapon));
           }

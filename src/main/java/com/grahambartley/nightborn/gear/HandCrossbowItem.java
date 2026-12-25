@@ -126,7 +126,7 @@ public class HandCrossbowItem extends CrossbowItem implements GeoItem {
     final ProjectileEntity shot =
         super.createArrowEntity(world, shooter, weapon, projectile, false);
     HandShots.mark(shot, settings().handCrossbowTrueBlocks());
-    ShotEvents.SHOT.invoker().shot(shooter, shot, this);
+    ShotEvents.SHOT.invoker().shot(shooter, this);
     return shot;
   }
 

@@ -5,8 +5,9 @@ import com.grahambartley.nightborn.dismember.BodyRuleData;
 import com.grahambartley.nightborn.gear.Staking;
 import com.grahambartley.nightborn.gear.VampireBane;
 import com.grahambartley.nightborn.gear.WindowBlows;
-import com.grahambartley.nightborn.gun.BallEntity;
+import com.grahambartley.nightborn.gun.Guns;
 import com.grahambartley.nightborn.vampire.NightbornDamage;
+import com.grahambartley.shared.guns.api.GunShooting;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -54,13 +55,20 @@ public final class BlowReading {
             cutting,
             marked,
             stake || source.isIn(NEVER_SEVERS),
-            direct != null && direct.getType().isIn(NEVER_SEVERING_SHOTS),
+            direct != null && direct.getType().isIn(NEVER_SEVERING_SHOTS)
+                || singleBall(source, victim),
             source.isDirect()
                 && direct instanceof PlayerEntity player
                 && player.getMainHandStack().isEmpty(),
             source.getAttacker() != null,
             blast(source)),
-        direct instanceof BallEntity);
+        direct != null && GunShooting.round(direct).isPresent());
+  }
+
+  private static boolean singleBall(final DamageSource source, final LivingEntity victim) {
+    return GunShooting.hit(source)
+        .filter(hit -> !Guns.scatters(victim.getWorld(), hit.gun()))
+        .isPresent();
   }
 
   public static boolean edged(

@@ -1,0 +1,65 @@
+{
+  "hands": "one",
+  "action": "semi",
+  "feed": "muzzle",
+  "ammo": "#nightborn:pistol_rounds",
+  "charge": "minecraft:gunpowder",
+  "water": "lose_round",
+  "barrel": [2.3, 21.8, 10],
+  "failure": "misfire",
+  "repair": "minecraft:iron_ingot",
+  "reload_steps": [
+    {
+      "name": "prime",
+      "action": "spend_charge",
+      "sound": "nightborn:item.wheellock_pistol.prime",
+      "fouled_sound": "nightborn:item.wheellock_pistol.prime_fouled"
+    },
+    {
+      "name": "seat",
+      "action": "seat_round",
+      "sound": "nightborn:item.wheellock_pistol.seat",
+      "fouled_sound": "nightborn:item.wheellock_pistol.seat_fouled"
+    },
+    {
+      "name": "ram",
+      "sound": "nightborn:item.wheellock_pistol.ram",
+      "fouled_sound": "nightborn:item.wheellock_pistol.ram_fouled"
+    }
+  ],
+  "sounds": {
+    "shot": "nightborn:item.wheellock_pistol.shot",
+    "click": "nightborn:item.gun.click",
+    "misfire": "nightborn:item.gun.misfire",
+    "charge": "nightborn:item.gun.powder",
+    "clean": "nightborn:item.gun.clean",
+    "interrupt": "nightborn:item.hand_crossbow.interrupt"
+  },
+  "stats": {
+    "damage": 9,
+    "true_range": 16,
+    "spent_range": 32,
+    "speed": 5,
+    "aimed_spread": 1,
+    "hip_spread": 1,
+    "moving_spread": 6,
+    "settle_ticks": 10,
+    "shaken_ticks": 20,
+    "heard_at": 48,
+    "smoke": 8,
+    "sparks": 6,
+    "flash_width": 0.05,
+    "reload_ticks": 130,
+    "charge_shots": 20,
+    "clean_shots": 10,
+    "fouled_shots": 8,
+    "fouled_reload_percent": 33,
+    "failure_start": 10,
+    "failure_step": 10,
+    "failure_max": 60,
+    "cleaning_ticks": 60,
+    "recoil": 0,
+    "bloom": 0,
+    "penetration": 0
+  }
+}

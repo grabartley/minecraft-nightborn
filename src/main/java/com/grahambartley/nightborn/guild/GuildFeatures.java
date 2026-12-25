@@ -8,6 +8,8 @@ import com.grahambartley.nightborn.guild.party.TentBlocks;
 import com.grahambartley.nightborn.guild.party.TentPaths;
 import com.grahambartley.nightborn.guild.raiding.RaidingFeatures;
 import com.grahambartley.nightborn.guild.rite.RiteFeatures;
+import com.grahambartley.nightborn.gun.GunCues;
+import com.grahambartley.shared.guns.api.GunEvents;
 
 public final class GuildFeatures {
 
@@ -28,5 +30,12 @@ public final class GuildFeatures {
     GuildWheel.register();
     RaidingFeatures.register();
     HunterBuilds.register();
+    GunEvents.CUE.register(
+        (holder, hand, action) -> {
+          if (holder instanceof KitWielder hunter) {
+            GunCues.clip(holder.getMainArm(), hand, action)
+                .ifPresent(clip -> hunter.showGunwork(clip, action));
+          }
+        });
   }
 }

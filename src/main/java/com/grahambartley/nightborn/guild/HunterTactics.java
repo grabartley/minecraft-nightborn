@@ -7,8 +7,6 @@ import com.grahambartley.nightborn.dismember.HandLimits;
 import com.grahambartley.nightborn.dismember.HandRules;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.guild.raiding.RaidOrders;
-import com.grahambartley.nightborn.gun.GunItem;
-import com.grahambartley.nightborn.gun.GunSupply;
 import com.grahambartley.nightborn.holy.HolyWater;
 import com.grahambartley.nightborn.mob.brain.ActionReadiness;
 import com.grahambartley.nightborn.mob.brain.Mind;
@@ -19,6 +17,8 @@ import com.grahambartley.nightborn.trick.TrickCasts;
 import com.grahambartley.nightborn.trick.TrickWeaponItem;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.ward.CrucifixRaising;
+import com.grahambartley.shared.guns.api.GunShooting;
+import com.grahambartley.shared.guns.api.GunSupply;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -270,7 +270,7 @@ final class HunterTactics<T extends MobEntity & GuildFighter> implements MobFigh
       hunter.show(Sidearm.reload(hunter.getMainArm()));
       return;
     }
-    if (GunItem.reloading(hunter)) {
+    if (GunShooting.reloading(hunter)) {
       hunter.show(gunSidearm.reloadPose());
       return;
     }

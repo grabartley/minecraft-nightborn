@@ -1,0 +1,74 @@
+{
+  "hands": "one",
+  "action": "semi",
+  "feed": "muzzle",
+  "ammo": "#nightborn:musketoon_rounds",
+  "charge": "minecraft:gunpowder",
+  "water": "lose_round",
+  "barrel": [0.2, 23.9, 10.5],
+  "failure": "misfire",
+  "repair": "minecraft:iron_ingot",
+  "reload_steps": [
+    {
+      "name": "prime",
+      "action": "spend_charge",
+      "sound": "nightborn:item.musketoon.prime",
+      "fouled_sound": "nightborn:item.musketoon.prime_fouled"
+    },
+    {
+      "name": "seat",
+      "action": "seat_round",
+      "sound": "nightborn:item.musketoon.seat",
+      "fouled_sound": "nightborn:item.musketoon.seat_fouled"
+    },
+    {
+      "name": "ram",
+      "sound": "nightborn:item.musketoon.ram",
+      "fouled_sound": "nightborn:item.musketoon.ram_fouled"
+    }
+  ],
+  "sounds": {
+    "shot": "nightborn:item.musketoon.shot",
+    "click": "nightborn:item.gun.click",
+    "misfire": "nightborn:item.gun.misfire",
+    "charge": "nightborn:item.gun.powder",
+    "clean": "nightborn:item.gun.clean",
+    "interrupt": "nightborn:item.hand_crossbow.interrupt"
+  },
+  "stats": {
+    "pellets": 10,
+    "damage": 2,
+    "true_range": 5,
+    "quarter_range": 8,
+    "spent_range": 15,
+    "cone": 6,
+    "push_back": 0.3,
+    "knockback": 1.5,
+    "knockback_pellets": 4,
+    "heard_at": 64,
+    "smoke": 20,
+    "sparks": 14,
+    "flash_size": 0.6,
+    "flash_width": 0.12,
+    "reload_ticks": 240,
+    "charge_shots": 10,
+    "clean_shots": 6,
+    "fouled_shots": 4,
+    "fouled_reload_percent": 33,
+    "failure_start": 10,
+    "failure_step": 10,
+    "failure_max": 60,
+    "cleaning_ticks": 60,
+    "recoil": 0,
+    "bloom": 0,
+    "penetration": 0
+  },
+  "crowded": {
+    "cone": {
+      "set": 14
+    },
+    "push_back": {
+      "set": 0.6
+    }
+  }
+}
