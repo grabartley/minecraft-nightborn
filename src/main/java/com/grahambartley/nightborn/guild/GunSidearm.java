@@ -55,7 +55,7 @@ public final class GunSidearm {
     return new BeltGunSupply(belt, round(kit, belt.carriesMusketoon(), silverRaid));
   }
 
-  <T extends MobEntity & GuildFighter> ItemStack stack(
+  public <T extends MobEntity & GuildFighter> ItemStack stack(
       final T hunter, final HunterKit kit, final boolean silverRaid) {
     final KitBelt belt = hunter.belt();
     if (!belt.carriesGun()) {

@@ -18,7 +18,7 @@ public final class QuickShots {
   static boolean ready(final LivingEntity caster, final Hand hand) {
     final ItemStack stack = caster.getStackInHand(hand);
     return stack.getItem() instanceof CrossbowItem && CrossbowItem.isCharged(stack)
-        || GunShooting.ready(caster, hand);
+        || GunShooting.loaded(caster, hand);
   }
 
   public static Optional<Hand> loaded(final LivingEntity caster) {
@@ -40,6 +40,7 @@ public final class QuickShots {
               final ItemStack stack = caster.getStackInHand(hand);
               caster.swingHand(hand, true);
               if (stack.getItem() instanceof GunItem) {
+                caster.setSprinting(false);
                 GunShooting.fire(
                     world,
                     caster,

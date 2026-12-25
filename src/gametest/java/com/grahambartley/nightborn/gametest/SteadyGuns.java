@@ -15,14 +15,16 @@ import org.jetbrains.annotations.Nullable;
 
 final class SteadyGuns {
 
+  @Nullable private static LivingEntity steady;
+
   static {
     GunEvents.STATS.register(
         (holder, gun, stats) ->
-            holder instanceof ServerPlayerEntity player
-                    && player.getGameProfile().getName().startsWith(TestPlayers.NAME_PREFIX)
+            holder == steady
                 ? stats
                     .with(GunStat.CONE, 0.0)
                     .with(GunStat.AIMED_SPREAD, 0.0)
+                    .with(GunStat.AIMED_MOVING_SPREAD, 0.0)
                     .with(GunStat.HIP_SPREAD, 0.0)
                     .with(GunStat.MOVING_SPREAD, 0.0)
                 : stats);
@@ -39,9 +41,14 @@ final class SteadyGuns {
     final ItemStack loaded = new ItemStack(gun);
     GunContents.loaded(new ItemStack(round), List.of()).putIn(loaded);
     shooter.setStackInHand(Hand.MAIN_HAND, loaded);
-    context.assertEquals(
-        GunShooting.Outcome.FIRED,
-        GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, target),
-        "a clean loaded gun fires");
+    steady = shooter;
+    try {
+      context.assertEquals(
+          GunShooting.Outcome.FIRED,
+          GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, target),
+          "a clean loaded gun fires");
+    } finally {
+      steady = null;
+    }
   }
 }

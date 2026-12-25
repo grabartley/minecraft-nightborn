@@ -18,16 +18,18 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class BurningHandsTest {
 
-  private static final Path TAG =
-      Path.of("src/main/resources/data/nightborn/tags/item/burns_vampire_hands.json");
+  private static final Path DATA = Path.of("src/main/resources/data");
+  private static final Path TAG = DATA.resolve("nightborn/tags/item/burns_vampire_hands.json");
 
   @ParameterizedTest(name = "tagged {0}, coated {1}, holy water {2}: burns {3}")
   @CsvSource({
@@ -53,6 +55,19 @@ class BurningHandsTest {
     final ItemStack gun = new ItemStack(GunItems.WHEELLOCK_PISTOL);
     GunContents.loaded(loaded ? round : ItemStack.EMPTY, List.of()).putIn(gun);
     assertEquals(burns, BurningHands.burns(gun));
+  }
+
+  @ParameterizedTest(name = "coated round in the magazine {0}: burns {0}")
+  @ValueSource(booleans = {true, false})
+  @DisplayName("a gun burns a vampire's hand for any round in it, not only the next one")
+  void gunBurnsAsItsMagazine(final boolean coated) {
+    final ItemStack round = new ItemStack(GunItems.IRON_BALL);
+    if (coated) {
+      round.set(Coatings.COAT, new Coat(Coating.GARLIC, 0, -1L, 0));
+    }
+    final ItemStack gun = new ItemStack(GunItems.WHEELLOCK_PISTOL);
+    GunContents.loaded(new ItemStack(GunItems.IRON_BALL), List.of(round)).putIn(gun);
+    assertEquals(coated, BurningHands.burns(gun));
   }
 
   @ParameterizedTest(name = "{0}: in the tag {1}")
@@ -92,9 +107,13 @@ class BurningHandsTest {
             .asList()) {
       final String entry = value.getAsString();
       entries.add(entry);
-      final Path nested = TAG.resolveSibling(entry.replace("#nightborn:", "") + ".json");
-      if (entry.startsWith("#nightborn:") && Files.exists(nested)) {
-        entries.addAll(entries(nested));
+      if (entry.startsWith("#")) {
+        final Identifier id = Identifier.of(entry.substring(1));
+        final Path nested =
+            DATA.resolve(id.getNamespace()).resolve("tags/item").resolve(id.getPath() + ".json");
+        if (Files.exists(nested)) {
+          entries.addAll(entries(nested));
+        }
       }
     }
     return entries;

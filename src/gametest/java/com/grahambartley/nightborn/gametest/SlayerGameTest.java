@@ -2,6 +2,7 @@ package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.gear.GearItems;
+import com.grahambartley.nightborn.gun.GunItems;
 import com.grahambartley.nightborn.hold.HoldKind;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mob.MobBite;
@@ -17,6 +18,8 @@ import com.grahambartley.nightborn.skill.TreeProgress;
 import com.grahambartley.nightborn.slayer.Charges;
 import com.grahambartley.nightborn.slayer.Guards;
 import com.grahambartley.nightborn.slayer.SlayerMarks;
+import com.grahambartley.shared.guns.api.GunContents;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.item.ItemStack;
@@ -32,6 +35,7 @@ public class SlayerGameTest implements FabricGameTest {
 
   static final String ARENA = "nightborn:vampire_arena";
   static final String BATCH = "slayer";
+  static final String QUICK_SHOT_BATCH = "slayer-quick-shot";
   static final int LIMIT = TestPlayers.READY + 40;
 
   static final Identifier SLAYER = id("slayer");
@@ -85,6 +89,24 @@ public class SlayerGameTest implements FabricGameTest {
           context.assertEquals(
               Holds.held(vampire).orElse(null), HoldKind.STAGGER, "the vampire staggers");
           context.assertTrue(vampire.isAlive(), "a thrown stake never stakes");
+          TestPlayers.finish(context, hunter);
+        });
+  }
+
+  @GameTest(templateName = ARENA, batchId = QUICK_SHOT_BATCH, tickLimit = LIMIT)
+  public void aSprintingHuntersQuickShotFiresAPistol(final TestContext context) {
+    final ServerPlayerEntity hunter = TestPlayers.hunter(context, new BlockPos(4, 2, 1));
+    learn(hunter, "stake_throw", "quick_shot");
+    context.runAtTick(
+        TestPlayers.READY,
+        () -> {
+          final ItemStack pistol = new ItemStack(GunItems.WHEELLOCK_PISTOL);
+          GunContents.loaded(new ItemStack(GunItems.IRON_BALL), List.of()).putIn(pistol);
+          hunter.setStackInHand(Hand.MAIN_HAND, pistol);
+          hunter.setSprinting(true);
+          cast(context, hunter, "quick_shot");
+          context.assertTrue(
+              GunContents.of(hunter.getMainHandStack()).chamber().isEmpty(), "the pistol fires");
           TestPlayers.finish(context, hunter);
         });
   }

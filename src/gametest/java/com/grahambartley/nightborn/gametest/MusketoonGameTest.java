@@ -1,6 +1,7 @@
 package com.grahambartley.nightborn.gametest;
 
 import com.grahambartley.nightborn.gun.GunItems;
+import com.grahambartley.nightborn.levitation.Levitation;
 import com.grahambartley.nightborn.mob.VampireEntity;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.trap.Grounding;
@@ -83,13 +84,14 @@ public final class MusketoonGameTest implements FabricGameTest {
   @GameTest(templateName = ARENA, batchId = GROUND_BATCH, tickLimit = START + 10)
   public void aVolleyBringsAVampireDownFromTheAir(final TestContext context) {
     final ServerPlayerEntity shooter = TestPlayers.hunter(context, new BlockPos(3, 2, 1));
-    final VampireEntity flying = VampireMobGameTest.still(context, new BlockPos(3, 4, 4));
-    flying.setNoGravity(true);
+    final VampireEntity flying = VampireMobGameTest.still(context, new BlockPos(3, 2, 4));
     context.runAtTick(
         START,
         () -> {
+          context.assertTrue(Levitation.start(flying), "the vampire levitates");
           fire(context, shooter, GunItems.IRON_SHOT, flying);
-          context.assertTrue(Grounding.on(flying), "a volley grounds a vampire in the air");
+          context.assertTrue(Grounding.on(flying), "a volley grounds a levitating vampire");
+          context.assertFalse(Levitation.isLevitating(flying), "the vampire no longer levitates");
           TestPlayers.finish(context, shooter);
         });
   }

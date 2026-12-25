@@ -2,9 +2,12 @@ package com.grahambartley.nightborn.slayer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.gun.GunItems;
+import com.grahambartley.shared.guns.api.GunShooting;
 import java.util.Optional;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ChargedProjectilesComponent;
@@ -17,6 +20,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.MockedStatic;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class QuickShotsTest {
@@ -46,6 +51,18 @@ class QuickShotsTest {
     final ItemStack stack =
         held.equals("crossbow") ? crossbow(charged) : new ItemStack(Items.STICK);
     assertEquals(ready, QuickShots.ready(holding(Hand.MAIN_HAND, stack), Hand.MAIN_HAND));
+  }
+
+  @ParameterizedTest(name = "gun loaded {0}: ready {0}")
+  @ValueSource(booleans = {true, false})
+  @DisplayName("Quick Shot fires a loaded gun, never an empty one")
+  void readyGun(final boolean loaded) {
+    final LivingEntity caster = holding(Hand.OFF_HAND, new ItemStack(GunItems.WHEELLOCK_PISTOL));
+    try (MockedStatic<GunShooting> guns = mockStatic(GunShooting.class)) {
+      guns.when(() -> GunShooting.loaded(caster, Hand.OFF_HAND)).thenReturn(loaded);
+      assertEquals(
+          loaded ? Optional.of(Hand.OFF_HAND) : Optional.empty(), QuickShots.loaded(caster));
+    }
   }
 
   @ParameterizedTest(name = "{0}")

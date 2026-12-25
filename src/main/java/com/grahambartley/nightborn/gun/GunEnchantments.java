@@ -23,13 +23,12 @@ public final class GunEnchantments {
   static GunStats applied(final GunStats stats, final int steadyHand, final int cleanBore) {
     GunStats applied = stats;
     if (steadyHand > 0) {
-      final double steady = stats.get(GunStat.AIMED_SPREAD);
-      final double shaken = stats.get(GunStat.MOVING_SPREAD) - steady;
       applied =
           applied
+              .with(GunStat.MOVING_SPREAD, steadied(stats, GunStat.MOVING_SPREAD, steadyHand))
               .with(
-                  GunStat.MOVING_SPREAD,
-                  steady + shaken * Math.max(0.0, 1.0 - STEADY_HAND_SPREAD * steadyHand))
+                  GunStat.AIMED_MOVING_SPREAD,
+                  steadied(stats, GunStat.AIMED_MOVING_SPREAD, steadyHand))
               .with(
                   GunStat.CONE,
                   stats.get(GunStat.CONE) * Math.max(0.0, 1.0 - STEADY_HAND_CONE * steadyHand));
@@ -42,5 +41,11 @@ public final class GunEnchantments {
               .with(GunStat.FOULED_SHOTS, Math.round(stats.get(GunStat.FOULED_SHOTS) * stretch));
     }
     return applied;
+  }
+
+  private static double steadied(final GunStats stats, final GunStat spread, final int steadyHand) {
+    final double steady = stats.get(GunStat.AIMED_SPREAD);
+    final double shaken = Math.max(0.0, stats.get(spread) - steady);
+    return stats.get(spread) - shaken * Math.min(1.0, STEADY_HAND_SPREAD * steadyHand);
   }
 }

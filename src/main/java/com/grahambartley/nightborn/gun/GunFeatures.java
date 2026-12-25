@@ -36,7 +36,7 @@ public final class GunFeatures {
     }
   }
 
-  private static double hit(final GunEvents.Hit hit, final double damage) {
+  static double hit(final GunEvents.Hit hit, final double damage) {
     if (hit.knocked()
         && hit.target() instanceof LivingEntity target
         && Vampires.isVampire(target)

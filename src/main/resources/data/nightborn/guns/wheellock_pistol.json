@@ -5,7 +5,7 @@
   "ammo": "#nightborn:pistol_rounds",
   "charge": "minecraft:gunpowder",
   "water": "lose_round",
-  "barrel": [2.3, 21.8, 10],
+  "barrel": [2.3, 13.7, 10],
   "failure": "misfire",
   "repair": "minecraft:iron_ingot",
   "reload_steps": [
@@ -41,6 +41,7 @@
     "spent_range": 32,
     "speed": 5,
     "aimed_spread": 1,
+    "aimed_moving_spread": 6,
     "hip_spread": 1,
     "moving_spread": 6,
     "settle_ticks": 10,

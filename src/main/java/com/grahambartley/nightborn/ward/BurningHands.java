@@ -29,8 +29,12 @@ public final class BurningHands {
                 stack.isIn(BURNS_VAMPIRE_HANDS),
                 stack.contains(Coatings.COAT),
                 HolyWater.isHolyWater(stack))
-            || burns(GunContents.of(stack).chamber())
+            || burnsLoaded(GunContents.of(stack))
             || CenserComponents.burning(stack));
+  }
+
+  private static boolean burnsLoaded(final GunContents gun) {
+    return burns(gun.chamber()) || gun.rounds().stream().anyMatch(BurningHands::burns);
   }
 
   public static boolean burnsHands(final LivingEntity entity) {

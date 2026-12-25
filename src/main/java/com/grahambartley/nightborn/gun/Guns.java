@@ -2,9 +2,11 @@ package com.grahambartley.nightborn.gun;
 
 import com.grahambartley.shared.guns.api.GunContents;
 import com.grahambartley.shared.guns.api.GunInfo;
+import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
 import java.util.List;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
@@ -18,6 +20,18 @@ public final class Guns {
 
   static boolean scatters(final GunStats stats) {
     return stats.integer(GunStat.PELLETS) > 1;
+  }
+
+  public static boolean scattered(final World world, final DamageSource source) {
+    return shot(source) && scatters(world, source.getWeaponStack());
+  }
+
+  public static boolean singleBall(final World world, final DamageSource source) {
+    return shot(source) && !scatters(world, source.getWeaponStack());
+  }
+
+  public static boolean shot(final DamageSource source) {
+    return source.getSource() != null && GunShooting.round(source.getSource()).isPresent();
   }
 
   public static float spread(final World world, final ItemStack gun, final float spread) {

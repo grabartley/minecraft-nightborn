@@ -2,10 +2,11 @@ package com.grahambartley.nightborn.client.gear;
 
 import com.grahambartley.nightborn.gun.GunEnchantments;
 import com.grahambartley.nightborn.gun.WheellockItem;
+import com.grahambartley.shared.guns.api.Fouling;
 import com.grahambartley.shared.guns.api.GunContents;
 import com.grahambartley.shared.guns.api.GunInfo;
-import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
+import java.util.Locale;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
@@ -31,9 +32,7 @@ public final class GunTooltip {
   }
 
   static Text fouling(final int wear, final GunStats stats) {
-    final int clean = stats.integer(GunStat.CLEAN_SHOTS);
-    final int fouled = clean + stats.integer(GunStat.FOULED_SHOTS);
-    final String stage = wear <= clean ? "clean" : wear <= fouled ? "fouled" : "choked";
+    final String stage = Fouling.of(stats, wear).name().toLowerCase(Locale.ROOT);
     return Text.translatable(KEY + stage).formatted(Formatting.DARK_GRAY);
   }
 }

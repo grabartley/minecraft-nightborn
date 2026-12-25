@@ -24,6 +24,19 @@ class GunEnchantmentsTest {
     assertEquals(steady, applied.get(GunStat.AIMED_SPREAD), EXACT);
   }
 
+  @ParameterizedTest(name = "steady {0}, aimed on the move {1}, level {2}: {3}")
+  @CsvSource({"1, 6, 1, 4.75", "1, 6, 3, 2.25", "1, 6, 4, 1", "1, 0, 3, 0"})
+  @DisplayName("Steady Hand steadies an aim on the move, and leaves a gun without that stat alone")
+  void steadyHandOnTheMove(
+      final double steady, final double moving, final int level, final double expected) {
+    final GunStats stats =
+        GunStats.DEFAULTS
+            .with(GunStat.AIMED_SPREAD, steady)
+            .with(GunStat.AIMED_MOVING_SPREAD, moving);
+    assertEquals(
+        expected, GunEnchantments.applied(stats, level, 0).get(GunStat.AIMED_MOVING_SPREAD), EXACT);
+  }
+
   @ParameterizedTest(name = "cone {0}, level {1}: {2}")
   @CsvSource({"8, 0, 8", "8, 1, 7.2", "14, 3, 9.8", "10, 10, 0", "10, 12, 0"})
   @DisplayName("Steady Hand tightens a cone of shot by a tenth a level, never past a straight line")
