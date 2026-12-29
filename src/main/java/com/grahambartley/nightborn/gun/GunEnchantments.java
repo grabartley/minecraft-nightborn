@@ -7,9 +7,9 @@ import net.minecraft.item.ItemStack;
 
 public final class GunEnchantments {
 
-  static final double STEADY_HAND_SPREAD = 0.25;
-  static final double STEADY_HAND_CONE = 0.1;
-  static final double CLEAN_BORE_SHOTS = 0.2;
+  private static final double STEADY_HAND_SPREAD = 0.25;
+  private static final double STEADY_HAND_CONE = 0.1;
+  private static final double CLEAN_BORE_SHOTS = 0.2;
 
   private GunEnchantments() {}
 

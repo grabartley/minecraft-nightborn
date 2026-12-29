@@ -8,7 +8,7 @@ A wheellock pistol and a musketoon need firing, falloff, spread, step by step re
 
 **The shared library's `guns` module runs both guns.** Each gun is a file in `data/nightborn/guns/`. Priming, seating the ball, ramming and fouling are reload steps and stats in that file, and a full second hand widens the musketoon's cone through the file's `crowded` block.
 
-**Nightborn keeps only what is about vampires and hunters.** It listens to the module's events to stagger a vampire with a ball, bring a flying one down with a musketoon, apply silver and coatings, spray blood, and wake a sleeping house. Hunter mobs implement the module's `GunHolder` and give it their belt as a `GunSupply`, so a hunter fires and reloads through the same code as a player.
+**Nightborn keeps only what is about vampires and hunters.** The module's events wake a sleeping house, bring a flying vampire down with a musketoon, apply Steady Hand and Clean Bore, play Nightborn's own clips and let a gun load from a worn cartridge box. The stagger, silver, coatings and blood run on the damage hooks every Nightborn weapon uses, which tell a gun's bullet through the module's `GunShooting`. Hunter mobs implement the module's `GunHolder` and give it their belt as a `GunSupply`, so a hunter fires and reloads through the same code as a player.
 
 **A gun's numbers belong to the module.** Operators change them with `/guns settings`. Nightborn's own settings hold only what the module has no idea of: the stagger, how long a vampire is held down, and how far a hunter looks for allies before it fires.
 

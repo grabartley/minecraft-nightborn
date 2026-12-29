@@ -129,16 +129,15 @@ Both leave weapons, armour and keepsakes found nowhere else.
 Nightborn works in singleplayer and on servers, on Minecraft `1.21.1`. Its keys are under `Options > Controls > Key
 Binds`, in the Nightborn section: `K` opens your skills, `R` `G` `V` `B` `N` use your five powers, `H` levitates, `J`
 switches to the turning bite, `Z` fires the weapon in your off hand, `Left Alt` changes the form of a hunter's trick
-weapon and holding `U` takes off a silver limb. With a gun in hand, attack fires, use aims, `R` reloads and `O` opens
-doors.
+weapon and holding `U` takes off a silver limb. With a gun in hand, attack fires, use aims, `R` reloads, `Y` strikes
+with the gun and `O` opens doors.
 
 ## Settings
 
 Almost every number in the mod is a setting, from how much the sun hurts to how often vampire houses appear. Change
 them on the settings screen in Mod Menu, or with `/nightborn config`. The pistol and the musketoon have their numbers
-under `/guns settings`. On a server, only operators can, and that
-includes whether limbs can be cut off at all. How much blood and gore you see is your own choice, and every player can
-set it on that same screen.
+under `/guns settings`. On a server, only operators can change them, and that includes whether limbs can be cut off at
+all. How much blood and gore you see is your own choice, and every player can set it on that same screen.
 
 <details>
 <summary><b>Commands</b></summary>
