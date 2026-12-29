@@ -3,7 +3,6 @@ package com.grahambartley.nightborn.gear;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.Item;
 
 public final class ShotEvents {
@@ -12,9 +11,9 @@ public final class ShotEvents {
       EventFactory.createArrayBacked(
           Shot.class,
           listeners ->
-              (shooter, projectile, weapon) -> {
+              (shooter, weapon) -> {
                 for (final Shot listener : listeners) {
-                  listener.shot(shooter, projectile, weapon);
+                  listener.shot(shooter, weapon);
                 }
               });
 
@@ -30,7 +29,7 @@ public final class ShotEvents {
 
   @FunctionalInterface
   public interface Shot {
-    void shot(LivingEntity shooter, ProjectileEntity projectile, Item weapon);
+    void shot(LivingEntity shooter, Item weapon);
   }
 
   @FunctionalInterface

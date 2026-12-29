@@ -1,12 +1,12 @@
 package com.grahambartley.nightborn.guild;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.nightborn.MinecraftBootstrapExtension;
 import com.grahambartley.nightborn.censer.Incense;
-import com.grahambartley.nightborn.gun.GunComponents;
 import com.grahambartley.nightborn.gun.GunItems;
-import com.grahambartley.nightborn.gun.GunState;
+import com.grahambartley.shared.guns.api.GunContents;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.item.ItemStack;
@@ -198,8 +198,8 @@ class KitBeltTest {
       saved.takeRound();
     }
     final ItemStack gun = new ItemStack(GunItems.WHEELLOCK_PISTOL);
-    GunComponents.set(
-        gun, new GunState(17, new ItemStack(GunItems.SILVER_BALL), GunState.STEPS, 3, 2));
+    new GunContents(new ItemStack(GunItems.SILVER_BALL), List.of(), 17, 3, 2, false, false)
+        .putIn(gun);
     if (carried) {
       saved.holdGun(gun);
     }
@@ -209,8 +209,7 @@ class KitBeltTest {
     read.read(nbt, pistolKit(1.0F, kitRounds), NbtOps.INSTANCE);
     assertEquals(carriedAfter, read.carriesPistol());
     assertEquals(leftAfter, read.rounds());
-    assertEquals(
-        carriedAfter ? GunComponents.state(gun) : GunState.EMPTY, GunComponents.state(read.gun()));
+    assertTrue(ItemStack.areEqual(carriedAfter ? gun : ItemStack.EMPTY, read.gun()));
   }
 
   private static HunterKit gunsKit() {

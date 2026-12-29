@@ -1,7 +1,7 @@
 package com.grahambartley.nightborn.gear;
 
 import com.grahambartley.nightborn.fight.WindUps;
-import com.grahambartley.nightborn.gun.BallEntity;
+import com.grahambartley.nightborn.gun.GunItems;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.mob.Gestures;
 import com.grahambartley.nightborn.mob.VampirePose;
@@ -10,6 +10,7 @@ import com.grahambartley.nightborn.skill.Pounces;
 import com.grahambartley.nightborn.slayer.Charges;
 import com.grahambartley.nightborn.sound.NightbornSounds;
 import com.grahambartley.nightborn.vampire.Vampires;
+import com.grahambartley.shared.guns.api.GunShooting;
 import java.util.Optional;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.Entity;
@@ -37,14 +38,12 @@ public final class ShotInterrupts {
   }
 
   public static Optional<Kind> kind(final Entity shot) {
-    if (shot instanceof BallEntity ball) {
-      return ball.profile()
-          .map(
-              gun ->
-                  new Kind(
-                      ball.getWeaponStack().getItem(),
-                      gun.staggerTicks(),
-                      gun.sounds().interrupt()));
+    if (firedBy(shot, GunItems.WHEELLOCK_PISTOL)) {
+      return Optional.of(
+          new Kind(
+              GunItems.WHEELLOCK_PISTOL,
+              ServerConfigService.current().guns().pistolStaggerTicks(),
+              NightbornSounds.HAND_CROSSBOW_INTERRUPT));
     }
     return HandShots.marked(shot)
         ? Optional.of(
@@ -53,6 +52,12 @@ public final class ShotInterrupts {
                 ServerConfigService.current().gear().handCrossbowStaggerTicks(),
                 NightbornSounds.HAND_CROSSBOW_INTERRUPT))
         : Optional.empty();
+  }
+
+  private static boolean firedBy(final Entity shot, final Item gun) {
+    return GunShooting.round(shot).isPresent()
+        && shot.getWeaponStack() != null
+        && shot.getWeaponStack().isOf(gun);
   }
 
   public static void landsThroughImmunity(final Entity shot, final Entity target) {

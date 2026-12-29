@@ -5,8 +5,6 @@ import com.grahambartley.nightborn.age.StageRanks;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.fight.WindUps;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
-import com.grahambartley.nightborn.gun.GunItem;
-import com.grahambartley.nightborn.gun.Reloader;
 import com.grahambartley.nightborn.mob.combat.WardStandOff;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.PowerBar;
@@ -18,6 +16,8 @@ import com.grahambartley.nightborn.skill.SkillAttachment;
 import com.grahambartley.nightborn.skill.Skills;
 import com.grahambartley.nightborn.vampire.Vampires;
 import com.grahambartley.nightborn.ward.CrucifixRaising;
+import com.grahambartley.shared.guns.api.GunItem;
+import com.grahambartley.shared.guns.api.GunShooting;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -98,7 +98,7 @@ final class PlayerPilot {
   private void offHand(final boolean inReach) {
     final ItemStack crossbow = player.getOffHandStack();
     if (crossbow.getItem() instanceof GunItem pistol) {
-      offHandPistol(crossbow, pistol, inReach);
+      offHandPistol(pistol, inReach);
       return;
     }
     if (!(crossbow.getItem() instanceof HandCrossbowItem hand)) {
@@ -129,25 +129,24 @@ final class PlayerPilot {
     }
   }
 
-  private void offHandPistol(final ItemStack gun, final GunItem pistol, final boolean inReach) {
-    if (GunItem.reloading(player)) {
-      if (GunItem.loaded(gun)) {
-        player.stopUsingItem();
-      }
+  private void offHandPistol(final GunItem pistol, final boolean inReach) {
+    if (GunShooting.reloading(player)) {
       return;
     }
-    final boolean loaded = GunItem.loaded(gun);
+    final boolean loaded = GunShooting.ready(player, Hand.OFF_HAND);
     final OffHandAim.Act act =
         OffHandAim.decide(
             loaded,
             WindUps.windingUp(target),
             player.canSee(target),
             player.distanceTo(target) <= pistol.getRange(),
-            loaded || Reloader.canStart(player, gun),
+            loaded || GunShooting.canReload(player, Hand.OFF_HAND),
             inReach);
     final boolean fires = reflex.act(FIRE_OFF_HAND, act == OffHandAim.Act.FIRE);
-    if (fires || act == OffHandAim.Act.RELOAD) {
-      player.interactionManager.interactItem(player, player.getServerWorld(), gun, Hand.OFF_HAND);
+    if (act == OffHandAim.Act.RELOAD) {
+      GunShooting.startReload(player, Hand.OFF_HAND);
+    } else if (fires) {
+      GunShooting.fire(player.getServerWorld(), player, Hand.OFF_HAND, 0.0F, target);
     }
   }
 

@@ -3,11 +3,11 @@ package com.grahambartley.nightborn.trick;
 import com.grahambartley.nightborn.config.TrickSettings;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
-import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.hold.Holds;
 import com.grahambartley.nightborn.server.ServerConfigService;
 import com.grahambartley.nightborn.skill.ClipShow;
 import com.grahambartley.nightborn.sound.NightbornSounds;
+import com.grahambartley.shared.guns.api.GunShooting;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Optional;
@@ -70,7 +70,7 @@ public final class FormChanges {
     return ChangeRules.refused(
         Holds.still(holder),
         Downed.helpless(holder),
-        GunItem.reloading(holder) || HandCrossbowItem.reloading(holder));
+        GunShooting.reloading(holder) || HandCrossbowItem.reloading(holder));
   }
 
   private static TrickSettings settings() {

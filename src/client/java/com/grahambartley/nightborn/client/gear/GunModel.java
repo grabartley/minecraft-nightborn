@@ -1,11 +1,11 @@
 package com.grahambartley.nightborn.client.gear;
 
 import com.grahambartley.nightborn.Nightborn;
-import com.grahambartley.nightborn.gun.GeoGunItem;
+import com.grahambartley.nightborn.gun.WheellockItem;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.model.GeoModel;
 
-public class GunModel extends GeoModel<GeoGunItem> {
+public class GunModel extends GeoModel<WheellockItem> {
 
   private final Identifier geo;
   private final Identifier animation;
@@ -18,17 +18,17 @@ public class GunModel extends GeoModel<GeoGunItem> {
   }
 
   @Override
-  public Identifier getModelResource(final GeoGunItem gun) {
+  public Identifier getModelResource(final WheellockItem gun) {
     return geo;
   }
 
   @Override
-  public Identifier getTextureResource(final GeoGunItem gun) {
+  public Identifier getTextureResource(final WheellockItem gun) {
     return texture;
   }
 
   @Override
-  public Identifier getAnimationResource(final GeoGunItem gun) {
+  public Identifier getAnimationResource(final WheellockItem gun) {
     return animation;
   }
 }

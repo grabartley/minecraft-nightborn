@@ -15,25 +15,8 @@ import net.minecraft.util.Rarity;
 
 public final class GunItems {
 
-  public static final Item WHEELLOCK_PISTOL =
-      item(
-          "wheellock_pistol",
-          settings ->
-              new PistolItem(
-                  settings
-                      .maxCount(1)
-                      .maxDamage(PistolItem.DURABILITY)
-                      .component(GunComponents.STATE, GunState.EMPTY)));
-  public static final Item MUSKETOON =
-      item(
-          "musketoon",
-          settings ->
-              new MusketoonItem(
-                  settings
-                      .maxCount(1)
-                      .maxDamage(MusketoonItem.DURABILITY)
-                      .rarity(Rarity.UNCOMMON)
-                      .component(GunComponents.STATE, GunState.EMPTY)));
+  public static final Item WHEELLOCK_PISTOL = gun("wheellock_pistol", 200, Rarity.COMMON);
+  public static final Item MUSKETOON = gun("musketoon", 160, Rarity.UNCOMMON);
   public static final Item IRON_BALL = item("iron_ball", Item::new);
   public static final Item SILVER_BALL = item("silver_ball", Item::new);
   public static final Item GUNLOCK = item("gunlock", Item::new);
@@ -47,9 +30,7 @@ public final class GunItems {
           "musketoon_pattern",
           settings -> new PatternItem(MUSKETOON_SEAL, settings.rarity(Rarity.UNCOMMON)));
   public static final Item CLEANING_KIT =
-      item(
-          "cleaning_kit",
-          settings -> new CleaningKitItem(settings.maxDamage(CleaningKitItem.USES)));
+      item("cleaning_kit", settings -> new Item(settings.maxDamage(32)));
 
   private GunItems() {}
 
@@ -69,6 +50,15 @@ public final class GunItems {
               entries.addAfter(Items.FLINT, GUNLOCK, PISTOL_BARREL, MUSKETOON_BARREL);
               entries.add(MUSKETOON_PATTERN);
             });
+  }
+
+  private static Item gun(final String name, final int durability, final Rarity rarity) {
+    return item(
+        name,
+        settings ->
+            new WheellockItem(
+                Identifier.of(Nightborn.MOD_ID, name),
+                settings.maxCount(1).maxDamage(durability).rarity(rarity)));
   }
 
   private static Item item(final String name, final Function<Item.Settings, Item> factory) {

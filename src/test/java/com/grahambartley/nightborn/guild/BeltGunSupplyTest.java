@@ -8,6 +8,7 @@ import com.grahambartley.nightborn.gun.GunItems;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -62,7 +63,7 @@ class BeltGunSupplyTest {
     final BeltGunSupply supply = new BeltGunSupply(belt, Optional.of(Identifier.of(round)));
     int took = 0;
     for (int i = 0; i < tries; i++) {
-      final Optional<ItemStack> taken = supply.takeRound(BALLS);
+      final Optional<ItemStack> taken = supply.take(BALLS);
       took += taken.map(ItemStack::getCount).orElse(0);
       taken.ifPresent(
           stack ->
@@ -72,17 +73,19 @@ class BeltGunSupplyTest {
     }
     assertEquals(given, took);
     assertEquals(left, belt.rounds());
-    assertEquals(left > 0 && given > 0, supply.hasRound(BALLS));
+    assertEquals(left > 0 && given > 0, supply.has(BALLS));
   }
 
   @ParameterizedTest(name = "{0} rounds")
-  @CsvSource({"0", "6"})
+  @CsvSource({"1", "6"})
   @DisplayName("a hunter carries no loose gunpowder: its gun starts full")
   void noLoosePowder(final int rounds) {
+    final Predicate<ItemStack> powder = stack -> stack.isOf(Items.GUNPOWDER);
+    final KitBelt belt = belt(rounds);
     final BeltGunSupply supply =
-        new BeltGunSupply(
-            belt(Math.max(1, rounds)), Optional.of(Identifier.of("nightborn", "iron_ball")));
-    assertFalse(supply.hasGunpowder());
-    assertFalse(supply.takeGunpowder());
+        new BeltGunSupply(belt, Optional.of(Identifier.of("nightborn", "iron_ball")));
+    assertFalse(supply.has(powder));
+    assertEquals(Optional.empty(), supply.take(powder));
+    assertEquals(rounds, belt.rounds());
   }
 }

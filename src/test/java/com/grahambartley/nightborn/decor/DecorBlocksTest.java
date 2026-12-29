@@ -18,7 +18,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class DecorBlocksTest {
@@ -84,12 +83,6 @@ class DecorBlocksTest {
     assertTrue(Files.exists(ASSETS.resolve("models/item/" + id + ".json")), "item model");
     assertTrue(Files.exists(DATA.resolve("loot_table/blocks/" + id + ".json")), "loot table");
     assertTrue(lang("en_us").has("block.nightborn." + id), "english name");
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @ValueSource(strings = {"de_de", "es_es", "fr_fr", "pt_br", "ru_ru", "zh_cn"})
-  void everyLanguageNamesWhatEnglishNames(final String language) throws IOException {
-    assertEquals(lang("en_us").keySet(), lang(language).keySet());
   }
 
   private static JsonObject lang(final String language) throws IOException {

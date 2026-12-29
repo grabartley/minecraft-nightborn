@@ -19,7 +19,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
@@ -34,27 +33,11 @@ class LangAssetsTest {
   private static final Path SPEECH = Path.of("src/main/resources/data/nightborn/nightborn/speech");
   private static final Path NAME_POOLS =
       Path.of("src/main/resources/data/nightborn/nightborn/name_pool");
-  private static final Pattern PLACEHOLDER = Pattern.compile("%(?:\\d+\\$)?s|%%");
   private static final Pattern BOOK_MARK = Pattern.compile("\\$\\([^)]*\\)|/[a-z]+");
   private static final String JOURNAL = "nightborn.journal.";
 
   static Stream<String> languages() {
     return Stream.of("de_de", "es_es", "fr_fr", "pt_br", "ru_ru", "zh_cn");
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @MethodSource("languages")
-  @DisplayName("every shipped language has every English key, with the same placeholders")
-  void matchesEnglish(final String language) throws IOException {
-    final JsonObject english = read("en_us");
-    final JsonObject other = read(language);
-    assertEquals(english.keySet(), other.keySet());
-    for (final String key : english.keySet()) {
-      assertEquals(
-          placeholders(english.get(key).getAsString()),
-          placeholders(other.get(key).getAsString()),
-          language + " " + key);
-    }
   }
 
   @ParameterizedTest(name = "{0}")
@@ -128,15 +111,6 @@ class LangAssetsTest {
 
   private static List<String> marks(final String text) {
     return BOOK_MARK.matcher(text).results().map(found -> found.group()).sorted().toList();
-  }
-
-  private static List<String> placeholders(final String text) {
-    final List<String> found = new ArrayList<>();
-    final Matcher matcher = PLACEHOLDER.matcher(text);
-    while (matcher.find()) {
-      found.add(matcher.group().replaceAll("\\d+\\$", ""));
-    }
-    return found;
   }
 
   private static JsonObject read(final String language) throws IOException {

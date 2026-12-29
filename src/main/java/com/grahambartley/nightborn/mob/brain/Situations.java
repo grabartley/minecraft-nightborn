@@ -8,9 +8,9 @@ import com.grahambartley.nightborn.dismember.Dismemberment;
 import com.grahambartley.nightborn.dismember.Wounds;
 import com.grahambartley.nightborn.downed.Downed;
 import com.grahambartley.nightborn.gear.HandCrossbowItem;
-import com.grahambartley.nightborn.gun.GunItem;
 import com.grahambartley.nightborn.mob.Unsticking;
 import com.grahambartley.nightborn.sun.DirectSun;
+import com.grahambartley.shared.guns.api.GunShooting;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
@@ -62,7 +62,7 @@ public final class Situations {
             body(mob),
             windowToolReady,
             needed.contains(Fact.OWN_RELOADING)
-                && (HandCrossbowItem.reloading(mob) || GunItem.reloading(mob)),
+                && (HandCrossbowItem.reloading(mob) || GunShooting.reloading(mob)),
             readsTrick(needed) ? TrickReaches.read(mob, target) : TrickReach.NONE),
         target == null
             ? null

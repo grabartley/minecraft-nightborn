@@ -1,8 +1,12 @@
 package com.grahambartley.nightborn.render;
 
 import java.util.Optional;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.RotationAxis;
 
@@ -31,8 +35,18 @@ public final class HandItem {
         : ModelTransformationMode.THIRD_PERSON_LEFT_HAND;
   }
 
-  public static void pose(final MatrixStack poseStack) {
+  public static void draw(
+      final LivingEntity holder,
+      final ItemStack stack,
+      final Arm hand,
+      final MatrixStack poseStack,
+      final VertexConsumerProvider consumers,
+      final int light) {
     poseStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0F));
     poseStack.translate(0.0F, 0.125F, -0.0625F);
+    MinecraftClient.getInstance()
+        .getEntityRenderDispatcher()
+        .getHeldItemRenderer()
+        .renderItem(holder, stack, mode(hand), hand == Arm.LEFT, poseStack, consumers, light);
   }
 }

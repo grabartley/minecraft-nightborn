@@ -1,6 +1,6 @@
 package com.grahambartley.nightborn.guild;
 
-import com.grahambartley.nightborn.gun.GunSupply;
+import com.grahambartley.shared.guns.api.GunSupply;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.item.ItemStack;
@@ -17,25 +17,17 @@ public final class BeltGunSupply implements GunSupply {
   }
 
   @Override
-  public boolean hasRound(final Predicate<ItemStack> fits) {
-    return belt.rounds() > 0 && stack().filter(fits).isPresent();
+  public boolean has(final Predicate<ItemStack> wanted) {
+    return belt.rounds() > 0 && stack().filter(wanted).isPresent();
   }
 
   @Override
-  public Optional<ItemStack> takeRound(final Predicate<ItemStack> fits) {
-    final Optional<ItemStack> next = stack().filter(fits);
-    return next.isPresent() && belt.takeRound() ? next : Optional.empty();
+  public Optional<ItemStack> take(final Predicate<ItemStack> wanted) {
+    return stack().filter(wanted).filter(next -> belt.takeRound());
   }
 
   @Override
-  public boolean hasGunpowder() {
-    return false;
-  }
-
-  @Override
-  public boolean takeGunpowder() {
-    return false;
-  }
+  public void give(final ItemStack stack) {}
 
   private Optional<ItemStack> stack() {
     return round.flatMap(GuildData::item).map(ItemStack::new);

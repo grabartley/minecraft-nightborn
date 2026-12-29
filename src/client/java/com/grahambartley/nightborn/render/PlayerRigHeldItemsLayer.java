@@ -1,12 +1,9 @@
 package com.grahambartley.nightborn.render;
 
 import com.grahambartley.nightborn.client.anim.PlayerClips;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.Arm;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.layer.BlockAndItemGeoLayer;
@@ -37,12 +34,6 @@ public final class PlayerRigHeldItemsLayer extends BlockAndItemGeoLayer<PlayerRi
   }
 
   @Override
-  protected ModelTransformationMode getTransformTypeForStack(
-      final GeoBone bone, final ItemStack stack, final PlayerRigAnimatable animatable) {
-    return HandItem.arm(bone.getName()).map(HandItem::mode).orElse(ModelTransformationMode.NONE);
-  }
-
-  @Override
   protected void renderStackForBone(
       final MatrixStack poseStack,
       final GeoBone bone,
@@ -52,21 +43,10 @@ public final class PlayerRigHeldItemsLayer extends BlockAndItemGeoLayer<PlayerRi
       final float partialTick,
       final int packedLight,
       final int packedOverlay) {
-    final var player = players.getCurrentEntity();
-    final boolean left = HandItem.arm(bone.getName()).orElse(Arm.RIGHT) == Arm.LEFT;
-    HandItem.pose(poseStack);
-    MinecraftClient.getInstance()
-        .getItemRenderer()
-        .renderItem(
-            player,
-            stack,
-            getTransformTypeForStack(bone, stack, animatable),
-            left,
-            poseStack,
-            bufferSource,
-            player.getWorld(),
-            packedLight,
-            packedOverlay,
-            player.getId());
+    HandItem.arm(bone.getName())
+        .ifPresent(
+            hand ->
+                HandItem.draw(
+                    players.getCurrentEntity(), stack, hand, poseStack, bufferSource, packedLight));
   }
 }
