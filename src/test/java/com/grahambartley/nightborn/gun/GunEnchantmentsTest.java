@@ -1,13 +1,23 @@
 package com.grahambartley.nightborn.gun;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyFloat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mockStatic;
 
+import com.grahambartley.nightborn.MinecraftBootstrapExtension;
+import com.grahambartley.nightborn.enchant.EnchantedValues;
 import com.grahambartley.shared.guns.api.GunStat;
 import com.grahambartley.shared.guns.api.GunStats;
+import net.minecraft.item.ItemStack;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.MockedStatic;
 
+@ExtendWith(MinecraftBootstrapExtension.class)
 class GunEnchantmentsTest {
 
   private static final double EXACT = 1.0E-9;
@@ -19,7 +29,7 @@ class GunEnchantmentsTest {
       final double steady, final double shaken, final int level, final double expected) {
     final GunStats stats =
         GunStats.DEFAULTS.with(GunStat.AIMED_SPREAD, steady).with(GunStat.MOVING_SPREAD, shaken);
-    final GunStats applied = GunEnchantments.applied(stats, level, 0);
+    final GunStats applied = enchanted(stats, level, 0);
     assertEquals(expected, applied.get(GunStat.MOVING_SPREAD), EXACT);
     assertEquals(steady, applied.get(GunStat.AIMED_SPREAD), EXACT);
   }
@@ -33,8 +43,7 @@ class GunEnchantmentsTest {
         GunStats.DEFAULTS
             .with(GunStat.AIMED_SPREAD, steady)
             .with(GunStat.AIMED_MOVING_SPREAD, moving);
-    assertEquals(
-        expected, GunEnchantments.applied(stats, level, 0).get(GunStat.AIMED_MOVING_SPREAD), EXACT);
+    assertEquals(expected, enchanted(stats, level, 0).get(GunStat.AIMED_MOVING_SPREAD), EXACT);
   }
 
   @ParameterizedTest(name = "cone {0}, level {1}: {2}")
@@ -42,7 +51,7 @@ class GunEnchantmentsTest {
   @DisplayName("Steady Hand tightens a cone of shot by a tenth a level, never past a straight line")
   void steadyHandCone(final double cone, final int level, final double expected) {
     final GunStats stats = GunStats.DEFAULTS.with(GunStat.CONE, cone);
-    assertEquals(expected, GunEnchantments.applied(stats, level, 0).get(GunStat.CONE), EXACT);
+    assertEquals(expected, enchanted(stats, level, 0).get(GunStat.CONE), EXACT);
   }
 
   @ParameterizedTest(name = "{0} clean and {1} fouled, level {2}: {3} and {4}")
@@ -56,8 +65,21 @@ class GunEnchantmentsTest {
       final int fouledAfter) {
     final GunStats stats =
         GunStats.DEFAULTS.with(GunStat.CLEAN_SHOTS, clean).with(GunStat.FOULED_SHOTS, fouled);
-    final GunStats applied = GunEnchantments.applied(stats, 0, level);
+    final GunStats applied = enchanted(stats, 0, level);
     assertEquals(cleanAfter, applied.integer(GunStat.CLEAN_SHOTS));
     assertEquals(fouledAfter, applied.integer(GunStat.FOULED_SHOTS));
+  }
+
+  private static GunStats enchanted(
+      final GunStats stats, final int steadyHand, final int cleanBore) {
+    try (MockedStatic<EnchantedValues> values = mockStatic(EnchantedValues.class)) {
+      values
+          .when(() -> EnchantedValues.apply(any(), eq(EnchantedValues.STEADY_HAND), anyFloat()))
+          .thenReturn((float) steadyHand);
+      values
+          .when(() -> EnchantedValues.apply(any(), eq(EnchantedValues.CLEAN_BORE), anyFloat()))
+          .thenReturn((float) cleanBore);
+      return GunEnchantments.applied(new ItemStack(GunItems.WHEELLOCK_PISTOL), stats);
+    }
   }
 }

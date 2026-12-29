@@ -34,16 +34,4 @@ class GunCuesTest {
   void cue(final String action, final Arm mainArm, final Hand hand, final String clip) {
     assertEquals(Optional.ofNullable(clip), GunCues.clip(mainArm, hand, action));
   }
-
-  @ParameterizedTest(name = "main arm {0}, {1}: right arm {2}")
-  @CsvSource({
-    "RIGHT, MAIN_HAND, true",
-    "RIGHT, OFF_HAND, false",
-    "LEFT, MAIN_HAND, false",
-    "LEFT, OFF_HAND, true"
-  })
-  @DisplayName("the clip plays on the arm that holds the gun")
-  void rightArm(final Arm mainArm, final Hand hand, final boolean right) {
-    assertEquals(right, GunCues.rightArm(mainArm, hand));
-  }
 }

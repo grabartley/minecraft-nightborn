@@ -20,7 +20,7 @@ import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.entity.mob.VindicatorEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -129,15 +129,15 @@ public final class GunGameTest implements FabricGameTest {
               GunShooting.ready(player, Hand.MAIN_HAND), "the reload leaves the gun ready");
           context.assertTrue(
               gun.chamber().isOf(GunItems.SILVER_BALL), "the ball comes from the box");
-          context.assertEquals(19, gun.charge(), "one gunpowder fills the charge");
+          context.assertEquals(gun.charge(), 19, "one gunpowder fills the charge");
           final ItemStack box = carriedBox(player);
           context.assertFalse(box.isEmpty(), "the box is still carried");
-          context.assertEquals(0, inBox(box, Items.GUNPOWDER), "the box gave its gunpowder");
-          context.assertEquals(0, inBox(box, GunItems.SILVER_BALL), "the box gave its ball");
+          context.assertEquals(inBox(box, Items.GUNPOWDER), 0, "the box gave its gunpowder");
+          context.assertEquals(inBox(box, GunItems.SILVER_BALL), 0, "the box gave its ball");
           context.assertEquals(
-              1, player.getInventory().count(Items.GUNPOWDER), "the loose gunpowder is kept");
+              player.getInventory().count(Items.GUNPOWDER), 1, "the loose gunpowder is kept");
           context.assertEquals(
-              1, player.getInventory().count(GunItems.IRON_BALL), "the loose ball is kept");
+              player.getInventory().count(GunItems.IRON_BALL), 1, "the loose ball is kept");
           TestPlayers.finish(context, player);
         });
   }
@@ -160,11 +160,11 @@ public final class GunGameTest implements FabricGameTest {
         START + 90,
         () -> {
           final GunContents gun = GunContents.of(player.getMainHandStack());
-          context.assertEquals(0, gun.wear(), "cleaning clears the fouling");
-          context.assertEquals(7, gun.charge(), "cleaning keeps the powder");
+          context.assertEquals(gun.wear(), 0, "cleaning clears the fouling");
+          context.assertEquals(gun.charge(), 7, "cleaning keeps the powder");
           context.assertTrue(gun.chamber().isOf(GunItems.IRON_BALL), "cleaning keeps the ball");
           context.assertEquals(
-              1, player.getOffHandStack().getDamage(), "a cleaning takes one use of the kit");
+              player.getOffHandStack().getDamage(), 1, "a cleaning takes one use of the kit");
           TestPlayers.finish(context, player);
         });
   }
@@ -268,7 +268,7 @@ public final class GunGameTest implements FabricGameTest {
               "the first hand loads from the box");
           final ItemStack handed = carriedBox(first).copyAndEmpty();
           context.assertFalse(handed.isEmpty(), "the first hand still carries the box");
-          context.assertEquals(0, inBox(handed, GunItems.IRON_BALL), "the box is empty");
+          context.assertEquals(inBox(handed, GunItems.IRON_BALL), 0, "the box is empty");
           second.getInventory().insertStack(handed);
           context.assertFalse(
               GunShooting.canReload(second, Hand.MAIN_HAND),
@@ -280,17 +280,18 @@ public final class GunGameTest implements FabricGameTest {
   @GameTest(templateName = ARENA, batchId = DAMAGE_BATCH, tickLimit = START + 20)
   public void anIronBallDealsNineAndWearsTheGun(final TestContext context) {
     final ServerPlayerEntity shooter = TestPlayers.hunter(context, new BlockPos(3, 2, 1));
-    final IronGolemEntity golem = context.spawnEntity(EntityType.IRON_GOLEM, new BlockPos(3, 2, 5));
-    golem.setAiDisabled(true);
-    context.runAtTick(START, () -> fire(context, shooter, GunItems.IRON_BALL, golem));
+    final VindicatorEntity target =
+        context.spawnEntity(EntityType.VINDICATOR, new BlockPos(3, 2, 5));
+    target.setAiDisabled(true);
+    context.runAtTick(START, () -> fire(context, shooter, GunItems.IRON_BALL, target));
     context.runAtTick(
         START + 15,
         () -> {
           context.assertEquals(
-              9.0F, golem.getMaxHealth() - golem.getHealth(), "the damage of an iron ball");
+              target.getMaxHealth() - target.getHealth(), 9.0F, "the damage of an iron ball");
           final ItemStack gun = shooter.getMainHandStack();
-          context.assertEquals(1, GunContents.of(gun).wear(), "a shot fouls the bore once");
-          context.assertEquals(1, gun.getDamage(), "a shot costs one durability");
+          context.assertEquals(GunContents.of(gun).wear(), 1, "a shot fouls the bore once");
+          context.assertEquals(gun.getDamage(), 1, "a shot costs one durability");
           TestPlayers.finish(context, shooter);
         });
   }
@@ -328,9 +329,9 @@ public final class GunGameTest implements FabricGameTest {
           assertTook(context, took[1], Math.round(PISTOL_RELOAD * 1.33F), "a fouled pistol");
           assertTook(context, took[2], MUSKETOON_RELOAD, "a clean musketoon");
           context.assertEquals(
-              1, pistol.getInventory().count(GunItems.IRON_BALL), "a pistol takes one ball");
+              pistol.getInventory().count(GunItems.IRON_BALL), 1, "a pistol takes one ball");
           context.assertEquals(
-              1, musketoon.getInventory().count(GunItems.IRON_SHOT), "a musketoon takes one shot");
+              musketoon.getInventory().count(GunItems.IRON_SHOT), 1, "a musketoon takes one shot");
           TestPlayers.finish(context, pistol, fouled, musketoon);
         });
   }
@@ -350,7 +351,7 @@ public final class GunGameTest implements FabricGameTest {
           final long choked = misfires(context, shooter, CHOKED);
           context.assertTrue(
               choked > 0 && choked < SHOTS, "a choked gun misfires now and then: " + choked);
-          context.assertEquals(0L, misfires(context, shooter, 0), "misfires of a clean gun");
+          context.assertEquals(misfires(context, shooter, 0), 0L, "misfires of a clean gun");
           TestPlayers.finish(context, shooter);
         });
   }
@@ -403,7 +404,7 @@ public final class GunGameTest implements FabricGameTest {
           context.assertTrue(
               GunShooting.loaded(hunter, Hand.OFF_HAND), "the reload leaves the pistol loaded");
           context.assertEquals(
-              rounds[0] - 1, hunter.belt().rounds(), "the reload takes one round from the belt");
+              hunter.belt().rounds(), rounds[0] - 1, "the reload takes one round from the belt");
           context.complete();
         });
   }

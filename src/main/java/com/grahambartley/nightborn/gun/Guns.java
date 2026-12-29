@@ -42,7 +42,7 @@ public final class Guns {
     GunInfo.of(world, gun).ifPresent(info -> loaded(info.stats(), round).putIn(gun));
   }
 
-  static GunContents loaded(final GunStats stats, final ItemStack round) {
+  private static GunContents loaded(final GunStats stats, final ItemStack round) {
     final int charge = stats.integer(GunStat.CHARGE_SHOTS);
     return new GunContents(
         round, List.of(), round.isEmpty() ? charge : charge - 1, 0, 0, false, false);

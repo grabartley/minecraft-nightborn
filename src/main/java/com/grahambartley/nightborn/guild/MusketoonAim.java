@@ -45,7 +45,7 @@ final class MusketoonAim {
                     reach));
   }
 
-  static boolean inside(
+  private static boolean inside(
       final Vec3d origin,
       final Vec3d aim,
       final double halfAngleDegrees,

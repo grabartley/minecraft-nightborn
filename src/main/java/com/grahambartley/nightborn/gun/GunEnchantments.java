@@ -20,7 +20,7 @@ public final class GunEnchantments {
         Math.round(EnchantedValues.apply(gun, EnchantedValues.CLEAN_BORE, 0.0F)));
   }
 
-  static GunStats applied(final GunStats stats, final int steadyHand, final int cleanBore) {
+  private static GunStats applied(final GunStats stats, final int steadyHand, final int cleanBore) {
     GunStats applied = stats;
     if (steadyHand > 0) {
       applied =

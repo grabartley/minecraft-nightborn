@@ -44,8 +44,8 @@ final class SteadyGuns {
     steady = shooter;
     try {
       context.assertEquals(
-          GunShooting.Outcome.FIRED,
           GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, target),
+          GunShooting.Outcome.FIRED,
           "a clean loaded gun fires");
     } finally {
       steady = null;

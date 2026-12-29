@@ -30,7 +30,7 @@ class GunsTest {
   @CsvSource({"1, false", "2, true", "10, true"})
   @DisplayName("a gun scatters when one shot throws more than one pellet")
   void scatters(final int pellets, final boolean scatters) {
-    assertEquals(scatters, Guns.scatters(GunStats.DEFAULTS.with(GunStat.PELLETS, pellets)));
+    withGun(pellets, (world, gun) -> assertEquals(scatters, Guns.scatters(world, gun)));
   }
 
   @ParameterizedTest(name = "{0} shots a powder, round {1}: {2} left")
@@ -38,11 +38,15 @@ class GunsTest {
   @DisplayName("a gun handed out loaded has spent one shot of powder on the round in it")
   void loaded(final int chargeShots, final boolean hasRound, final int charge) {
     final ItemStack round = hasRound ? new ItemStack(GunItems.IRON_BALL) : ItemStack.EMPTY;
-    final GunContents contents =
-        Guns.loaded(GunStats.DEFAULTS.with(GunStat.CHARGE_SHOTS, chargeShots), round);
-    assertEquals(charge, contents.charge());
-    assertEquals(0, contents.wear());
-    assertEquals(hasRound, contents.chamber().isOf(GunItems.IRON_BALL));
+    withGun(
+        GunStats.DEFAULTS.with(GunStat.CHARGE_SHOTS, chargeShots),
+        (world, gun) -> {
+          Guns.load(world, gun, round);
+          final GunContents contents = GunContents.of(gun);
+          assertEquals(charge, contents.charge());
+          assertEquals(0, contents.wear());
+          assertEquals(hasRound, contents.chamber().isOf(GunItems.IRON_BALL));
+        });
   }
 
   @ParameterizedTest(name = "{0} pellets, asked for {1}: {2}")
@@ -82,10 +86,14 @@ class GunsTest {
   }
 
   private static void withGun(final int pellets, final BiConsumer<World, ItemStack> check) {
+    withGun(GunStats.DEFAULTS.with(GunStat.PELLETS, pellets), check);
+  }
+
+  private static void withGun(final GunStats stats, final BiConsumer<World, ItemStack> check) {
     final World world = mock(World.class);
     final ItemStack gun = new ItemStack(GunItems.WHEELLOCK_PISTOL);
     final GunInfo info = mock(GunInfo.class);
-    when(info.stats()).thenReturn(GunStats.DEFAULTS.with(GunStat.PELLETS, pellets));
+    when(info.stats()).thenReturn(stats);
     try (MockedStatic<GunInfo> infos = mockStatic(GunInfo.class)) {
       infos.when(() -> GunInfo.of(world, gun)).thenReturn(Optional.of(info));
       check.accept(world, gun);

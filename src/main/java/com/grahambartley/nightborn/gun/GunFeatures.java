@@ -29,14 +29,12 @@ public final class GunFeatures {
   }
 
   private static void fired(final GunEvents.Shot shot) {
-    if (shot.gun().getItem() instanceof WheellockItem gun) {
-      HouseNoise.make(
-          shot.shooter(), Guns.scatters(shot.stats()) ? NoiseAct.MUSKETOON_SHOT : NoiseAct.SHOT);
-      ShotEvents.SHOT.invoker().shot(shot.shooter(), gun);
-    }
+    HouseNoise.make(
+        shot.shooter(), Guns.scatters(shot.stats()) ? NoiseAct.MUSKETOON_SHOT : NoiseAct.SHOT);
+    ShotEvents.SHOT.invoker().shot(shot.shooter(), shot.gun().getItem());
   }
 
-  static double hit(final GunEvents.Hit hit, final double damage) {
+  private static double hit(final GunEvents.Hit hit, final double damage) {
     if (hit.knocked()
         && hit.target() instanceof LivingEntity target
         && Vampires.isVampire(target)

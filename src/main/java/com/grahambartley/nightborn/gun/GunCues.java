@@ -34,7 +34,7 @@ public final class GunCues {
         : Optional.empty();
   }
 
-  static boolean rightArm(final Arm mainArm, final Hand hand) {
+  private static boolean rightArm(final Arm mainArm, final Hand hand) {
     return (hand == Hand.MAIN_HAND) == (mainArm == Arm.RIGHT);
   }
 
