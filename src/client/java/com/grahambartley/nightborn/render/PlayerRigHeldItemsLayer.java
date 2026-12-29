@@ -2,7 +2,6 @@ package com.grahambartley.nightborn.render;
 
 import com.grahambartley.nightborn.client.anim.PlayerClips;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -32,12 +31,6 @@ public final class PlayerRigHeldItemsLayer extends BlockAndItemGeoLayer<PlayerRi
                     hand, player.getMainArm(), player.getMainHandStack(), player.getOffHandStack()))
         .filter(stack -> !stack.isEmpty())
         .orElse(null);
-  }
-
-  @Override
-  protected ModelTransformationMode getTransformTypeForStack(
-      final GeoBone bone, final ItemStack stack, final PlayerRigAnimatable animatable) {
-    return HandItem.arm(bone.getName()).map(HandItem::mode).orElse(ModelTransformationMode.NONE);
   }
 
   @Override

@@ -1,7 +1,6 @@
 package com.grahambartley.nightborn.render;
 
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
@@ -28,12 +27,6 @@ public final class HandItemGeoLayer<T extends LivingEntity & GeoAnimatable>
                     hand, entity.getMainArm(), entity.getMainHandStack(), entity.getOffHandStack()))
         .filter(stack -> !stack.isEmpty())
         .orElse(null);
-  }
-
-  @Override
-  protected ModelTransformationMode getTransformTypeForStack(
-      final GeoBone bone, final ItemStack stack, final T entity) {
-    return HandItem.arm(bone.getName()).map(HandItem::mode).orElse(ModelTransformationMode.NONE);
   }
 
   @Override
